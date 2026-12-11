@@ -233,7 +233,7 @@ func _set_mode(i: int):
 			var is_flower := j < 48
 			var tex: ImageTexture = flower_tex if is_flower else petal_tex
 			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex; if back: mt.albedo_color = Color(1, 1, 1, 0.55)
-			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = -1 if back else 3
+			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 			mi.material_override = mt; add_child(mi)
 			# size cap: half the fish head radius, so a blossom can never out-read a fish head
 			var r := rng.randf_range(0.6, 1.0) * head_r * 0.5 * (1.35 if back else 1.0)
