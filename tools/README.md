@@ -24,3 +24,24 @@ Rules that make the numbers comparable (see RECORD.md in the site repo):
 ## logs/
 - `sim_scale_px.csv` - t, fish, kind, x, y, z, world scale, projected length px, cam z
 - `sim_positions.csv` - t, fish, x, y, z, dir x, dir y, dir z
+
+## Retired instruments
+
+**Bounding-box overlap (worst frame).** Retired 2026-12-11. It was built three
+ways: eight spine samples with a fixed body-thickness offset, then a widening
+tail fan, then a wider fan again. All three reported 0.0% overlap for builds
+where the frames plainly show the pearl's tail lying across the moor. A
+parametric cloud is a guess about a shape that is rendered, so it under-reports
+by construction and cannot be fixed by widening it. Do not use the overlap
+column in `logs/box_*.csv`.
+
+Replacement, not yet built: render each frame, difference it against the
+empty-tank frame, threshold the result to get the two fish masks, and report
+- percent of frames in contact (masks touching or one component instead of two)
+- minimum pixel gap between the masks, per frame.
+Contact from the rendered pixels has no parameter to get wrong.
+
+**Worst-frame minimum gap.** Also retired as a headline number: a single worst
+moment and a distribution of moments answer different questions, and the
+worst-frame gap ranked a build the eye saw passing through contact as the
+widest. Report percent of frames in contact instead.
