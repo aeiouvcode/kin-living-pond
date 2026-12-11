@@ -854,12 +854,16 @@ func _step(f: Fish, dt: float):
 		var xl: float = maxf(hw * pzc - hw_est, 0.0)
 		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
 		# their paths can never cross even when the steering pulls them together
-		var xsp: float = 0.02 * hw * pzc
-		xl *= 0.78   # the derived bound is where the fish TOUCHES the edge; keep a margin inside it
+		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
+		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
+		var fw: float = _fish_half_w(f)
+		var gap: float = 0.05 * hw * pzc
 		if fishes.find(f) == 1:
-			f.pos.x = clampf(f.pos.x, -xl, minf(-xsp, -xl))
+			var hi1: float = -gap - fw
+			f.pos.x = clampf(f.pos.x, -xl, maxf(hi1, -xl))
 		else:
-			f.pos.x = clampf(f.pos.x, maxf(xsp, -xl), xl)
+			var lo1: float = gap + fw
+			f.pos.x = clampf(f.pos.x, minf(lo1, xl), xl)
 		f.pos.y = clampf(f.pos.y, -hh * 0.60 * pzc, hh * 0.20 * pzc)
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
