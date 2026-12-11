@@ -45,3 +45,27 @@ Contact from the rendered pixels has no parameter to get wrong.
 moment and a distribution of moments answer different questions, and the
 worst-frame gap ranked a build the eye saw passing through contact as the
 widest. Report percent of frames in contact instead.
+
+## Mask contact instrument (built 2026-12-11)
+
+Measures whether the two fish touch, from rendered pixels rather than a model.
+
+Method: render the frame, render the same t with the fish hidden (`FT_NOFISH=1`),
+difference the two, threshold. `masklib.py` holds the runner and the analysis,
+`maskrun.py` renders a sweep, `maskan.py` reports it.
+
+**Threshold: a pixel counts as fish if any channel differs from the same-t
+fish-hidden background by more than 12 of 255.** Chosen once, before any
+measurement, and not moved since. If a later sweep needs it moved, that is a
+finding about the instrument and both numbers get reported.
+
+**Control (proves the mask is the fish and not the water):** render the tank with
+the fish hidden twice at the same t and difference the two. Measured
+2026-12-11: max absolute difference 0 over the whole frame, 0 pixels over the
+threshold. The background is bit-reproducible at a fixed t, so caustics and the
+water gradient cannot enter the mask.
+
+**Known weakness:** the analysis pairs the two largest components, so it
+misreports when a fish is partly out of frame (the mask splits and the gap looks
+large). Count every component over 300 px and flag any component touching the
+frame edge before trusting a gap number.
