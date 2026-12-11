@@ -65,3 +65,26 @@ Share of frames with the fish centre below -0.55 of the depth-scaled half-height
 ## Open items that need a device check, not more headless work
 - how the turn reads in motion (body follow-through)
 - how a turn through a camera-facing pose looks against the glass
+
+## Diagnosis of the composition (2026-12-11)
+
+The tank has no restoring force. Three separate changes of a few percent each swung the
+frame result across its whole range: a 28 px change to the escape guard moved the pair's
+separation from 135-172 px down to 45-115 px; a 0.035 change to the central gap moved the
+pass count from 2 of 8 to 4 of 8; replacing the lateral split with preference stations moved
+it to 0 of 8. That is not a composition sitting near a threshold. It is a composition where
+every value is as good as the one it replaced and none of them generalises, because nothing
+pulls the pair back when a constraint is perturbed.
+
+Judge every future pass on this tank by whether it ADDS a restoring force, not by whether it
+moves the pass count. A pass that improves the count without adding one has bought a frame,
+not a composition.
+
+Two constraint lessons that produced this, both instances of the same error:
+- constrain the thing that moves, not the thing that is convenient. The split was bounding
+  the body origin while the silhouette's centre travels up to 150 px away from it as the fish
+  turns; the near fish's width swings 182 to 497 px with its centre almost stationary.
+- a bound that equals the touching point guarantees zero margin, so clamping to it always
+  clips. The guard must be touch minus a stated margin (28 px was measured to work).
+- a preference pull that fades to nothing as the fish arrives is not a restoring force: near
+  its station the fish is free to wander straight back across the tank.
