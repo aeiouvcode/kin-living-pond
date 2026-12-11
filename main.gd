@@ -834,8 +834,13 @@ func _step(f: Fish, dt: float):
 	# one dominant near fish and a second, smaller, distant presence
 	var ix2: int = fishes.find(f)
 	if ix2 == 0:
-		if f.pos.z > BACK_Z + 1.6: desired.z -= 1.5
-		if f.pos.z < BACK_Z + 0.5: desired.z += 1.5
+		# a spring on the depth axis only - the split owns the lateral axis, and depth is where the
+		# size ratio comes from. Without it the far fish never actually goes back and the ratio
+		# collapses to about 1 even with a deep tank.
+		var zt2: float = -1.05 if ix2 == 1 else BACK_Z + 1.0
+		desired.z += (zt2 - f.pos.z) * 1.2
+		if f.pos.z > zt2 + 0.7: desired.z -= 1.5
+		if f.pos.z < zt2 - 0.7: desired.z += 1.5
 		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.02 * hh - f.pos.y) * 0.5
 	else:
