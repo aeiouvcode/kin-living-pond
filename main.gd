@@ -832,7 +832,13 @@ func _step(f: Fish, dt: float):
 	if not dbg and not bowl:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
 		var xl: float = maxf(hw * pzc - hw_est, 0.0)
-		f.pos.x = clampf(f.pos.x, -xl, xl)
+		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
+		# their paths can never cross even when the steering pulls them together
+		var xsp: float = 0.02 * hw * pzc
+		if fishes.find(f) == 1:
+			f.pos.x = clampf(f.pos.x, -xl, minf(-xsp, -xl))
+		else:
+			f.pos.x = clampf(f.pos.x, maxf(xsp, -xl), xl)
 		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
