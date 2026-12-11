@@ -319,20 +319,20 @@ func _set_mode(i: int):
 			var sw: float
 			if ci < 5:
 				fy = rng.randf_range(0.34, 0.66); fx = rng.randf_range(-0.78, 0.78)
-				nm = 6 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
+				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			elif ci < 8:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
-				nm = 6 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
+				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			elif ci < 11:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
-					fx = -rng.randf_range(0.30, 0.78); nm = 4 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.12)
+					fx = -rng.randf_range(0.30, 0.78); nm = 17 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.12)
 				else:
 					# sparse and loose: two or three blossoms strung out, not a group
-					fx = rng.randf_range(0.34, 0.78); nm = 3 + int(rng.randf() * 2.0); sw = rng.randf_range(0.20, 0.32)
+					fx = rng.randf_range(0.34, 0.78); nm = 8 + int(rng.randf() * 4.0); sw = rng.randf_range(0.20, 0.32)
 			else:
 				fy = rng.randf_range(-0.45, -0.80); fx = rng.randf_range(-0.72, 0.72)
-				nm = 5 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
+				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			cl.append({"fx": fx,
 				"fy": fy,
 				"z": rng.randf_range(-2.3, -0.7),
@@ -365,7 +365,10 @@ func _set_mode(i: int):
 				if OS.get_environment("FT_NOBLOSSOM") != "": mi.visible = false
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
 				# width, far larger than the old half-head cap allowed
-				var r := rng.randf_range(0.85, 1.25) * head_r * (1.3 if not front else 1.0) * (1.0 if is_flower else 0.62)
+				# the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half the
+				# old size and there are four times as many: same area, a clump instead of confetti.
+				# The spread within a group is what gives the field depth - one size reads flat.
+				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * (1.12 if not front else 1.0) * (1.0 if is_flower else 0.62)
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
