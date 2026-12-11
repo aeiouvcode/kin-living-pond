@@ -273,11 +273,14 @@ func _set_mode(i: int):
 	blossoms.clear()
 	if m["blossoms"]:
 		var head_r := 0.10
-		for j in 52:
-			var back := j < 40
-			var z := rng.randf_range(-2.4, -0.5) if back else rng.randf_range(0.15, 0.30)
+		for j in 26:
+			# the reference puts blossoms IN FRONT of the fish, overlapping their bodies, which is most
+			# of why its frame reads as three-dimensional; the front band is now wide enough to cover
+			# the whole depth between the camera and the near station
+			var back := j < 16
+			var z := rng.randf_range(-2.4, -0.5) if back else rng.randf_range(-0.4, 0.45)
 			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
-			var is_flower := j < 48
+			var is_flower := j < 23
 			# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
 			# tint, so the tank reads as deep. Size alone was doing the work and it was not enough -
 			# every blossom was equally crisp, which is why they all sat on the glass.
@@ -288,12 +291,14 @@ func _set_mode(i: int):
 			mt.albedo_color = Color(lerpf(0.80, 1.0, near), lerpf(0.85, 1.0, near), lerpf(0.95, 1.0, near), lerpf(0.42, 0.95, near))
 			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 			mi.material_override = mt; add_child(mi)
-			# size cap: half the fish head radius, so a blossom can never out-read a fish head
-			var r := rng.randf_range(0.6, 1.0) * head_r * 0.5 * (1.35 if back else 1.0)
+			# size from the reference, not from a cap: in ref_blossom_001 a blossom is roughly a fifth
+			# of the frame width, far larger than the old half-head cap allowed. The cap existed to
+			# stop blossoms out-reading the fish; the reference does not obey it and does not suffer,
+			# because the blossoms are pale and the fish are dark.
+			var r := rng.randf_range(0.75, 1.15) * head_r * (1.35 if back else 1.0)
 			var surf := rng.randf() < 0.5 and is_flower
 			var pz := (CAMZ - z) / CAMZ
 			var bx := rng.randf_range(-1, 1)
-			if not back: bx = signf(bx) * maxf(absf(bx), 0.60)
 			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.4, 0.4), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower})
 	for b in balls: b["n"].queue_free()
 	balls.clear()
@@ -314,7 +319,10 @@ func _set_mode(i: int):
 	if m["dark"] > 0.5:
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.95)); label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	else:
-		label.add_theme_color_override("font_color", Color(0.16, 0.14, 0.28, 0.95)); label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
+		# the reference's captions are white in every scene: RYUKIN in letter-spaced caps, the rest in
+		# white italic. White it is; italic needs a font file the build does not ship, so the colour
+		# is matched and the slant is not.
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.95)); label.add_theme_color_override("font_shadow_color", Color(0.25, 0.25, 0.45, 0.30))
 	say(caps[0], 3.0)
 
 func _load_meshes(path: String) -> Array:
@@ -619,7 +627,10 @@ func _update_blossoms(dt: float):
 			if dd < 0.35: b["vx"] += ddx / dd * (0.35 - dd) * dt * 3.0; b["vy"] += ddy / dd * (0.35 - dd) * dt * 3.0
 		b["vx"] *= 1.0 - 1.6 * dt; b["vy"] *= 1.0 - 1.6 * dt
 		b["x"] += b["vx"] * dt; b["y"] += b["vy"] * dt; b["rot"] += b["rv"] * dt; b["rv"] *= 1.0 - 0.3 * dt
-		var lim: float = hw * 1.05 * pz
+		# bound the blossom by its own radius rather than a percentage of the half-width: at 1.05 a
+		# blossom could hang five per cent past the frame edge, which is the sliver bug again
+		# the quad rotates, so bound by its diagonal rather than its radius
+		var lim: float = maxf(hw * pz - b["r"] * 1.42, 0.0)
 		if b["x"] > lim: b["x"] = lim; b["vx"] *= -0.5
 		if b["x"] < -lim: b["x"] = -lim; b["vx"] *= -0.5
 		var yt: float = (b3.z / maxf(pz, 0.1) + 0.1) * pz; var yb: float = -hh * 0.9 * pz

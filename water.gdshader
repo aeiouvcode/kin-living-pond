@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never;
 uniform float uT; uniform vec3 uTop; uniform vec3 uBot; uniform float uRays; uniform float uSurf; uniform float uDark; uniform vec2 uTilt;
+uniform float uCau = 0.0;   // caustic light, OFF by default: the reference water has none
 float wcaustic(vec2 p, float t){
 	vec2 q = p;
 	float v = 0.0;
@@ -28,9 +29,9 @@ void fragment(){
 	float cau = wcaustic(p*1.10, uT*1.10);
 	float cs = mix(0.20, 0.26, uDark);
 	// caustic light brightest near the surface and breaking up with depth, per the brief
-	c += min(cau, 1.4)*cs*smoothstep(0.30,0.85,uv.y)*smoothstep(1.02,0.62,uv.y);
+	c += uCau*min(cau, 1.4)*cs*smoothstep(0.30,0.85,uv.y)*smoothstep(1.02,0.62,uv.y);
 	float cau2 = wcaustic(uv*vec2(3.4,4.6), uT*0.85);
-	c += cau2*0.05*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
+	c += uCau*cau2*0.05*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
 	float haze = smoothstep(0.0,1.0,uv.y);
 	c = mix(c, c*0.93 + uTop*0.07, haze*0.35);
 	float ax = uv.x + (1.0-uv.y)*0.55 + uTilt.x*0.05;
@@ -39,7 +40,8 @@ void fragment(){
 	float rays = smoothstep(0.45,0.95,r1*0.65+r2*0.35)*smoothstep(0.15,1.0,uv.y)*0.0*uRays;
 	c += vec3(1.0,0.98,0.92)*rays;
 	float vig = smoothstep(1.1,0.3,length((uv-0.5)*vec2(1.0,0.8)));
-	c *= mix(0.85,0.55,uDark)+mix(0.15,0.45,uDark)*vig;
+	// no vignette in the light modes: the reference's centre-minus-corner is -0.010, i.e. none
+	c *= mix(1.0,0.55,uDark)+mix(0.0,0.45,uDark)*vig;
 	if(uSurf < 1.0){
 		float wl = uSurf + sin(uv.x*14.+uT*1.3)*0.002 + sin(uv.x*31.-uT*0.9)*0.0012 + uTilt.x*(uv.x-0.5)*0.03;
 		float above = smoothstep(wl-0.001, wl+0.003, uv.y);
