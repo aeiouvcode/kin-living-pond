@@ -658,6 +658,28 @@ func _eat(f: Fish, p: Dictionary):
 	_spawn_ripple(f.pos + f.dir * f.sc * f.mouth_off, 0.55)
 	say("Nom. Fed " + str(fed), 1.2)
 
+func _mi_aabb_x(n: Node, x0: Array, x1: Array) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		var a: AABB = mi.get_aabb()
+		for i in 8:
+			var sp: Vector2 = cam.unproject_position(mi.global_transform * a.get_endpoint(i))
+			x0[0] = minf(x0[0], sp.x); x1[0] = maxf(x1[0], sp.x)
+	for c in n.get_children():
+		_mi_aabb_x(c, x0, x1)
+
+func _fish_half_w(f: Fish) -> float:
+	# the fish's own projected half-width in world units at its depth, from every mesh under the
+	# fish node: the actual geometry, fins and fan included. A constant bound treats every fish as
+	# if it were the widest one; this one pulls a wide, near, side-on fish in and lets a narrow
+	# one use the whole tank.
+	var x0: Array = [1e9]; var x1: Array = [-1e9]
+	_mi_aabb_x(f.node, x0, x1)
+	if x1[0] < x0[0]: return 0.0
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var pzc: float = (CAMZ - f.pos.z) / CAMZ
+	return (x1[0] - x0[0]) * 0.5 * (2.0 * hw * pzc) / maxf(vs.x, 1.0)
+
 func _step(f: Fish, dt: float):
 	if dbg:
 		var ix := fishes.find(f)
@@ -685,6 +707,9 @@ func _step(f: Fish, dt: float):
 		var d: float = p["n"].position.distance_to(f.pos)
 		if d < pd: pd = d; pel = p
 	var bb := _bounds(f.pos.z)
+	var pzs: float = (CAMZ - f.pos.z) / CAMZ
+	var fhw: float = _fish_half_w(f)
+	bb.x = maxf(hw * pzs - fhw, 0.0)
 	if not bool(MODES[mode].get("bowl", false)): bb.y = maxf(bb.y, -hh * 0.52 * (CAMZ - f.pos.z) / CAMZ)
 	if f.startle > 0.0:
 		f.startle -= dt; desired = f.flee; want = 0.25 + 0.9 * (f.startle / 1.2)
@@ -761,7 +786,7 @@ func _step(f: Fish, dt: float):
 	# bound the CENTRE here as well and the whole animal, fins included, stays inside the frame
 	if not dbg and not bowl:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
-		var xl: float = hw * 0.26 * pzc
+		var xl: float = maxf(hw * pzc - fhw, 0.0)
 		f.pos.x = clampf(f.pos.x, -xl, xl)
 		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
 	if flow.length() > 0.05:
