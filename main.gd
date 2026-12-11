@@ -855,13 +855,14 @@ func _step(f: Fish, dt: float):
 		if f.pos.y < bb.y: desired.y += 1.5
 	# one dominant near fish and a second, smaller, distant presence
 	var ix2: int = fishes.find(f)
-	# the depth station is where the size ratio comes from, and the split owns the lateral axis
-	var zt2: float = FAR_Z
+	# the depth station is where the size ratio comes from, and the split owns the lateral axis.
+	# the bowl is its own scene with its own depth range, so it keeps the stations it had.
+	var zt2: float = FAR_Z if not bowl else BACK_Z + 1.0
 	if ix2 == 0:
 		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.02 * hh - f.pos.y) * 0.5
 	else:
-		zt2 = NEAR_Z
+		zt2 = NEAR_Z if not bowl else -1.05
 		desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.35 * hh - f.pos.y) * 0.5
 	# separate normalisation: a horizontal unit intention and a depth unit intention, each
