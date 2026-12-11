@@ -118,7 +118,7 @@ func _ready():
 	_build_water()
 	_load_model()
 	flower_tex = _make_flower(true); petal_tex = _make_flower(false)
-	flower_soft = _soft_tex(flower_tex); petal_soft = _soft_tex(petal_tex)
+	flower_soft = _make_flower(true, true); petal_soft = _make_flower(false, true)
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
@@ -159,14 +159,7 @@ func _ready():
 		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
 	_set_mode(0)
 
-func _soft_tex(tex: ImageTexture) -> ImageTexture:
-	var img := tex.get_image()
-	var w := img.get_width(); var h := img.get_height()
-	img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
-	img.resize(w, h, Image.INTERPOLATE_BILINEAR)
-	return ImageTexture.create_from_image(img)
-
-func _make_flower(flower: bool) -> ImageTexture:
+func _make_flower(flower: bool, soft := false) -> ImageTexture:
 	var n := 128
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var seg := TAU / 5.0
@@ -191,6 +184,10 @@ func _make_flower(flower: bool) -> ImageTexture:
 				a = clampf((0.95 - rr) * 12.0, 0.0, 1.0)
 				c = Color(1.0, 0.88 + 0.08 * rr, 0.92 + 0.05 * rr, a)
 			img.set_pixel(x, y, c)
+	if soft:
+		var w := img.get_width(); var h := img.get_height()
+		img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
+		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -234,9 +231,8 @@ func _set_mode(i: int):
 			var z := rng.randf_range(-1.8, -0.6) if back else rng.randf_range(0.15, 0.30)
 			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
 			var is_flower := j < 48
-			var tex: ImageTexture = flower_soft if back else flower_tex
-			if not is_flower: tex = petal_soft if back else petal_tex
-			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
+			var tex: ImageTexture = flower_tex if is_flower else petal_tex
+			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex; if back: mt.albedo_color = Color(1, 1, 1, 0.55)
 			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = -1 if back else 3
 			mi.material_override = mt; add_child(mi)
 			# size cap: half the fish head radius, so a blossom can never out-read a fish head
