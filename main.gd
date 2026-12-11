@@ -2,7 +2,7 @@ extends Node3D
 # KIN goldfish, Godot port. Geometry is the same procedural fish exported from the Three.js build.
 
 const CAMZ := 3.2
-const FOV := 40.0
+const FOV := 49.0
 const FIN_PARAMS := [
 	[2.4, 0, 1.0, 26, 1.0], [2.4, 0, 1.0, 22, 0.7], [1.2, 0, 1.0, 22, 1.0],
 	[1.4, 0, 1.4, 12, 0.9], [1.4, 0, 1.4, 12, 0.9], [0.9, 0, 2.0, 10, 0.9], [0.9, 0, 2.0, 10, 0.9],
@@ -211,7 +211,7 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 func _build_water():
-	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(3, 4.52); q.mesh = qm; water_quad = qm
+	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(3.0, 4.52); q.mesh = qm; water_quad = qm
 	water_mat = ShaderMaterial.new(); water_mat.shader = load("res://water.gdshader"); q.material_override = water_mat
 	q.position = Vector3(0, 0, -3.0); add_child(q)
 
@@ -511,7 +511,11 @@ func _process(dt: float):
 	t += dt
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
-	water_quad.size = Vector2(4.52 * hw / hh, 4.52)
+	# size the backdrop from the CURRENT field of view, not a constant tuned for 40 degrees:
+	# the visible extent at the backdrop's depth is 2*hw*pz by 2*hh*pz, and a fixed 4.52 leaves
+	# black bars the moment the FOV widens
+	var pzq: float = (CAMZ + 3.0) / CAMZ
+	water_quad.size = Vector2(2.0 * hw * pzq, 2.0 * hh * pzq)
 	label_t -= dt; label.modulate.a = clampf(label_t, 0.0, 1.0)
 	if label_t <= -4.0 and caps.size() > 1:
 		cap_i = (cap_i + 1) % caps.size(); say(caps[cap_i], 3.0)
