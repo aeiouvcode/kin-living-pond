@@ -261,8 +261,11 @@ func _set_mode(i: int):
 			# than the shot it has to be right in, and it is why the deepen alone did nothing.
 			var zst: float = rng.randf_range(-0.3, 0.3)
 			if not m.get("bowl", false):
-				if k == 0: zst = FAR_Z
-				elif k == 1: zst = NEAR_Z
+				# the reference's MOOR is the larger fish (0.314 of frame width in the 23 frames where
+				# both are in shot, and wider in 21 of those 23), so the moor takes the near station
+				# and the pearl the far one. This build had them the other way round.
+				if k == 0: zst = NEAR_Z
+				elif k == 1: zst = FAR_Z
 			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, zst); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
@@ -892,12 +895,12 @@ func _step(f: Fish, dt: float):
 	var ix2: int = fishes.find(f)
 	# the depth station is where the size ratio comes from, and the split owns the lateral axis.
 	# the bowl is its own scene with its own depth range, so it keeps the stations it had.
-	var zt2: float = FAR_Z if not bowl else BACK_Z + 1.0
+	var zt2: float = NEAR_Z if not bowl else BACK_Z + 1.0
 	if ix2 == 0:
 		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.02 * hh - f.pos.y) * 0.5
 	else:
-		zt2 = NEAR_Z if not bowl else -1.05
+		zt2 = FAR_Z if not bowl else -1.05
 		desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.35 * hh - f.pos.y) * 0.5
 	# separate normalisation: a horizontal unit intention and a depth unit intention, each
