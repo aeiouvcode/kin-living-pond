@@ -780,7 +780,11 @@ func _fish_ext(f: Fish) -> Vector2:
 			var sx: float = cam.unproject_position(pt).x
 			lo = minf(lo, sx); hi = maxf(hi, sx)
 	if lo > hi: return Vector2(0.0, 0.0)
-	return Vector2((cx - lo) / maxf(vs.x, 1.0), (hi - cx) / maxf(vs.x, 1.0))
+	# world units, the same units _fish_half_w returns: pixels times the world width of one
+	# pixel at this depth. Mixing frame fractions with world units here made the split constraint
+	# about ten times too tight, which let the pair overlap again.
+	var wscale: float = (2.0 * hw * (CAMZ - f.pos.z) / CAMZ) / maxf(vs.x, 1.0)
+	return Vector2((cx - lo) * wscale, (hi - cx) * wscale)
 
 func _fish_half_w(f: Fish) -> float:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
