@@ -39,6 +39,8 @@ md5sum ~/godot/fishp/out/index.pck | cut -c1-7
 
 A 200 from the page proves nothing - the CDN caches and serves a stale pck happily. Only the served pck's md5 proves which build is live.
 
+The served-hash check is sound because it hashes the same file that gets served. It proves which deploy is live, not which source produced it: any claim of the form "the live build is commit Z" must come from the source commit, never from the build tag.
+
 ## Revert (one command)
 
 ```
@@ -49,6 +51,8 @@ It reverts exactly the last deploy commit in the site repo, pushes, and prints t
 
 ## What is still open
 
-- Subject clipping: 8 of 8 frames clipped at 412x915, margin -25.9 to -64.9 px (worst case 64.9 px outside the frame). Reference baseline is 24 percent. Not fixed. The fix is to bound each fish by its own projected extent, fins included, rather than by the steering box.
+- Subject clipping: 8 of 8 frames clipped at 412x915. Measured on rendered pixels, not on projected vertex samples: against a fish-hidden control at the same t, the fish mask reaches the leftmost and rightmost column in every frame (96 to 310 fish pixels in column 0, 104 to 243 in column 411), so the pair spans the full frame width and both fish are cut. Reference baseline is 24 percent. Not fixed.
+
+  Warning for whoever picks this up: the per-fish projected-extent log that the harness writes is NOT a reliable clip measure. It reported each fish at about 22 percent of the frame width, which would leave 57 percent of the frame empty, while the rendered mask spans the whole width. Use the mask.
 - Caustics are static across the landing window.
 - The pearl still reads as a uniform scale grid rather than iridescent.
