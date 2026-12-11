@@ -311,27 +311,31 @@ func _set_mode(i: int):
 		# the fish line and the floor each get their own, with the right-hand fish-line group kept
 		# sparse and loose on purpose - that stretch carries the depth and a cluster there would read
 		# as another canopy.
-		var ncl := 14
+		var ncl := 19
 		for ci in ncl:
 			var fx: float
 			var fy: float
 			var nm: int
 			var sw: float
-			if ci < 5:
-				fy = rng.randf_range(0.34, 0.66); fx = rng.randf_range(-0.78, 0.78)
-				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
-			elif ci < 8:
+			if ci < 7:
+				fy = rng.randf_range(0.34, 0.80); fx = rng.randf_range(-0.78, 0.78)
+				nm = 17 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.13)
+			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
-			elif ci < 11:
+			elif ci < 13:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
 					fx = -rng.randf_range(0.30, 0.78); nm = 17 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.12)
 				else:
 					# sparse and loose: two or three blossoms strung out, not a group
 					fx = rng.randf_range(0.34, 0.78); nm = 8 + int(rng.randf() * 4.0); sw = rng.randf_range(0.20, 0.32)
+			elif ci < 15:
+				# the gap between the mid groups and the floor groups: band 4 was the one band under 8
+				fy = rng.randf_range(-0.36, -0.60); fx = rng.randf_range(-0.72, 0.72)
+				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			else:
-				fy = rng.randf_range(-0.45, -0.80); fx = rng.randf_range(-0.72, 0.72)
+				fy = rng.randf_range(-0.62, -0.85); fx = rng.randf_range(-0.72, 0.72)
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			cl.append({"fx": fx,
 				"fy": fy,
