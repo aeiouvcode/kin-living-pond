@@ -857,7 +857,7 @@ func _step(f: Fish, dt: float):
 		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
 		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
 		var fw: float = _fish_half_w(f)
-		var gap: float = 0.05 * hw * pzc
+		var gap: float = 0.015 * hw * pzc
 		var vsp: Vector2 = get_viewport().get_visible_rect().size
 		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
 		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
