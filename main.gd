@@ -116,9 +116,9 @@ var cap_i := 0
 var dots: Array = []
 var bowl_r := 0.3
 var swipe_start := Vector2.ZERO
-var flower_tex: ImageTexture
+var flower_tex: Array = []
 var petal_tex: ImageTexture
-var flower_soft: ImageTexture
+var flower_soft: Array = []
 var petal_soft: ImageTexture
 var ft_lf: FileAccess = null
 var ft_warp: int = 0
@@ -143,8 +143,9 @@ func _ready():
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
 	_build_water()
 	_load_model()
-	flower_tex = _make_flower(true); petal_tex = _make_flower(false)
-	flower_soft = _make_flower(true, true); petal_soft = _make_flower(false, true)
+	for v in 3:
+		flower_tex.append(_make_flower(true, false, v)); flower_soft.append(_make_flower(true, true, v))
+	petal_tex = _make_flower(false); petal_soft = _make_flower(false, true)
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
@@ -168,7 +169,11 @@ func _ready():
 	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	label.anchor_top = 0.235; label.anchor_bottom = 0.235; label.offset_top = 0.0; label.offset_bottom = 74
 	label.add_theme_font_size_override("font_size", 24); label.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45)); label.add_theme_constant_override("shadow_offset_x", 1); label.add_theme_constant_override("shadow_offset_y", 1)
+	# white text over pale pink blossoms disappears in the middle of a word: an outline, not a
+	# heavier shadow, is what survives a background brighter than the water
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color(0.30, 0.27, 0.40, 0.55))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55)); label.add_theme_constant_override("shadow_offset_x", 2); label.add_theme_constant_override("shadow_offset_y", 2)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cl.add_child(label)
 	var hb := HBoxContainer.new(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; hb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -196,19 +201,22 @@ func _ready():
 	var lg := OS.get_environment("FT_LOG")
 	if lg != "": ft_lf = FileAccess.open(lg, FileAccess.WRITE)
 
-func _make_flower(flower: bool, soft := false) -> ImageTexture:
+func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	var n := 128
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var seg := TAU / 5.0
+	# VARIETY: one texture repeated a few hundred times reads as a stamp. Three lobe counts,
+	# three notch depths and three stamen counts, picked per blossom.
+	var lobes: float = [5.0, 4.0, 6.0][variant]
+	var seg := TAU / lobes
 	for y in n:
 		for x in n:
 			var px := (x + 0.5) / n * 2.0 - 1.0; var py := (y + 0.5) / n * 2.0 - 1.0
 			var r := sqrt(px * px + py * py); var th := atan2(py, px)
 			var a := 0.0; var c := Color(1, 0.9, 0.93, 1)
 			if flower:
-				var edge := 0.5 + 0.47 * pow(absf(cos(2.5 * th)), 0.6)
+				var edge := 0.5 + 0.47 * pow(absf(cos(lobes * 0.5 * th)), 0.6)
 				var ang := fposmod(th, seg); var rel := minf(ang, seg - ang)
-				edge -= 0.13 * exp(-pow(rel / 0.09, 2.0))
+				edge -= [0.13, 0.10, 0.16][variant] * exp(-pow(rel / 0.09, 2.0))
 				a = clampf((edge - r) * 16.0, 0.0, 1.0)
 				var tt := clampf(r / 0.95, 0.0, 1.0)
 				# cherry pink: the reference's pale petal area measures rgb 0.96,0.86,0.92 (green is the
@@ -218,7 +226,7 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 				c.g -= vein; c.b -= vein * 0.6
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
-				var spoke := absf(sin(th * 7.0))
+				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
 				if r < 0.30:
 					var st := smoothstep(0.30, 0.10, r) * (0.55 + 0.45 * spoke)
 					c = c.lerp(Color(0.98, 0.84, 0.36), st * 0.75)
@@ -311,7 +319,7 @@ func _set_mode(i: int):
 		# the fish line and the floor each get their own, with the right-hand fish-line group kept
 		# sparse and loose on purpose - that stretch carries the depth and a cluster there would read
 		# as another canopy.
-		var ncl := 19
+		var ncl := 20
 		for ci in ncl:
 			var fx: float
 			var fy: float
@@ -319,18 +327,18 @@ func _set_mode(i: int):
 			var sw: float
 			if ci < 7:
 				fy = rng.randf_range(0.34, 0.80); fx = rng.randf_range(-0.78, 0.78)
-				nm = 17 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.13)
+				nm = 13 + int(rng.randf() * 5.0); sw = rng.randf_range(0.06, 0.13)
 			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
-			elif ci < 13:
+			elif ci < 14:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
-					fx = -rng.randf_range(0.30, 0.78); nm = 17 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.12)
+					fx = -rng.randf_range(0.30, 0.78); nm = 20 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.12)
 				else:
 					# sparse and loose: two or three blossoms strung out, not a group
 					fx = rng.randf_range(0.34, 0.78); nm = 8 + int(rng.randf() * 4.0); sw = rng.randf_range(0.20, 0.32)
-			elif ci < 15:
+			elif ci < 16:
 				# the gap between the mid groups and the floor groups: band 4 was the one band under 8
 				fy = rng.randf_range(-0.36, -0.60); fx = rng.randf_range(-0.72, 0.72)
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
@@ -355,8 +363,9 @@ func _set_mode(i: int):
 				# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
 				# tint, so the tank reads as deep rather than as one sheet of decals
 				var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
-				var tex: ImageTexture = flower_tex if is_flower else petal_tex
-				if near < 0.35: tex = flower_soft if is_flower else petal_soft
+				var fi: int = int(rng.randf() * 3.0)
+				var tex: ImageTexture = flower_tex[fi] if is_flower else petal_tex
+				if near < 0.35: tex = flower_soft[fi] if is_flower else petal_soft
 				var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
 				# HUE, not count. Measured with a no-blossom control render, the build's blossoms came out at
 				# mean rgb 0.83,0.80,0.89 - COOLER than the water, so they were invisible despite covering
@@ -376,7 +385,7 @@ func _set_mode(i: int):
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
-				var tint: float = rng.randf_range(0.93, 1.07)
+				var tint: float = rng.randf_range(0.88, 1.12)
 				mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
 				# packed inside one blossom's own radius: offsets are gaussian about the group centre,
 				# so most members sit on top of each other and only the tails reach the edge
