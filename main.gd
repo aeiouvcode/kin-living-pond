@@ -858,6 +858,9 @@ func _step(f: Fish, dt: float):
 		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
 		var fw: float = _fish_half_w(f)
 		var gap: float = 0.05 * hw * pzc
+		var vsp: Vector2 = get_viewport().get_visible_rect().size
+		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
+		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
 		if fishes.find(f) == 1:
 			var hi1: float = -gap - fw
 			f.pos.x = clampf(f.pos.x, -xl, maxf(hi1, -xl))
