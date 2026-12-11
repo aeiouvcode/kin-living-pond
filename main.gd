@@ -295,13 +295,9 @@ func _set_mode(i: int):
 		var head_r := 0.10
 		# DENSITY. Measured with one detector on the reference's blossom frames (r-b > 0.08,
 		# r > 0.55): blossom pixels cover 3.3 to 5.2 per cent of the frame, and the LARGEST single
-		# connected mass covers 1.5 to 4.2 per cent, because the blossoms overlap each other. The
-		# build measured 1.3 per cent with a largest mass of 0.6. The count was never the problem:
-		# the blossoms were spread at roughly even spacing, which is the garland error rotated
-		# ninety degrees. So: groups of six to nine packed inside one blossom's own radius, groups
-		# stratified over the full height so the gaps between them are real gaps, and a third of the
-		# groups in front of the fish so they overlap a body the way the reference's do.
-		var ncl := 11 + int(rng.randf() * 3.0)
+		# connected mass covers 1.5 to 4.2 per cent, because the blossoms overlap each other.
+		# The count was never the problem: they were spread at roughly even spacing, which is the
+		# garland error rotated ninety degrees. Groups now overlap by construction.
 		var cl: Array = []
 		# PLACED IN SCREEN SPACE, not world space. A world y bound puts every blossom at a depth
 		# dependent height: the visible half-height at z is hh * pz, so a back cluster at y = 0.8hh
@@ -309,26 +305,39 @@ func _set_mode(i: int):
 		# top-heavy - 15.7 per cent of its blossom area in the top two bands against 2.2 in the bottom
 		# two - so the cluster heights are drawn as fractions of the visible half-height and pushed
 		# toward the top: dense in the upper third, thinning through the middle, a scatter at the floor.
-		# THREE STRATA, because a single random distribution cannot give a top-heavy frame and still
-		# put flowers around the fish: two groups in five high, two at the fish's own height and held
-		# toward the sides so the pair stays readable, one low. The reference's mass is above the fish,
-		# and its fish still swim THROUGH blossoms, which only happens if some sit at their height.
+		# FOUR STRATA, EXPLICIT COUNTS. Copying a 4:3 reference band for band into a 9:19.5 frame
+		# puts its near-empty middle over a third of this tank: the shape has to be stretched down,
+		# not repeated. So the top keeps the four groups that were carrying the frame, and the middle,
+		# the fish line and the floor each get their own, with the right-hand fish-line group kept
+		# sparse and loose on purpose - that stretch carries the depth and a cluster there would read
+		# as another canopy.
+		var ncl := 14
 		for ci in ncl:
-			var stratum: int = ci % 5
 			var fx: float
 			var fy: float
-			if stratum <= 1:
-				fy = rng.randf_range(0.40, 0.80); fx = rng.randf_range(-0.78, 0.78)
-			elif stratum <= 3:
-				fy = rng.randf_range(-0.16, 0.34)
-				fx = (-1.0 if rng.randf() < 0.5 else 1.0) * rng.randf_range(0.28, 0.80)
+			var nm: int
+			var sw: float
+			if ci < 5:
+				fy = rng.randf_range(0.34, 0.66); fx = rng.randf_range(-0.78, 0.78)
+				nm = 6 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
+			elif ci < 8:
+				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
+				nm = 6 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
+			elif ci < 11:
+				fy = rng.randf_range(-0.08, -0.34)
+				if (ci % 2) == 0:
+					fx = -rng.randf_range(0.30, 0.78); nm = 4 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.12)
+				else:
+					# sparse and loose: two or three blossoms strung out, not a group
+					fx = rng.randf_range(0.34, 0.78); nm = 3 + int(rng.randf() * 2.0); sw = rng.randf_range(0.20, 0.32)
 			else:
-				fy = rng.randf_range(-0.42, -0.78); fx = rng.randf_range(-0.70, 0.70)
+				fy = rng.randf_range(-0.45, -0.80); fx = rng.randf_range(-0.72, 0.72)
+				nm = 5 + int(rng.randf() * 2.0); sw = rng.randf_range(0.06, 0.13)
 			cl.append({"fx": fx,
 				"fy": fy,
 				"z": rng.randf_range(-2.3, -0.7),
-				"s": rng.randf_range(0.12, 0.22) * hw,
-				"n": 4 + int(rng.randf() * 3.0),
+				"s": sw * hw,
+				"n": nm,
 				"front": (ci % 3) == 2,
 				"ang": rng.randf() * PI, "sq": rng.randf_range(0.35, 0.9),
 				"petal_every": 4 + int(rng.randf() * 3.0)})
@@ -357,7 +366,7 @@ func _set_mode(i: int):
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
 				# width, far larger than the old half-head cap allowed
 				var r := rng.randf_range(0.85, 1.25) * head_r * (1.3 if not front else 1.0) * (1.0 if is_flower else 0.62)
-				var surf: bool = rng.randf() < 0.06 and is_flower
+				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
 				var tint: float = rng.randf_range(0.93, 1.07)
@@ -372,7 +381,9 @@ func _set_mode(i: int):
 				var ox: float = gx * cos(ga) - gy * sin(ga)
 				var oy: float = gx * sin(ga) + gy * cos(ga)
 				var pzc: float = (CAMZ - z) / CAMZ
-				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": float(c["fx"]) * hw * pzc + ox, "y": float(c["fy"]) * hh * pzc + oy, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				var px0: float = float(c["fx"]) * hw * pzc + ox
+				var py0: float = float(c["fy"]) * hh * pzc + oy
+				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
@@ -719,6 +730,13 @@ func _update_blossoms(dt: float):
 		if down:
 			var ddx: float = b["x"] - pointer_w.x; var ddy: float = b["y"] - pointer_w.y; var dd: float = sqrt(ddx * ddx + ddy * ddy) + 1e-4
 			if dd < 0.35: b["vx"] += ddx / dd * (0.35 - dd) * dt * 3.0; b["vy"] += ddy / dd * (0.35 - dd) * dt * 3.0
+		# A GROUP NEEDS A RESTORING FORCE. With only a random walk and damping, the whole field
+		# migrates to the frame edges and the floor within a few seconds, so every spawn shape I
+		# designed was gone by the time the frame was judged - which is why four different placements
+		# all measured the same. Weak enough that a fish can shove a flower aside, stiff enough that
+		# the group returns to where it was placed.
+		var ks: float = 0.0 if b["surf"] else 0.9
+		b["vx"] += (float(b["cx"]) - b["x"]) * ks * dt; b["vy"] += (float(b["cy"]) - b["y"]) * ks * dt
 		b["vx"] *= 1.0 - 1.6 * dt; b["vy"] *= 1.0 - 1.6 * dt
 		b["x"] += b["vx"] * dt; b["y"] += b["vy"] * dt; b["rot"] += b["rv"] * dt; b["rv"] *= 1.0 - 0.3 * dt
 		# bound the blossom by its own radius rather than a percentage of the half-width: at 1.05 a
