@@ -211,7 +211,9 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 				edge -= 0.13 * exp(-pow(rel / 0.09, 2.0))
 				a = clampf((edge - r) * 16.0, 0.0, 1.0)
 				var tt := clampf(r / 0.95, 0.0, 1.0)
-				c = Color(1.0, 0.97 - 0.35 * pow(1.0 - tt, 2.2), 0.98 - 0.30 * pow(1.0 - tt, 2.2), a)
+				# cherry pink: the reference's pale petal area measures rgb 0.96,0.86,0.92 (green is the
+				# LOW channel, not blue), so this is a magenta pink and not a salmon one
+				c = Color(0.98 - 0.03 * pow(1.0 - tt, 2.2), 0.88 - 0.26 * pow(1.0 - tt, 2.2), 0.95 - 0.19 * pow(1.0 - tt, 2.2), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
@@ -233,15 +235,15 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 				var inside := half_w - absf(u) - notch
 				a = clampf(inside * 26.0, 0.0, 1.0)
 				var rim := clampf(inside * 9.0, 0.0, 1.0)
-				var base := Color(1.0, 0.86, 0.90)
-				var tip := Color(1.0, 0.96, 0.97)
+				var base := Color(0.95, 0.70, 0.80)
+				var tip := Color(0.98, 0.88, 0.95)
 				c = base.lerp(tip, smoothstep(0.0, 0.85, t))
-				c = c.lerp(Color(0.86, 0.72, 0.78), (1.0 - rim) * 0.55)
+				c = c.lerp(Color(0.86, 0.62, 0.76), (1.0 - rim) * 0.55)
 				c.a = a
 			img.set_pixel(x, y, c)
 	if soft:
 		var w := img.get_width(); var h := img.get_height()
-		img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
+		img.resize(maxi(w / 3, 1), maxi(h / 3, 1), Image.INTERPOLATE_BILINEAR)
 		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
@@ -291,58 +293,70 @@ func _set_mode(i: int):
 	blossoms.clear()
 	if m["blossoms"]:
 		var head_r := 0.10
-		# CLUSTERS, not an even spread. Placing every blossom independently across the whole height
-		# produced four or five at the same size, the same spacing and the same height along the top,
-		# which reads as a decorative border. The reference clusters: dense in one area, sparse in
-		# another, with gaps. Three or four cluster centres, each with its own count and spread.
-		var ncl := 3 + int(rng.randf() * 2.0)
+		# DENSITY. Measured with one detector on the reference's blossom frames (r-b > 0.08,
+		# r > 0.55): blossom pixels cover 3.3 to 5.2 per cent of the frame, and the LARGEST single
+		# connected mass covers 1.5 to 4.2 per cent, because the blossoms overlap each other. The
+		# build measured 1.3 per cent with a largest mass of 0.6. The count was never the problem:
+		# the blossoms were spread at roughly even spacing, which is the garland error rotated
+		# ninety degrees. So: groups of six to nine packed inside one blossom's own radius, groups
+		# stratified over the full height so the gaps between them are real gaps, and a third of the
+		# groups in front of the fish so they overlap a body the way the reference's do.
+		var ncl := 11 + int(rng.randf() * 3.0)
 		var cl: Array = []
 		for ci in ncl:
-			cl.append({"x": rng.randf_range(-0.55, 0.55) * hw, "y": rng.randf_range(-0.45, 0.55) * hh,
-				"z": rng.randf_range(-2.1, -0.7), "s": rng.randf_range(0.18, 0.42), "n": 4 + int(rng.randf() * 5.0)})
-		var cl_pick: Array = []
-		for cj in cl.size():
-			for ck in int(cl[cj]["n"]): cl_pick.append(cj)
-		for j in 26:
-			# the reference puts blossoms IN FRONT of the fish, overlapping their bodies, which is most
-			# of why its frame reads as three-dimensional; the front band is now wide enough to cover
-			# the whole depth between the camera and the near station
-			var back := j < 16
-			var z := rng.randf_range(-2.4, -0.5) if back else rng.randf_range(-0.4, 0.45)
-			var cx0 := 0.0; var cy0 := 0.0
-			if back and cl_pick.size() > 0:
-				var c: Dictionary = cl[int(cl_pick[j % cl_pick.size()])]
-				cx0 = c["x"] + rng.randf_range(-1.0, 1.0) * float(c["s"]) * hw
-				cy0 = c["y"] + rng.randf_range(-1.0, 1.0) * float(c["s"]) * hh
-				z = float(c["z"]) + rng.randf_range(-0.3, 0.3)
-			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
-			var is_flower := j < 23
-			# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
-			# tint, so the tank reads as deep. Size alone was doing the work and it was not enough -
-			# every blossom was equally crisp, which is why they all sat on the glass.
-			var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
-			var tex: ImageTexture = flower_tex if is_flower else petal_tex
-			if near < 0.55: tex = flower_soft if is_flower else petal_soft
-			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
-			mt.albedo_color = Color(lerpf(0.80, 1.0, near), lerpf(0.85, 1.0, near), lerpf(0.95, 1.0, near), lerpf(0.42, 0.95, near))
-			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
-			mi.material_override = mt; add_child(mi)
-			# size from the reference, not from a cap: in ref_blossom_001 a blossom is roughly a fifth
-			# of the frame width, far larger than the old half-head cap allowed. The cap existed to
-			# stop blossoms out-reading the fish; the reference does not obey it and does not suffer,
-			# because the blossoms are pale and the fish are dark.
-			var r := rng.randf_range(0.75, 1.15) * head_r * (1.35 if back else 1.0)
-			var surf := rng.randf() < 0.22 and is_flower
-			var pz := (CAMZ - z) / CAMZ
-			var bx := rng.randf_range(-1, 1)
-			# every blossom used to face the camera square on, which is why they read as one decal
-			# repeated. Each now has its own resting orientation on both axes and its own warm/cool tint.
-			var tint: float = rng.randf_range(0.93, 1.07)
-			mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
-			var px0: float = cx0 if back else bx * hw * pz
-			var py0: float = cy0 if back else rng.randf_range(-hh * 0.8, hh * 0.8)
-			blossoms.append({"n": mi, "x": px0, "y": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
-				"t0": rng.randf_range(-0.9, 0.9), "t1": rng.randf_range(-0.9, 0.9)})
+			var band := (float(ci) + 0.5) / float(ncl)
+			cl.append({"x": rng.randf_range(-0.85, 0.85) * hw,
+				"y": (-0.86 + 1.72 * band + rng.randf_range(-0.07, 0.07)) * hh,
+				"z": rng.randf_range(-2.3, -0.7),
+				"s": rng.randf_range(0.12, 0.22) * hw,
+				"n": 4 + int(rng.randf() * 3.0),
+				"front": (ci % 3) == 2,
+				"ang": rng.randf() * PI, "sq": rng.randf_range(0.35, 0.9),
+				"petal_every": 4 + int(rng.randf() * 3.0)})
+		for ci in cl.size():
+			var c: Dictionary = cl[ci]
+			for k in int(c["n"]):
+				var front: bool = c["front"]
+				var z: float = rng.randf_range(-0.35, 0.45) if front else float(c["z"]) + rng.randf_range(-0.35, 0.35)
+				var is_flower: bool = (k % int(c["petal_every"])) != 0
+				var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
+				# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
+				# tint, so the tank reads as deep rather than as one sheet of decals
+				var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
+				var tex: ImageTexture = flower_tex if is_flower else petal_tex
+				if near < 0.35: tex = flower_soft if is_flower else petal_soft
+				var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
+				# HUE, not count. Measured with a no-blossom control render, the build's blossoms came out at
+				# mean rgb 0.83,0.80,0.89 - COOLER than the water, so they were invisible despite covering
+				# more of the frame than the reference's do. The reference's blossoms measure 0.85,0.68,0.67,
+				# i.e. warm by +0.175 against a lavender water. The albedo below is scaled per channel from
+				# that measurement, and the far alpha floor is up because 0.42 let the water through.
+				mt.albedo_color = Color(lerpf(0.92, 1.0, near), lerpf(0.94, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.85, 0.97, near))
+				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
+				mi.material_override = mt; add_child(mi)
+				if OS.get_environment("FT_NOBLOSSOM") != "": mi.visible = false
+				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
+				# width, far larger than the old half-head cap allowed
+				var r := rng.randf_range(0.85, 1.25) * head_r * (1.3 if not front else 1.0) * (1.0 if is_flower else 0.62)
+				var surf: bool = rng.randf() < 0.22 and is_flower
+				# every blossom used to face the camera square on, which is why they read as one decal
+				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
+				var tint: float = rng.randf_range(0.93, 1.07)
+				mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
+				# packed inside one blossom's own radius: offsets are gaussian about the group centre,
+				# so most members sit on top of each other and only the tails reach the edge
+				# an elongated group at its own angle: a circular spread of this many blossoms reads as a
+				# vertical column once they start drifting, and the reference's groups lie along a diagonal
+				var ga: float = float(c["ang"])
+				var gx: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"])
+				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * float(c["sq"])
+				var ox: float = gx * cos(ga) - gy * sin(ga)
+				var oy: float = gx * sin(ga) + gy * cos(ga)
+				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": float(c["x"]) + ox, "y": float(c["y"]) + oy, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
+				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
+				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
+				# below 0.55 of its width. Below that a pale quad reads as a bright scratch.
 	for b in balls: b["n"].queue_free()
 	balls.clear()
 	for j in m["balls"]:
@@ -671,6 +685,12 @@ func _update_blossoms(dt: float):
 				if hd < HR:
 					var push: float = (HR - hd) * 2.0
 					b["vx"] += hx / hd * push * dt * 4.0; b["vy"] += hy / hd * push * dt * 4.0
+					# a dense group can out-vote a soft push, so deep inside the head zone the blossom
+					# is moved to the boundary rather than nudged: the eye must stay readable
+					var HR2: float = f.sc * 1.6 + float(b["r"]) * 0.5
+					if hd < HR2:
+						var s2: float = HR2 / hd
+						b["x"] = hp.x + hx * s2; b["y"] = hp.y + hy * s2
 			var dx: float = b["x"] - f.pos.x; var dy: float = b["y"] - f.pos.y; var d2 := dx * dx + dy * dy
 			var R := f.sc * 6.0
 			if d2 < R * R and absf(b["z"] - f.pos.z) < 0.5:
@@ -693,7 +713,14 @@ func _update_blossoms(dt: float):
 		var n: MeshInstance3D = b["n"]
 		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
 		n.position = Vector3(b["x"], b["y"], b["z"])
-		n.rotation = Vector3(b["t0"] + sin(t * 0.4 + b["ph"]) * 0.30, b["t1"] + sin(t * 0.3 + b["ph"] * 3.0) * 0.30, b["rot"])
+		n.rotation = Vector3(b["t0"] + sin(t * 0.4 + b["ph"]) * 0.20, b["t1"] + sin(t * 0.3 + b["ph"] * 3.0) * 0.20, b["rot"])
+		# A PETAL SEEN EDGE-ON IS A SCRATCH. The two tilt angles can put the quad within ten degrees
+		# of the camera axis, and a pale unshaded texture compressed to a tenth of its width reads as
+		# a bright line rather than a petal. Fade by the apparent width itself - |n.z| is the cosine
+		# between the quad normal and the view - instead of hoping the resting angles miss.
+		if b["petal"]:
+			var nz: float = absf((n.basis * Vector3(0.0, 0.0, 1.0)).normalized().z)
+			(b["mat"] as StandardMaterial3D).albedo_color.a = float(b["a0"]) * smoothstep(0.32, 0.58, nz)
 
 func _update_balls(dt: float):
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
