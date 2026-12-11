@@ -840,7 +840,7 @@ func _step(f: Fish, dt: float):
 			f.pos.x = clampf(f.pos.x, -xl, minf(-xsp, -xl))
 		else:
 			f.pos.x = clampf(f.pos.x, maxf(xsp, -xl), xl)
-		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
+		f.pos.y = clampf(f.pos.y, -hh * 0.60 * pzc, hh * 0.20 * pzc)
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
