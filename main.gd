@@ -835,7 +835,7 @@ func _step(f: Fish, dt: float):
 		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
 		# their paths can never cross even when the steering pulls them together
 		var xsp: float = 0.02 * hw * pzc
-		xl *= 0.86   # the derived bound is where the fish TOUCHES the edge; keep a margin inside it
+		xl *= 0.78   # the derived bound is where the fish TOUCHES the edge; keep a margin inside it
 		if fishes.find(f) == 1:
 			f.pos.x = clampf(f.pos.x, -xl, minf(-xsp, -xl))
 		else:
