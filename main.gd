@@ -258,6 +258,10 @@ func _set_mode(i: int):
 	for s in specks: s["n"].visible = (m["dark"] > 0.5 or mode == 1)
 	for k in dots.size(): dots[k].self_modulate = Color(1, 1, 1, 1.0 if k == mode else 0.45) if (m["dark"] > 0.5 or mode == 1) else Color(0.35, 0.35, 0.6, 1.0 if k == mode else 0.45)
 	caps = m["caps"]; cap_i = 0
+	if m["dark"] > 0.5:
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.95)); label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	else:
+		label.add_theme_color_override("font_color", Color(0.16, 0.14, 0.28, 0.95)); label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
 	say(caps[0], 3.0)
 
 func _load_meshes(path: String) -> Array:
