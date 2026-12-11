@@ -502,6 +502,9 @@ func _process(dt: float):
 			for f: Fish in fishes:
 				if f.on: _step(f, 1.0 / 60.0)
 			if ft_sep > 0.0: _ft_sep()
+			if OS.get_environment("FT_POS") != "" and int(t * 60.0) % 30 == 0:
+				var b0: Rect2 = _fish_screen_bbox(fishes[0]); var b1: Rect2 = _fish_screen_bbox(fishes[1])
+				print("POS t=%.2f f0 x=%.3f y=%.3f z=%.3f cx=%.0f w=%.0f | f1 x=%.3f y=%.3f z=%.3f cx=%.0f w=%.0f | sep=%.0f" % [t, fishes[0].pos.x, fishes[0].pos.y, fishes[0].pos.z, b0.get_center().x, b0.size.x, fishes[1].pos.x, fishes[1].pos.y, fishes[1].pos.z, b1.get_center().x, b1.size.x, absf(b0.get_center().x - b1.get_center().x)])
 			_update_pellets(1.0 / 60.0); _update_blossoms(1.0 / 60.0); _update_balls(1.0 / 60.0)
 			if ft_lf != null: _ft_row()
 		if ft_lf != null: ft_lf.close()
@@ -704,6 +707,23 @@ func _mi_aabb_x(n: Node, x0: Array, x1: Array) -> void:
 			x0[0] = minf(x0[0], sp.x); x1[0] = maxf(x1[0], sp.x)
 	for c in n.get_children():
 		_mi_aabb_x(c, x0, x1)
+
+func _mi_aabb_xy(n: Node, x0: Array, x1: Array, y0: Array, y1: Array) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		var a: AABB = mi.get_aabb()
+		for i in 8:
+			var sp: Vector2 = cam.unproject_position(mi.global_transform * a.get_endpoint(i))
+			x0[0] = minf(x0[0], sp.x); x1[0] = maxf(x1[0], sp.x)
+			y0[0] = minf(y0[0], sp.y); y1[0] = maxf(y1[0], sp.y)
+	for c in n.get_children():
+		_mi_aabb_xy(c, x0, x1, y0, y1)
+
+func _fish_screen_bbox(f: Fish) -> Rect2:
+	var x0: Array = [1e9]; var x1: Array = [-1e9]; var y0: Array = [1e9]; var y1: Array = [-1e9]
+	_mi_aabb_xy(f.node, x0, x1, y0, y1)
+	if x1[0] < x0[0]: return Rect2()
+	return Rect2(x0[0], y0[0], x1[0] - x0[0], y1[0] - y0[0])
 
 func _fish_half_w(f: Fish) -> float:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
