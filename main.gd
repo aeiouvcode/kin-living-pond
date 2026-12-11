@@ -238,7 +238,11 @@ func _set_mode(i: int):
 		for mt in f.mats: mt.set_shader_parameter("uShim", m["shim"])
 		if f.on:
 			var b := _bounds(0.0)
-			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, rng.randf_range(-0.3, 0.3)); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
+			var nf: int = fishes.find(f)
+			var farf: bool = nf == 0
+			f.pos = Vector3((-0.45 if farf else -0.60) * b.x * (1.0 if farf else 1.0) * (-1.0 if not farf else 1.0),
+				(0.10 if farf else -0.30) * hh * 0.6,
+				(-2.65 if farf else -1.05) + rng.randf_range(-0.05, 0.05)); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
 	for b in blossoms: b["n"].queue_free()
@@ -705,6 +709,28 @@ func _mi_aabb_x(n: Node, x0: Array, x1: Array) -> void:
 	for c in n.get_children():
 		_mi_aabb_x(c, x0, x1)
 
+func _fish_half_wh(f: Fish) -> Vector2:
+	# projected half-width and half-height of the fish in world units at its own depth, from every
+	# mesh under the node - the actual geometry, fins and fan included
+	var x0: Array = [1e9]; var x1: Array = [-1e9]; var y0: Array = [1e9]; var y1: Array = [-1e9]
+	_mi_aabb_xy(f.node, x0, x1, y0, y1)
+	if x1[0] < x0[0]: return Vector2.ZERO
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var pzc: float = (CAMZ - f.pos.z) / CAMZ
+	return Vector2((x1[0] - x0[0]) * 0.5 * (2.0 * hw * pzc) / maxf(vs.x, 1.0),
+		(y1[0] - y0[0]) * 0.5 * (2.0 * hh * pzc) / maxf(vs.y, 1.0))
+
+func _mi_aabb_xy(n: Node, x0: Array, x1: Array, y0: Array, y1: Array) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		var a: AABB = mi.get_aabb()
+		for i in 8:
+			var sp: Vector2 = cam.unproject_position(mi.global_transform * a.get_endpoint(i))
+			x0[0] = minf(x0[0], sp.x); x1[0] = maxf(x1[0], sp.x)
+			y0[0] = minf(y0[0], sp.y); y1[0] = maxf(y1[0], sp.y)
+	for c in n.get_children():
+		_mi_aabb_xy(c, x0, x1, y0, y1)
+
 func _fish_half_w(f: Fish) -> float:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
 	_mi_aabb_x(f.node, x0, x1)
@@ -833,7 +859,10 @@ func _step(f: Fish, dt: float):
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
 		var xl: float = maxf(hw * pzc - hw_est, 0.0)
 		f.pos.x = clampf(f.pos.x, -xl, xl)
-		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
+		var hwh: Vector2 = _fish_half_wh(f)
+		var cap_lim: float = hh * pzc * 0.53 - hwh.y
+		var bot_lim: float = -hh * pzc * 0.92 + hwh.y
+		f.pos.y = clampf(f.pos.y, bot_lim, maxf(bot_lim, minf(cap_lim, hh * 0.40 * pzc)))
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
