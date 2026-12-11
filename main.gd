@@ -5,6 +5,21 @@ const CAMZ := 3.2
 const BACK_Z := -6.0   # the backdrop plane. Every depth in the scene is a fraction of this,
                        # so deepening the tank is one number, not a search for absolute offsets
 const FOV := 49.0
+# DEPTH STATIONS, derived from the reference, not chosen. At FOV 49 in a 412 px frame the
+# apparent width of a fish is proportional to 1/(CAMZ - z), and the reference's two fish
+# measure 0.329 and 0.223 of frame width, which is z -2.9 and z -5.8. (Which species is which
+# is a separate question: this build has the pearl near and the moor far.)
+const NEAR_Z := -2.9
+const FAR_Z := -5.8
+# STEERING WEIGHTS. The horizontal intention and the depth intention are normalised
+# SEPARATELY and then weighted, so a commanded depth is a number that can be measured.
+# Before this the whole vector was normalised once at the end, so the depth term was scaled
+# by whatever the lateral magnitude happened to be - and commanding three world units of
+# depth produced a byte-identical measurement.
+const STEER_H := 1.0
+const STEER_Z := 1.0
+const STEER_Z_GAIN := 2.0   # depth error in world units that gives a full-scale depth intention
+const STEER_Z_SETTLE := 0.40  # beyond this depth error the fish swims there rather than drifts
 const FIN_PARAMS := [
 	[2.4, 0, 1.0, 26, 1.0], [2.4, 0, 1.0, 22, 0.7], [1.2, 0, 1.0, 22, 1.0],
 	[1.4, 0, 1.4, 12, 0.9], [1.4, 0, 1.4, 12, 0.9], [0.9, 0, 2.0, 10, 0.9], [0.9, 0, 2.0, 10, 0.9],
@@ -240,7 +255,14 @@ func _set_mode(i: int):
 		for mt in f.mats: mt.set_shader_parameter("uShim", m["shim"])
 		if f.on:
 			var b := _bounds(0.0)
-			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, rng.randf_range(-0.3, 0.3)); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
+			# each fish starts AT its depth station. Starting at z 0 and swimming back meant the
+			# far fish spent the first half minute of every session in transit, which is longer
+			# than the shot it has to be right in, and it is why the deepen alone did nothing.
+			var zst: float = rng.randf_range(-0.3, 0.3)
+			if not m.get("bowl", false):
+				if k == 0: zst = FAR_Z
+				elif k == 1: zst = NEAR_Z
+			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, zst); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
 	for b in blossoms: b["n"].queue_free()
@@ -833,21 +855,24 @@ func _step(f: Fish, dt: float):
 		if f.pos.y < bb.y: desired.y += 1.5
 	# one dominant near fish and a second, smaller, distant presence
 	var ix2: int = fishes.find(f)
+	# the depth station is where the size ratio comes from, and the split owns the lateral axis
+	var zt2: float = FAR_Z
 	if ix2 == 0:
-		# a spring on the depth axis only - the split owns the lateral axis, and depth is where the
-		# size ratio comes from. Without it the far fish never actually goes back and the ratio
-		# collapses to about 1 even with a deep tank.
-		var zt2: float = -1.05 if ix2 == 1 else BACK_Z + 1.0
-		desired.z += (zt2 - f.pos.z) * 1.2
-		if f.pos.z > zt2 + 0.7: desired.z -= 1.5
-		if f.pos.z < zt2 - 0.7: desired.z += 1.5
 		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.02 * hh - f.pos.y) * 0.5
 	else:
-		if f.pos.z > -0.75: desired.z -= 1.5
-		if f.pos.z < -1.35: desired.z += 1.5
+		zt2 = NEAR_Z
 		desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.35 * hh - f.pos.y) * 0.5
+	# separate normalisation: a horizontal unit intention and a depth unit intention, each
+	# weighted, so the depth term cannot be annihilated by the size of the lateral one
+	var hz := Vector3(desired.x, desired.y, 0.0)
+	if hz.length() < 1e-5: hz = Vector3(1.0, 0.0, 0.0)
+	hz = hz.normalized()
+	var ze: float = zt2 - f.pos.z
+	var zu: float = clampf(ze * STEER_Z_GAIN, -1.0, 1.0)
+	desired = Vector3(hz.x * STEER_H, hz.y * STEER_H, zu * STEER_Z)
+	if absf(ze) > STEER_Z_SETTLE: want = maxf(want, 0.42)
 	desired = desired.normalized(); desired.y = clampf(desired.y, -0.7, 0.7); desired = desired.normalized()
 	var old := f.dir
 	var turn_rate := 2.2 if f.startle <= 0.0 else 6.0
