@@ -755,36 +755,37 @@ func _fish_screen_bbox(f: Fish) -> Rect2:
 	return Rect2(x0[0], y0[0], x1[0] - x0[0], y1[0] - y0[0])
 
 func _fish_ext(f: Fish) -> Vector2:
-	# The drawn extent of the fish THIS frame, in frame fractions, measured from the same fan
-	# samples the instrument uses. The rest-pose AABB is a proxy: the near fish's drawn width
-	# swings 182 to 497 px while its centre barely moves, so a fixed factor that covers the worst
-	# frame over-constrains every other frame by the same margin. A measured extent is tight on
-	# every frame and costs nothing on the frames that do not need it.
-	# One frame of lag: the pose (chain, quat) is advanced after the clamp, so this reads the
-	# pose from the previous frame, which is what the renderer is still showing.
+	# The drawn extent of the fish THIS frame, in world units, measured from the real mesh
+	# geometry: the rest AABB corners of every mesh instance, each also tested displaced along the
+	# mesh's own z by the current spine chain, which is the axis the fin shader bends. A synthetic
+	# sample of the fan underestimated it by about 40 px at a turn and the fan clipped the edge.
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	# the body mesh's own transform, not the node's: the fan samples are in the space the fin
-	# shader bends, which is the mesh's local space, and the node sits above it with the model
-	# scale and a 180 degree pivot. Sampling in the node's space made every extent about ten
-	# times too small, which is why the split stopped separating the pair.
-	var X: Transform3D = f.body.global_transform if f.body != null else f.node.global_transform
 	var cx: float = cam.unproject_position(f.pos).x
-	var lo := 1e9; var hi := -1e9
-	for k in 11:
-		var si: float = 0.02 + 0.096 * float(k)
-		var idx: int = mini(int(round(si * 13.0)), 12)
-		var fan: float = clampf((si - 0.58) / 0.40, 0.0, 1.0)
-		var zr: float = 0.10 + 0.34 * fan
-		for zi in [-1.0, 0.0, 1.0]:
-			var pt: Vector3 = X * Vector3(-0.48 + 0.96 * si, 0.0, f.chain[idx] + zr * float(zi))
-			var sx: float = cam.unproject_position(pt).x
-			lo = minf(lo, sx); hi = maxf(hi, sx)
+	_ext_walk_lo[0] = 1e9; _ext_walk_hi[0] = -1e9
+	var mc := 0.0
+	for i in f.chain.size(): mc = maxf(mc, absf(f.chain[i]))
+	_ext_walk(f.node, mc)
+	var lo: float = _ext_walk_lo[0]; var hi: float = _ext_walk_hi[0]
 	if lo > hi: return Vector2(0.0, 0.0)
 	# world units, the same units _fish_half_w returns: pixels times the world width of one
 	# pixel at this depth. Mixing frame fractions with world units here made the split constraint
 	# about ten times too tight, which let the pair overlap again.
 	var wscale: float = (2.0 * hw * (CAMZ - f.pos.z) / CAMZ) / maxf(vs.x, 1.0)
 	return Vector2((cx - lo) * wscale, (hi - cx) * wscale)
+
+var _ext_walk_lo := [1e9]
+var _ext_walk_hi := [-1e9]
+
+func _ext_walk(n: Node, mc: float) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		var a: AABB = mi.get_aabb()
+		for i in 8:
+			for dz in [-mc, 0.0, mc]:
+				var sp: Vector2 = cam.unproject_position(mi.global_transform * (a.get_endpoint(i) + Vector3(0.0, 0.0, dz)))
+				_ext_walk_lo[0] = minf(_ext_walk_lo[0], sp.x); _ext_walk_hi[0] = maxf(_ext_walk_hi[0], sp.x)
+	for c in n.get_children():
+		_ext_walk(c, mc)
 
 func _fish_half_w(f: Fish) -> float:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
