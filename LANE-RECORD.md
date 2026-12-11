@@ -21,3 +21,24 @@ Two constraint lessons that produced this, both instances of the same error:
   clips. The guard must be touch minus a stated margin (28 px was measured to work).
 - a preference pull that fades to nothing as the fish arrives is not a restoring force: near
   its station the fish is free to wander straight back across the tank.
+
+## Solid-body overlap gate: what it does and does not cover
+
+Metric: each fish's solid body is a capsule along its own heading, from -0.48 to +0.16 in
+model units (the body builder's own x extent), radius 0.19 (its maximum half-height). The
+mesh hangs under a pivot scaled 3.8, so the world envelope is 0.524 long by 0.156 radius per
+fish. Test: exact segment-to-segment distance between the two capsules against the sum of the
+radii. Fins and tails are excluded by construction - a body crossing a translucent tail fan is
+not a defect and must not be counted (that error produced a phantom 1.7 per cent of instants
+and one 34-frame "merge" that was the pale fish passing in front of the moor's tail).
+
+Result, three seeds, every frame from t 8.00 to 19.98, 720 frames each, 2160 total:
+0 body-overlap frames, closest approach 2.63 to 2.65 world units, 0.0 per minute per seed.
+Self-test: with both bodies at the same point the test returns -0.31, so a zero here is a
+measurement and not a dead detector.
+
+SCOPE, and this is the part to read before trusting the zero: the pair is held 2.9 world units
+apart in z by the depth stations, so the bodies cannot approach until the depth springs fail.
+The gate therefore covers the horizontal plane only. It says nothing about a scenario where
+the depth axis is disturbed or a fish is displaced in z, and it does not protect a future
+change to the steering that moves either fish's depth.
