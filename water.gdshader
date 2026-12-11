@@ -10,7 +10,7 @@ float wcaustic(vec2 p, float t){
 		v += abs(sin(q.x*2.3 + sin(q.y*1.9 + t*0.6)) * sin(q.y*2.1 + sin(q.x*1.7 - t*0.5)));
 	}
 	v /= 3.0;
-	return pow(v, 5.5) * 2.6;
+	return pow(v, 9.0) * 3.4;
 }
 
 void fragment(){
@@ -18,20 +18,20 @@ void fragment(){
 	// a real vertical gradient over the whole height: light at the surface, deeper and cooler at
 	// the floor. The old curve was a smoothstep raised to 0.72, which put almost all of the change
 	// in the top fifth and left the rest a flat wash.
-	vec3 c = mix(uBot*0.70, uTop, pow(clamp(uv.y, 0.0, 1.0), 1.20));
+	vec3 c = mix(uBot*0.52, uTop, pow(clamp(uv.y, 0.0, 1.0), 1.35));
 	vec2 p = uv*vec2(5.,9.);
-	float cau = wcaustic(p*1.55, uT);
-	float cs = mix(0.50, 0.60, uDark);
+	float cau = wcaustic(p*2.40, uT*1.35);
+	float cs = mix(0.85, 0.95, uDark);
 	// caustic light brightest near the surface and breaking up with depth, per the brief
 	c += cau*cs*smoothstep(0.05,0.80,uv.y)*smoothstep(1.02,0.55,uv.y);
 	float cau2 = wcaustic(uv*vec2(3.4,4.6), uT*0.85);
-	c += cau2*0.24*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
+	c += cau2*0.05*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
 	float haze = smoothstep(0.0,1.0,uv.y);
 	c = mix(c, c*0.93 + uTop*0.07, haze*0.35);
 	float ax = uv.x + (1.0-uv.y)*0.55 + uTilt.x*0.05;
 	float r1 = sin(ax*7.0+uT*0.18)*0.5+0.5;
 	float r2 = sin(ax*13.0-uT*0.11+1.7)*0.5+0.5;
-	float rays = smoothstep(0.45,0.95,r1*0.65+r2*0.35)*smoothstep(0.15,1.0,uv.y)*0.08*uRays;
+	float rays = smoothstep(0.45,0.95,r1*0.65+r2*0.35)*smoothstep(0.15,1.0,uv.y)*0.0*uRays;
 	c += vec3(1.0,0.98,0.92)*rays;
 	float vig = smoothstep(1.1,0.3,length((uv-0.5)*vec2(1.0,0.8)));
 	c *= mix(0.85,0.55,uDark)+mix(0.15,0.45,uDark)*vig;
@@ -44,7 +44,7 @@ void fragment(){
 		float line = smoothstep(0.004,0.0,abs(uv.y-wl));
 		c += line*0.34;
 		float men = smoothstep(0.055,0.0,wl-uv.y)*(1.-above);
-		c += men*(0.055 + 0.035*sin(uv.x*38.+uT*1.9));
+		c += men*(0.018 + 0.012*sin(uv.x*38.+uT*1.9));
 	}
 	ALBEDO = c;
 }
