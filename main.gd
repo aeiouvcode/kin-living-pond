@@ -41,6 +41,7 @@ const MODES := [
 
 class Fish:
 	var node: Node3D
+	var body: MeshInstance3D   # the body mesh, whose local space is the space the fin shader bends in
 	var mats: Array = []
 	var body_mat: ShaderMaterial
 	var pos := Vector3.ZERO
@@ -353,7 +354,7 @@ func _make_model_fish(kind: String) -> Fish:
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
-	mi.material_override = sm; pivot.add_child(mi)
+	mi.material_override = sm; pivot.add_child(mi); f.body = mi
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")
 	for e in [[Vector3(-0.405, 0.045, 0.100), 1.0], [Vector3(-0.405, 0.045, -0.100), -1.0]]:
@@ -753,6 +754,34 @@ func _fish_screen_bbox(f: Fish) -> Rect2:
 	if x1[0] < x0[0]: return Rect2()
 	return Rect2(x0[0], y0[0], x1[0] - x0[0], y1[0] - y0[0])
 
+func _fish_ext(f: Fish) -> Vector2:
+	# The drawn extent of the fish THIS frame, in frame fractions, measured from the same fan
+	# samples the instrument uses. The rest-pose AABB is a proxy: the near fish's drawn width
+	# swings 182 to 497 px while its centre barely moves, so a fixed factor that covers the worst
+	# frame over-constrains every other frame by the same margin. A measured extent is tight on
+	# every frame and costs nothing on the frames that do not need it.
+	# One frame of lag: the pose (chain, quat) is advanced after the clamp, so this reads the
+	# pose from the previous frame, which is what the renderer is still showing.
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	# the body mesh's own transform, not the node's: the fan samples are in the space the fin
+	# shader bends, which is the mesh's local space, and the node sits above it with the model
+	# scale and a 180 degree pivot. Sampling in the node's space made every extent about ten
+	# times too small, which is why the split stopped separating the pair.
+	var X: Transform3D = f.body.global_transform if f.body != null else f.node.global_transform
+	var cx: float = cam.unproject_position(f.pos).x
+	var lo := 1e9; var hi := -1e9
+	for k in 11:
+		var si: float = 0.02 + 0.096 * float(k)
+		var idx: int = mini(int(round(si * 13.0)), 12)
+		var fan: float = clampf((si - 0.58) / 0.40, 0.0, 1.0)
+		var zr: float = 0.10 + 0.34 * fan
+		for zi in [-1.0, 0.0, 1.0]:
+			var pt: Vector3 = X * Vector3(-0.48 + 0.96 * si, 0.0, f.chain[idx] + zr * float(zi))
+			var sx: float = cam.unproject_position(pt).x
+			lo = minf(lo, sx); hi = maxf(hi, sx)
+	if lo > hi: return Vector2(0.0, 0.0)
+	return Vector2((cx - lo) / maxf(vs.x, 1.0), (hi - cx) / maxf(vs.x, 1.0))
+
 func _fish_half_w(f: Fish) -> float:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
 	_mi_aabb_x(f.node, x0, x1)
@@ -789,7 +818,8 @@ func _step(f: Fish, dt: float):
 		if d < pd: pd = d; pel = p
 	var bb := _bounds(f.pos.z)
 	var pzs: float = (CAMZ - f.pos.z) / CAMZ
-	var hw_est: float = _fish_half_w(f)
+	var ext: Vector2 = _fish_ext(f)
+	var hw_est: float = maxf(ext.x, ext.y)
 	bb.x = maxf(hw * pzs - hw_est, 0.0)
 	if OS.get_environment("FT_DBG") != "" and int(t * 60.0) % 120 == 0:
 		print("DBG half_w=", hw_est, " hw*pz=", hw * pzs, " bb.x=", bb.x, " pos.x=", f.pos.x)
@@ -888,21 +918,24 @@ func _step(f: Fish, dt: float):
 	# fish past it. Bound the CENTRE so the whole animal, fins included, stays inside the frame.
 	if not dbg and not bowl:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
-		var xl: float = maxf(hw * pzc - hw_est, 0.0)
+		var ext2: Vector2 = _fish_ext(f)
+		var xl: float = maxf(hw * pzc - maxf(ext2.x, ext2.y), 0.0)
 		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
 		# their paths can never cross even when the steering pulls them together
 		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
 		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
-		var fw: float = _fish_half_w(f)
+		var fw: float = maxf(ext2.x, ext2.y)
 		var gap: float = 0.015 * hw * pzc
 		var vsp: Vector2 = get_viewport().get_visible_rect().size
 		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
 		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
 		if fishes.find(f) == 1:
-			var hi1: float = -gap - fw
+			# the pearl owns the left, so its RIGHT edge is what has to stay left of the gap
+			var hi1: float = -gap - ext2.y
 			f.pos.x = clampf(f.pos.x, -xl, maxf(hi1, -xl))
 		else:
-			var lo1: float = gap + fw
+			# the moor owns the right, so its LEFT edge is what has to stay right of the gap
+			var lo1: float = gap + ext2.x
 			f.pos.x = clampf(f.pos.x, minf(lo1, xl), xl)
 		f.pos.y = clampf(f.pos.y, -hh * 0.60 * pzc, hh * 0.20 * pzc)
 	if flow.length() > 0.05:
@@ -978,7 +1011,7 @@ func _ft_row():
 	for fi in fishes.size():
 		var f = fishes[fi]
 		if not f.on: continue
-		var X: Transform3D = f.node.global_transform
+		var X: Transform3D = f.body.global_transform if f.body != null else f.node.global_transform
 		var x0: float = 1e9; var y0: float = 1e9; var x1: float = -1e9; var y1: float = -1e9
 		for k in 11:
 			var si: float = 0.02 + 0.096 * float(k)
