@@ -32,7 +32,7 @@ const KINDS := {
 }
 const FISH_SCALE := 0.16
 const MODES := [
-	{"top": Color(0.655, 0.688, 0.850), "bot": Color(0.622, 0.662, 0.834), "surf": 0.915, "blossoms": true, "balls": 0, "fish": [0, 1], "fs": 0.202, "rays": 0.7, "shim": 0.15, "caps": ["They come whimsically", "Feed them"], "dark": 0.0, "glass": 1.0},
+	{"top": Color(0.655, 0.688, 0.850), "bot": Color(0.622, 0.662, 0.834), "surf": 0.915, "blossoms": true, "balls": 0, "fish": [0, 1], "fs": 0.202, "rays": 0.7, "shim": 0.15, "caps": ["Here they come", "Feed them"], "dark": 0.0, "glass": 1.0},
 	{"top": Color(0.42, 0.67, 0.93), "bot": Color(0.30, 0.52, 0.86), "surf": 0.80, "blossoms": false, "balls": 0, "fish": [1, 0], "fs": 0.195, "rays": 1.0, "shim": 0.3, "caps": ["Too touchy...", "Too touchy... they'll faint"], "dark": 0.0},
 	{"top": Color(0.78, 0.79, 0.96), "bot": Color(0.66, 0.68, 0.93), "surf": 1.5, "blossoms": false, "balls": 12, "fish": [0, 1], "fs": 0.221, "rays": 0.4, "shim": 0.1, "caps": ["Play with them"], "dark": 0.0},
 	{"top": Color(0.85, 0.86, 0.99), "bot": Color(0.76, 0.77, 0.97), "surf": 1.5, "blossoms": false, "balls": 9, "fish": [0, 1], "fs": 0.182, "rays": 0.3, "shim": 0.2, "caps": ["Touch & tilt", "Touch & tilt to wave"], "dark": 0.0, "bowl": true},
