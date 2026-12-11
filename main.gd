@@ -929,8 +929,12 @@ func _step(f: Fish, dt: float):
 		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
 		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
 		var fw: float = maxf(ext2.x, ext2.y)
-		var gap: float = 0.015 * hw * pzc
 		var vsp: Vector2 = get_viewport().get_visible_rect().size
+		# open water, stated in PIXELS and converted at each fish's own depth: 28 px between the
+		# outer silhouette and the frame edge, and 28 px between the two silhouettes (14 px each
+		# side). The old inner gap was 0.015 of the tank half-width, about 3 px, which is why the
+		# pair could touch even with a correct bound on each fish.
+		var gap: float = 14.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
 		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
 		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
 		if fishes.find(f) == 1:
