@@ -82,16 +82,20 @@ void fragment(){
 			float ex = min(uv.x,1.-uv.x);
 			float sgn = uv.x<0.5?1.:-1.;
 			float strip = smoothstep(0.09,0.0,ex);
-			suv.x += sgn*strip*strip*(0.035+0.02*uGlass);
+			suv.x += sgn*strip*strip*(0.014+0.008*uGlass);
 		}
 		col = vec3(texture(scr,suv+dir*ca).r, texture(scr,suv).g, texture(scr,suv-dir*ca).b);
 		if(mir){ col = col*0.94 + vec3(0.10,0.14,0.17)*(0.6+0.4*uv.y); col = mix(texture(scr,uv).rgb, col, 0.5); }
 		if(uGlass>0.5){
 			float ex = min(uv.x,1.-uv.x);
 			float ref = 0.40 + 0.60*sin(uv.y*2.3 + 1.2);
-			col += smoothstep(0.020,0.0,abs(ex-0.075))*0.030*ref*uGlass;
+			// a CRISP glass edge with a highlight at the tank wall, rather than the soft wide band that
+			// read as a rendering artefact. The reference has a hard bright line where the glass meets
+			// the water, so this is the anchor rather than the smudge.
+			col += smoothstep(0.005,0.0,abs(ex-0.075))*0.17*ref*uGlass;
+			col += smoothstep(0.030,0.004,abs(ex-0.075))*0.045*ref*uGlass;
 			col += smoothstep(0.045,0.0,abs(ex-0.040))*0.022;
-			col *= 1.0-0.18*smoothstep(0.075,0.0,ex)*(uGlass-0.5);
+			col *= 1.0-0.05*smoothstep(0.075,0.0,ex)*(uGlass-0.5);
 		}
 	}
 	{

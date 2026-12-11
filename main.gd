@@ -214,12 +214,30 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 				c = Color(1.0, 0.97 - 0.35 * pow(1.0 - tt, 2.2), 0.98 - 0.30 * pow(1.0 - tt, 2.2), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
-				if r < 0.13: c = Color(0.93, 0.45, 0.55, a)
+				# stamens: short yellow spokes from the centre, which the reference has and a flat
+				# pink disc does not
+				var spoke := absf(sin(th * 7.0))
+				if r < 0.30:
+					var st := smoothstep(0.30, 0.10, r) * (0.55 + 0.45 * spoke)
+					c = c.lerp(Color(0.98, 0.84, 0.36), st * 0.75)
+				if r < 0.11: c = Color(0.93, 0.52, 0.58, a)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
 			else:
-				var rr := sqrt(px * px * 0.9 + py * py * 2.6)
-				a = clampf((0.95 - rr) * 12.0, 0.0, 1.0)
-				c = Color(1.0, 0.88 + 0.08 * rr, 0.92 + 0.05 * rr, a)
+				# a PETAL, not an ellipse: tapered, curved, notched at the tip, with a darker rim and a
+				# warmer base. A flat ellipse reads as a placeholder whatever you do to its bound.
+				var t := clampf((py + 1.0) * 0.5, 0.0, 1.0)
+				var bend := 0.22 * (t - 0.5) * (t - 0.5) - 0.055
+				var u := px - bend
+				var half_w := 0.52 * pow(sin(PI * clampf(t, 0.0, 1.0)), 0.65)
+				var notch := 0.16 * exp(-pow(u / 0.13, 2.0)) * smoothstep(0.80, 1.0, t)
+				var inside := half_w - absf(u) - notch
+				a = clampf(inside * 26.0, 0.0, 1.0)
+				var rim := clampf(inside * 9.0, 0.0, 1.0)
+				var base := Color(1.0, 0.86, 0.90)
+				var tip := Color(1.0, 0.96, 0.97)
+				c = base.lerp(tip, smoothstep(0.0, 0.85, t))
+				c = c.lerp(Color(0.86, 0.72, 0.78), (1.0 - rim) * 0.55)
+				c.a = a
 			img.set_pixel(x, y, c)
 	if soft:
 		var w := img.get_width(); var h := img.get_height()
@@ -299,7 +317,12 @@ func _set_mode(i: int):
 			var surf := rng.randf() < 0.5 and is_flower
 			var pz := (CAMZ - z) / CAMZ
 			var bx := rng.randf_range(-1, 1)
-			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.4, 0.4), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower})
+			# every blossom used to face the camera square on, which is why they read as one decal
+			# repeated. Each now has its own resting orientation on both axes and its own warm/cool tint.
+			var tint: float = rng.randf_range(0.93, 1.07)
+			mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
+			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				"t0": rng.randf_range(-0.9, 0.9), "t1": rng.randf_range(-0.9, 0.9)})
 	for b in balls: b["n"].queue_free()
 	balls.clear()
 	for j in m["balls"]:
@@ -639,8 +662,7 @@ func _update_blossoms(dt: float):
 		var n: MeshInstance3D = b["n"]
 		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
 		n.position = Vector3(b["x"], b["y"], b["z"])
-		n.rotation = Vector3(1.0 + sin(t * 0.4 + b["ph"]) * 0.4, sin(t * 0.3 + b["ph"] * 3.0) * 0.5, b["rot"])
-		n.rotation = Vector3(sin(t * 0.4 + b["ph"]) * 0.5, sin(t * 0.3 + b["ph"] * 3.0) * 0.5, b["rot"])
+		n.rotation = Vector3(b["t0"] + sin(t * 0.4 + b["ph"]) * 0.30, b["t1"] + sin(t * 0.3 + b["ph"] * 3.0) * 0.30, b["rot"])
 
 func _update_balls(dt: float):
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
