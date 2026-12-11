@@ -365,7 +365,9 @@ func _set_mode(i: int):
 				var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
 				var fi: int = int(rng.randf() * 3.0)
 				var tex: ImageTexture = flower_tex[fi] if is_flower else petal_tex
-				if near < 0.35: tex = flower_soft[fi] if is_flower else petal_soft
+				# the critic saw the blossom that cuts a fish as sharp as the ones behind it: the ones in
+				# front of the fish plane are closest to the lens, so they take the soft texture too
+				if near < 0.35 or z > 0.05: tex = flower_soft[fi] if is_flower else petal_soft
 				var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
 				# HUE, not count. Measured with a no-blossom control render, the build's blossoms came out at
 				# mean rgb 0.83,0.80,0.89 - COOLER than the water, so they were invisible despite covering
@@ -381,7 +383,16 @@ func _set_mode(i: int):
 				# the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half the
 				# old size and there are four times as many: same area, a clump instead of confetti.
 				# The spread within a group is what gives the field depth - one size reads flat.
-				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * (1.12 if not front else 1.0) * (1.0 if is_flower else 0.62)
+				# SIZE FOLLOWS THE BAND. Measured with the critic's own instrument on the reference's
+				# blossom scene: run widths p90 are 0.085 at the top of frame, 0.079 in the middle and
+				# 0.033 at the floor, a 2.6x fall. The build was non-monotone, largest in the middle.
+				# So the group's height in the frame drives its size, floor to canopy.
+				var sby: float = clampf((float(c["fy"]) + 0.85) / 1.7, 0.0, 1.0)
+				# and the depth term, because perspective alone puts the biggest apparent blossoms in the
+				# MIDDLE band - the near clusters sit at the fish line - when the reference's biggest are
+				# at the top. pow(pz, 0.6) offsets part of the perspective fall with distance so the
+				# canopy reads large and the floor reads small, which is the measured reference trend.
+				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.38, 1.40, sby) * pow(pzc, 0.6) * (1.0 if is_flower else 0.62)
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
