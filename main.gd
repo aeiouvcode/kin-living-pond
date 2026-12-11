@@ -102,12 +102,20 @@ var flower_tex: ImageTexture
 var petal_tex: ImageTexture
 var flower_soft: ImageTexture
 var petal_soft: ImageTexture
+var ft_lf: FileAccess = null
+var ft_warp: int = 0
+var ft_fs: float = 0.0
+var ft_sep: float = 0.0
+var ft_dir: String = ""
+var ft_shots: Array = []
+var ft_fr: int = 0
 var hh := 1.1647
 var hw := 0.65
 var UU := 1.3
 
 func _ready():
 	rng.randomize()
+	if OS.get_environment("FT_SEED") != "": rng.seed = int(OS.get_environment("FT_SEED"))
 	fin_shader = load("res://fin.gdshader"); body_shader = load("res://body.gdshader"); ripple_shader = load("res://ripple.gdshader"); ball_shader = load("res://ball.gdshader")
 	cam = Camera3D.new(); add_child(cam); cam.position = Vector3(0, 0, CAMZ); cam.fov = FOV; cam.current = true
 	var env := WorldEnvironment.new(); var e := Environment.new()
@@ -158,6 +166,17 @@ func _ready():
 		b.custom_minimum_size = Vector2(56, 50); b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
 	_set_mode(0)
+	if OS.get_environment("FT_MODE") != "": _set_mode(int(OS.get_environment("FT_MODE")))
+	ft_warp = int(OS.get_environment("FT_WARP"))
+	ft_fs = float(OS.get_environment("FT_FS"))
+	ft_sep = float(OS.get_environment("FT_SEP"))
+	ft_dir = OS.get_environment("FT_SHOT")
+	for q in OS.get_environment("FT_SHOTS").split(","):
+		if q != "": ft_shots.append(float(q))
+	if ft_fs > 0.0:
+		for f: Fish in fishes: f.sc = ft_fs
+	var lg := OS.get_environment("FT_LOG")
+	if lg != "": ft_lf = FileAccess.open(lg, FileAccess.WRITE)
 
 func _make_flower(flower: bool, soft := false) -> ImageTexture:
 	var n := 128
@@ -475,6 +494,17 @@ func _poke(f: Fish, w: Vector3):
 	if mode == 1 or mode == 0: say(["Too touchy...", "Hey!", "Rude."][rng.randi() % 3], 1.5)
 
 func _process(dt: float):
+	if ft_warp > 0:
+		var wn: int = ft_warp
+		ft_warp = 0
+		for i in range(wn):
+			t += 1.0 / 60.0
+			for f: Fish in fishes:
+				if f.on: _step(f, 1.0 / 60.0)
+			if ft_sep > 0.0: _ft_sep()
+			_update_pellets(1.0 / 60.0); _update_blossoms(1.0 / 60.0); _update_balls(1.0 / 60.0)
+			if ft_lf != null: _ft_row()
+		if ft_lf != null: ft_lf.close()
 	t += dt
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
@@ -510,6 +540,13 @@ func _process(dt: float):
 		var n: MeshInstance3D = s["n"]; n.position.y += s["v"] * dt; n.position.x += sin(t * 0.5 + s["s"]) * 0.01 * dt
 		if n.position.y > 1.4: n.position.y = -1.4
 	water_mat.set_shader_parameter("uTilt", tilt)
+	ft_fr += 1
+	if ft_shots.size() > 0 and ft_fr >= int(ft_shots[0]):
+		ft_shots.pop_front()
+		if ft_dir != "":
+			var im: Image = get_viewport().get_texture().get_image()
+			im.save_png("%s/f_%05.2f.png" % [ft_dir, t])
+		get_tree().quit()
 
 func _update_post(dt: float):
 	var arr := PackedVector4Array(); arr.resize(8)
@@ -669,10 +706,6 @@ func _mi_aabb_x(n: Node, x0: Array, x1: Array) -> void:
 		_mi_aabb_x(c, x0, x1)
 
 func _fish_half_w(f: Fish) -> float:
-	# the fish's own projected half-width in world units at its depth, from every mesh under the
-	# fish node: the actual geometry, fins and fan included. A constant bound treats every fish as
-	# if it were the widest one; this one pulls a wide, near, side-on fish in and lets a narrow
-	# one use the whole tank.
 	var x0: Array = [1e9]; var x1: Array = [-1e9]
 	_mi_aabb_x(f.node, x0, x1)
 	if x1[0] < x0[0]: return 0.0
@@ -708,8 +741,10 @@ func _step(f: Fish, dt: float):
 		if d < pd: pd = d; pel = p
 	var bb := _bounds(f.pos.z)
 	var pzs: float = (CAMZ - f.pos.z) / CAMZ
-	var fhw: float = _fish_half_w(f)
-	bb.x = maxf(hw * pzs - fhw, 0.0)
+	var hw_est: float = _fish_half_w(f)
+	bb.x = maxf(hw * pzs - hw_est, 0.0)
+	if OS.get_environment("FT_DBG") != "" and int(t * 60.0) % 120 == 0:
+		print("DBG half_w=", hw_est, " hw*pz=", hw * pzs, " bb.x=", bb.x, " pos.x=", f.pos.x)
 	if not bool(MODES[mode].get("bowl", false)): bb.y = maxf(bb.y, -hh * 0.52 * (CAMZ - f.pos.z) / CAMZ)
 	if f.startle > 0.0:
 		f.startle -= dt; desired = f.flee; want = 0.25 + 0.9 * (f.startle / 1.2)
@@ -770,8 +805,18 @@ func _step(f: Fish, dt: float):
 		if f.pos.x < -bb.x: desired.x += 1.5
 		if f.pos.y > bb.z: desired.y -= 1.5
 		if f.pos.y < bb.y: desired.y += 1.5
-	if f.pos.z > -0.75: desired.z -= 1.5
-	if f.pos.z < -1.35: desired.z += 1.5
+	# one dominant near fish and a second, smaller, distant presence
+	var ix2: int = fishes.find(f)
+	if ix2 == 0:
+		if f.pos.z > -2.4: desired.z -= 1.5
+		if f.pos.z < -2.9: desired.z += 1.5
+		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
+		desired.y += (0.12 * hh - f.pos.y) * 0.5
+	else:
+		if f.pos.z > -0.75: desired.z -= 1.5
+		if f.pos.z < -1.35: desired.z += 1.5
+		desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
+		desired.y += (-0.28 * hh - f.pos.y) * 0.5
 	desired = desired.normalized(); desired.y = clampf(desired.y, -0.7, 0.7); desired = desired.normalized()
 	var old := f.dir
 	var turn_rate := 2.2 if f.startle <= 0.0 else 6.0
@@ -782,11 +827,11 @@ func _step(f: Fish, dt: float):
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
 	var flow := _flow_at(f.pos) + _ripple_push(f.pos) * 0.5
 	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
-	# the steering box is a target, not a limit: a burst or a startle carries the fish past it, so
-	# bound the CENTRE here as well and the whole animal, fins included, stays inside the frame
+	# hard clamp: the steering box is a target, not a limit, and a burst or a startle can carry the
+	# fish past it. Bound the CENTRE so the whole animal, fins included, stays inside the frame.
 	if not dbg and not bowl:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
-		var xl: float = maxf(hw * pzc - fhw, 0.0)
+		var xl: float = maxf(hw * pzc - hw_est, 0.0)
 		f.pos.x = clampf(f.pos.x, -xl, xl)
 		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
 	if flow.length() > 0.05:
@@ -835,3 +880,43 @@ func _step(f: Fish, dt: float):
 		mt.set_shader_parameter("uT", t); mt.set_shader_parameter("uPhase", f.phase); mt.set_shader_parameter("uAmp", f.amp)
 		mt.set_shader_parameter("uBend", f.bend); mt.set_shader_parameter("uLimp", f.idle); mt.set_shader_parameter("uShim", f.seed + t)
 	if f.body_mat: f.body_mat.set_shader_parameter("uPulse", f.pulse)
+
+
+func _ft_sep():
+	var a: Array = []
+	for f: Fish in fishes:
+		if f.on: a.append(f)
+	if a.size() < 2: return
+	for i in a.size():
+		for j in range(i + 1, a.size()):
+			var p: Fish = a[i]
+			var q: Fish = a[j]
+			if absf(q.pos.z - p.pos.z) > 0.6: continue
+			var dx: float = q.pos.x - p.pos.x
+			var dy: float = q.pos.y - p.pos.y
+			if absf(dy) > ft_sep * 0.9: continue
+			var adx: float = absf(dx)
+			if adx >= ft_sep: continue
+			var need: float = (ft_sep - adx) * 0.5
+			var sgn: float = 1.0 if dx >= 0.0 else -1.0
+			var bb: Vector3 = _bounds(0.0)
+			if absf(p.pos.x - sgn * need) < bb.x: p.pos.x -= sgn * need
+			if absf(q.pos.x + sgn * need) < bb.x: q.pos.x += sgn * need
+
+func _ft_row():
+	for fi in fishes.size():
+		var f = fishes[fi]
+		if not f.on: continue
+		var X: Transform3D = f.node.global_transform
+		var x0: float = 1e9; var y0: float = 1e9; var x1: float = -1e9; var y1: float = -1e9
+		for k in 11:
+			var si: float = 0.02 + 0.096 * float(k)
+			var idx: int = mini(int(round(si * 13.0)), 12)
+			var fan: float = clampf((si - 0.58) / 0.40, 0.0, 1.0)
+			var zr: float = 0.10 + 0.34 * fan
+			for zi in [-1.0, 0.0, 1.0]:
+				var pt: Vector3 = X * Vector3(-0.48 + 0.96 * si, 0.0, f.chain[idx] + zr * float(zi))
+				var sp: Vector2 = cam.unproject_position(pt)
+				x0 = minf(x0, sp.x); x1 = maxf(x1, sp.x); y0 = minf(y0, sp.y); y1 = maxf(y1, sp.y)
+		var c: Vector2 = cam.unproject_position(f.pos)
+		ft_lf.store_string(("%.4f,%d,%s,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.4f" + String.chr(10)) % [t, fi, f.kind, x0, y0, x1, y1, c.x, c.y, f.sc])
