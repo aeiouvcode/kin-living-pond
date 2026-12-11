@@ -303,10 +303,29 @@ func _set_mode(i: int):
 		# groups in front of the fish so they overlap a body the way the reference's do.
 		var ncl := 11 + int(rng.randf() * 3.0)
 		var cl: Array = []
+		# PLACED IN SCREEN SPACE, not world space. A world y bound puts every blossom at a depth
+		# dependent height: the visible half-height at z is hh * pz, so a back cluster at y = 0.8hh
+		# lands only halfway up the frame and the whole population pools low. The reference is
+		# top-heavy - 15.7 per cent of its blossom area in the top two bands against 2.2 in the bottom
+		# two - so the cluster heights are drawn as fractions of the visible half-height and pushed
+		# toward the top: dense in the upper third, thinning through the middle, a scatter at the floor.
+		# THREE STRATA, because a single random distribution cannot give a top-heavy frame and still
+		# put flowers around the fish: two groups in five high, two at the fish's own height and held
+		# toward the sides so the pair stays readable, one low. The reference's mass is above the fish,
+		# and its fish still swim THROUGH blossoms, which only happens if some sit at their height.
 		for ci in ncl:
-			var band := (float(ci) + 0.5) / float(ncl)
-			cl.append({"x": rng.randf_range(-0.85, 0.85) * hw,
-				"y": (-0.86 + 1.72 * band + rng.randf_range(-0.07, 0.07)) * hh,
+			var stratum: int = ci % 5
+			var fx: float
+			var fy: float
+			if stratum <= 1:
+				fy = rng.randf_range(0.40, 0.80); fx = rng.randf_range(-0.78, 0.78)
+			elif stratum <= 3:
+				fy = rng.randf_range(-0.16, 0.34)
+				fx = (-1.0 if rng.randf() < 0.5 else 1.0) * rng.randf_range(0.28, 0.80)
+			else:
+				fy = rng.randf_range(-0.42, -0.78); fx = rng.randf_range(-0.70, 0.70)
+			cl.append({"fx": fx,
+				"fy": fy,
 				"z": rng.randf_range(-2.3, -0.7),
 				"s": rng.randf_range(0.12, 0.22) * hw,
 				"n": 4 + int(rng.randf() * 3.0),
@@ -338,7 +357,7 @@ func _set_mode(i: int):
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
 				# width, far larger than the old half-head cap allowed
 				var r := rng.randf_range(0.85, 1.25) * head_r * (1.3 if not front else 1.0) * (1.0 if is_flower else 0.62)
-				var surf: bool = rng.randf() < 0.22 and is_flower
+				var surf: bool = rng.randf() < 0.06 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
 				var tint: float = rng.randf_range(0.93, 1.07)
@@ -352,7 +371,8 @@ func _set_mode(i: int):
 				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * float(c["sq"])
 				var ox: float = gx * cos(ga) - gy * sin(ga)
 				var oy: float = gx * sin(ga) + gy * cos(ga)
-				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": float(c["x"]) + ox, "y": float(c["y"]) + oy, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				var pzc: float = (CAMZ - z) / CAMZ
+				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": float(c["fx"]) * hw * pzc + ox, "y": float(c["fy"]) * hh * pzc + oy, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
@@ -671,7 +691,7 @@ func _update_blossoms(dt: float):
 	for b in blossoms:
 		var pz: float = (CAMZ - b["z"]) / CAMZ
 		b["vx"] += (sin(t * 0.37 + b["ph"] * 2.0) * 0.02 + tilt.x * 0.02) * dt
-		b["vy"] += (cos(t * 0.29 + b["ph"]) * 0.015 + ((b3.z / maxf(pz, 0.1) + 0.1 - b["y"]) * 0.8 if b["surf"] else tilt.y * 0.02 - (0.012 if b["petal"] else 0.0))) * dt
+		b["vy"] += (cos(t * 0.29 + b["ph"]) * 0.015 + ((0.85 * hh * pz - b["y"]) * 0.8 if b["surf"] else tilt.y * 0.02 - (0.005 if b["petal"] else 0.0))) * dt
 		for f: Fish in fishes:
 			if not f.on: continue
 			# HEAD KEEP-OUT. Blossoms in front of the fish are the depth cue and may cross the body and
@@ -681,7 +701,7 @@ func _update_blossoms(dt: float):
 				var hp: Vector3 = f.pos + f.dir * f.sc * 1.9
 				var hx: float = b["x"] - hp.x; var hy: float = b["y"] - hp.y
 				var hd: float = sqrt(hx * hx + hy * hy) + 1e-4
-				var HR: float = f.sc * 3.4
+				var HR: float = f.sc * 2.4
 				if hd < HR:
 					var push: float = (HR - hd) * 2.0
 					b["vx"] += hx / hd * push * dt * 4.0; b["vy"] += hy / hd * push * dt * 4.0
@@ -692,9 +712,9 @@ func _update_blossoms(dt: float):
 						var s2: float = HR2 / hd
 						b["x"] = hp.x + hx * s2; b["y"] = hp.y + hy * s2
 			var dx: float = b["x"] - f.pos.x; var dy: float = b["y"] - f.pos.y; var d2 := dx * dx + dy * dy
-			var R := f.sc * 6.0
+			var R := f.sc * 1.4
 			if d2 < R * R and absf(b["z"] - f.pos.z) < 0.5:
-				var d := sqrt(d2) + 1e-4; var k := (1.0 - d / R) * (0.1 + f.speed * 0.6) * 3.0
+				var d := sqrt(d2) + 1e-4; var k := (1.0 - d / R) * (0.1 + f.speed * 0.6) * 1.2
 				b["vx"] += dx / d * k * dt * 4.0; b["vy"] += dy / d * k * dt * 4.0; b["rv"] += (dx / d) * 0.3 * dt
 		if down:
 			var ddx: float = b["x"] - pointer_w.x; var ddy: float = b["y"] - pointer_w.y; var dd: float = sqrt(ddx * ddx + ddy * ddy) + 1e-4
@@ -707,7 +727,9 @@ func _update_blossoms(dt: float):
 		var lim: float = maxf(hw * pz - b["r"] * 1.42, 0.0)
 		if b["x"] > lim: b["x"] = lim; b["vx"] *= -0.5
 		if b["x"] < -lim: b["x"] = -lim; b["vx"] *= -0.5
-		var yt: float = (b3.z / maxf(pz, 0.1) + 0.1) * pz; var yb: float = -hh * 0.9 * pz
+		# blossoms get their OWN vertical bounds. They were using the fish bound, whose top is the
+		# caption clearance at hh*0.30, so the whole field was pinned below a third of the height.
+		var yt: float = 0.82 * hh * pz; var yb: float = -0.80 * hh * pz
 		if b["y"] > yt: b["y"] = yt; b["vy"] *= -0.3
 		if b["y"] < yb: b["y"] = yb; b["vy"] *= -0.3
 		var n: MeshInstance3D = b["n"]
