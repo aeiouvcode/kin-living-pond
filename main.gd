@@ -2,6 +2,8 @@ extends Node3D
 # KIN goldfish, Godot port. Geometry is the same procedural fish exported from the Three.js build.
 
 const CAMZ := 3.2
+const BACK_Z := -6.0   # the backdrop plane. Every depth in the scene is a fraction of this,
+                       # so deepening the tank is one number, not a search for absolute offsets
 const FOV := 49.0
 const FIN_PARAMS := [
 	[2.4, 0, 1.0, 26, 1.0], [2.4, 0, 1.0, 22, 0.7], [1.2, 0, 1.0, 22, 1.0],
@@ -213,7 +215,7 @@ func _make_flower(flower: bool, soft := false) -> ImageTexture:
 func _build_water():
 	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(3.0, 4.52); q.mesh = qm; water_quad = qm
 	water_mat = ShaderMaterial.new(); water_mat.shader = load("res://water.gdshader"); q.material_override = water_mat
-	q.position = Vector3(0, 0, -3.0); add_child(q)
+	q.position = Vector3(0, 0, BACK_Z); add_child(q)
 
 func _world_dims():
 	hh = CAMZ * tan(deg_to_rad(FOV / 2.0))
@@ -514,7 +516,7 @@ func _process(dt: float):
 	# size the backdrop from the CURRENT field of view, not a constant tuned for 40 degrees:
 	# the visible extent at the backdrop's depth is 2*hw*pz by 2*hh*pz, and a fixed 4.52 leaves
 	# black bars the moment the FOV widens
-	var pzq: float = (CAMZ + 3.0) / CAMZ
+	var pzq: float = (CAMZ - BACK_Z) / CAMZ
 	water_quad.size = Vector2(2.0 * hw * pzq, 2.0 * hh * pzq)
 	label_t -= dt; label.modulate.a = clampf(label_t, 0.0, 1.0)
 	if label_t <= -4.0 and caps.size() > 1:
@@ -832,8 +834,8 @@ func _step(f: Fish, dt: float):
 	# one dominant near fish and a second, smaller, distant presence
 	var ix2: int = fishes.find(f)
 	if ix2 == 0:
-		if f.pos.z > -2.4: desired.z -= 1.5
-		if f.pos.z < -2.9: desired.z += 1.5
+		if f.pos.z > BACK_Z + 1.6: desired.z -= 1.5
+		if f.pos.z < BACK_Z + 0.5: desired.z += 1.5
 		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
 		desired.y += (-0.02 * hh - f.pos.y) * 0.5
 	else:
