@@ -1,0 +1,46 @@
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform float uT; uniform vec3 uTop; uniform vec3 uBot; uniform float uRays; uniform float uSurf; uniform float uDark; uniform vec2 uTilt;
+float wcaustic(vec2 p, float t){
+	vec2 q = p;
+	float v = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float fi = float(i);
+		q += vec2(sin(q.y*1.7 + t*0.5 + fi*1.3), cos(q.x*1.5 - t*0.43 + fi*0.9)) * 0.55;
+		v += abs(sin(q.x*2.3 + sin(q.y*1.9 + t*0.6)) * sin(q.y*2.1 + sin(q.x*1.7 - t*0.5)));
+	}
+	v /= 3.0;
+	return pow(v, 5.0) * 2.6;
+}
+
+void fragment(){
+	vec2 uv = vec2(UV.x, 1.-UV.y);
+	vec3 c = mix(uBot*0.80, uTop, pow(smoothstep(0.0,1.0,uv.y),0.72));
+	vec2 p = uv*vec2(5.,9.);
+	float cau = wcaustic(p*0.85, uT);
+	float cs = mix(0.17, 0.30, uDark);
+	c += cau*cs*smoothstep(0.7,0.0,uv.y);
+	float cau2 = wcaustic(uv*vec2(3.4,4.6), uT*0.85);
+	c += cau2*0.11*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
+	float haze = smoothstep(0.0,1.0,uv.y);
+	c = mix(c, c*0.93 + uTop*0.07, haze*0.35);
+	float ax = uv.x + (1.0-uv.y)*0.55 + uTilt.x*0.05;
+	float r1 = sin(ax*7.0+uT*0.18)*0.5+0.5;
+	float r2 = sin(ax*13.0-uT*0.11+1.7)*0.5+0.5;
+	float rays = smoothstep(0.45,0.95,r1*0.65+r2*0.35)*smoothstep(0.15,1.0,uv.y)*0.15*uRays;
+	c += vec3(1.0,0.98,0.92)*rays;
+	float vig = smoothstep(1.1,0.3,length((uv-0.5)*vec2(1.0,0.8)));
+	c *= mix(0.85,0.55,uDark)+mix(0.15,0.45,uDark)*vig;
+	if(uSurf < 1.0){
+		float wl = uSurf + sin(uv.x*14.+uT*1.3)*0.002 + sin(uv.x*31.-uT*0.9)*0.0012 + uTilt.x*(uv.x-0.5)*0.03;
+		float above = smoothstep(wl-0.001, wl+0.003, uv.y);
+		vec3 air = mix(uTop*1.02, uTop*0.96, smoothstep(wl, 1.0, uv.y));
+		c = mix(c, air, above);
+		c += vec3(0.9,0.95,1.0)*smoothstep(0.075,0.0,1.0-uv.y)*0.10;
+		float line = smoothstep(0.004,0.0,abs(uv.y-wl));
+		c += line*0.34;
+		float men = smoothstep(0.055,0.0,wl-uv.y)*(1.-above);
+		c += men*(0.055 + 0.035*sin(uv.x*38.+uT*1.9));
+	}
+	ALBEDO = c;
+}

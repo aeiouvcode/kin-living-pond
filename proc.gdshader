@@ -1,0 +1,110 @@
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha;
+uniform float uDark = 0.0;
+uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
+uniform float uChain[14];
+varying float vFid;
+varying float vB;
+varying float vA;
+varying vec2 vUV;
+varying vec3 vLoc;
+varying vec3 vWP;
+varying float vD;
+uniform vec3 uWaterCol = vec3(0.60,0.70,0.94);
+float wcau(vec2 p, float t){
+	float a = sin(p.x*3.1 + sin(p.y*2.3 + t*0.55)*2.0 + t*0.42);
+	float b = sin(p.y*2.7 + sin(p.x*1.9 - t*0.47)*1.8 - t*0.31);
+	return pow(max(a*b,0.0), 3.0);
+}
+float spine(float s){
+	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
+	float x = t*13.0; int i = min(int(floor(x)), 12); float fr = smoothstep(0.0,1.0,x-float(i));
+	return mix(uChain[i], uChain[i+1], fr);
+}
+void vertex(){
+	vFid = COLOR.b; vB = COLOR.r; vA = COLOR.g; vUV = UV; vLoc = VERTEX;
+	float s = VERTEX.x;
+	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
+	float h = 0.02;
+	float f0 = spine(s);
+	float slope = (spine(s+h) - spine(s-h)) / (2.0*h);
+	float ca = inversesqrt(1.0 + slope*slope); float sa = slope*ca;
+	float zo = VERTEX.z;
+	float fin = step(0.5, vFid);
+	float br = 0.5 + 0.5*sin(uT*5.0);
+	float head = 1.0 - smoothstep(0.05, 0.3, t);
+	if (fin < 0.5) {
+		zo *= 1.0 + head*br*0.05*(1.0+uLimp);
+		VERTEX.y *= 1.0 + head*br*0.03*(1.0+uLimp);
+	} else {
+		float fl = (sin(uPhase*1.1 - t*5.5 - 1.2 + vA*2.0) + 0.55*sin(uPhase*0.7 - t*3.1 + vA*4.5 + vFid)) * (0.07 + 0.36*uAmp) + sin(uT*4.0 + vA*5.0 + vFid) * 0.02 * uLimp;
+		float tailw = (vFid < 1.5) ? 1.6 : 1.0;
+		zo += fl * vB * vB * tailw;
+		VERTEX.y += sin(uT*3.0 + vA*4.0 + vFid*2.0) * 0.012 * vB * (0.4 + uLimp);
+	}
+	VERTEX.x = s - zo*sa;
+	VERTEX.z = f0 + zo*ca;
+	vWP = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vD = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
+}
+uniform sampler2D uScaleTex : repeat_enable, filter_linear_mipmap;
+float scale_h(vec2 uv, out float edge){
+	vec2 p = uv * vec2(34.0, 44.0);
+	float row = floor(p.x);
+	p.y += 0.5*mod(row, 2.0);
+	vec2 c = vec2(fract(p.x) - 0.5, fract(p.y) - 0.5);
+	// scale centred slightly forward; its rear arc overlaps the next row
+	vec2 q = vec2((c.x + 0.18) * 1.0, c.y * 0.95);
+	float d = length(q);
+	float rim = smoothstep(0.50, 0.62, d) ;
+	edge = rim * smoothstep(-0.15, 0.25, q.x) + 0.35*rim;
+	float dome = smoothstep(0.62, 0.05, d);
+	return dome * (0.55 + 0.45*smoothstep(-0.5, 0.5, -q.x)) ;
+}
+void fragment(){
+	float fin = step(0.5, vFid);
+	vec3 col; float alpha = 1.0; vec3 emis = vec3(0.0);
+	if (fin < 0.5) {
+		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
+		float h = st.a; float edge = 1.0 - st.b;
+		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22);
+		float back = smoothstep(-0.05, 0.16, vLoc.y);
+		vec3 pearl = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.62), back*0.5);
+		float belly = smoothstep(0.0, -0.12, vLoc.y);
+		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
+		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
+		// head cap gets a touch more colour, belly pale
+		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
+		col = mix(pearl, moor, uDark);
+		// operculum line
+		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
+		float op = smoothstep(0.014, 0.0, abs(vUV.x - (0.30 + 0.05*sin(vUV.y*6.2831853*2.0)*0.0 + 0.05*(1.0-abs(sin(vUV.y*6.2831853)))))) * side;
+		float cheek = smoothstep(0.30, 0.18, vUV.x) * side;
+		col *= (1.0 - 0.35*op) * (1.0 - 0.05*cheek);
+		ROUGHNESS = mix(0.45, 0.2, uDark); SPECULAR = mix(0.4, 0.9, uDark);
+		RIM = mix(0.3, 0.7, uDark); RIM_TINT = 0.6;
+		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
+	} else {
+		float rf = (vFid < 1.5) ? 70.0 : 36.0; float ray = 0.5 + 0.5*sin(vA*rf + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
+		float ray2 = smoothstep(0.35, 0.9, ray);
+		vec3 base = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.64), smoothstep(0.1, 0.95, vB));
+		vec3 mbase = mix(vec3(0.04,0.04,0.08), vec3(0.20,0.17,0.32), smoothstep(0.1, 0.95, vB));
+		col = mix(base, mbase, uDark) * (0.90 + 0.14*ray2);
+		float rim = smoothstep(0.90, 1.0, vB);
+		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
+		alpha = mix(0.92, mix(0.55, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);
+		if (vFid < 2.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
+		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+		emis = mix(vec3(1.0,0.80,0.68), vec3(0.5,0.38,0.95), uDark) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2);
+		ROUGHNESS = 0.7; SPECULAR = 0.2;
+		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.14,0.11,0.28), uDark);
+	}
+	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);
+	float topf = smoothstep(-0.9, 0.9, vWP.y);
+	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
+	col = mix(col, uWaterCol, fogf * 0.22);
+	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
+	ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;
+	EMISSION = emis;
+	ALPHA = alpha;
+}

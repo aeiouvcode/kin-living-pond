@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode cull_back;
+uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uT; uniform float uShim;
+uniform vec3 uLook = vec3(0.0,0.0,1.0);
+uniform vec3 uOut = vec3(0.0,0.0,1.0);
+uniform vec3 uCenter = vec3(0.0);
+uniform float uDark = 0.0;
+varying vec3 vL;
+uniform float uChain[14];
+float spine(float s, float ph, float amp, float bend){
+	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
+	float x = t*13.0; int i = min(int(floor(x)), 12); float fr = smoothstep(0.0,1.0,x-float(i));
+	return mix(uChain[i], uChain[i+1], fr);
+}
+void vertex(){
+	vL = normalize(VERTEX);
+	vec3 V = uCenter + VERTEX;
+	float s = V.x; float h = 0.02;
+	float f0 = spine(s, uPhase, uAmp, uBend);
+	float slope = (spine(s+h, uPhase, uAmp, uBend) - spine(s-h, uPhase, uAmp, uBend)) / (2.0*h);
+	float ca = inversesqrt(1.0 + slope*slope); float sa = slope*ca;
+	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
+	float head = 1.0 - smoothstep(0.05, 0.3, t);
+	float br = 0.5 + 0.5*sin(uT*5.0);
+	float zo = uCenter.z + VERTEX.z * 1.0;
+	zo *= 1.0 + head*br*0.05*(1.0+uLimp);
+	VERTEX = vec3(s - zo*sa, V.y*(1.0 + head*br*0.035*(1.0+uLimp)), f0 + zo*ca);
+}
+void fragment(){
+	vec3 pdir = normalize(uOut + 0.6*(uLook - uOut*dot(uLook,uOut)));
+	float ang = acos(clamp(dot(vL, pdir), -1.0, 1.0));
+	vec3 sclera = vec3(0.16,0.12,0.08);
+	vec3 iris = mix(vec3(0.85,0.55,0.14), vec3(0.55,0.28,0.06), smoothstep(0.25,0.75,ang));
+	vec3 col = mix(sclera, iris, 1.0 - smoothstep(0.62, 0.72, ang));
+	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.19, 0.235, ang));
+	col = mix(col, col*0.3, uDark*0.3);
+	// emissive rim and wet catchlights that stay in view space
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
+	vec3 n = normalize(NORMAL);
+	float c1 = smoothstep(0.93, 0.975, dot(n, normalize(vec3(-0.35, 0.5, 0.8))));
+	float c2 = smoothstep(0.97, 0.99, dot(n, normalize(vec3(0.4, -0.35, 0.85))))*0.5;
+	float tw = 0.9 + 0.1*sin(uT*2.0 + uShim);
+	float seed = uShim - uT;
+	float ph = fract((uT + seed*2.3) / 6.0);
+	float blink = smoothstep(0.0, 0.012, ph) * (1.0 - smoothstep(0.02, 0.045, ph));
+	blink = max(blink, 0.0);
+	float lid = smoothstep(0.5 - blink*1.6 - 0.05, 0.5 - blink*1.6 + 0.05, vL.y*0.5 + 0.5 - 0.0);
+	vec3 skin = mix(vec3(0.88,0.68,0.58), vec3(0.05,0.05,0.08), uDark);
+	col = mix(col, skin, lid*step(0.001, blink));
+	ALBEDO = col;
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*1.4 + iris*0.12*(1.0-smoothstep(0.62,0.72,ang))) * (1.0 - lid*step(0.001, blink)*0.7);
+	ROUGHNESS = 0.05; SPECULAR = 1.0;
+}

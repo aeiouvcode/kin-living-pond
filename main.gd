@@ -1,0 +1,790 @@
+extends Node3D
+# KIN goldfish, Godot port. Geometry is the same procedural fish exported from the Three.js build.
+
+const CAMZ := 3.2
+const FOV := 40.0
+const FIN_PARAMS := [
+	[2.4, 0, 1.0, 26, 1.0], [2.4, 0, 1.0, 22, 0.7], [1.2, 0, 1.0, 22, 1.0],
+	[1.4, 0, 1.4, 12, 0.9], [1.4, 0, 1.4, 12, 0.9], [0.9, 0, 2.0, 10, 0.9], [0.9, 0, 2.0, 10, 0.9],
+	[0.3, 1, 0.5, 16, 0.9], [0.3, 1, 0.5, 16, 0.9]]
+const KINDS := {
+	"moor": {"top": Vector3(0.012, 0.012, 0.018), "belly": Vector3(0.04, 0.04, 0.05), "rim": Vector3(0.16, 0.18, 0.26), "pearl": 0.0,
+		"fin": Vector3(0.03, 0.03, 0.04), "vein": Vector3(0.12, 0.13, 0.2), "edge": Vector3(0.22, 0.25, 0.34), "alpha": 0.88, "ring": Color(0.88, 0.56, 0.17)},
+	"pearl": {"top": Vector3(0.93, 0.84, 0.75), "belly": Vector3(1.0, 0.94, 0.88), "rim": Vector3(1.0, 0.82, 0.66), "pearl": 1.0,
+		"fin": Vector3(0.94, 0.88, 0.82), "vein": Vector3(0.78, 0.62, 0.52), "edge": Vector3(1.0, 0.94, 0.88), "alpha": 0.8, "ring": Color(0.70, 0.60, 0.42)},
+}
+const FISH_SCALE := 0.16
+const MODES := [
+	{"top": Color(0.80, 0.81, 0.96), "bot": Color(0.66, 0.68, 0.92), "surf": 0.915, "blossoms": true, "balls": 0, "fish": [0, 1], "fs": 0.202, "rays": 0.7, "shim": 0.15, "caps": ["They come whimsically", "Feed them"], "dark": 0.0, "glass": 1.0},
+	{"top": Color(0.42, 0.67, 0.93), "bot": Color(0.30, 0.52, 0.86), "surf": 0.80, "blossoms": false, "balls": 0, "fish": [1, 0], "fs": 0.195, "rays": 1.0, "shim": 0.3, "caps": ["Too touchy...", "Too touchy... they'll faint"], "dark": 0.0},
+	{"top": Color(0.78, 0.79, 0.96), "bot": Color(0.66, 0.68, 0.93), "surf": 1.5, "blossoms": false, "balls": 12, "fish": [0, 1], "fs": 0.221, "rays": 0.4, "shim": 0.1, "caps": ["Play with them"], "dark": 0.0},
+	{"top": Color(0.85, 0.86, 0.99), "bot": Color(0.76, 0.77, 0.97), "surf": 1.5, "blossoms": false, "balls": 9, "fish": [0, 1], "fs": 0.182, "rays": 0.3, "shim": 0.2, "caps": ["Touch & tilt", "Touch & tilt to wave"], "dark": 0.0, "bowl": true},
+	{"top": Color(0.09, 0.09, 0.10), "bot": Color(0.0, 0.0, 0.0), "surf": 1.5, "blossoms": false, "balls": 9, "fish": [1, 2], "fs": 0.195, "rays": 1.2, "shim": 0.8, "caps": ["Clear water", "& shimmering goldfish"], "dark": 1.0, "glass": 2.0},
+]
+
+class Fish:
+	var node: Node3D
+	var mats: Array = []
+	var body_mat: ShaderMaterial
+	var pos := Vector3.ZERO
+	var dir := Vector3(1, 0, 0)
+	var quat := Quaternion.IDENTITY
+	var speed := 0.2
+	var phase := 0.0
+	var amp := 0.1
+	var bend := 0.0
+	var target := Vector3.ZERO
+	var tt := 0.0
+	var startle := 0.0
+	var flee := Vector3.ZERO
+	var pulse := 0.0
+	var wake_t := 0.0
+	var seed := 0.0
+	var kind := "pearl"
+	var on := true
+	var mouth_off := 0.95
+	var sc := 0.16
+	var act := 0
+	var act_t := 0.0
+	var follow: Fish = null
+	var roll := 0.0
+	var idle := 0.0
+	var curious := 0.0
+	var eyes: Array = []
+	var chain := PackedFloat32Array()
+	var pers := 1.0
+	var pending := -1.0
+	var pend_from := Vector3.ZERO
+	var coast := false
+	var look := Vector3(0,0,1)
+
+var fishes: Array = []
+var pellets: Array = []
+var ripples: Array = []
+var specks: Array = []
+var cam: Camera3D
+var water_quad: QuadMesh
+var water_mat: ShaderMaterial
+var label: Label
+var label_t := 0.0
+var fed := 0
+var t := 0.0
+var step_acc := 0.0
+var dbg := FileAccess.file_exists("res://debug.flag")
+var down := false
+var pointer_w := Vector3.ZERO
+var lead: Fish = null
+var drag_ripple_t := 0.0
+var stirs: Array = []
+var meshes := {}
+var fin_shader: Shader
+var body_shader: Shader
+var ripple_shader: Shader
+var rng := RandomNumberGenerator.new()
+var model_mesh: Mesh
+var model_a: Texture2D
+var model_n: Texture2D
+var model_shader: Shader
+var mode := 0
+var post_mat: ShaderMaterial
+var ball_shader: Shader
+var blossoms: Array = []
+var balls: Array = []
+var ripple_list: Array = []
+var tilt := Vector2.ZERO
+var tilt_auto := Vector2.ZERO
+var caps: Array = []
+var cap_i := 0
+var dots: Array = []
+var bowl_r := 0.3
+var swipe_start := Vector2.ZERO
+var flower_tex: ImageTexture
+var petal_tex: ImageTexture
+var hh := 1.1647
+var hw := 0.65
+var UU := 1.3
+
+func _ready():
+	rng.randomize()
+	fin_shader = load("res://fin.gdshader"); body_shader = load("res://body.gdshader"); ripple_shader = load("res://ripple.gdshader"); ball_shader = load("res://ball.gdshader")
+	cam = Camera3D.new(); add_child(cam); cam.position = Vector3(0, 0, CAMZ); cam.fov = FOV; cam.current = true
+	var env := WorldEnvironment.new(); var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.03, 0.05)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.8
+	env.environment = e; add_child(env)
+	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
+	_build_water()
+	_load_model()
+	flower_tex = _make_flower(true); petal_tex = _make_flower(false)
+	for k in ["moor", "pearl"]:
+		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
+	for k in ["moor", "pearl", "pearl2"]:
+		var f := _make_fish("pearl" if k == "pearl2" else k)
+		f.dir = Vector3(1 if rng.randf() < 0.5 else -1, 0, 0.2).normalized(); f.phase = rng.randf() * 6.0; f.seed = rng.randf() * 100.0
+		f.quat = _basis_for(f.dir).get_rotation_quaternion()
+		f.pers = rng.randf_range(0.8, 1.25); f.chain.resize(14)
+		fishes.append(f)
+	for i in 70:
+		var m := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 0.006 + rng.randf() * 0.008; sm.height = sm.radius * 2; sm.radial_segments = 6; sm.rings = 3
+		var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_color = Color(1, 1, 1, 0.35); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.material = mt; m.mesh = sm
+		m.position = Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-1.2, 1.2), rng.randf_range(-1.5, 0.8)); add_child(m)
+		specks.append({"n": m, "v": rng.randf_range(0.01, 0.04), "s": rng.randf() * 6.0})
+	# post layer: realistic water distortion, ripples, glass bowl
+	var pl := CanvasLayer.new(); pl.layer = 5; add_child(pl)
+	var cr := ColorRect.new(); cr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post_mat = ShaderMaterial.new(); post_mat.shader = load("res://post.gdshader"); cr.material = post_mat; pl.add_child(cr)
+	var cl := CanvasLayer.new(); cl.layer = 20; add_child(cl)
+	label = Label.new(); label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	label.anchor_top = 0.235; label.anchor_bottom = 0.235; label.offset_top = 0.0; label.offset_bottom = 74
+	label.add_theme_font_size_override("font_size", 24); label.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45)); label.add_theme_constant_override("shadow_offset_x", 1); label.add_theme_constant_override("shadow_offset_y", 1)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cl.add_child(label)
+	var hb := HBoxContainer.new(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; hb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hb.offset_top = -70; hb.offset_bottom = -20; hb.add_theme_constant_override("separation", 4); cl.add_child(hb)
+	var dimg := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var dd := Vector2(x + 0.5 - 16.0, y + 0.5 - 16.0).length()
+			dimg.set_pixel(x, y, Color(1, 1, 1, clampf((7.0 - dd) * 1.5, 0.0, 1.0)))
+	var dtex := ImageTexture.create_from_image(dimg)
+	for i in MODES.size():
+		var b := TextureButton.new(); b.texture_normal = dtex; b.ignore_texture_size = true; b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.custom_minimum_size = Vector2(56, 50); b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
+	_set_mode(0)
+
+func _make_flower(flower: bool) -> ImageTexture:
+	var n := 128
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var seg := TAU / 5.0
+	for y in n:
+		for x in n:
+			var px := (x + 0.5) / n * 2.0 - 1.0; var py := (y + 0.5) / n * 2.0 - 1.0
+			var r := sqrt(px * px + py * py); var th := atan2(py, px)
+			var a := 0.0; var c := Color(1, 0.9, 0.93, 1)
+			if flower:
+				var edge := 0.5 + 0.47 * pow(absf(cos(2.5 * th)), 0.6)
+				var ang := fposmod(th, seg); var rel := minf(ang, seg - ang)
+				edge -= 0.13 * exp(-pow(rel / 0.09, 2.0))
+				a = clampf((edge - r) * 16.0, 0.0, 1.0)
+				var tt := clampf(r / 0.95, 0.0, 1.0)
+				c = Color(1.0, 0.97 - 0.35 * pow(1.0 - tt, 2.2), 0.98 - 0.30 * pow(1.0 - tt, 2.2), a)
+				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
+				c.g -= vein; c.b -= vein * 0.6
+				if r < 0.13: c = Color(0.93, 0.45, 0.55, a)
+				c.r *= 0.93 + 0.07 * (1.0 - r)
+			else:
+				var rr := sqrt(px * px * 0.9 + py * py * 2.6)
+				a = clampf((0.95 - rr) * 12.0, 0.0, 1.0)
+				c = Color(1.0, 0.88 + 0.08 * rr, 0.92 + 0.05 * rr, a)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func _build_water():
+	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(3, 4.52); q.mesh = qm; water_quad = qm
+	water_mat = ShaderMaterial.new(); water_mat.shader = load("res://water.gdshader"); q.material_override = water_mat
+	q.position = Vector3(0, 0, -3.0); add_child(q)
+
+func _world_dims():
+	hh = CAMZ * tan(deg_to_rad(FOV / 2.0))
+	var vs := get_viewport().get_visible_rect().size
+	hw = hh * vs.x / vs.y
+	UU = minf(hw, hh) * 2.0
+
+func _set_mode(i: int):
+	mode = i; var m: Dictionary = MODES[i]
+	_world_dims()
+	water_mat.set_shader_parameter("uTop", Vector3(m["top"].r, m["top"].g, m["top"].b)); water_mat.set_shader_parameter("uBot", Vector3(m["bot"].r, m["bot"].g, m["bot"].b))
+	water_mat.set_shader_parameter("uRays", m["rays"]); water_mat.set_shader_parameter("uSurf", m["surf"]); water_mat.set_shader_parameter("uDark", m["dark"])
+	post_mat.set_shader_parameter("uBg", Vector3(m["top"].r, m["top"].g, m["top"].b))
+	bowl_r = 0.46 * UU
+	post_mat.set_shader_parameter("uBowl", (bowl_r / (2.0 * hh)) if m.get("bowl", false) else 0.0)
+	post_mat.set_shader_parameter("uNet", 0.25 if float(m["dark"]) > 0.5 else 1.0); post_mat.set_shader_parameter("uGlass", m.get("glass", 0.0)); post_mat.set_shader_parameter("uSurf", m["surf"])
+	post_mat.set_shader_parameter("uCA", 0.0012 if m.get("bowl", false) else 0.002)
+	for k in fishes.size():
+		var f: Fish = fishes[k]
+		f.on = m["fish"].has(k); f.node.visible = f.on
+		f.sc = m["fs"] / 0.15 * FISH_SCALE
+		for mt in f.mats: mt.set_shader_parameter("uShim", m["shim"])
+		if f.on:
+			var b := _bounds(0.0)
+			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, rng.randf_range(-0.3, 0.3)); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
+	for p in pellets: p["n"].queue_free()
+	pellets.clear()
+	for b in blossoms: b["n"].queue_free()
+	blossoms.clear()
+	if m["blossoms"]:
+		for j in 78:
+			var back := j < 70
+			var z := rng.randf_range(-1.8, -0.6) if back else rng.randf_range(0.15, 0.28)
+			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
+			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = flower_tex if j < 92 else petal_tex
+			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = -1 if back else 3
+			mi.material_override = mt; add_child(mi)
+			var r := rng.randf_range(0.55, 1.0) * (0.15 if j < 92 else 0.07) * (1.25 if back else 0.5)
+			var surf := rng.randf() < 0.5 and j < 92
+			var pz := (CAMZ - z) / CAMZ
+			var bx := rng.randf_range(-1, 1)
+			if not back: bx = signf(bx) * maxf(absf(bx), 0.72)
+			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.4, 0.4), "ph": rng.randf() * 9.0, "surf": surf, "petal": j >= 92})
+	for b in balls: b["n"].queue_free()
+	balls.clear()
+	for j in m["balls"]:
+		var rr: float = [0.05, 0.08, 0.11, 0.16, 0.21][int(pow(rng.randf(), 1.3) * 5)] * UU * (1.15 if m["dark"] > 0.5 else 1.0) * (0.7 if m.get("bowl", false) else 1.0)
+		var white: bool = true if m["dark"] > 0.5 else rng.randf() < 0.6
+		var z := rng.randf_range(-0.25, 0.3) * UU
+		var lim: float = bowl_r * 0.7 if m.get("bowl", false) else hw * 0.7
+		var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(rr * 2, rr * 2); mi.mesh = qm
+		var sm := ShaderMaterial.new(); sm.shader = ball_shader
+		sm.set_shader_parameter("uCol", Vector3(0.96, 0.96, 1.0) if white else Vector3(0.08, 0.08, 0.12)); sm.set_shader_parameter("uWhite", 1.0 if white else 0.0)
+		sm.render_priority = 2 if z > 0.02 * UU else -1
+		mi.material_override = sm; add_child(mi)
+		balls.append({"n": mi, "x": rng.randf_range(-lim, lim), "y": rng.randf_range(-hh * 0.7, hh * 0.7), "z": z, "vx": 0.0, "vy": 0.0, "r": rr})
+	for s in specks: s["n"].visible = (m["dark"] > 0.5 or mode == 1)
+	for k in dots.size(): dots[k].self_modulate = Color(1, 1, 1, 1.0 if k == mode else 0.45) if (m["dark"] > 0.5 or mode == 1) else Color(0.35, 0.35, 0.6, 1.0 if k == mode else 0.45)
+	caps = m["caps"]; cap_i = 0
+	say(caps[0], 3.0)
+
+func _load_meshes(path: String) -> Array:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var out := []
+	for m in data:
+		if not m.has("pos") or m.get("n", 1) == 0: continue
+		var P := PackedFloat32Array(m["pos"])
+		var verts := PackedVector3Array(); verts.resize(P.size() / 3)
+		for k in verts.size(): verts[k] = Vector3(P[k * 3], P[k * 3 + 1], P[k * 3 + 2])
+		var idxs := PackedInt32Array()
+		var ia = m["idx"]; idxs.resize(ia.size())
+		for k in ia.size(): idxs[k] = int(ia[k])
+		var has_uv: bool = m.get("uv") != null
+		var mesh: ArrayMesh
+		if has_uv:
+			var U = m["uv"]; var uvs := PackedVector2Array(); uvs.resize(verts.size())
+			for k in verts.size(): uvs[k] = Vector2(U[k * 2], U[k * 2 + 1])
+			var arr := []; arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = verts; arr[Mesh.ARRAY_TEX_UV] = uvs; arr[Mesh.ARRAY_INDEX] = idxs
+			mesh = ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		else:
+			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for v in verts: st.add_vertex(v)
+			for i in idxs: st.add_index(i)
+			st.generate_normals(); mesh = st.commit()
+		mesh.custom_aabb = AABB(Vector3(-6, -6, -6), Vector3(12, 12, 12))
+		out.append({"mesh": mesh, "uv": has_uv, "ro": int(m.get("ro", 0)), "mp": m["mp"], "ms": m["ms"]})
+	return out
+
+func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D: return n
+	for c in n.get_children():
+		var r := _find_mesh(c)
+		if r: return r
+	return null
+
+func _load_model():
+	model_mesh = ProcFish.build()
+	model_shader = load("res://proc.gdshader")
+
+func _make_model_fish(kind: String) -> Fish:
+	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
+	var pivot := Node3D.new(); pivot.rotation.y = PI; pivot.scale = Vector3.ONE * 3.8; f.node.add_child(pivot)
+	var mi := MeshInstance3D.new(); mi.mesh = model_mesh; mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
+	var sm := ShaderMaterial.new(); sm.shader = model_shader
+	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
+	mi.material_override = sm; pivot.add_child(mi)
+	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
+	var eshader: Shader = load("res://eye.gdshader")
+	for e in [[Vector3(-0.405, 0.045, 0.100), 1.0], [Vector3(-0.405, 0.045, -0.100), -1.0]]:
+		var em := ShaderMaterial.new(); em.shader = eshader
+		var c: Vector3 = e[0]; var sd: float = e[1]
+		em.set_shader_parameter("uCenter", c); em.set_shader_parameter("uOut", Vector3(0, 0, sd)); em.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+		var sp := SphereMesh.new(); sp.radius = 0.031; sp.height = 0.062; sp.radial_segments = 24; sp.rings = 12
+		var ei := MeshInstance3D.new(); ei.mesh = sp; ei.material_override = em; ei.position = Vector3.ZERO
+		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em)
+	return f
+
+func _make_fish(kind: String) -> Fish:
+	if model_mesh != null: return _make_model_fish(kind)
+	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
+	var K: Dictionary = KINDS[kind]
+	var fin_i := 0; var first := true
+	for m in meshes[kind]:
+		var mi := MeshInstance3D.new(); mi.mesh = m["mesh"]; mi.position = Vector3(m["mp"][0], m["mp"][1], m["mp"][2]); mi.scale = Vector3(m["ms"][0], m["ms"][1], m["ms"][2])
+		if m["uv"]:
+			var P: Array = FIN_PARAMS[fin_i]; fin_i += 1
+			var sm := ShaderMaterial.new(); sm.shader = fin_shader
+			sm.set_shader_parameter("uCol", K["fin"]); sm.set_shader_parameter("uEdge", K["edge"]); sm.set_shader_parameter("uVein", K["vein"])
+			sm.set_shader_parameter("uAlpha", K["alpha"] * P[4]); sm.set_shader_parameter("uK", P[0]); sm.set_shader_parameter("uFlap", P[1])
+			sm.set_shader_parameter("uFlow", P[2]); sm.set_shader_parameter("uRayN", float(P[3])); sm.set_shader_parameter("uShim", 0.2)
+			sm.render_priority = fin_i % 3
+			mi.material_override = sm; f.mats.append(sm)
+		elif first:
+			first = false
+			var bm := ShaderMaterial.new(); bm.shader = body_shader
+			bm.set_shader_parameter("uTop", K["top"]); bm.set_shader_parameter("uBelly", K["belly"]); bm.set_shader_parameter("uRim", K["rim"])
+			bm.set_shader_parameter("uPearl", K["pearl"]); bm.set_shader_parameter("uShim", 0.2)
+			mi.material_override = bm; f.mats.append(bm); f.body_mat = bm
+		else:
+			var sm2 := StandardMaterial3D.new()
+			match m["ro"]:
+				1:
+					sm2.albedo_color = Color(0.04, 0.03, 0.025); sm2.roughness = 0.08; sm2.metallic_specular = 1.0
+				2:
+					sm2.albedo_color = K["ring"]; sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; sm2.cull_mode = BaseMaterial3D.CULL_DISABLED
+				3:
+					sm2.albedo_color = Color(0.08, 0.06, 0.05); sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; sm2.cull_mode = BaseMaterial3D.CULL_DISABLED
+				_:
+					sm2.albedo_color = Color(0.69, 0.5, 0.5) if kind == "pearl" else Color(0.08, 0.08, 0.12); sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mi.material_override = sm2
+		f.node.add_child(mi)
+	return f
+
+func _basis_for(d: Vector3) -> Basis:
+	var z := d.cross(Vector3.UP)
+	if z.length() < 0.25: z = Vector3(0, 0, 1)
+	z = z.normalized()
+	var y := z.cross(d).normalized()
+	return Basis(d, y, z)
+
+func say(s: String, dur := 2.0):
+	label.text = s; label_t = dur
+
+func _bounds(z: float) -> Vector3:
+	var pz := (CAMZ - z) / CAMZ
+	var m: Dictionary = MODES[mode]
+	var yt := hh * 0.78
+	if m["surf"] < 1.0: yt = (m["surf"] - 0.5) * 2.0 * hh - 0.17 * UU * 0.6
+	# keep the caption band clear: the label sits at 23.5% from the top, so fish stop below it
+	yt = minf(yt, hh * 0.44)
+	return Vector3(hw * 0.8 * pz, -hh * 0.78 * pz, yt * pz)
+
+func _world_from_screen(p: Vector2) -> Vector3:
+	var o := cam.project_ray_origin(p); var n := cam.project_ray_normal(p)
+	return o + n * (-o.z / n.z)
+
+func _spawn_ripple(p: Vector3, size := 0.7):
+	var vs := get_viewport().get_visible_rect().size
+	var sp := cam.unproject_position(p)
+	ripple_list.append({"uv": Vector2(sp.x / vs.x, sp.y / vs.y), "age": 0.0, "amp": clampf(size / 0.7, 0.4, 1.6)})
+	if ripple_list.size() > 8: ripple_list.pop_front()
+
+func _drop_food(p: Vector3):
+	while pellets.size() > 28:
+		var old: Dictionary = pellets.pop_front(); old["n"].queue_free()
+	_spawn_ripple(p, 0.9)
+	for i in 8:
+		var m := MeshInstance3D.new(); var sp := SphereMesh.new(); var r := rng.randf_range(0.016, 0.026)
+		sp.radius = r; sp.height = r * 2.0; sp.radial_segments = 14; sp.rings = 8
+		var mt := StandardMaterial3D.new(); var k := rng.randf_range(-0.06, 0.06)
+		mt.albedo_color = Color(0.80 + k, 0.52 + k, 0.26); mt.roughness = 0.55; mt.emission_enabled = true; mt.emission = Color(0.35, 0.17, 0.07); sp.material = mt; m.mesh = sp
+		m.scale = Vector3(1.0, rng.randf_range(0.7, 0.95), rng.randf_range(0.85, 1.1))
+		m.position = p + Vector3(rng.randf_range(-0.10, 0.10), rng.randf_range(0.0, 0.08), rng.randf_range(-0.12, 0.12)); add_child(m)
+		pellets.append({"n": m, "age": 0.0, "s": rng.randf() * 6.0, "r": r, "v": Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.15, 0.0), rng.randf_range(-0.05, 0.05)), "w": Vector3(rng.randf_range(-3, 3), rng.randf_range(-3, 3), rng.randf_range(-3, 3)), "floor": 0.0, "base": m.scale})
+
+func _flow_at(wp: Vector3) -> Vector2:
+	var out := Vector2.ZERO
+	for st in stirs:
+		var sp: Vector3 = st["p"]
+		var d2 := (wp.x - sp.x) * (wp.x - sp.x) + (wp.y - sp.y) * (wp.y - sp.y)
+		var fall := exp(-d2 / 0.30) * exp(-float(st["age"]) * 1.6)
+		var sv: Vector2 = st["v"]
+		out += sv * fall
+	return out.limit_length(1.2)
+
+func _ripple_push(wp: Vector3) -> Vector2:
+	var vs := get_viewport().get_visible_rect().size
+	var asp := vs.x / vs.y
+	var sp := cam.unproject_position(wp)
+	var pp := (Vector2(sp.x / vs.x, sp.y / vs.y) - Vector2(0.5, 0.5)) * Vector2(asp, 1.0)
+	var out := Vector2.ZERO
+	for r in ripple_list:
+		var c: Vector2 = (r["uv"] - Vector2(0.5, 0.5)) * Vector2(asp, 1.0)
+		var dv := pp - c; var d := dv.length() + 1e-5
+		if r["age"] < 0.2: continue
+		var front: float = r["age"] * 0.55
+		var w: float = exp(-pow((d - front) * 9.0, 2.0)) * float(r["amp"]) * exp(-float(r["age"]) * 1.5)
+		out += Vector2(dv.x, -dv.y) / d * w
+	return out
+
+func _unhandled_input(ev):
+	var pressed := false; var released := false; var moved := false; var sp := Vector2.ZERO
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		sp = ev.position; pressed = ev.pressed; released = not ev.pressed
+	elif ev is InputEventMouseMotion and down:
+		sp = ev.position; moved = true
+	else:
+		return
+	var w := _world_from_screen(sp)
+	if pressed:
+		down = true; pointer_w = w; swipe_start = sp
+		var hit: Fish = null; var hd := 1e9
+		for f: Fish in fishes:
+			if not f.on: continue
+			var d := _ray_dist(sp, f.pos)
+			if d < 0.3 and d < hd: hd = d; hit = f
+		_spawn_ripple(w, 0.8)
+		if hit:
+			_poke(hit, w)
+		else:
+			lead = null
+			var m: Dictionary = MODES[mode]
+			if m["balls"] == 0 and w.y < _bounds(0.0).z + 0.05: _drop_food(w); say("Dinner!", 1.2)
+	elif moved:
+		var dv := w - pointer_w
+		if dv.length() > 0.004:
+			stirs.append({"p": w, "v": Vector2(dv.x, dv.y) * 22.0, "age": 0.0})
+			if stirs.size() > 14: stirs.pop_front()
+		pointer_w = w
+	elif released:
+		down = false; lead = null
+		var dx := sp.x - swipe_start.x
+		if absf(dx) > 110.0 and absf(sp.y - swipe_start.y) < 80.0: _set_mode((mode + (1 if dx < 0 else MODES.size() - 1)) % MODES.size())
+
+func _ray_dist(sp: Vector2, p: Vector3) -> float:
+	var o := cam.project_ray_origin(sp); var n := cam.project_ray_normal(sp)
+	var v := p - o; var t2 := v.dot(n)
+	return (o + n * t2 - p).length()
+
+func _poke(f: Fish, w: Vector3):
+	f.startle = 1.2; f.flee = (f.pos - w); f.flee.z = rng.randf_range(-0.3, 0.3)
+	if f.flee.length() < 0.01: f.flee = Vector3(1, 0.2, 0)
+	f.flee = f.flee.normalized(); f.pulse = 1.0
+	_spawn_ripple(f.pos, 1.2)
+	for o: Fish in fishes:
+		if o != f and o.on and o.pos.distance_to(f.pos) < 1.3:
+			o.pending = o.pos.distance_to(f.pos) * 0.5 + rng.randf_range(0.05, 0.45); o.pend_from = f.pos
+	if mode == 1 or mode == 0: say(["Too touchy...", "Hey!", "Rude."][rng.randi() % 3], 1.5)
+
+func _process(dt: float):
+	t += dt
+	_world_dims()
+	water_mat.set_shader_parameter("uT", t)
+	water_quad.size = Vector2(4.52 * hw / hh, 4.52)
+	label_t -= dt; label.modulate.a = clampf(label_t, 0.0, 1.0)
+	if label_t <= -4.0 and caps.size() > 1:
+		cap_i = (cap_i + 1) % caps.size(); say(caps[cap_i], 3.0)
+	# tilt: accelerometer when present, otherwise a slow sway that the pointer can lean
+	var acc := Input.get_accelerometer()
+	tilt_auto = Vector2(sin(t * 0.37), cos(t * 0.29)) * 0.25
+	if acc.length() > 0.5: tilt = tilt.lerp(Vector2(acc.x, acc.y) / 9.8, clampf(dt * 5.0, 0, 1))
+	else:
+		tilt = tilt.lerp(tilt_auto, clampf(dt * 2.0, 0, 1))
+		if down: tilt = tilt.lerp(Vector2(pointer_w.x / hw, pointer_w.y / hh) * 0.5, clampf(dt * 3.0, 0, 1))
+	if down and lead == null:
+		var bd := 1e9
+		for f: Fish in fishes:
+			if not f.on: continue
+			var d := f.pos.distance_to(pointer_w)
+			if d < bd: bd = d; lead = f
+	for st in stirs: st["age"] += dt
+	stirs = stirs.filter(func(st): return st["age"] < 1.4)
+	if down:
+		drag_ripple_t -= dt
+		if drag_ripple_t <= 0.0: drag_ripple_t = 0.16; _spawn_ripple(pointer_w, 0.45)
+	step_acc = minf(step_acc + dt, 0.1)
+	while step_acc >= 1.0 / 60.0:
+		step_acc -= 1.0 / 60.0
+		for f: Fish in fishes:
+			if f.on: _step(f, 1.0 / 60.0)
+	_update_pellets(dt); _update_blossoms(dt); _update_balls(dt); _update_post(dt)
+	for s in specks:
+		var n: MeshInstance3D = s["n"]; n.position.y += s["v"] * dt; n.position.x += sin(t * 0.5 + s["s"]) * 0.01 * dt
+		if n.position.y > 1.4: n.position.y = -1.4
+	water_mat.set_shader_parameter("uTilt", tilt)
+
+func _update_post(dt: float):
+	var arr := PackedVector4Array(); arr.resize(8)
+	for r in ripple_list: r["age"] += dt
+	ripple_list = ripple_list.filter(func(r): return r["age"] < 2.2)
+	for i in ripple_list.size():
+		var r: Dictionary = ripple_list[i]
+		arr[i] = Vector4(r["uv"].x, r["uv"].y, r["age"], r["amp"])
+	post_mat.set_shader_parameter("uR", arr)
+	var vs := get_viewport().get_visible_rect().size
+	post_mat.set_shader_parameter("uAsp", vs.x / vs.y); post_mat.set_shader_parameter("uT", t); post_mat.set_shader_parameter("uTilt", tilt)
+	if MODES[mode].get("bowl", false): post_mat.set_shader_parameter("uBowl", bowl_r / (2.0 * hh))
+
+func _update_blossoms(dt: float):
+	var b3 := _bounds(0.0)
+	for b in blossoms:
+		var pz: float = (CAMZ - b["z"]) / CAMZ
+		b["vx"] += (sin(t * 0.37 + b["ph"] * 2.0) * 0.02 + tilt.x * 0.02) * dt
+		b["vy"] += (cos(t * 0.29 + b["ph"]) * 0.015 + ((b3.z / maxf(pz, 0.1) + 0.1 - b["y"]) * 0.8 if b["surf"] else tilt.y * 0.02 - (0.012 if b["petal"] else 0.0))) * dt
+		for f: Fish in fishes:
+			if not f.on: continue
+			var dx: float = b["x"] - f.pos.x; var dy: float = b["y"] - f.pos.y; var d2 := dx * dx + dy * dy
+			var R := f.sc * 6.0
+			if d2 < R * R and absf(b["z"] - f.pos.z) < 0.5:
+				var d := sqrt(d2) + 1e-4; var k := (1.0 - d / R) * (0.1 + f.speed * 0.6) * 3.0
+				b["vx"] += dx / d * k * dt * 4.0; b["vy"] += dy / d * k * dt * 4.0; b["rv"] += (dx / d) * 0.3 * dt
+		if down:
+			var ddx: float = b["x"] - pointer_w.x; var ddy: float = b["y"] - pointer_w.y; var dd: float = sqrt(ddx * ddx + ddy * ddy) + 1e-4
+			if dd < 0.35: b["vx"] += ddx / dd * (0.35 - dd) * dt * 3.0; b["vy"] += ddy / dd * (0.35 - dd) * dt * 3.0
+		b["vx"] *= 1.0 - 1.6 * dt; b["vy"] *= 1.0 - 1.6 * dt
+		b["x"] += b["vx"] * dt; b["y"] += b["vy"] * dt; b["rot"] += b["rv"] * dt; b["rv"] *= 1.0 - 0.3 * dt
+		var lim: float = hw * 1.05 * pz
+		if b["x"] > lim: b["x"] = lim; b["vx"] *= -0.5
+		if b["x"] < -lim: b["x"] = -lim; b["vx"] *= -0.5
+		var yt: float = (b3.z / maxf(pz, 0.1) + 0.1) * pz; var yb: float = -hh * 0.9 * pz
+		if b["y"] > yt: b["y"] = yt; b["vy"] *= -0.3
+		if b["y"] < yb: b["y"] = yb; b["vy"] *= -0.3
+		var n: MeshInstance3D = b["n"]
+		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
+		n.position = Vector3(b["x"], b["y"], b["z"])
+		n.rotation = Vector3(1.0 + sin(t * 0.4 + b["ph"]) * 0.4, sin(t * 0.3 + b["ph"] * 3.0) * 0.5, b["rot"])
+		n.rotation = Vector3(sin(t * 0.4 + b["ph"]) * 0.5, sin(t * 0.3 + b["ph"] * 3.0) * 0.5, b["rot"])
+
+func _update_balls(dt: float):
+	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
+	var g := 1.0 if bowl else 0.35
+	for b in balls:
+		b["vx"] += (tilt.x * 0.45 * UU * g + sin(t * 0.3 + b["r"] * 40.0) * 0.02 * UU) * dt
+		b["vy"] += (tilt.y * 0.45 * UU * g + cos(t * 0.27 + b["r"] * 31.0) * 0.02 * UU + 0.012 * UU) * dt
+		for f: Fish in fishes:
+			if not f.on: continue
+			for off in [0.55, -0.35]:
+				var o: Vector3 = f.pos + f.dir * off * f.sc * 2.0
+				var dx: float = b["x"] - o.x; var dy: float = b["y"] - o.y; var dz: float = b["z"] - o.z
+				var R: float = b["r"] + f.sc * 1.0
+				if absf(dz) < R * 0.9:
+					var d := sqrt(dx * dx + dy * dy) + 1e-4
+					if d < R:
+						var k := (R - d) * 14.0
+						b["vx"] += dx / d * k * dt * 6.0 + f.dir.x * f.speed * dt * 1.5; b["vy"] += dy / d * k * dt * 6.0 + f.dir.y * f.speed * dt * 1.5
+		for o2 in balls:
+			if o2 == b: continue
+			var dx2: float = b["x"] - o2["x"]; var dy2: float = b["y"] - o2["y"]; var R2: float = b["r"] + o2["r"]; var d22 := dx2 * dx2 + dy2 * dy2
+			if d22 < R2 * R2 and absf(b["z"] - o2["z"]) < R2 * 0.6:
+				var d2s := sqrt(d22) + 1e-4; var k2 := (R2 - d2s) * 8.0
+				b["vx"] += dx2 / d2s * k2 * dt; b["vy"] += dy2 / d2s * k2 * dt
+		if down:
+			var px: float = b["x"] - pointer_w.x; var py: float = b["y"] - pointer_w.y; var pd := sqrt(px * px + py * py) + 1e-4
+			if pd < b["r"] + 0.12:
+				var k3: float = (b["r"] + 0.12 - pd) * 10.0; b["vx"] += px / pd * k3 * dt * 5.0; b["vy"] += py / pd * k3 * dt * 5.0
+		var bfl := _flow_at(Vector3(b["x"], b["y"], b["z"])); b["vx"] += bfl.x * 1.6 * dt; b["vy"] += bfl.y * 1.6 * dt
+		var brp := _ripple_push(Vector3(b["x"], b["y"], b["z"]))
+		b["vx"] += brp.x * 0.25 * minf(dt, 0.05) * UU; b["vy"] += brp.y * 0.25 * minf(dt, 0.05) * UU
+		var drag := 1.0 - 0.9 * dt; b["vx"] *= drag; b["vy"] *= drag
+		b["x"] += b["vx"] * dt; b["y"] += b["vy"] * dt
+		if bowl:
+			var R3: float = bowl_r * 0.92 - b["r"]; var d3 := sqrt(b["x"] * b["x"] + b["y"] * b["y"])
+			if d3 > R3:
+				var nx: float = b["x"] / d3; var ny: float = b["y"] / d3; b["x"] = nx * R3; b["y"] = ny * R3
+				var vn: float = b["vx"] * nx + b["vy"] * ny
+				if vn > 0.0: b["vx"] -= 1.7 * vn * nx; b["vy"] -= 1.7 * vn * ny
+		else:
+			var pz: float = (CAMZ - b["z"]) / CAMZ
+			var lx: float = hw * 0.97 * pz - b["r"] * 0.2; var yt: float = hh * pz - b["r"] * 0.9; var yb: float = -hh * pz + b["r"] * 0.9
+			if b["x"] > lx: b["x"] = lx; b["vx"] *= -0.6
+			if b["x"] < -lx: b["x"] = -lx; b["vx"] *= -0.6
+			if b["y"] > yt: b["y"] = yt; b["vy"] *= -0.6
+			if b["y"] < yb: b["y"] = yb; b["vy"] *= -0.6
+		b["n"].position = Vector3(b["x"], b["y"], b["z"])
+
+func _update_pellets(dt0: float):
+	var dt := minf(dt0, 0.04)
+	for p in pellets.duplicate():
+		p["age"] += dt
+		var n: MeshInstance3D = p["n"]; var b := _bounds(n.position.z)
+		var v: Vector3 = p["v"]
+		var floor_y: float = b.y + 0.03
+		var on_floor: bool = n.position.y <= floor_y + 0.005
+		if not on_floor:
+			# slow sink toward terminal velocity, with quadratic-ish drag and lazy current drift
+			v.y += (-0.30 - v.y) * 1.6 * dt
+			v.x += sin(t * 0.9 + p["s"] + n.position.y * 3.0) * 0.05 * dt
+			v.z += cos(t * 0.7 + p["s"] * 1.7) * 0.02 * dt
+			v.x *= 1.0 - 1.2 * dt; v.z *= 1.0 - 1.5 * dt
+		else:
+			v.y = 0.0; v.x *= 1.0 - 3.0 * dt; v.z *= 1.0 - 3.0 * dt
+			p["floor"] += dt
+		# fish wake and suction
+		for f: Fish in fishes:
+			if not f.on: continue
+			var rel: Vector3 = n.position - f.pos
+			var dist := rel.length()
+			var reach: float = f.sc * 2.6
+			if dist < reach:
+				var fall := 1.0 - dist / reach
+				var rad := rel / (dist + 1e-4)
+				v += (rad * 0.9 + f.dir * f.speed * 1.2) * fall * dt * 3.0
+				p["w"] += Vector3(rad.y, -rad.x, rad.z) * fall * dt * 12.0
+			var mouth := f.pos + f.dir * f.sc * f.mouth_off
+			var md := n.position.distance_to(mouth)
+			if md < 0.22 and f.dir.dot((n.position - f.pos).normalized()) > 0.3:
+				v += (mouth - n.position).normalized() * (0.22 - md) * 4.0 * dt
+		var fl := _flow_at(n.position); v.x += fl.x * 2.2 * dt; v.y += fl.y * 2.2 * dt
+		# ripple ring push
+		var rp := _ripple_push(n.position)
+		v.x += rp.x * 0.9 * dt; v.y += rp.y * 0.9 * dt
+		# pellet-pellet separation
+		for q in pellets:
+			if q == p: continue
+			var dd: Vector3 = n.position - q["n"].position; var ds := dd.length(); var rr: float = p["r"] + q["r"]
+			if ds < rr * 1.6 and ds > 1e-5: v += dd / ds * (rr * 1.6 - ds) * 6.0 * dt
+		if v.length() > 0.5: v = v.normalized() * 0.5
+		p["v"] = v
+		n.position += v * dt
+		if n.position.y < floor_y: n.position.y = floor_y
+		var wv: Vector3 = p["w"]
+		n.rotation += wv * dt * (0.15 if on_floor else 0.6)
+		p["w"] = wv * (1.0 - 1.5 * dt)
+		# dissolve
+		var life: float = maxf(p["floor"] / 9.0, (p["age"] - 22.0) / 8.0)
+		if life > 0.0: n.scale = p["base"] * clampf(1.0 - life, 0.0, 1.0)
+		if life >= 1.0: n.queue_free(); pellets.erase(p)
+
+func _eat(f: Fish, p: Dictionary):
+	p["n"].queue_free(); pellets.erase(p); f.pulse = 1.0; fed += 1
+	_spawn_ripple(f.pos + f.dir * f.sc * f.mouth_off, 0.55)
+	say("Nom. Fed " + str(fed), 1.2)
+
+func _step(f: Fish, dt: float):
+	if dbg:
+		var ix := fishes.find(f)
+		if ix == 0: f.pos = Vector3(0.0, 0.42, 0.0); f.dir = Vector3(-1, 0, 0.0)
+		elif ix == 1: f.pos = Vector3(0.0, -0.38, 0.0); f.dir = Vector3(1, 0, 0.0)
+		else: f.pos = Vector3(9, 9, 0)
+		f.startle = 0.0; f.speed = maxf(f.speed, 0.35); f.quat = _basis_for(f.dir).get_rotation_quaternion()
+	var desired := Vector3.ZERO
+	var want := 0.2
+	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
+	f.tt -= dt
+	f.pulse = maxf(0.0, f.pulse - dt * 2.5)
+	f.wake_t -= dt
+	if f.wake_t <= 0.0 and f.speed > 0.42 and not dbg:
+		f.wake_t = 0.7; _spawn_ripple(f.pos - f.dir * f.sc * 0.8, 0.32)
+	if f.pending > 0.0:
+		f.pending -= dt
+		if f.pending <= 0.0 and f.startle <= 0.0:
+			f.startle = 0.7; f.flee = (f.pos - f.pend_from); f.flee.z = rng.randf_range(-0.2, 0.2)
+			if f.flee.length() < 0.01: f.flee = Vector3(1, 0.2, 0)
+			f.flee = f.flee.normalized(); f.pulse = 0.5
+	var mouth := f.pos + f.dir * f.sc * f.mouth_off
+	var pel = null; var pd := 1e9
+	for p in pellets:
+		var d: float = p["n"].position.distance_to(f.pos)
+		if d < pd: pd = d; pel = p
+	var bb := _bounds(f.pos.z)
+	if not bool(MODES[mode].get("bowl", false)): bb.y = maxf(bb.y, -hh * 0.52 * (CAMZ - f.pos.z) / CAMZ)
+	if f.startle > 0.0:
+		f.startle -= dt; desired = f.flee; want = 0.25 + 0.9 * (f.startle / 1.2)
+	elif pel != null and pd < 2.2:
+		desired = pel["n"].position - f.pos; want = 0.45 if pd > 0.4 else 0.3
+		if mouth.distance_to(pel["n"].position) < 0.12: _eat(f, pel)
+	elif down and f == lead:
+		desired = pointer_w - f.pos; var dd := desired.length(); want = clampf(dd * 0.9, 0.05, 0.55)
+	else:
+		f.act_t -= dt
+		if f.act_t <= 0.0:
+			var r := rng.randf()
+			f.coast = false
+			if r < 0.22: f.act = 1; f.act_t = rng.randf_range(0.4, 0.8)   # burst
+			elif r < 0.42: f.act = 2; f.act_t = rng.randf_range(1.5, 3.5)  # glide
+			elif r < 0.55: f.act = 5; f.act_t = rng.randf_range(1.0, 2.2); f.coast = true  # coast, no tail beat
+			elif r < 0.70: f.act = 3; f.act_t = rng.randf_range(1.2, 3.0)  # hover, fins fan
+			elif r < 0.82: f.act = 4; f.act_t = rng.randf_range(0.6, 1.0); f.target = f.pos + (Basis(Vector3.UP, rng.randf_range(1.8, 2.6) * (1 if rng.randf() < 0.5 else -1)) * f.dir) * 0.7  # pivot
+			else: f.act = 0; f.act_t = rng.randf_range(2.0, 4.0)
+			f.follow = null
+			if rng.randf() < 0.3:
+				var o: Fish = fishes[rng.randi() % fishes.size()]
+				if o != f and o.on: f.follow = o
+		if f.tt <= 0.0 or f.pos.distance_to(f.target) < 0.15:
+			var rx: float = bowl_r * 0.6 if bowl else bb.x
+			f.target = Vector3(rng.randf_range(-rx, rx), rng.randf_range(bb.y if not bowl else -bowl_r * 0.6, bb.z if not bowl else bowl_r * 0.6), rng.randf_range(-0.4, 0.4)); f.tt = rng.randf_range(3.0, 7.0)
+		desired = f.target - f.pos
+		if f.follow != null and f.follow.on:
+			desired = f.follow.pos - f.pos; want = 0.28
+			if desired.length() < 0.45: desired = f.follow.dir; want = 0.2
+		elif balls.size() > 0:
+			for b in balls:
+				var bp: Vector3 = b["n"].position
+				if bp.distance_to(f.pos) < 0.9 and f.act != 1:
+					desired = bp - f.pos; want = 0.12; f.curious = 1.0; break
+		if f.act == 1: want = 0.75 * f.pers
+		elif f.act == 2: want = 0.14 * f.pers
+		elif f.act == 3: want = 0.015
+		elif f.act == 4: desired = f.target - f.pos; want = 0.06
+		elif f.act == 5: want = 0.1 * f.pers
+		else: want *= f.pers
+		# weighted flocking intentions: cohesion and alignment, softly
+		var cs := Vector3.ZERO; var al := Vector3.ZERO; var cn := 0
+		for o: Fish in fishes:
+			if o != f and o.on and o.pos.distance_to(f.pos) < 1.8: cs += o.pos; al += o.dir; cn += 1
+		if cn > 0 and f.act != 4:
+			var cdir: Vector3 = cs / cn - f.pos
+			desired = desired.normalized() + (cdir.normalized() * 0.2 if cdir.length() > 1.1 else Vector3.ZERO) + (al / cn).normalized() * 0.12
+		for o: Fish in fishes:
+			if o == f or not o.on: continue
+			var d: float = o.pos.distance_to(f.pos)
+			if d < 1.0: desired = desired.normalized() + (f.pos - o.pos).normalized() * (1.0 - d) * 2.2
+	if bowl:
+		var R := bowl_r * 0.78; var l := Vector2(f.pos.x, f.pos.y).length()
+		if l > R * 0.7: desired += Vector3(-f.pos.x, -f.pos.y, 0).normalized() * (l / R - 0.6) * 3.0
+	else:
+		if f.pos.x > bb.x: desired.x -= 1.5
+		if f.pos.x < -bb.x: desired.x += 1.5
+		if f.pos.y > bb.z: desired.y -= 1.5
+		if f.pos.y < bb.y: desired.y += 1.5
+	if f.pos.z > 0.6: desired.z -= 1.5
+	if f.pos.z < -0.6: desired.z += 1.5
+	desired = desired.normalized(); desired.y = clampf(desired.y, -0.7, 0.7); desired = desired.normalized()
+	var old := f.dir
+	var turn_rate := 2.2 if f.startle <= 0.0 else 6.0
+	if f.act == 4 and f.startle <= 0.0: turn_rate = 4.5
+	f.dir = f.dir.lerp(desired, clampf(dt * turn_rate, 0.0, 1.0)).normalized()
+	var turn := old.cross(f.dir).y / maxf(dt, 0.001)
+	f.bend = lerpf(f.bend, clampf(turn * 0.12, -0.35, 0.35), clampf(dt * 4.0, 0.0, 1.0))
+	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
+	var flow := _flow_at(f.pos) + _ripple_push(f.pos) * 0.5
+	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
+	if flow.length() > 0.05:
+		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
+	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
+	f.idle = lerpf(f.idle, 1.0 if f.speed < 0.12 else 0.0, clampf(dt * 2.0, 0.0, 1.0))
+	f.curious = maxf(0.0, f.curious - dt * 0.5)
+	f.amp = lerpf(f.amp, (0.01 if f.coast else 0.03) + 0.17 * clampf(f.speed / 0.6, 0.0, 1.0), clampf(dt * 3.0, 0.0, 1.0))
+	var target_q := _basis_for(f.dir).get_rotation_quaternion()
+	f.quat = f.quat.slerp(target_q, clampf(dt * 5.0, 0.0, 1.0))
+	var tgt := Vector3.ZERO; var has := false
+	if down and f != lead: tgt = pointer_w; has = true
+	elif pel != null and pd < 2.2: tgt = pel["n"].position; has = true
+	elif f.follow != null: tgt = f.follow.pos; has = true
+	else:
+		var bd := 1.2
+		for b in balls:
+			var bp: Vector3 = b["n"].position; var dd2 := bp.distance_to(f.pos)
+			if dd2 < bd: bd = dd2; tgt = bp; has = true
+		if not has:
+			for o: Fish in fishes:
+				if o != f and o.on and o.pos.distance_to(f.pos) < 1.4: tgt = o.pos; has = true; break
+	if has:
+		var ll: Vector3 = f.node.global_transform.affine_inverse() * tgt
+		var want_look := Vector3(-ll.x, ll.y, -ll.z).normalized()
+		f.look = f.look.lerp(want_look, clampf(dt * 6.0, 0.0, 1.0)).normalized()
+	else:
+		f.look = f.look.lerp(Vector3(0.0, 0.0, 1.0), clampf(dt * 2.0, 0.0, 1.0)).normalized()
+	for em in f.eyes:
+		var sdz: float = em.get_shader_parameter("uOut").z
+		em.set_shader_parameter("uLook", Vector3(f.look.x, f.look.y, f.look.z * sdz if false else f.look.z))
+	f.roll = lerpf(f.roll, clampf(-f.bend * 1.6, -0.5, 0.5) + sin(f.phase * 0.5 + f.seed) * 0.07 * (0.4 + f.idle), clampf(dt * 5.0, 0.0, 1.0))
+	var pitch := sin(t * 0.7 + f.seed) * 0.06 + (0.12 if f.curious > 0.0 else 0.0)
+	var bz := Basis(f.quat) * Basis(Vector3(1, 0, 0), f.roll) * Basis(Vector3(0, 0, 1), pitch)
+	f.node.global_transform = Transform3D(bz.scaled(Vector3.ONE * f.sc), f.pos + Vector3(0, sin(t * 1.1 + f.seed) * 0.01 * f.idle, 0))
+	# 14-point chain spine: each point follows the one ahead, the tail more loosely
+	for i in 14:
+		var u := float(i) / 13.0
+		var wave := sin(f.phase - u * 5.5) * f.amp * 1.25 * (0.10 + 0.90 * u * u)
+		var bd := f.bend * 2.0 * (0.2 * u + 0.8 * u * u)
+		var tg := wave + bd
+		if i > 0: tg = lerpf(tg, f.chain[i - 1] * (1.0 + 0.5 * u), 0.25)
+		f.chain[i] = lerpf(f.chain[i], tg, clampf(dt * (30.0 - 18.0 * u), 0.0, 1.0))
+	for mt in f.mats:
+		mt.set_shader_parameter("uChain", f.chain)
+		mt.set_shader_parameter("uT", t); mt.set_shader_parameter("uPhase", f.phase); mt.set_shader_parameter("uAmp", f.amp)
+		mt.set_shader_parameter("uBend", f.bend); mt.set_shader_parameter("uLimp", f.idle); mt.set_shader_parameter("uShim", f.seed + t)
+	if f.body_mat: f.body_mat.set_shader_parameter("uPulse", f.pulse)

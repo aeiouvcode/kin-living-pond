@@ -1,0 +1,143 @@
+class_name ProcFish
+extends RefCounted
+
+static func rprof(u: float) -> float:
+	var base := 1.0
+	if u < 0.40:
+		var q := 1.0 - u / 0.40
+		base = pow(maxf(1.0 - pow(q, 1.9), 0.0), 0.58)
+	var t2 := smoothstep(0.46, 1.0, u)
+	return base * (1.0 - 0.80 * pow(t2, 1.1))
+
+static func body_x(u: float) -> float:
+	return -0.48 + 0.64 * u
+
+static func yc(u: float) -> float:
+	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
+
+static func hh(u: float) -> float:
+	return 0.19 * rprof(u)
+
+static func ww(u: float) -> float:
+	return 0.125 * rprof(u)
+
+static func top_y(x: float) -> float:
+	var u := clampf((x + 0.48) / 0.64, 0.0, 1.0)
+	return yc(u) + hh(u) * 0.97
+
+static func bot_y(x: float) -> float:
+	var u := clampf((x + 0.48) / 0.64, 0.0, 1.0)
+	return yc(u) - hh(u) * 1.08
+
+static func add_body(st: SurfaceTool, nu: int, nv: int):
+	var base := 0
+	for i in nu + 1:
+		var u := float(i) / nu
+		var x := body_x(u)
+		for j in nv + 1:
+			var th := TAU * float(j) / nv
+			var c := cos(th); var s := sin(th)
+			var cz := signf(c) * pow(absf(c), 0.82)
+			var sy := signf(s) * pow(absf(s), 0.82)
+			var yy := sy * hh(u) * (1.08 if s < 0.0 else 0.97)
+			var p := Vector3(x, yc(u) + yy, cz * ww(u))
+			st.set_color(Color(0.0, u, 0.0, 1.0))
+			st.set_uv(Vector2(u, float(j) / nv))
+			st.add_vertex(p)
+	for i in nu:
+		for j in nv:
+			var a := i * (nv + 1) + j
+			var b := a + 1
+			var c2 := a + (nv + 1)
+			var d := c2 + 1
+			st.add_index(a); st.add_index(c2); st.add_index(b)
+			st.add_index(b); st.add_index(c2); st.add_index(d)
+
+static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, lf: Callable, ruf_amp: float, ruf_freq: float, zax: Vector3, phase: float) -> Dictionary:
+	var verts: Array = []
+	var cols: Array = []
+	for i in na + 1:
+		var a := float(i) / na
+		var bp: Vector3 = bf.call(a)
+		var d: Vector3 = df.call(a)
+		var l: float = lf.call(a)
+		for j in nb + 1:
+			var b := float(j) / nb
+			var p := bp + d * l * b
+			p += zax * sin(a * ruf_freq + b * 3.5 + phase) * ruf_amp * b * b
+			p += d.cross(zax).normalized() * sin(a * ruf_freq * 0.7 + phase * 2.0) * ruf_amp * 0.4 * b
+			verts.append(p)
+			cols.append(Color(b, a, fid, 1.0))
+	return {"v": verts, "c": cols, "na": na, "nb": nb}
+
+static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:
+	var na: int = g["na"]; var nb: int = g["nb"]
+	var verts: Array = g["v"]; var cols: Array = g["c"]
+	for k in verts.size():
+		st.set_color(cols[k]); st.set_uv(Vector2(cols[k].g, cols[k].r)); st.add_vertex(verts[k])
+	for i in na:
+		for j in nb:
+			var a := base_index + i * (nb + 1) + j
+			var b := a + 1
+			var c := a + (nb + 1)
+			var d := c + 1
+			st.add_index(a); st.add_index(c); st.add_index(b)
+			st.add_index(b); st.add_index(c); st.add_index(d)
+	return base_index + verts.size()
+
+static func build() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nu := 56; var nv := 36
+	add_body(st, nu, nv)
+	var bi := (nu + 1) * (nv + 1)
+	# caudal veil tail: layered fan sheets
+	for k in 4:
+		var kk := float(k)
+		var z0 := (kk - 1.5) * 0.04
+		var zax := Vector3(0, 0, 1)
+		var ph := kk * 1.7
+		var bf := func(a: float) -> Vector3: return Vector3(0.14, lerpf(0.06, -0.05, a), z0 * 0.4)
+		var df := func(a: float) -> Vector3:
+			var ang := lerpf(deg_to_rad(30.0), deg_to_rad(-68.0), a)
+			return Vector3(cos(ang), sin(ang), z0 * 1.2).normalized()
+		var lf := func(a: float) -> float:
+			return (0.52 + 0.14 * sin(PI * a) + 0.26 * a * a) * (0.90 + 0.10 * kk / 3.0)
+		var g := fin_grid(1.0, 30, 14, bf, df, lf, 0.035 + 0.01 * kk, 9.0 + kk * 1.3, zax, ph)
+		bi = emit_grid(st, g, bi)
+	# dorsal fin
+	for k in 2:
+		var kk2 := float(k)
+		var bfd := func(a: float) -> Vector3:
+			var x := lerpf(-0.28, 0.03, a)
+			return Vector3(x, top_y(x) - 0.01, (kk2 - 0.5) * 0.012)
+		var dfd := func(a: float) -> Vector3: return Vector3(lerpf(0.55, 1.4, a), 1.0, 0.0).normalized()
+		var lfd := func(a: float) -> float: return 0.30 * (0.55 + 0.45 * sin(PI * clampf(a * 0.85 + 0.12, 0.0, 1.0))) * (1.0 - 0.25 * a)
+		var gd := fin_grid(2.0, 20, 10, bfd, dfd, lfd, 0.03, 10.0, Vector3(0, 0, 1), kk2)
+		bi = emit_grid(st, gd, bi)
+	# pectoral fins (both sides)
+	for side in [-1.0, 1.0]:
+		var sd: float = side
+		var bfp := func(a: float) -> Vector3: return Vector3(lerpf(-0.275, -0.235, a), lerpf(-0.045, -0.085, a), sd * 0.105)
+		var dfp := func(a: float) -> Vector3: return Vector3(0.75, lerpf(-0.30, -0.75, a), sd * 0.55).normalized()
+		var lfp := func(a: float) -> float: return 0.20 * (0.7 + 0.3 * sin(PI * a)) 
+		var gp := fin_grid(3.0, 14, 8, bfp, dfp, lfp, 0.02, 9.0, Vector3(0, 1, 0).cross(Vector3(1, 0, 0)).normalized(), sd)
+		bi = emit_grid(st, gp, bi)
+	# pelvic fins
+	for side2 in [-1.0, 1.0]:
+		var sd2: float = side2
+		var bfv := func(a: float) -> Vector3: return Vector3(lerpf(-0.11, -0.06, a), bot_y(-0.09) + 0.02, sd2 * 0.05)
+		var dfv := func(a: float) -> Vector3: return Vector3(0.55, -0.80, sd2 * 0.28).normalized()
+		var lfv := func(a: float) -> float: return 0.17 * (0.75 + 0.25 * sin(PI * a))
+		var gv := fin_grid(4.0, 12, 8, bfv, dfv, lfv, 0.018, 8.0, Vector3(0, 0, 1), sd2)
+		bi = emit_grid(st, gv, bi)
+	# anal fin
+	var bfa := func(a: float) -> Vector3:
+		var x := lerpf(0.0, 0.07, a)
+		return Vector3(x, bot_y(x) + 0.015, 0.0)
+	var dfa := func(a: float) -> Vector3: return Vector3(0.6, -0.8, 0.0).normalized()
+	var lfa := func(a: float) -> float: return 0.15 * (0.8 + 0.2 * sin(PI * a))
+	var ga := fin_grid(5.0, 12, 8, bfa, dfa, lfa, 0.02, 8.0, Vector3(0, 0, 1), 0.3)
+	bi = emit_grid(st, ga, bi)
+	st.generate_normals()
+	return st.commit()
