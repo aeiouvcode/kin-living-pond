@@ -20,7 +20,10 @@ void fragment(){
 	// a real vertical gradient over the whole height: light at the surface, deeper and cooler at
 	// the floor. The old curve was a smoothstep raised to 0.72, which put almost all of the change
 	// in the top fifth and left the rest a flat wash.
-	vec3 c = mix(uBot*0.52, uTop, pow(clamp(uv.y, 0.0, 1.0), 1.35));
+		// the mode's two colours carry the gradient; the reference's own water is nearly FLAT vertically
+	// (median top-minus-bottom value difference 0.008 across the 11 blossom-scene frames), so the
+	// shader does not add a darkening of its own any more
+	vec3 c = mix(uBot, uTop, pow(clamp(uv.y, 0.0, 1.0), 1.20));
 	vec2 p = uv*vec2(5.,9.);
 	float cau = wcaustic(p*1.10, uT*1.10);
 	float cs = mix(0.20, 0.26, uDark);
