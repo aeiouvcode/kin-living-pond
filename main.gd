@@ -100,6 +100,8 @@ var bowl_r := 0.3
 var swipe_start := Vector2.ZERO
 var flower_tex: ImageTexture
 var petal_tex: ImageTexture
+var flower_soft: ImageTexture
+var petal_soft: ImageTexture
 var hh := 1.1647
 var hw := 0.65
 var UU := 1.3
@@ -116,6 +118,7 @@ func _ready():
 	_build_water()
 	_load_model()
 	flower_tex = _make_flower(true); petal_tex = _make_flower(false)
+	flower_soft = _soft_tex(flower_tex); petal_soft = _soft_tex(petal_tex)
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
@@ -155,6 +158,13 @@ func _ready():
 		b.custom_minimum_size = Vector2(56, 50); b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
 	_set_mode(0)
+
+func _soft_tex(tex: ImageTexture) -> ImageTexture:
+	var img := tex.get_image()
+	var w := img.get_width(); var h := img.get_height()
+	img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
+	img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(img)
 
 func _make_flower(flower: bool) -> ImageTexture:
 	var n := 128
@@ -218,19 +228,24 @@ func _set_mode(i: int):
 	for b in blossoms: b["n"].queue_free()
 	blossoms.clear()
 	if m["blossoms"]:
-		for j in 78:
-			var back := j < 70
-			var z := rng.randf_range(-1.8, -0.6) if back else rng.randf_range(0.15, 0.28)
+		var head_r := 0.10
+		for j in 52:
+			var back := j < 40
+			var z := rng.randf_range(-1.8, -0.6) if back else rng.randf_range(0.15, 0.30)
 			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
-			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = flower_tex if j < 92 else petal_tex
+			var is_flower := j < 48
+			var tex: ImageTexture = flower_soft if back else flower_tex
+			if not is_flower: tex = petal_soft if back else petal_tex
+			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
 			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = -1 if back else 3
 			mi.material_override = mt; add_child(mi)
-			var r := rng.randf_range(0.55, 1.0) * (0.15 if j < 92 else 0.07) * (1.25 if back else 0.5)
-			var surf := rng.randf() < 0.5 and j < 92
+			# size cap: half the fish head radius, so a blossom can never out-read a fish head
+			var r := rng.randf_range(0.6, 1.0) * head_r * 0.5 * (1.35 if back else 1.0)
+			var surf := rng.randf() < 0.5 and is_flower
 			var pz := (CAMZ - z) / CAMZ
 			var bx := rng.randf_range(-1, 1)
-			if not back: bx = signf(bx) * maxf(absf(bx), 0.72)
-			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.4, 0.4), "ph": rng.randf() * 9.0, "surf": surf, "petal": j >= 92})
+			if not back: bx = signf(bx) * maxf(absf(bx), 0.60)
+			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.4, 0.4), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower})
 	for b in balls: b["n"].queue_free()
 	balls.clear()
 	for j in m["balls"]:
