@@ -374,8 +374,8 @@ func _bounds(z: float) -> Vector3:
 	var yt := hh * 0.78
 	if m["surf"] < 1.0: yt = (m["surf"] - 0.5) * 2.0 * hh - 0.17 * UU * 0.6
 	# keep the caption band clear: the label sits at 23.5% from the top, so fish stop below it
-	yt = minf(yt, hh * 0.44)
-	return Vector3(hw * 0.8 * pz, -hh * 0.78 * pz, yt * pz)
+	yt = minf(yt, hh * 0.30)
+	return Vector3(hw * 0.26 * pz, -hh * 0.78 * pz, yt * pz)
 
 func _world_from_screen(p: Vector2) -> Vector3:
 	var o := cam.project_ray_origin(p); var n := cam.project_ray_normal(p)
@@ -745,8 +745,8 @@ func _step(f: Fish, dt: float):
 		if f.pos.x < -bb.x: desired.x += 1.5
 		if f.pos.y > bb.z: desired.y -= 1.5
 		if f.pos.y < bb.y: desired.y += 1.5
-	if f.pos.z > 0.6: desired.z -= 1.5
-	if f.pos.z < -0.6: desired.z += 1.5
+	if f.pos.z > -0.75: desired.z -= 1.5
+	if f.pos.z < -1.35: desired.z += 1.5
 	desired = desired.normalized(); desired.y = clampf(desired.y, -0.7, 0.7); desired = desired.normalized()
 	var old := f.dir
 	var turn_rate := 2.2 if f.startle <= 0.0 else 6.0
@@ -757,6 +757,13 @@ func _step(f: Fish, dt: float):
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
 	var flow := _flow_at(f.pos) + _ripple_push(f.pos) * 0.5
 	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
+	# the steering box is a target, not a limit: a burst or a startle carries the fish past it, so
+	# bound the CENTRE here as well and the whole animal, fins included, stays inside the frame
+	if not dbg and not bowl:
+		var pzc: float = (CAMZ - f.pos.z) / CAMZ
+		var xl: float = hw * 0.26 * pzc
+		f.pos.x = clampf(f.pos.x, -xl, xl)
+		f.pos.y = clampf(f.pos.y, -hh * 0.78 * pzc, hh * 0.30 * pzc)
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
