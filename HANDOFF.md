@@ -25,7 +25,7 @@ bash ~/godot/deploy.sh
 
 It exports, versions the build from the pck's own md5, commits the versioned files into the site repo, pushes, and then polls the served pck until its md5 matches the local one. It prints `VERIFIED: served <version>.pck matches local md5 <hash>` on success and `NOT VERIFIED` if the CDN has not caught up in ten minutes.
 
-The current tree builds to **ge8d0c0c**. If the tree changed since this note, the version comes from the script's own output - never type it from this file.
+The version is **per build, not per commit**: the exported pck is not byte-deterministic, so two exports of the identical tree produce different md5s (measured: 54aa029 and 1ce3124 back to back). That is fine for this check, because the same file is hashed and then served, so the served hash must equal the local one for the build just pushed. It does mean a version string identifies one deploy, not a source state - never carry a version number from this file, always take it from the script's output.
 
 ## Verify the deploy landed (served bytes, not the page loading)
 
