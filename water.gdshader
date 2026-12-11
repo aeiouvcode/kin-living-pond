@@ -7,10 +7,12 @@ float wcaustic(vec2 p, float t){
 	for (int i = 0; i < 3; i++) {
 		float fi = float(i);
 		q += vec2(sin(q.y*1.7 + t*0.5 + fi*1.3), cos(q.x*1.5 - t*0.43 + fi*0.9)) * 0.55;
-		v += abs(sin(q.x*2.3 + sin(q.y*1.9 + t*0.6)) * sin(q.y*2.1 + sin(q.x*1.7 - t*0.5)));
+		// RIDGES, not spots. The product of two sines peaks where both peak, which gives one hot
+		// blob; 1-|sin| is a thin bright line, which is what caustic light actually looks like.
+		v += pow(1.0 - abs(sin(q.x*2.3 + sin(q.y*1.9 + t*0.6))), 9.0);
 	}
 	v /= 3.0;
-	return pow(v, 9.0) * 3.4;
+	return v * 2.2;
 }
 
 void fragment(){
@@ -20,10 +22,10 @@ void fragment(){
 	// in the top fifth and left the rest a flat wash.
 	vec3 c = mix(uBot*0.52, uTop, pow(clamp(uv.y, 0.0, 1.0), 1.35));
 	vec2 p = uv*vec2(5.,9.);
-	float cau = wcaustic(p*2.40, uT*1.35);
-	float cs = mix(0.85, 0.95, uDark);
+	float cau = wcaustic(p*1.10, uT*1.10);
+	float cs = mix(0.20, 0.26, uDark);
 	// caustic light brightest near the surface and breaking up with depth, per the brief
-	c += cau*cs*smoothstep(0.05,0.80,uv.y)*smoothstep(1.02,0.55,uv.y);
+	c += min(cau, 1.4)*cs*smoothstep(0.30,0.85,uv.y)*smoothstep(1.02,0.62,uv.y);
 	float cau2 = wcaustic(uv*vec2(3.4,4.6), uT*0.85);
 	c += cau2*0.05*mix(0.75,1.25,uDark)*smoothstep(0.10,0.95,uv.y);
 	float haze = smoothstep(0.0,1.0,uv.y);
@@ -40,7 +42,7 @@ void fragment(){
 		float above = smoothstep(wl-0.001, wl+0.003, uv.y);
 		vec3 air = mix(uTop*1.02, uTop*0.96, smoothstep(wl, 1.0, uv.y));
 		c = mix(c, air, above);
-		c += vec3(0.9,0.95,1.0)*smoothstep(0.075,0.0,1.0-uv.y)*0.10;
+		c += vec3(0.9,0.95,1.0)*smoothstep(0.075,0.0,1.0-uv.y)*0.035;
 		float line = smoothstep(0.004,0.0,abs(uv.y-wl));
 		c += line*0.34;
 		float men = smoothstep(0.055,0.0,wl-uv.y)*(1.-above);

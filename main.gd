@@ -275,11 +275,17 @@ func _set_mode(i: int):
 		var head_r := 0.10
 		for j in 52:
 			var back := j < 40
-			var z := rng.randf_range(-1.8, -0.6) if back else rng.randf_range(0.15, 0.30)
+			var z := rng.randf_range(-2.4, -0.5) if back else rng.randf_range(0.15, 0.30)
 			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
 			var is_flower := j < 48
+			# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
+			# tint, so the tank reads as deep. Size alone was doing the work and it was not enough -
+			# every blossom was equally crisp, which is why they all sat on the glass.
+			var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
 			var tex: ImageTexture = flower_tex if is_flower else petal_tex
-			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex; if back: mt.albedo_color = Color(1, 1, 1, 0.55)
+			if near < 0.55: tex = flower_soft if is_flower else petal_soft
+			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
+			mt.albedo_color = Color(lerpf(0.80, 1.0, near), lerpf(0.85, 1.0, near), lerpf(0.95, 1.0, near), lerpf(0.42, 0.95, near))
 			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 			mi.material_override = mt; add_child(mi)
 			# size cap: half the fish head radius, so a blossom can never out-read a fish head
