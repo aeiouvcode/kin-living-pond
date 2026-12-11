@@ -918,34 +918,6 @@ func _step(f: Fish, dt: float):
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
 	var flow := _flow_at(f.pos) + _ripple_push(f.pos) * 0.5
 	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
-	# hard clamp: the steering box is a target, not a limit, and a burst or a startle can carry the
-	# fish past it. Bound the CENTRE so the whole animal, fins included, stays inside the frame.
-	if not dbg and not bowl:
-		var pzc: float = (CAMZ - f.pos.z) / CAMZ
-		var ext2: Vector2 = _fish_ext(f)
-		var xl: float = maxf(hw * pzc - maxf(ext2.x, ext2.y), 0.0)
-		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
-		# their paths can never cross even when the steering pulls them together
-		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
-		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
-		var fw: float = maxf(ext2.x, ext2.y)
-		var vsp: Vector2 = get_viewport().get_visible_rect().size
-		# open water, stated in PIXELS and converted at each fish's own depth: 28 px between the
-		# outer silhouette and the frame edge, and 28 px between the two silhouettes (14 px each
-		# side). The old inner gap was 0.015 of the tank half-width, about 3 px, which is why the
-		# pair could touch even with a correct bound on each fish.
-		var gap: float = 14.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
-		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
-		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
-		if fishes.find(f) == 1:
-			# the pearl owns the left, so its RIGHT edge is what has to stay left of the gap
-			var hi1: float = -gap - ext2.y
-			f.pos.x = clampf(f.pos.x, -xl, maxf(hi1, -xl))
-		else:
-			# the moor owns the right, so its LEFT edge is what has to stay right of the gap
-			var lo1: float = gap + ext2.x
-			f.pos.x = clampf(f.pos.x, minf(lo1, xl), xl)
-		f.pos.y = clampf(f.pos.y, -hh * 0.60 * pzc, hh * 0.20 * pzc)
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
@@ -992,6 +964,38 @@ func _step(f: Fish, dt: float):
 		mt.set_shader_parameter("uT", t); mt.set_shader_parameter("uPhase", f.phase); mt.set_shader_parameter("uAmp", f.amp)
 		mt.set_shader_parameter("uBend", f.bend); mt.set_shader_parameter("uLimp", f.idle); mt.set_shader_parameter("uShim", f.seed + t)
 	if f.body_mat: f.body_mat.set_shader_parameter("uPulse", f.pulse)
+	# hard clamp: the steering box is a target, not a limit, and a burst or a startle can carry the
+	# fish past it. Bound the CENTRE so the whole animal, fins included, stays inside the frame.
+	# measured AFTER the pose is set, so the extent is the one the renderer will draw: measuring
+	# it before the pose update left a one-frame lag, and the fan can open 50 px in a frame
+	if not dbg and not bowl:
+		var pzc: float = (CAMZ - f.pos.z) / CAMZ
+		var ext2: Vector2 = _fish_ext(f)
+		var xl: float = maxf(hw * pzc - maxf(ext2.x, ext2.y), 0.0)
+		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
+		# their paths can never cross even when the steering pulls them together
+		# the split constrains the SILHOUETTE's inner edge, not the body origin: a fish that turns
+		# side-on swings its fan up to 150 px past its own centre, which is what let the pair cross
+		var fw: float = maxf(ext2.x, ext2.y)
+		var vsp: Vector2 = get_viewport().get_visible_rect().size
+		# open water, stated in PIXELS and converted at each fish's own depth: 28 px between the
+		# outer silhouette and the frame edge, and 28 px between the two silhouettes (14 px each
+		# side). The old inner gap was 0.015 of the tank half-width, about 3 px, which is why the
+		# pair could touch even with a correct bound on each fish.
+		var gap: float = 14.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
+		var xm2: float = 28.0 * (2.0 * hw * pzc) / maxf(vsp.x, 1.0)
+		xl = maxf(xl - xm2, 0.0)   # guard = touch minus 28 px of open water
+		if fishes.find(f) == 1:
+			# the pearl owns the left, so its RIGHT edge is what has to stay left of the gap
+			var hi1: float = -gap - ext2.y
+			f.pos.x = clampf(f.pos.x, -xl, maxf(hi1, -xl))
+		else:
+			# the moor owns the right, so its LEFT edge is what has to stay right of the gap
+			var lo1: float = gap + ext2.x
+			f.pos.x = clampf(f.pos.x, minf(lo1, xl), xl)
+		f.pos.y = clampf(f.pos.y, -hh * 0.60 * pzc, hh * 0.20 * pzc)
+		f.node.global_transform.origin.x = f.pos.x
+
 
 
 func _ft_sep():
