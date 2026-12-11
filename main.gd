@@ -291,12 +291,30 @@ func _set_mode(i: int):
 	blossoms.clear()
 	if m["blossoms"]:
 		var head_r := 0.10
+		# CLUSTERS, not an even spread. Placing every blossom independently across the whole height
+		# produced four or five at the same size, the same spacing and the same height along the top,
+		# which reads as a decorative border. The reference clusters: dense in one area, sparse in
+		# another, with gaps. Three or four cluster centres, each with its own count and spread.
+		var ncl := 3 + int(rng.randf() * 2.0)
+		var cl: Array = []
+		for ci in ncl:
+			cl.append({"x": rng.randf_range(-0.55, 0.55) * hw, "y": rng.randf_range(-0.45, 0.55) * hh,
+				"z": rng.randf_range(-2.1, -0.7), "s": rng.randf_range(0.18, 0.42), "n": 4 + int(rng.randf() * 5.0)})
+		var cl_pick: Array = []
+		for cj in cl.size():
+			for ck in int(cl[cj]["n"]): cl_pick.append(cj)
 		for j in 26:
 			# the reference puts blossoms IN FRONT of the fish, overlapping their bodies, which is most
 			# of why its frame reads as three-dimensional; the front band is now wide enough to cover
 			# the whole depth between the camera and the near station
 			var back := j < 16
 			var z := rng.randf_range(-2.4, -0.5) if back else rng.randf_range(-0.4, 0.45)
+			var cx0 := 0.0; var cy0 := 0.0
+			if back and cl_pick.size() > 0:
+				var c: Dictionary = cl[int(cl_pick[j % cl_pick.size()])]
+				cx0 = c["x"] + rng.randf_range(-1.0, 1.0) * float(c["s"]) * hw
+				cy0 = c["y"] + rng.randf_range(-1.0, 1.0) * float(c["s"]) * hh
+				z = float(c["z"]) + rng.randf_range(-0.3, 0.3)
 			var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
 			var is_flower := j < 23
 			# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
@@ -314,14 +332,16 @@ func _set_mode(i: int):
 			# stop blossoms out-reading the fish; the reference does not obey it and does not suffer,
 			# because the blossoms are pale and the fish are dark.
 			var r := rng.randf_range(0.75, 1.15) * head_r * (1.35 if back else 1.0)
-			var surf := rng.randf() < 0.5 and is_flower
+			var surf := rng.randf() < 0.22 and is_flower
 			var pz := (CAMZ - z) / CAMZ
 			var bx := rng.randf_range(-1, 1)
 			# every blossom used to face the camera square on, which is why they read as one decal
 			# repeated. Each now has its own resting orientation on both axes and its own warm/cool tint.
 			var tint: float = rng.randf_range(0.93, 1.07)
 			mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
-			blossoms.append({"n": mi, "x": bx * hw * pz, "y": rng.randf_range(-hh * 0.8, hh * 0.8), "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+			var px0: float = cx0 if back else bx * hw * pz
+			var py0: float = cy0 if back else rng.randf_range(-hh * 0.8, hh * 0.8)
+			blossoms.append({"n": mi, "x": px0, "y": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 				"t0": rng.randf_range(-0.9, 0.9), "t1": rng.randf_range(-0.9, 0.9)})
 	for b in balls: b["n"].queue_free()
 	balls.clear()
@@ -640,6 +660,17 @@ func _update_blossoms(dt: float):
 		b["vy"] += (cos(t * 0.29 + b["ph"]) * 0.015 + ((b3.z / maxf(pz, 0.1) + 0.1 - b["y"]) * 0.8 if b["surf"] else tilt.y * 0.02 - (0.012 if b["petal"] else 0.0))) * dt
 		for f: Fish in fishes:
 			if not f.on: continue
+			# HEAD KEEP-OUT. Blossoms in front of the fish are the depth cue and may cross the body and
+			# the tail, but a flower over the eye takes the subject's face away. The reference keeps
+			# the moor's head clear while its back and tail fan are crossed, so this is deliberate.
+			if b["z"] > f.pos.z - 0.2:
+				var hp: Vector3 = f.pos + f.dir * f.sc * 1.9
+				var hx: float = b["x"] - hp.x; var hy: float = b["y"] - hp.y
+				var hd: float = sqrt(hx * hx + hy * hy) + 1e-4
+				var HR: float = f.sc * 3.4
+				if hd < HR:
+					var push: float = (HR - hd) * 2.0
+					b["vx"] += hx / hd * push * dt * 4.0; b["vy"] += hy / hd * push * dt * 4.0
 			var dx: float = b["x"] - f.pos.x; var dy: float = b["y"] - f.pos.y; var d2 := dx * dx + dy * dy
 			var R := f.sc * 6.0
 			if d2 < R * R and absf(b["z"] - f.pos.z) < 0.5:
