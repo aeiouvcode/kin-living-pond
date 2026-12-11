@@ -1,0 +1,54 @@
+# HANDOFF - goldfish-godot-proc
+
+State as of 2026-12-11 18:25 IST.
+
+## What is ready and NOT deployed
+
+Branch `fishp`, commit **b789997**. Two fixes, both measured on the built artifact - the exported pck, Pixel portrait 412x915, seed 7, the same eight frames t 9.03 to 12.53:
+
+| fix | commit | before | after |
+|---|---|---|---|
+| blossoms draw after the post overlay | 395503c | 446 blossom px per frame (the front 12 only) | 11,226 px per frame (all 52) |
+| caption ink instead of white | b789997 | contrast 2.01 to 2.13 to 1 | 7.44 to 7.88 to 1 |
+
+Blossom method: every blossom forced to saturated red at full alpha with nothing else changed, then the red pixels in the frame counted. Before the ordering change only the 12 foreground blossoms survive the post overlay; after it, all 52. Zero red pixels would have meant "not drawn"; 446 meant "drawn, but only the layer whose priority beats the overlay".
+
+Caption method: sRGB relative luminance, brightest text core against the water behind it, same band on all eight frames.
+
+Live is **g1a78340** and stays there until there is authority to deploy. Do not deploy without it.
+
+## Deploy (one command)
+
+```
+bash ~/godot/deploy.sh
+```
+
+It exports, versions the build from the pck's own md5, commits the versioned files into the site repo, pushes, and then polls the served pck until its md5 matches the local one. It prints `VERIFIED: served <version>.pck matches local md5 <hash>` on success and `NOT VERIFIED` if the CDN has not caught up in ten minutes.
+
+The current tree builds to **ge8d0c0c**. If the tree changed since this note, the version comes from the script's own output - never type it from this file.
+
+## Verify the deploy landed (served bytes, not the page loading)
+
+The script does this, but the check by hand is three hashes that must agree:
+
+```
+curl -s https://aeiouvcode.github.io/kin-living-pond/goldfish-godot-proc/index.html | grep -o 'build [0-9a-f]*'
+curl -s https://aeiouvcode.github.io/kin-living-pond/goldfish-godot-proc/<version>.pck | md5sum | cut -c1-7
+md5sum ~/godot/fishp/out/index.pck | cut -c1-7
+```
+
+A 200 from the page proves nothing - the CDN caches and serves a stale pck happily. Only the served pck's md5 proves which build is live.
+
+## Revert (one command)
+
+```
+bash ~/godot/revert.sh
+```
+
+It reverts exactly the last deploy commit in the site repo, pushes, and prints the build tag the site now serves. That tag must be the previous build's.
+
+## What is still open
+
+- Subject clipping: 8 of 8 frames clipped at 412x915, margin -25.9 to -64.9 px (worst case 64.9 px outside the frame). Reference baseline is 24 percent. Not fixed. The fix is to bound each fish by its own projected extent, fins included, rather than by the steering box.
+- Caustics are static across the landing window.
+- The pearl still reads as a uniform scale grid rather than iridescent.
