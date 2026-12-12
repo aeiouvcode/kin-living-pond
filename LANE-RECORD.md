@@ -4454,3 +4454,28 @@ across two frames whose backgrounds differ (f_004 and f_016) and ask whether the
 behind it. The background's texture cancels because it differs between the frames while the fin does not, and an
 antialiased edge cannot fake it because an edge does not move when the background moves. On our side it is one
 render with a blossom moved behind the fin.
+### Dec 13 03:2x - the differential translucency test: two attempts, both invalid, neither number reported
+
+ATTEMPT 1, TWO FRAMES REGISTERED. Build a membrane mask per frame as luma below the local water level within 70 px
+of the body, scale and translate one frame onto the other by body area and centroid, and correlate the fin's luma
+change against the background's. DECLINED AT THE MASK: the local water level came out at 0.789 on f_004 against 0.688
+and 0.689 on f_016 and f_001, because the annulus used to estimate it lands on blossoms, and the resulting "membrane"
+was 44,334 px on f_004 against 7,792 and 4,665 on the other two. That is the scene, not the fin, and the registered
+intersection of two scene masks is empty.
+
+ATTEMPT 2, ONE FRAME, NO REGISTRATION. For each of 360 rays from the body centroid, compare luma just inside the outer
+extent of (body or membrane) against luma outside it, and correlate across rays. INVALID BY CONSTRUCTION: the outer
+extent is dominated by the body, so at 0.90 of it the sample is usually inside the body rather than in the membrane.
+The tell is in its own output - the fin luma histogram is bimodal with a mass at 0.00-0.20 and a second at 0.60-0.90 -
+and the correlations came back -0.094, -0.104 and +0.133, which is no consistent relation at all.
+
+WHAT A VALID TEST NEEDS, and it is cheap: a HAND-PLACED region of interest on the fin in each of two frames, rather
+than an automatic membrane mask. The fin is a bounded, visible shape; two polygons take a minute and remove both
+failure modes at once, because the region is then the fin by construction and the registration only has to place two
+polygons, not two segmentations. The output should still be the DISTRIBUTION of transmission rather than a mean: if
+the membrane transmits and the rays do not, per-pixel transmission is bimodal, near zero on the rays and positive
+between them, and one mean would describe neither.
+
+NOTHING IS KNOWN ABOUT THE REFERENCE'S TRANSMISSION YET. The earlier 14 px ring bound (ours 9.79 per cent of the ring
+in intermediate luma, the reference 12.0 to 16.3) still stands as a bound and still cannot separate a membrane from an
+antialiased edge.
