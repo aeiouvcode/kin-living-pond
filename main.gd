@@ -242,7 +242,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# flower read as a clover with narrow blades. The reference's petals are BROAD and touch
 				# over most of their length, with only a shallow dip between tips. Pinch kept at the base
 				# (0.55) and the petals run past their own slot past t 0.75 (1.15 at the tip).
-				var half_w: float = sector * (0.55 + 0.60 * t)
+				# NO BASE GAP (Dec 12 13:20): at 0.55 of its own sector near the base, a petal left a wide
+				# wedge between itself and its neighbour that NEITHER covered, and the water showed
+				# through as a blue star. The base pinch is invisible now that the inner disc is filled
+				# solid, so the petal runs at 0.90 of its sector at the base and past 1.0 from t 0.33:
+				# no gap survives anywhere outside the solid centre.
+				var half_w: float = sector * (0.90 + 0.30 * t)
 				var lat: float = r * sin(ang)                         # lateral offset inside the petal
 				var inside: float = half_w - absf(lat)
 				# LOBED OUTLINE (Dec 12 10:20, pass 2): a cap at a FIXED radius makes the whole
@@ -253,6 +258,27 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				inside = minf(inside, (rc - r) * 26.0)                # lobed outer cap
 				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
 				a = clampf(inside * 26.0, 0.0, 1.0)
+				# NEIGHBOUR COMPOSITE (Dec 12 13:19): the petals cross now, but the SEAM between two
+				# of them was still a hole, and the water behind showed through it as a blue-grey slot -
+				# visible at 5x as a star of background between the petals. A radial fill painted spokes
+				# (a fill that varies with radius produces radial structure), so the fill is a function
+				# of the GAP instead: the neighbouring petal is evaluated at the same radius on the far
+				# side of the seam and its coverage is composited in. Both petals share the same colour,
+				# so coverage alone closes the hole, and the seam still reads through the shadow below.
+				var ang_nb: float = seg - rel
+				var inside_nb_a: float = half_w - absf(r * sin(ang_nb))
+				inside_nb_a = minf(inside_nb_a, (rc - r) * 26.0)
+				a = maxf(a, clampf(inside_nb_a * 26.0, 0.0, 1.0))
+				# SOLID CENTRE (Dec 12 13:20): the neighbour composite changed NOT ONE PIXEL, which
+				# proves the petals already cover each other at the seam - so the star of background was
+				# not a seam hole at all. It is the BASE GAP: at small radius a petal is only 0.55 of its
+				# own sector wide, so between two adjacent petals there is a wide wedge that NEITHER
+				# covers, and the water shows through it as a blue star. A cherry blossom's petals join
+				# into a solid base, so the inner disc is filled solid with a narrow taper. The earlier
+				# attempt at this failed because it faded across the WHOLE flower and painted radial
+				# arms; this is a disc with a 6 per cent taper, which has no radial structure to paint.
+				var solid: float = clampf((0.42 - r) * 18.0, 0.0, 1.0)
+				a = maxf(a, solid)
 				var tt := clampf(r / 0.95, 0.0, 1.0)
 				# cherry pink: the reference's pale petal area measures rgb 0.96,0.86,0.92 (green is the
 				# LOW channel, not blue), so this is a magenta pink and not a salmon one
@@ -285,7 +311,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# away, so its lateral offset at this pixel is r*sin(seg-|rel|) and its half-width is
 				# the same as ours at the same radius. Shadow where that edge crosses.
 				var inside_nb: float = half_w - r * sin(seg - rel)
-				var shadow := exp(-pow(inside_nb / 0.078, 2.0)) * smoothstep(0.40, 0.78, r) * 0.20
+				# SEPARATION RESTORED (Dec 12 13:21): closing the base gap filled the seams with pale petal and
+				# the flower went FLAT - the gaps had been doing the separating, as holes. A real blossom
+				# separates its petals with a SHADOW, so with the holes gone the shadow can carry it:
+				# stronger and deeper, which is safe now because it is a line along the seam rather than
+				# the neighbour's edge crossing a gap.
+				var shadow := exp(-pow(inside_nb / 0.078, 2.0)) * smoothstep(0.28, 0.72, r) * 0.40
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
 				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
@@ -300,7 +331,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# to 65 per cent of the way toward a colour 0.25 below the petal in green - a 40-level drop -
 				# so it read as a dark mark rather than as depth at drawn size. A shadow between two
 				# near-white petals is 3 to 8 levels down: target lightened and the lerp capped at 0.45.
-				c = c.lerp(Color(0.92, 0.87, 0.91), clampf(shadow / 0.26, 0.0, 1.0) * 0.45 * clampf(a * 2.5, 0.0, 1.0))
+				c = c.lerp(Color(0.90, 0.78, 0.86), clampf(shadow / 0.40, 0.0, 1.0) * 0.62 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))

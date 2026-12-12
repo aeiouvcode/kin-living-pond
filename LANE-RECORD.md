@@ -1839,3 +1839,29 @@ the arm is ready: the frames, the per-blossom p90 statistic, the dump that gives
 per-frame reporting. Only the reference segmentation is missing.
 
 Until then the arm stays closed and the build keeps the depth it has, which reads from size and occlusion.
+
+## Dec 12 13:21 - the blue star was a BASE GAP, not a seam, and closing it flattens the flower
+
+RE-EXAMINED ITEMS 1 AND 2 AT 5x ON THE CURRENT BUILD, and both were still visibly short even though the code
+changes had landed. The reason is worth keeping: the overlap arm made the petals CROSS, and the seams between
+them were still HOLES, so the water showed through as a blue-grey star radiating from every blossom's centre.
+At 1:1 it is invisible; at 5x it is the most obvious thing in the flower. A code change that is right in
+principle can still leave the visual defect it was aimed at.
+
+FOUR ATTEMPTS, and the first three are why the fourth worked:
+  1. NEIGHBOUR COMPOSITE - evaluate the neighbouring petal at the same radius and take the max coverage.
+     RENDERED BIT-IDENTICAL, 0 pixels. That is a proof, not a failure: the petals already cover each other at
+     the seam, so the star was never a seam hole.
+  2. SOLID CENTRE - fill the inner disc (r < 0.42) solid with a narrow taper. The star's CENTRE closed and the
+     wedges beyond it remained. 1617 water-like pixels inside blossoms -> 1482.
+  3. Diagnosed the remainder as the BASE GAP: at 0.55 of its own sector a petal leaves a wedge between itself
+     and its neighbour that NEITHER covers. So the petal now runs at 0.90 of its sector at the base and past
+     1.0 from t 0.33. The star is gone.
+  4. But the flower went FLAT, because the holes had been doing the separating. A blossom separates its petals
+     with a SHADOW, so with the holes gone the shadow carries it: stronger (0.40 against 0.20) and deeper
+     (0.90,0.78,0.86 against a light neutral), which is safe now because it is a line along the seam rather
+     than the neighbour's edge crossing a gap.
+
+THE RESIDUAL, stated plainly: the field is now PALER and more uniform than the spread build. The water lines
+that used to give contrast were the defect, so replacing them with pale petal is the right direction, but the
+tonal range the reference has - a clear deeper pink shadow line between petals - is not yet there.
