@@ -316,3 +316,31 @@ that actually covers them. Only then is a colour fit meaningful.
 
 Branch left at the committed three-point ramp (HEAD, tree clean). The loop script /tmp/fit6.py and
 the UV table above are the reusable parts.
+
+## Dec 12 07:58 - branch paint: neither branch colour appears, so the surface is a third thing
+
+The isolation Main asked for, run at 3x: proc.gdshader's ALBEDO overridden to magenta on the body
+branch (fin < 0.5) and green on the fin branch, EMISSION zeroed.
+
+RESULT: zero magenta pixels, zero green pixels anywhere in the frame, and the pale fish turned
+uniformly neutral grey (0.44/0.44/0.46 at the head through 0.61/0.63/0.73 at the peduncle) where the
+committed three-point ramp had it warm (0.48/0.39/0.42 through 0.81/0.74/0.76).
+
+So the override takes effect on SOMETHING - the fish's colour changed - but neither branch colour
+reaches those pixels. The only consistent reading is that the surface being sampled is not drawn with
+this shader's ALBEDO, while something else this shader emits (the warm emission terms it adds to
+col, which the override zeroes) was tinting it.
+
+That is a third layer under the same defect, and inference has now failed three times in a row:
+body.gdshader was the wrong file, the six-patch loop was sampling something that did not respond,
+and the branch paint shows the surface is not either branch of the right file. STOP INFERRING.
+
+NEXT RUN, in this order, no colour work until it is done:
+1. Enumerate what is actually drawn at those pixels: hide MeshInstance3D nodes one at a time by node
+   path in _make_model_fish and _make_fish, rendering after each hide, until the fish disappears.
+   That names the node. One render per node, and the node list is small.
+2. Print the material_override class and shader path of that node at runtime (a one-line print).
+3. Only then decide where the gradient belongs.
+
+The colour targets are settled and do not need re-deriving: six patches, lum 0.402/0.505/0.600/0.677/
+0.746/0.781 and R-B +0.064/+0.139/+0.103/+0.018/-0.089/-0.083, from the reference's pale fish.
