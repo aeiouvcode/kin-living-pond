@@ -83,7 +83,9 @@ void fragment(){
 		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		// head cap gets a touch more colour, belly pale
-		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
+		// moor base and its specular/rim come down with it: SPECULAR 0.9 and RIM 0.7 on a black body is what
+		// lifted the interior to 0.234, since a dark albedo cannot resist a strong specular plus a wide rim.
+		vec3 moor = vec3(0.006,0.006,0.011) + h*vec3(0.022,0.020,0.034) + edge*vec3(0.0);
 		// BODY IS FLAT CREAM. The dense reference curve belongs on the TAIL FAN, not the body: the
 		// reference's body is nearly uniform warm cream from behind the gill to the peduncle, and
 		// applying the curve here made the body a purple-grey with a hard gill edge - a hue the
@@ -117,15 +119,20 @@ void fragment(){
 		float op = smoothstep(0.014, 0.0, abs(vUV.x - (0.30 + 0.05*sin(vUV.y*6.2831853*2.0)*0.0 + 0.05*(1.0-abs(sin(vUV.y*6.2831853)))))) * side;
 		float cheek = smoothstep(0.30, 0.18, vUV.x) * side;
 		col *= (1.0 - 0.35*op) * (1.0 - 0.05*cheek);
-		ROUGHNESS = mix(0.45, 0.2, uDark); SPECULAR = mix(0.4, 0.9, uDark);
-		RIM = mix(0.3, 0.7, uDark); RIM_TINT = 0.6;
+		ROUGHNESS = mix(0.45, 0.55, uDark); SPECULAR = mix(0.4, 0.10, uDark);
+		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
 		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
 	} else {
 		float rf = (vFid < 1.5) ? 70.0 : 36.0; float ray = 0.5 + 0.5*sin(vA*rf + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
 		float ray2 = smoothstep(0.35, 0.9, ray);
 		vec3 tipc = mix(vec3(1.0, 0.76, 0.64), vec3(1.0, 0.93, 0.80), clamp(uFanVal, 0.0, 1.0));   // one constant: 0 = old value fall, 1 = value held
 		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, smoothstep(0.1, 0.95, vB));
-		vec3 mbase = mix(vec3(0.04,0.04,0.08), vec3(0.20,0.17,0.32), smoothstep(0.1, 0.95, vB));
+		// MOOR VALUE (Dec 12 14:37): the dark fish's rendered interior measured 0.234 luminance against the
+		// reference's 0.040, and the cause was here rather than in the albedo: the dark palette LIGHTENS toward
+		// the tip (0.20,0.17,0.32) and the emission for uDark is a bright violet that adds up to 0.2 on its
+		// own. That combination is the "navy fish with lighter blue highlights". Both come down; the pale
+		// fish is untouched because every term is gated on uDark.
+		vec3 mbase = mix(vec3(0.008,0.008,0.014), vec3(0.020,0.018,0.032), smoothstep(0.1, 0.95, vB));
 		col = mix(base, mbase, uDark) * (0.90 + 0.14*ray2);
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
@@ -142,12 +149,17 @@ void fragment(){
 		}
 		float rim = smoothstep(0.90, 1.0, vB);
 		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
-		alpha = mix(0.92, mix(uAFade, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);
+		// OPACITY IS THE LEVER, NOT ALBEDO (Dec 12 14:40): cutting the dark palette four-fold moved the
+		// rendered interior only 0.172 to 0.148, which is the signature of a background showing through rather
+		// than of a bright surface. At alpha 0.78 over water at 0.70 luminance the composite is 0.78*0.02 +
+		// 0.22*0.70 = 0.17 - the measured value exactly. A black fish in water is nearly opaque to a viewer
+		// looking at it against a lit background; the pale fish is the one that should stay translucent.
+		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark);
 		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-		emis = mix(vec3(1.0,0.80,0.68), vec3(0.5,0.38,0.95), uDark) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2);
+		emis = mix(vec3(1.0,0.80,0.68), vec3(0.13,0.10,0.22), uDark) * mix((0.05 + 0.18*vB + 0.2*fres), (0.015 + 0.05*vB + 0.07*fres), uDark) * (0.6 + 0.8*ray2);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
-		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.14,0.11,0.28), uDark);
+		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
 	}
 	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);

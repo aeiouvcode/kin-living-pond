@@ -2230,3 +2230,51 @@ BIT-IDENTICAL against the previous build (0 changed pixels).
 WHAT THE FIELD HAS, THEN: one measured depth cue, the blurred texture on far blossoms, at 1.41x the edge
 gradient of the near field. Not two. That is a weaker depth cue than the reference footage has, and it is the
 honest state rather than an assumption.
+
+## Dec 12 14:20-14:45 - the moor's body value (dark palette, opacity, and the floor that would not move)
+
+Order from Main: interior luminance into the reference's range (0.007/0.007/0.043, sd 0.005/0.005/0.025),
+not toward it; contrast problems inside the fish, not a lift of the body.
+
+Instrument: /tmp/moor2.py - largest connected region at lum<0.45, 4-px erosion for the interior, and a
+3-px exclusion of any pixel within 3 px of lum>0.50 so blossom halos over the fish are not counted.
+
+| state | mean | p50 | sd | what changed |
+|---|---|---|---|---|
+| before | 0.233 | 0.241 | 0.050 | - |
+| step1 | 0.183 | - | 0.027 | dark palette cut (mbase 0.04/0.20/0.32 -> 0.030/0.030/0.055) |
+| step2 | 0.172 | 0.177 | 0.028 | moor base + SPECULAR 0.9->0.35, ROUGHNESS 0.2->0.35, RIM 0.7->0.22, BACKLIGHT cut |
+| step3 | 0.142 | 0.144 | 0.024 | mbase -> 0.008/0.008/0.014 + 0.020/0.018/0.032, moor 0.006+h*0.022, SPECULAR 0.10, RIM 0.06 |
+
+REF f027 interior p50 0.040, sd 0.021. Ours is 3.5x the reference value at step3. Still out of range.
+
+### Three shader edits that were dead code (kept as a warning)
+body.gdshader, fin.gdshader and main.gd changes rendered BIT-IDENTICAL (0 px changed, three separate
+compares). FT_DUMP=1 shows every fish mesh carrying res://proc.gdshader (one surface) plus two
+eye.gdshader meshes. The fish have never used body.gdshader or fin.gdshader. Those files stay at HEAD.
+
+### Two levers that were NOT the lever, and how each was tested
+- Post-layer caustic veil: disabling moved the interior 0.234 -> 0.223. Not the cause.
+- Glass layer (uGlass 2.0): forcing it to 0 moved 0.166 -> 0.164. Not the cause.
+- Opacity: the dark fin's alpha was 0.78 over water near 0.70, which predicts a composite floor of
+  0.78*0.02 + 0.22*0.70 = 0.17, i.e. exactly the measured value. That prediction was WRONG: taking the
+  dark fin's alpha to 0.985 moved the interior only 0.172 -> 0.166. Recorded because the arithmetic was
+  persuasive and still failed.
+- A black-albedo null test failed to run as written: the replacement targeted `ALBEDO = col;` but the
+  line is `ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;`, so only EMISSION was zeroed and the "null"
+  was not a null. A null that does not change the output is not evidence until the edit is confirmed in
+  the exported copy.
+
+### Residual floor
+Albedo does work (0.172 -> 0.142 for a four-fold palette cut) but a constant near 0.12-0.13 survives every
+lever pulled inside proc.gdshader. Not yet localised: the candidates left are the ambient environment
+(0.5,0.52,0.6 at energy 0.8) lighting the spatial surface, and the water plane's own body in front of the
+fish. The next step is to identify that constant before any further palette cut, because a palette cut
+made to overcome a constant that is not albedo will flatten the fish without reaching 0.04.
+
+### Visual check (2x crop, /downloads/MOOR_A148_2x.png)
+Left before, right step3. The tail goes from a translucent violet fan to dark navy-black; the fin's
+striations, the fin spread, the eye's highlight and the pale blossoms lying on the fin all stay readable
+against the darker body. No legibility regression, so the contrast-inside-the-fish requirement is met.
+The fin rays' own bright edges are now the strongest thing in the fish and read as a pale rim on a black
+fan, which is closer to the reference's bright rim on a near-black moor.
