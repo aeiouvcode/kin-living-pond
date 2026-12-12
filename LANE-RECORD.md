@@ -3803,3 +3803,30 @@ WHAT IT LOOKS LIKE, /downloads/REG_compensated_field2x.png and REG_compensated_s
 read as copies of one another. Some are visibly lopsided in the way the reference's are. The one thing to watch is
 that the most lopsided variant, a1 0.147, is at the top of the reference's range rather than inside it, and if it
 starts reading as deformed rather than natural the first lever is that variant's shift, not the mechanism.
+
+## Dec 13 04:15 - v1 PULLED INSIDE THE REFERENCE'S OBSERVED RANGE, and the distribution closed
+
+ORDERED BY MAIN: v1's shift 0.130 -> 0.110, because 0.130 read a1 0.147 and the reference's only two measurable
+blossoms read 0.132 and 0.039, so anything above 0.132 is extrapolation past the only measurement there is. Being
+short of the reference was the original defect; overshooting it is a different error and not obviously a better
+one.
+
+  variant  a1      a5      a4      width  scallop
+  v0       0.034   0.112   0.009   0.65   0.27
+  v1       0.126   0.103   0.035   0.62   0.41     (predicted about 0.124)
+  v2       0.113   0.105   0.032   0.61   0.39
+  v3       0.080   0.108   0.020   0.61   0.34
+  REFERENCE 0.132 / 0.039, a5 0.058 / 0.051, width 0.41, scallop 0.40
+
+The distribution now sits inside the observed range at the top end: 0.034 to 0.126 against 0.039 to 0.132. v0 at
+0.034 is 0.005 under the reference's low sample, which is inside the instrument's own bias of 0.002 to 0.006 at
+r 115, and it was left alone deliberately to keep the spread. Lobe count still five on all four.
+
+Cost of the pull-in, on the rendered frame: colour max delta 0.0001 per channel on three fixed rectangles, 0.2 per
+cent of pixels moved by more than 8 levels, solo edge crispness 0.00779 -> 0.00773 (-0.8 per cent, inside the
+noise).
+
+WHAT THE WHOLE REGULARITY UNIT BOUGHT, against the build before it: a1 0.001 on every variant -> 0.034 to 0.126,
+a5 held at 0.098 to 0.112 where the reference is 0.058 and 0.051, and width and scallop converging on the
+reference's 0.41 and 0.40 from a build that read 0.63 and 0.22. The field's blossoms no longer read as copies of
+one another, which was the thing the eye named and neither harmonic would have found alone.

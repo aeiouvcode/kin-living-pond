@@ -262,7 +262,13 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	# AMPLITUDE IS LIMITED BY THE FRAME. The petal tip sits at 0.96 of the unit disc, so only 0.04 of radius is
 	# available before the far lobe is clipped flat by the texture's own edge. The tip goes to 0.95 (a one per cent
 	# shrink, well inside the size distribution's own spread) and the largest shift is 0.047, which lands at 0.997.
-	var lopsided: Array = [Vector2(0.030, 0.000), Vector2(-0.092, 0.092), Vector2(0.000, -0.100), Vector2(0.070, 0.000)]
+	# v1 PULLED IN FROM 0.130 TO 0.110 (Dec 13 04:1x, ordered). The reference's only two measurable blossoms read a1
+	# 0.132 and 0.039, so the observed range is 0.039 to 0.132. v1 at 0.130 read a1 0.147, PAST the top of that
+	# range - being short of the reference was the original defect, but overshooting it is a different error and it
+	# extrapolates past the only measurement there is. 0.110 predicts a1 about 0.124, just under the high sample.
+	# The other three are untouched so the spread stays; if a variant reads as deformed rather than natural, the
+	# lever is that variant's shift, not the mechanism.
+	var lopsided: Array = [Vector2(0.030, 0.000), Vector2(-0.0778, 0.0778), Vector2(0.000, -0.100), Vector2(0.070, 0.000)]
 	for y in n:
 		for x in n:
 			var px := (x + 0.5) / n * 2.0 - 1.0; var py := (y + 0.5) / n * 2.0 - 1.0
