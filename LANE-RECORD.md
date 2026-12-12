@@ -3063,3 +3063,30 @@ SILHOUETTE through this unit, 5-fold: 0.0463/0.0558 (green 0.795, blue 0.955) ->
 against the reference's 0.110. About half, holding.
 FIELD scene guard: bright px 22708 -> 10478, R-B -2.1 -> -2.9, R-G +15.4 -> +14.3. The population halved again,
 so the field numbers stay unverifiable for the same structural reason.
+
+## Dec 12 19:05 - THE SOLO BLOSSOM WAS CARRYING THE FAR TINT, AND THAT INVALIDATED EVERY COLOUR STEP THIS SESSION
+
+THE INSTRUMENT WAS COMPARING TWO DIFFERENT OBJECTS. albedo_color and alpha on a blossom material are set ONCE in
+the build loop from the blossom's depth: Color(lerpf(0.86,1.0,near), lerpf(0.88,1.0,near), 1.0,
+lerpf(0.72,0.97,near)). The solo blossom's own cluster sits at z about -21, outside the near range, so near = 0
+and it rendered with albedo (0.86, 0.88, 1.0) at alpha 0.72 - THE FAR TINT, by design. Texture (1.0, 0.795,
+0.910) x that albedo, at that alpha over water, reproduces the measured (0.779, 0.688, 0.882) exactly. So the
+"0.15 too dark on every channel" gap against the reference was the far tint, not the flower, and the blue and
+green corrections that followed it were tuned against a dimmed copy.
+
+Moving z in the solo gate changed NOTHING (the colour stayed bit-identical), which proved the material carries
+the tint rather than the position. Forcing the NEAR values directly - albedo (1,1,1), alpha 0.97 - is the only
+comparison that is like with like, and it inverted the conclusion:
+
+  near material, texture green 0.795 blue 0.910   (0.914 0.748 0.868) | R-G +0.166 | R-B +0.046  TOO WARM
+  near material, texture green 0.935 blue 1.000   (0.914 0.851 0.934) | R-G +0.063 | R-B -0.020
+  REFERENCE f017, fixed disc                       (0.946 0.863 0.975) | R-G +0.083 | R-B -0.029
+
+SO THE FLOWER WAS TOO WARM, NOT TOO DARK AND NOT TOO BLUE, and the retarget - green back up to 0.935 and blue to
+1.0, a two-point solve through the measured 0.6 : 1 transfer - lands within 0.020 on R-G, 0.009 on R-B and
+0.032-0.043 on every channel value. The prediction was R-B -0.029 and it came out -0.020.
+
+WHAT THIS COSTS THE RECORD: the green step to 0.795, the blue step to 0.910 and the "one lift, uneven" that was
+ordered on top of them were all measured on a far-tinted copy of the object. The lesson is the night's, again:
+THE INSTRUMENT'S OBJECT MUST BE THE SAME OBJECT. A material property set from depth silently made the thing
+being measured a different thing from the thing being compared.

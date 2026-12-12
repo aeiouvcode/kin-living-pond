@@ -390,7 +390,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# and the response is measured rather than predicted. Pass condition: the flower's
 				# red-minus-blue lands near the reference's +0.029. The field figure is a SCENE guard only -
 				# it is dominated by blue water filling most of the frame and cannot adjudicate one flower.
-				c = Color(1.0, 0.795 - 0.055 * pink, 0.910 - 0.005 * pink, a)
+				# RETARGETED AGAINST THE NEAR MATERIAL, WHICH IS THE ONLY VALID COMPARISON. Every colour step
+				# this session was measured on a solo blossom carrying the FAR tint - albedo (0.86, 0.88, 1.0)
+				# at alpha 0.72 - because albedo_color is set once in the build loop and its cluster sits at
+				# z about -21. Forcing the NEAR values (albedo 1, alpha 0.97) on the same texture gave
+				# (0.914, 0.748, 0.868) with R-G +0.166 and R-B +0.046 against the reference's +0.083 and
+				# -0.029: TOO WARM on both axes, not too dark and not too blue. So green goes back up to 0.935
+				# and blue to 1.0, which is the two-point solve through the measured transfer of about 0.6 : 1.
+				c = Color(1.0, 0.935 - 0.055 * pink, 1.0 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -903,6 +910,20 @@ func _set_mode(i: int):
 		# PLACEMENT THROUGH THE FIELD'S OWN CONVERSION, not guessed world units. The field computes
 		# px0 = fx * hw * pzc + ox, so a blossom asked for at screen-fraction fx, fy is placed by the
 		# same expression with ox = oy = 0. There is then no second conversion to disagree with it.
+		# THE SOLO BLOSSOM WAS A FAR ONE AND THAT INVALIDATED THE COLOUR COMPARISON. Its own z put it at
+		# z about -21, which is outside the near range, so _update_blossoms gave it albedo (0.86, 0.88, 1.0)
+		# at alpha 0.72 - the FAR tint, by design. Rendered = texture x albedo x alpha over water, and that
+		# reproduces the measured (0.779, 0.688, 0.882) from the texture (1.0, 0.795, 0.910) exactly. So the
+		# "0.15 too dark on every channel" gap against the reference was the far tint, not the flower. Placed
+		# at z = -6.5 the blossom is a NEAR one: albedo (1,1,1), alpha 0.97, and the comparison is finally
+		# like with like.
+		# THE MATERIAL, not the z, is what carries the far tint: albedo_color and alpha are set once in the
+		# build loop, so moving z afterwards changed nothing (the colour stayed bit-identical). The solo
+		# gate now sets the NEAR values directly - albedo (1,1,1), alpha 0.97 - which is what a blossom in
+		# the front of the tank actually renders with, and the only comparison that is like with like.
+		b0["z"] = -6.5
+		b0["a0"] = 0.97
+		(b0["mat"] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, 0.97)
 		var sfx: float = -0.30
 		var sfy: float = 0.72
 		var spz: float = (CAMZ - float(b0["z"])) / CAMZ
