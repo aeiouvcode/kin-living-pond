@@ -941,3 +941,33 @@ needs no new instrument and no new render.
 
 Also recorded: the fin mask over-covers by construction (it is a difference image), so 4,861 px inside it
 carry no fin code. The mask is right for locating the fin and wrong for counting its area.
+
+## Dec 12 08:24 - per-vA band inside the caudal fan, and the coverage caveat attached to the mask itself
+
+MASK DEFINITION AND ITS BIAS, recorded here so it travels with every number: the fin mask is a DIFFERENCE
+image (normal render minus fin-hidden render). It over-covers by construction, because pixels where the
+fin's emission or glow reached water or another surface differ too. Measured: 4,861 px inside the mask
+carry no fin code. ANY COVERAGE FIGURE COMPUTED FROM THIS MASK IS AN OVERESTIMATE OF THE DEFECT - it
+reports more gaps than exist. Every coverage number this lane has produced from it is biased that way.
+
+PER-vA BAND INSIDE fid 1 (vA read from the UV dump's R channel; the fan is a 30x14 grid whose rays are
+periodic in vA, so lobes are vA ranges):
+  band         px   outerX  alphaMax  mod(p90-p10)  p90    medianAlpha
+  0.00-0.25  2602     345     0.811       0.004     0.389     0.754
+  0.25-0.50  6226     338     0.800       0.113     0.429     0.721
+  0.50-0.75  5934     323     0.448       0.109     0.608     0.082
+  0.75-1.00  3597     318     0.639       0.037     0.742     0.636
+
+TWO BANDS STAND OUT AND THEY STAND OUT DIFFERENTLY:
+- 0.50-0.75 has the LOWEST alphaMax (0.448) and a median alpha of 0.082 - that band is mostly transparent
+  with thin bright rays through it, which is what "evaporates into a cloud" looks like in numbers.
+- 0.75-1.00 is the BRIGHTEST (p90 0.742) but has almost no modulation (0.037): bright and flat, no ray
+  structure at the outer edge.
+Neither of those is the profile the critic described as the good lobe (rays persisting and sharpening at
+the tip, modulation highest at the free edge). No band here shows modulation rising at its outer column;
+the highest modulations are mid-band.
+
+NOT YET MAPPED: vA is an ANGULAR coordinate, so these four bands are angular sectors, and I have not tied
+any of them to the critic's "upper / middle / lower / bottom" - which are VERTICAL bands of a rendered
+image. Matching them needs one annotated crop with the vA band boundaries drawn on the fan. Until that
+exists, "band 0.50-0.75 is the veil" is a claim about a sector with no visual identity.
