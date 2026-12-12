@@ -4283,3 +4283,27 @@ edge is 2.48x softer than ours on the sharpness metric already recorded (ours 0.
 same ramp spreads over about 5 px there and reads as a soft rim where ours reads as a crisp cyan line. That is the
 fringe, and softening the bake's rim alpha is the lever - but it does NOT reopen the a5 question, because the
 matched-softening control already showed sharpness is not what causes the rim gap.
+
+CORRECTION TO THE ENTRY ABOVE, same run, before it was ever used for a decision. The line "at roughly 77 px each
+that is about three or four blossoms" is WITHDRAWN - it was arithmetic on an assumed blob size, not a measurement.
+Measured on the field frame the lane has been using (FB7, f_15.10), with the yellow-centre criterion and blobs of at
+least six pixels:
+  ours, field        260 px in 15 blobs, sizes 29 25 24 23 22 20 ...
+  reference f_010    453 px in  8 blobs, sizes 159 111 59 30 23 14
+  reference f_017    508 px in  9 blobs, sizes 123 94 72 62 42 36
+  reference f_025    408 px in  9 blobs, sizes 149 60 55 40 21 19
+  reference f_030      7 px in  0 blobs          reference f_040   0 px in 0 blobs
+So ours is MANY SMALL centres and the reference is FEW LARGE ones when it has any at all - and it has NONE on
+f_030 and f_040, which is the spread rule again in a harsher form: the criterion returns 0 to 508 across the clip.
+
+AND THAT COMPARISON IS CONFOUNDED, so it is recorded as a question rather than a target. The two frames are
+different sizes and framings (ours 412x915, the reference 960x720, landscape tank against a tall phone view), so a
+blob measured in each frame's own pixels mixes centre size with blossom scale. A pale-blossom segmentation cannot
+break the confound: the reference's canopy merges into clusters up to 245x282 px, so its blob-size distribution is
+dominated by merging rather than by individual blossoms. Pale area fraction does match - 11.1 per cent of our
+frame against 10.9 on f_017 and 10.3 on f_010 - which is a like-for-like statement because it is a fraction of the
+visible tank on both sides. The centre SIZE question stays open until the two are measured at matched apparent
+blossom radius, which the play-size pair already does for the boundary and would have to be repeated for the centre.
+
+WHAT IS CLEAN FROM THIS RUN is the per-variant table above: same seed, same frame, same scale, only the variant
+changes, so those four numbers are comparable to each other without any scaling argument.
