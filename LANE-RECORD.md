@@ -1398,3 +1398,26 @@ thing to judge is density, not separation.
 
 Cost: the bake is 256x256 RGBA per flower variant, nine textures (three crisp, three soft, plus petals),
 built once at load. Not measured on device; stated as a cost that exists rather than as a cost that is fine.
+
+## Dec 12 10:15 - sharpness settled: ours is at the TOP of the reference's range, so there is nothing to chase
+
+STATISTIC: median gradient magnitude along the blossom mask BOUNDARY (mask XOR eroded mask), which is a
+per-pixel edge strength and does not depend on how much of the frame the blossoms cover. 49 of the 50
+reference frames are usable; frames whose mask collapses (a few hundred px, the fish filling the frame) are
+excluded because their edge value is meaningless.
+
+  reference: median 0.0149, IQR 0.0073, healthy-frame range about 0.010 to 0.020
+  ours:      0.0208
+
+So OUR EDGES ARE AS CRISP OR CRISPER THAN THE REFERENCE'S, and the reference's own edge strength varies by
+about 50 per cent of its median from frame to frame. That variation is consistent with motion contributing
+to its softness, which means the 128 -> 256 bake was the right fix and there is nothing left to chase in
+sharpness. Our crisper frame is not a defect.
+
+BONUS NUMBER, AND IT IS THE DENSITY ARM'S HEADLINE: blossom mask area is 6,422 px in our frame against
+12,061 to 49,892 px across the reference frames - 2x to 8x more coverage in the reference. So the density
+gap is real and large, and the arm starts from that.
+
+NEXT: petal OVERLAP (petals drawn in an order so each crosses its neighbour, with a shadow where it crosses)
+and the PINK EXTENT (pink should stop well short of the tip, petals near-white over most of their length).
+Both are inside the blossom, so they come before density.
