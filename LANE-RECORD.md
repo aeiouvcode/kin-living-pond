@@ -3274,3 +3274,35 @@ declines the two confounded cases rather than inventing an answer for them. On t
 ONE scoreable blossom out of five countable ones, because the rest are clipped or sit against the fish. A
 metric that scores one blossom and declines four is honest, but it is not yet a metric that can be run over the
 whole frame, and the isolation condition is what limits it.
+
+## Dec 12 19:09 - both geometry suggestions tried; one fails outright, the other is self-fulfilling
+
+ACCEPTANCE CONDITION for the geometry work: the clean blossom at (202,100) must SCORE five, and the fish body
+and the highlight must still be declined. Neither suggestion reaches it, and the reasons are different.
+
+DISTANCE TRANSFORM PEAK - FAILS, in the direction the hypothesis did not anticipate. The DT measures THICKNESS,
+which makes it insensitive to a thin adjacent bright mass, but the pale fish's BODY is the thickest bright object
+in the frame. Search box 70 px around each candidate:
+  clean blossom  blob centroid (202,100) -> DT peak (271,169) thickness 30.5   MOVED 97.6 px, into the fish
+  blossom 2      (53,494)  -> (31,478)  thickness 21.5   moved 27.2 px, and the score drops from 5 lobes to 3
+  fish body      (295,280) -> (303,210) thickness 64.4   moved 70.5 px
+  highlight      (676,649) -> (672,653) thickness 54.9   moved 5.7 px
+So the DT peak is not a blossom centre finder in a scene where a large bright animal shares the frame. It is a
+thickness finder, and the fish is thicker than a flower.
+
+CENTRE SEARCH MAXIMISING THE FIVE-FOLD AMPLITUDE - WORKS ON THE TRUE POSITIVE AND IS SELF-FULFILLING, which
+disqualifies it as a selection rule. Searching +-16 px in 4 px steps for the centre that maximises 5f:
+  clean blossom  5f 0.206 at the blob centroid -> 0.401 at (214,104), moved 12.6 px   (2f 0.451)
+  blossom 2      5f 0.121 -> 0.283 at (61,502)                                        (2f 0.612)
+  fish body      5f 0.022 -> 0.201 at (279,292), 2f falls to 0.172 - THE SEARCH MANUFACTURES A FIVE-FOLD
+                 STRUCTURE ON A FISH'S BODY, at an amplitude comparable to a real blossom's 0.283
+  highlight      5f 0.020 - nothing to find, correctly
+Moving the centre 12.6 px doubled the clean blossom's five-fold amplitude, which confirms the centre estimate
+was a real part of the problem. But maximising a statistic over a free parameter will always find that
+statistic: the fish body reaches 0.201 because something is five-fold-ish at some centre in any textured blob.
+A centre chosen to maximise the answer cannot validate the answer.
+
+WHAT THIS LEAVES: the instrument scores five petals on one isolated blossom and declines the confounded cases,
+and the two obvious ways to fix the geometry both fail for stated reasons. The next attempt needs a centre
+constraint that is independent of the five-fold statistic - the yellow centre, or the seam lines, found by an
+entirely different cue, and only then a fit - rather than a search over the same number it is trying to measure.
