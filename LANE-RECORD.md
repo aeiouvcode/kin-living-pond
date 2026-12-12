@@ -2898,3 +2898,25 @@ outline means anything. Zeroing rot and the t0/t1 sway did not do it, so the fac
 
 NEXT, precisely: find what orients the blossom quad, force it to face the camera in the solo path, re-render, and
 measure. The instrument is one edit away; the measurement is still NOT MADE and no silhouette conclusion is drawn.
+
+## Dec 12 18:25 - the solo blossom does not appear where it was put; the ASSERTION caught the fish twice
+
+Added FT_SOLOBLOSSOM: field suppressed, one blossom kept, motionless. Then set its t0 to -PI/2 to pitch it from
+horizontal (edge-on) to facing the camera. THREE attempts, three failures, all caught by the assertion rather than
+by a number:
+
+1. blossom at world (0,0): the detected region was the PALE FISH, 4773 px at x57-156 y452-557.
+2. blossom moved to (-0.45, 0.62): still only the fish in the mask; the blossom was visible in the full frame as a
+   small pink ellipse at x172 y405, below the L>0.72 threshold, and edge-on.
+3. after t0 = -PI/2 and a warm-relative mask in a box around the placement: the detected "blossom" was 995 px with
+   a radius varying 6.5 to 34.5 px, and the crop shows it is the PALE FISH'S HEAD at the bottom left. Not a
+   blossom.
+
+tools/silhouette.py now carries assert_placement(centroid, area, expected_centroid, expected_radius): it refuses
+unless the detected region is within 12 px of the placement and its area is within 45 per cent of what that
+radius implies. Both of the above were rejected by it, which is the rule Main asked for - an instrument that
+asserts its own preconditions cannot silently measure the wrong object.
+
+NEXT, precisely: place the solo blossom using the SAME screen-fraction coordinates the field uses (fx, fy in the
+cluster data, converted by px0 = fx*hw*pzc) rather than guessed world units, and read the placement back from the
+render log so the assertion has a real expected centroid. The measurement is still NOT MADE.

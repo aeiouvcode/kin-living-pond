@@ -34,3 +34,16 @@ for (x0,y0,x1,y1,tag) in ((30,80,130,180,'REF flower A'),(150,40,250,140,'REF fl
     lab,n=ndi.label(mm); sizes=ndi.sum(mm,lab,range(1,n+1)); k=int(np.argmax(sizes))+1
     mm=lab==k; cy,cx=ndi.center_of_mass(mm)
     sil_from_mask(mm,cy,cx,f'{tag} ({int(mm.sum())} px)')
+
+
+def assert_placement(centroid, area_px, expect_centroid, expect_radius_px, tol_px=12, tol_area=0.45):
+    """Refuse to report unless the detected region is where the blossom was put and about the size it should be.
+    Returns (ok, reason)."""
+    dy = abs(centroid[0] - expect_centroid[0]); dx = abs(centroid[1] - expect_centroid[1])
+    if max(dy, dx) > tol_px:
+        return False, f'centroid off by ({dy:.0f},{dx:.0f}) px, tolerance {tol_px}'
+    expect_area = 3.14159 * expect_radius_px ** 2
+    ratio = area_px / expect_area
+    if not (1.0 - tol_area) <= ratio <= (1.0 + tol_area):
+        return False, f'area {area_px} px is {ratio:.2f}x the {expect_area:.0f} px that radius implies'
+    return True, 'ok'

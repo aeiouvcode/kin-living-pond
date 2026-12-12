@@ -838,7 +838,8 @@ func _set_mode(i: int):
 		var b0: Dictionary = blossoms[0]
 		b0["x"] = -0.45; b0["y"] = 0.62; b0["cx"] = -0.45; b0["cy"] = 0.62   # clear water, upper left
 		b0["vx"] = 0.0; b0["vy"] = 0.0; b0["rot"] = 0.0; b0["rv"] = 0.0
-		b0["t0"] = 0.0; b0["t1"] = 0.0
+		b0["t0"] = -1.5708; b0["t1"] = 0.0   # PITCH TO FACE THE CAMERA: the quad is horizontal at t0=0, so
+		# with the camera looking horizontally it renders edge-on as a thin ellipse. -PI/2 stands it up.
 		print("SOLOBLOSSOM r=", b0["r"], " n=", blossoms.size())
 	for b in balls: b["n"].queue_free()
 	balls.clear()
