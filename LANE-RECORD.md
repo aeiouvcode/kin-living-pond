@@ -4071,3 +4071,35 @@ the rim than a shear can, which points at the petal TIPS flaring or twisting rat
 and at the drift being a near-rim phenomenon rather than a bulk one. Measuring the reference's drift with finer
 annuli near the rim - 0.85 to 1.00 in 0.03 steps - would say whether it is concentrated there before the next
 structural attempt.
+
+## Dec 13 05:30 - THE DRIFT WAS THE NEIGHBOUR: the separation finding is WITHDRAWN
+
+THE FINE-BAND RERUN, 0.85 to 1.00 in 0.03 steps, a5 and drift from the same annuli, and the result overturns the
+previous entry.
+
+  object                         shared perimeter   fine drift   a5 across the band
+  REF blossom 2 (53,494)             9 to 32%          1.1 deg    0.107 0.111 0.098 0.088 0.065 0.050
+  REF clean (202,100)               71 to 84%         14.5 deg    0.081 0.071 0.062 0.062 0.060 0.060
+  ours v1                                0%            2.0 deg    0.113 0.125 0.127 0.128 0.112 0.090
+
+THE ISOLATED REFERENCE BLOSSOM IS AS FLAT AS OURS, 1.1 degrees against 2.0. The 7 degrees I reported for it came
+from including annuli at 0.55 and 0.60 where its a5 is 0.001 and 0.005 - the exact low-amplitude region the
+threshold rule exists to exclude, which the coarse band let through because the threshold was half the MAXIMUM and
+the maximum sat in the same window. The 14.5 degrees comes from the blossom that is 71 to 84 per cent shared with
+the pale fish's fin, where the neighbour's boundary enters the annulus as the radius grows and drags the phase with
+it.
+
+SO: THE DRIFT TRACKS THE NEIGHBOUR, NOT THE FLOWER. The "ours is a painted spoke, the reference's pattern moves"
+finding in the 05:15 entry is WITHDRAWN. On the only reference blossom whose boundary is its own, the phase is flat
+to about a degree, the same as ours. There is no phase-drift difference between the two objects to fix, and the
+structural unit it justified - petals as separate shapes - loses its motivation. The shear experiment's failure now
+reads as a second, independent indication of the same thing.
+
+WHAT SURVIVES: the rim a5 difference itself, 0.107 to 0.050 on the reference against 0.113 to 0.090 on ours, ours
+about 1.5 to 1.8 times at every band, and the reference's fall toward the rim is steeper.
+
+THE EDGE-SOFTNESS CONTROL WAS ATTEMPTED AND ITS INSTRUMENT FAILED, recorded rather than reported as a result: a
+ray-based 10-90 per cent transition width reads 25.5 px at R 111 for ours and 3.9 px at R 47 for the reference, but
+ours is a scalloped outline whose luma falls away gradually from the petal body, so the crossing is measuring the
+SCALLOP rather than the edge blur. The control needs a shape-independent sharpness measure before it means anything,
+and it was not used to reach any conclusion here.
