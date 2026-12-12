@@ -3572,3 +3572,62 @@ the dominant four-lobe variant gave it 90, and the lateral width constants (0.90
 before-and-after the seams now read deeper and the petals thinner than the reference's broad overlapping petals.
 That is the next measurable: petal width relative to its own sector, on the solo object where the boundary is
 unambiguous.
+
+## Dec 13 03:20 - PETAL WIDTH AND SEAM CONTRAST: both predictions scored, one of them wrong in direction
+
+TWO NUMBERS, ONE DEFINITION IN BOTH DOMAINS (tools/petal_width.py):
+  petal width    angular width of the outline above the MID-LEVEL of the object's own tip and seam radii, as a
+                 fraction of its own 72 degree sector. No fixed radius, no luma threshold.
+  seam contrast  at 0.85 of the object's own SEAM radius, the luma at the petal tips minus the luma at the seams.
+                 That level is inside every petal and every groove in both domains, which 0.75 of the TIP radius
+                 is not: the reference's seam samples are only 32 per cent inside the object there.
+
+VALIDATED BEFORE USE, tools/test_petal_width.py: a synthetic five-lobe with a 0.15 cosine scallop reads width
+0.49 against 0.50 and depth 0.278 against 0.261; at 0.34 it reads 0.50 and 0.516 against 0.507. A perfect circle
+DECLINES, because at a mid-level inside the instrument's own 0.030 noise band exactly half the angles fall above
+it by construction and it would report 0.47 for an object with no seams at all.
+
+TWO INSTRUMENT DEFECTS CAUGHT BEFORE ANY NUMBER WAS QUOTED, both by the object not agreeing with the record:
+  1. the width divided the fraction of angles above the mid-level by five as well as by the sector, under-reporting
+     by 5x. It would have "confirmed" petals five times narrower than they are.
+  2. the boundary walk took the OUTERMOST above-cut sample on each ray, so on the reference's blossom 2 it ran to
+     r 89 along three rays that stayed bright into a neighbour. Now it takes the FIRST sustained exit and then a
+     second pass bounded at 1.5x the first pass's median radius, with the count of clamped rays printed.
+
+  case                    scallop  width of its sector   a1      a5     a1/a5   seam dL @0.85Rmin
+  ours v0 r~30              23%      63%               0.020   0.083   0.24     +0.072
+  ours v1 r~30 (55% of field) 22%    62%               0.020   0.082   0.24     +0.197
+  ours v2 r~30 (20%)        22%      62%               0.020   0.082   0.24     +0.170
+  ours v3 r~30 (13%)        23%      63%               0.020   0.083   0.24     +0.134
+  ours, all four at r~115   24%      66%               0.007   0.112   0.06     +0.03 to +0.18 by variant
+  REFERENCE blossom 2       40%      41%               0.132   0.058   2.25     +0.023
+  REFERENCE clean (confounded) 32%   86%               0.039   0.051   0.77     -0.006
+
+THE WIDTH PREDICTION WAS WRONG AND IN THE DIRECTION I SAID WOULD MATTER. I predicted ours 0.50 and the reference
+0.80, on the reasoning that the reference's outline is nearly round with a shallow notch. It is not: its outline is
+deeply and UNEVENLY cleft, one petal reaching 60 while the median radius is 47, so its width is 41 per cent against
+our 62 to 66. OUR PETALS ARE WIDER THAN THE REFERENCE'S, NOT NARROWER. My read of the after image as "petals too
+thin" was wrong, and the number that would have confirmed it was five times too small until the arithmetic was
+fixed.
+
+THE SEAM PREDICTION HELD, and it separates by variant rather than by object. Predicted ours 0.10-0.16 and the
+reference 0.02-0.05. Measured: the reference 0.023, inside the predicted range; our dominant variant 0.197, at the
+top of it; our cool variant 0.072, close to the reference. So the groove is not uniformly too dark - ONE VARIANT
+IS, and it is the one drawn on 55 per cent of the canopy, at about EIGHT TIMES the reference's step.
+
+WHAT THE EYE WAS ACTUALLY SEEING, now that both numbers are in: not narrow petals. Our blossom is a perfectly
+regular five-fold object (a1/a5 0.06 to 0.24, and a1 is the same 0.020 on every variant because the shape is
+shared) and the reference's is dominated by a 1-fold unevenness (a1 0.132 against a5 0.058, a1/a5 2.25). A regular
+flower with a dark groove reads as a cut-out shape; an irregular one with a slight value change reads as overlapping
+soft petals. Both measures agree the seam is the defect and the width is not.
+
+SO THE PRESCRIBED CHANGE IS HALVED, and the half that survives is the opposite of what was planned: soften the
+seam, do NOT widen the petals. Widening would move ours further from the reference, from 62-66 per cent to 66+,
+against the reference's 41.
+
+NEXT, PREDICTED BEFORE BUILDING: the groove's darkness is a colour term and it differs by variant while the shape
+does not (identical a1 and a5 on all four), so it is in the per-variant centre/seam colour, not the geometry. I
+predict that lifting the seam's shadow term on variants 1, 2 and 3 to the value variant 0 already carries brings
+the dominant variant from about 0.197 to about 0.07, and that the field's measured colour on a fixed mask does not
+move by more than 0.005 per channel, since the seam is a small fraction of the blossom's area. If the field colour
+does move, the term is not local to the seam and the change is withdrawn.
