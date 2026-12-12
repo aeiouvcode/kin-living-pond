@@ -2711,3 +2711,34 @@ WHY THEY LOOKED SMALL IN THE SIDE-BY-SIDE: that sheet scaled the reference's 960
 1.27x magnification of everything in it, and the reference is 4:3 landscape against our 0.45:1 portrait, so its
 fish fills far more of the frame vertically. The impression was an artefact of my own comparison sheet, which is
 the third time tonight a measurement looked wrong because of how it was displayed.
+
+## Dec 12 17:20 - next visible difference, looked at with the sheet NORMALISED this time
+
+The previous sheet's false impression came from scaling one side and not the other. This one scales the reference
+so its moor is the SAME PIXEL LENGTH as ours (470 -> 167 px, factor 0.355), so both sides are at one scale.
+/downloads/NORM_moor_matched.png.
+
+WHAT I SEE at matched scale, in order of how much it stands out:
+1. OUR BLOSSOMS ARE SOFT; the reference's are CRISP with visible petal notches. Ours read as pink clouds, the
+   reference's as individual flowers with edges.
+2. OURS ARE PINK-DOMINANT; the reference's are WHITE-dominant with a pink blush near the base and the yellow
+   centre. (The white-dominance work of Dec 12 13:26 was aimed at exactly this and has not held.)
+3. OUR FIELD IS DENSER.
+
+MEASURED, same instrument on both, at matched moor scale (reference downscaled 0.355):
+| frame | blossom mask | boundary px | median |grad| on boundary | p75 |
+|---|---|---|---|---|---|
+| OURS | 24152 | 6847 | 0.0184 | 0.0334 |
+| REF f017 at matched scale | 3782 | 1497 | 0.0212 | 0.0392 |
+| REF f017 native (for reference) | 33489 | 6092 | 0.0094 | 0.0192 |
+
+So at the scale a person actually sees, our edges are 13 per cent SOFTER than the reference's (0.0184 against
+0.0212), which is the first time the sharpness comparison has been made at a matched scale - the earlier
+"sharpness settled, ours at the top of the reference's range" figure compared the two at their NATIVE sizes,
+which is 2.8x apart.
+
+CAVEAT ON THE COVERAGE NUMBER, stated because it is exactly the kind of thing that has bitten this lane all
+night: the mask is (L>0.80 and R-B > -0.02), and our blossoms are pinker and brighter than the reference's, so
+the same threshold can select a different fraction of each. 24152 against 3782 px is a 6.4x difference that I do
+NOT yet believe; it needs a mask validated on both sides (a control: a region known to be blossom in each) before
+any density conclusion is drawn from it.
