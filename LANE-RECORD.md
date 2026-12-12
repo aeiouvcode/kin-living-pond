@@ -1109,3 +1109,27 @@ frequency, and the fog constant are build-side choices that no measurement in th
 THE BLIND PAIR, mapping recorded here and nowhere else: pair_A.png = uFanVal 0.40, the amount measured from
 the footage; pair_B.png = uFanVal 0, the previous 0.076 fall. Same frame (seed 7, 15.10 s), same 4x crop,
 nothing else changed.
+
+## Dec 12 08:34 - motion buries the fan parameter rather than revealing it, and the body seam is measured
+
+THE MOTION TEST, done as a measurement rather than two loops, because the measurement answers it:
+p90 per vB bin on the pale fan, same seed, same build (uFanVal 0):
+  vB bin       0.00s   +0.05s   +0.50s   +1.00s   | PARAM (uFanVal 0.40 at 0.00s)
+  0.10-0.25    0.892   0.906    0.719    0.892    | 0.892
+  0.25-0.40    0.895   0.835    0.786    0.901    | 0.901
+  0.40-0.55    0.872   0.776    0.780    0.889    | 0.889
+  0.55-0.70    0.840   0.706    0.715    0.867    | 0.867
+  0.70-0.85    0.816   0.706    0.683    0.849    | 0.849
+  max |MOTION|: 0.007 at 0.05 s, 0.134 at 0.50 s, 0.173 at 1.00 s
+  max |PARAM|:  0.032
+The fan's own swim cycle moves its value profile 4 to 5 times more than the parameter does, and at 1.00 s
+the profile is back where it started, so the cycle is periodic at about a second. MOTION WOULD BURY THIS
+PARAMETER, NOT REVEAL IT. The crop was not the wrong instrument; the parameter is below the perceptual
+floor. Keep it at 0.40 because that is the value measured from the footage, and stop spending runs on it.
+
+THE BODY SEAM IS MEASURABLE. Luma along the body's midline (median over y 450-480), every 2 px:
+  52:0.762 ... 66:0.778  68:0.737  70:0.699  72:0.679  74:0.660 ... 104:0.625 106:0.626
+  108:0.702  110:0.706 ... 130:0.695
+Largest single step: x = 106, +0.077 in 2 px (0.626 -> 0.702). Everywhere else the body varies gently
+between 0.63 and 0.71. A 0.077 jump in 2 px is a hard edge, and it sits at the gill - the seam named from
+the pair. The body is the next target and the seam now has a number.
