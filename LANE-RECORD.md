@@ -2545,3 +2545,33 @@ sheen and the near-black body pull against each other, and this build buys sheen
 WHAT IS STILL WRONG, from the 2x crop: our sheen lands on the HEAD AND UPPER BACK, which are the grazing angles,
 while the reference's is a patch on the FLANK. A fresnel term cannot put it on the flank; that needs a
 body-local term (the shader already has vUV and a `side` mask used for the operculum line).
+
+## Dec 12 16:30 - the sheen costs value, the albedo compensation is a NULL, and the two cannot both be held
+
+Order: hold the interior at 0.044 by dimming the body's base by the same 0.005 the sheen added.
+
+THE COMPENSATION DOES NOT WORK, AND A NULL SHOWS WHY. Scaling the moor's base albedo by 0.90 to claw back the
+0.005 changed the interior mean by NOTHING: 0.049 before, 0.049 after, p50 0.048 both. That is the same finding
+as the fin: at this body value the interior is set by emission and by the post/water floor in front of the fish,
+not by albedo, so albedo cannot be used to hold a value that emission moved. The only lever that could hold it
+is the sheen amplitude itself.
+
+THE TRADE-OFF CURVE, measured at four amplitudes:
+
+| sheen amplitude | interior mean | blue coverage | max B-R | hue | sat |
+|---|---|---|---|---|---|
+| none | 0.044 | 14.2% | +0.075 | 225.9 | 0.35 |
+| 0.50x | 0.046 | 27.3% | +0.145 | 229.9 | 0.44 |
+| 0.72x | 0.047 | 32.9% | +0.180 | 230.9 | 0.46 |
+| 1.00x (committed) | 0.049 | 39.5% | +0.224 | 231.7 | 0.48 |
+| REFERENCE f017 | 0.044 | 78.2% | +0.447 | 241.1 | 0.34 |
+
+The cost is not proportional at the bottom: even 0.50x costs +0.002, and the full 1.00x costs +0.005. Extrapolating
+the same slope, the reference's 78.2 per cent coverage would cost about +0.02 of interior mean, putting us at 0.064
+against its 0.044. THE REFERENCE HOLDS 78 PER CENT COVERAGE AT 0.044 AND WE CANNOT, because our floor sets the
+interior value and leaves no headroom under it. That is a structural difference between the two renderings, not a
+parameter that needs finding.
+
+WHAT IS KEPT: the 1.00x build at 0.049, committed as 6e306ec before this measurement. The 0.50x and 0.72x builds
+were rendered and reverted, not committed. The choice between 0.044-with-no-sheen and 0.049-with-39.5-per-cent is
+a judgement for Main, not something to settle by picking a number here.
