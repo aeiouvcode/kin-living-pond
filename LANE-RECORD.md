@@ -2419,3 +2419,36 @@ trims it to pixels that are actually fin in the render under test. Verified by n
 build: emission cut to a third moves it (mean 0.052 -> 0.048, striation amplitude 0.0044 -> 0.0029), albedo
 halved does not (0.052 -> 0.051), and the second non-move is the established floor finding rather than a mask
 fault. Mask shape check: /downloads/FINMASK_core_overlay.png.
+
+## Dec 12 15:35 - the mid-flank 0.156, opened: it may be a water-level artefact, and the fish barely separates from the water
+
+Looked at the whole frame at 1:1 for the first time this session (/downloads/OURS_full_1to1.png): the pale fish
+is small, at x104-158 y451-492, facing right; the moor is the large black fish at x217-347.
+
+THE FIRST MEASUREMENT OF THE PALE FISH, on a warm-hue mask (R-B > 0.02 and L > 0.50, largest blob in that
+region), 1655 px:
+  fish mean L 0.713, water beside it 0.703  ->  SEPARATION +0.009
+  body profile along its length: mean 0.701, min 0.537, max 0.790, range 0.253, mean|step| 0.0109
+
+THE FRAME'S OWN MEDIAN IS 0.694, and the earlier "our body" figure for the mid-flank was 0.693. Those are the
+same number to three decimals, which is a warning rather than a coincidence: a body profile that returns the
+frame's median is not obviously measuring the body.
+
+THE WATER LEVELS MATCH. Our frame median 0.694; the reference's is 0.680-0.698 in f001-f018 and f028-f039, the
+frames with the pale fish in them. So the two pictures have the same water and the 0.156 is not a water-level
+difference.
+
+BUT THE RECORD DOES NOT SAY WHICH REFERENCE FRAME THE 0.537 CAME FROM, and the reference's water spans 0.042
+(f049) to 0.700 (f001-f018) across its fifty frames. A fish measured at 0.537 against water at 0.70 sits 0.16
+BELOW its water; the same fish against water at 0.59 sits 0.06 below. Until the frame is named, the 0.156
+cannot be attributed to the fish rather than to the frame it was measured in - the same class of error as the
+blossom threshold from a different object.
+
+SO THE CORRECT STATISTIC FOR THIS UNIT IS FISH MINUS WATER WITHIN THE SAME FRAME, measured on both sides:
+  ours      +0.009   (fish 0.713, water 0.703, same frame, same rows, water sampled 20-70 px to the left)
+  reference NOT YET MEASURED per frame
+
+tools/profile.py is in the tree for this: it takes a frame, finds the largest compact bright blob that does not
+touch the edge, and reports the body profile (mean, min, max, range, mean|step|, max|step|). It needs the
+pale-fish mask variant rather than the bright-blob variant to be used on our frame, because our fish sits at the
+water's own luminance and a brightness threshold finds the water instead.
