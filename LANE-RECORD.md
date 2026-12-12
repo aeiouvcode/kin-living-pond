@@ -3090,3 +3090,32 @@ WHAT THIS COSTS THE RECORD: the green step to 0.795, the blue step to 0.910 and 
 ordered on top of them were all measured on a far-tinted copy of the object. The lesson is the night's, again:
 THE INSTRUMENT'S OBJECT MUST BE THE SAME OBJECT. A material property set from depth silently made the thing
 being measured a different thing from the thing being compared.
+
+## Dec 12 19:09 - NEXT UNIT, with its preconditions written down before it starts
+
+ORDERED, in this order, and nothing else in the blossom lane until they are done:
+
+1. LOBE COUNT. The metric is valid (synthetics peak at 4f/5f/6f, circle control under 0.008) and our flower
+   peaks at 4f at every mask cut with 5f at 0.0027-0.0204. A five-lobe flower at this scallop depth would read
+   about 0.125 at 5f against the reference's 0.110, i.e. on it rather than half of it. Two halves, both needed:
+   the solo gate must select a FIVE-lobe variant so the metric measures the object it is named for, and the
+   field weighting moves heavily toward five (currently 55 per cent of blossoms are the four-lobe variant 1,
+   with five-lobe variants 0 and 3 together only 25 per cent), keeping six and four as minority variants.
+   Confirm the reference's petal count from the source before setting the weighting - do not infer it from
+   the word cherry.
+
+2. THE MASK THRESHOLD IS A FREE PARAMETER AND IT SWINGS THE ANSWER 60 PER CENT: 4f runs 0.1197 at L>0.72 to
+   0.1913 at L>0.75. Pin it on a principle - half-max between the petal's plateau luminance and the
+   background's, computed per image - and report the value at that cut plus or minus one step, so the answer
+   is a range with a stated width rather than a cut chosen because it flatters.
+
+3. THE VALIDATION WAS IN THE RENDER DOMAIN AND THE REFERENCE IS A PHOTOGRAPH. Before 0.125 against 0.110 closes
+   anything, run the metric on a case whose photo-domain answer is known - a synthetic passed through the same
+   compression and grain as the reference, or a five-petal flower photographed at known scale. If it shifts,
+   0.110 needs a correction factor and the gap is not what it appears.
+
+4. COLOUR STAYS FROZEN until term 2 is out. Forcing the near albedo fixed term 1 only; line 1381 still lerps
+   each blossom's albedo toward the water colour every frame by its own coverage, so the solo gate must pin
+   coverage at 1.0 and report it before any further blossom colour figure enters the record. Term 4 (the petal
+   alpha fade by apparent width) makes silhouette extent a function of viewing angle, so silhouette is reported
+   as a curve over orientation or with the gate pinned face-on and said to be pinned.
