@@ -446,3 +446,25 @@ and the climb, which six could not.
 
 KEPT FOR THE NEXT RUN: uScale is a uniform (default 0.95, FT_SCALE overrides), uDbg is a uniform
 (0 normal, 1 UV dump, 2 branch paint), and no shader reads OS.get_environment any more.
+
+## Dec 12 08:05 - body flattened to cream; two station tables
+
+The dense gradient is behind uBodyGrad (default 0) and the body is the flat cream it was. It belongs
+on the TAIL FAN - the reference's body is near-uniform warm cream and applying the curve there made a
+purple-grey body with a hard gill edge, which is a hue the reference does not contain.
+
+BODY, three stations, mean rgb / luma, reference vs ours (ours after flattening):
+  behind gill  ref 0.607 0.479 0.455 / 0.515   ours 0.663 0.600 0.584 / 0.617
+  mid-body     ref 0.717 0.587 0.601 / 0.628   ours 0.862 0.813 0.832 / 0.830
+  peduncle     ref 0.734 0.666 0.744 / 0.695   ours 0.869 0.823 0.845 / 0.839
+So the flat body is uniformly 0.10 to 0.20 too bright, and less warm: at mid-body the reference is
+R-G +0.130 and ours is +0.049.
+
+TAIL FAN, same three stations:
+  fan base     ref 0.854 0.683 0.695 / 0.736   ours 0.838 0.802 0.835 / 0.816
+  fan mid      ref 0.645 0.689 0.847 / 0.694   ours 0.728 0.673 0.704 / 0.693
+  fan tip      ref 0.648 0.684 0.844 / 0.692   ours 0.655 0.652 0.768 / 0.666
+Luma is close at mid and tip. THE GAP ON THE TAIL IS HUE, NOT VALUE: the reference's fan goes strongly
+blue-lavender away from the base (R-B -0.196 at the tip) while ours only reaches -0.113. That is the
+fin picking up less of the water colour than the reference's does - a transmission/alpha term, not a
+gradient.

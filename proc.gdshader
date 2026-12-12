@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uScale = 1.0;
+uniform float uBodyGrad = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
 uniform float uChain[14];
 varying float vFid;
@@ -77,27 +78,30 @@ void fragment(){
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		// head cap gets a touch more colour, belly pale
 		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
-		// HEAD-TO-BODY GRADIENT sampled from the reference's DENSE profile, ten points from just
-		// behind the eye (u 0.1) to the peduncle (u 1.0), linearly interpolated. Six patch values
-		// matched while the curve between them did not: a flat dark zone to u 0.7, a corner, then a
-		// cool climb. Uniformly spaced breakpoints hold that shape because there are ten of them.
-		float u = clamp((vUV.x - 0.424) / 0.376, 0.0, 1.0);
-		float t = clamp((u - 0.1) / 0.9, 0.0, 1.0) * 9.0;
-		vec3 cc[10];
-		cc[0] = vec3(0.575, 0.500, 0.503);
-		cc[1] = vec3(0.615, 0.480, 0.471);
-		cc[2] = vec3(0.577, 0.440, 0.443);
-		cc[3] = vec3(0.690, 0.561, 0.571);
-		cc[4] = vec3(0.653, 0.521, 0.553);
-		cc[5] = vec3(0.644, 0.505, 0.538);
-		cc[6] = vec3(0.681, 0.577, 0.625);
-		cc[7] = vec3(0.715, 0.688, 0.798);
-		cc[8] = vec3(0.736, 0.734, 0.892);
-		cc[9] = vec3(0.853, 0.799, 0.940);
-		int i0 = int(floor(t));
-		vec3 grad = mix(cc[i0], cc[min(i0 + 1, 9)], fract(t)) * uScale;
-		float detail = clamp(dot(pearl, vec3(0.299, 0.587, 0.114)) / 0.90, 0.60, 1.25);
-		pearl = mix(pearl, grad * detail, 1.0 - uDark);
+		// BODY IS FLAT CREAM. The dense reference curve belongs on the TAIL FAN, not the body: the
+		// reference's body is nearly uniform warm cream from behind the gill to the peduncle, and
+		// applying the curve here made the body a purple-grey with a hard gill edge - a hue the
+		// reference does not contain anywhere. Kept as a uniform so the curve can be re-applied
+		// where it belongs without refitting: FT_BODYGRAD=1 restores it.
+		if (uBodyGrad > 0.5) {
+			float u = clamp((vUV.x - 0.424) / 0.376, 0.0, 1.0);
+			float t = clamp((u - 0.1) / 0.9, 0.0, 1.0) * 9.0;
+			vec3 cc[10];
+			cc[0] = vec3(0.575, 0.500, 0.503);
+			cc[1] = vec3(0.615, 0.480, 0.471);
+			cc[2] = vec3(0.577, 0.440, 0.443);
+			cc[3] = vec3(0.690, 0.561, 0.571);
+			cc[4] = vec3(0.653, 0.521, 0.553);
+			cc[5] = vec3(0.644, 0.505, 0.538);
+			cc[6] = vec3(0.681, 0.577, 0.625);
+			cc[7] = vec3(0.715, 0.688, 0.798);
+			cc[8] = vec3(0.736, 0.734, 0.892);
+			cc[9] = vec3(0.853, 0.799, 0.940);
+			int i0 = int(floor(t));
+			vec3 grad = mix(cc[i0], cc[min(i0 + 1, 9)], fract(t)) * uScale;
+			float detail = clamp(dot(pearl, vec3(0.299, 0.587, 0.114)) / 0.90, 0.60, 1.25);
+			pearl = mix(pearl, grad * detail, 1.0 - uDark);
+		}
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
