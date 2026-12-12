@@ -165,3 +165,27 @@ say so in the record.
 OPEN, in order: (1) the empirical merge-gate re-run, checking the BACK_Z denominator question
 first; (2) band re-tune, one constant at a time - overall scale up ~11 per cent to restore the top
 band, then the depth falloff down to bring 1.78x toward the reference's 1.56x.
+
+## Dec 12 07:45 - merge gate RE-RUN after the field moved: still zero, and the BACK_Z question is answered
+
+BACK_Z CHECK FIRST. The gate's instrument is _ft_row, which writes the body envelope per frame as
+SCREEN PIXELS: 11 stations along the body's spine at three z offsets in body-local space, each
+passed through cam.unproject_position. Grepping _ft_row for BACK_Z returns nothing. The only BACK_Z
+consumers in the file are the water quad's position and size (pzq) and the bowl floor in mode 5, so
+no gate quantity is expressed relative to a denominator that doubled. The numbers below are in the
+same units as the earlier zero. _ft_row itself last changed at cdc1034, before the earlier gate run,
+so this is the same instrument.
+
+RE-RUN, three seeds x 720 frames = 2160 frames, logs at /tmp/gate_s7.csv, gate_s23.csv, gate_s41.csv,
+overlap computed as the intersection area of the two fish body envelopes per frame:
+  seed 7   0 overlap frames
+  seed 23  0 overlap frames
+  seed 41  0 overlap frames
+  total    2160 frames, 0 overlap frames, worst intersection area 0.0 px2
+
+PROBE (known-bad input to the analysis): two identical rects return 1120 px2, a pair 1 px apart
+returns 0. So the detector fires when it should and the zero is not an artefact of the comparison.
+
+SCOPE, unchanged from the earlier run: the envelope is a spine strip about 13 px tall, so it
+carries body length and the fan-excluded profile in x, not body thickness. The zero is a statement
+about that strip, and it is the same strip that read zero before the field moved.
