@@ -3366,3 +3366,36 @@ from them by size alone.
 SO: two problems remain and the cheaper one is closed off. No size gate. The signal-to-noise route is the only
 one left, and its first task is a grain estimator that passes three tests - non-zero and stable on quiet water,
 clearly larger on texture, identical on repeated measurement of the same frame.
+
+## Dec 12 19:14 - the grain estimator, chosen by test, and what it says about the scale limit
+
+FOUR ESTIMATORS on four named patches of f_017, each measured five times with the patch slid 6 px per step so the
+REPEAT SPREAD is known and the ratio can be read against it:
+  estimator            quiet water   moor body (TEXTURED)   ratio   repeat sd
+  highpass sd          0.00034       0.00830                24.4    0.00019 / 0.00116
+  mean |laplacian|     0.00083       0.02060                24.9    0.00034 / 0.00146
+  blockiness ratio     2.51347       1.26123                 0.50   3.07861 / 0.28190
+  plain sd             0.00266       0.22949                86.4    0.00082 / 0.00236
+BLOCKINESS FAILS OUTRIGHT: its repeat spread on quiet water, 3.08, EXCEEDS its own value of 2.51, and it reports
+texture LOWER than water. It is not measuring grain. PLAIN SD is dominated by shading rather than grain, so it is
+not the instrument either. HIGHPASS SD and MEAN LAPLACIAN both pass the three tests: non-zero on quiet water,
+~25x larger on a named textured region, repeat spread an order of magnitude below the ratio. Highpass sd chosen.
+
+THEN A DEFECT IN MY OWN DENOMINATOR, caught before it was quoted: I first took the denominator as the patch with
+the LOWEST highpass energy, chosen by the estimator itself. That guarantees a near-zero denominator and produced
+ratios of 3.8 MILLION - the "pick the value that flatters" defect one layer down. Replaced with the MEDIAN over
+a grid of 1408 patches per frame:
+  f_017  min 0.00000  p10 0.00017  median 0.00187  p90 0.00817  max 0.02943   3 per cent at exactly zero
+  f_020 median 0.00048      f_025 median 0.00067
+The median water texture is NOT zero. The patches reading exactly zero are flat codec blocks, 3 to 6 per cent.
+
+AND WHAT IT SAYS ABOUT THE SCALE LIMIT, which is the point of having built it:
+  the r-40 blossom in f_017   0.00378  = 2.0x the median water texture
+  a small blob in f_020       0.00297  = 6.2x the median water
+  a small blob in f_025       0.00015  = 0.2x the median water - LESS TEXTURE THAN THE WATER
+So texture energy does not separate small blossoms from noise: one small blob carries six times the water's
+texture and still reports three lobes, because what it carries is not petal structure, and another carries less
+than the water and nothing at all. THE SCALE LIMIT IS NOT AN ESTIMATOR PROBLEM. At r about 12 a blossom has
+roughly 75 boundary pixels and five petals, about 15 px per petal, against a water texture of the same order as
+its own seam contrast. THE INFORMATION IS NOT IN THE PIXELS, and no better estimator recovers it. The instrument
+has never once produced a correct five below r 25 in any frame scanned.
