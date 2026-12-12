@@ -373,3 +373,52 @@ REVERSAL is present: warm head, warm cheek, cool tail.
 
 uDbg is a uniform now (0 normal, 1 UV dump, 2 branch paint), set from main.gd. That is the correct
 way to gate a debug path in a shader and it is the fix for the class of failure above.
+
+## Dec 12 08:01 - dense profile: the six points match and the curve between them does not
+
+Sampled both fish densely along their own axes, u measured from the eye (u=0) toward the peduncle
+(u=1), patch radius 4 px on the reference, 3 px on ours.
+
+REFERENCE (f_005, eye at y318 x705, L=118 px, direction (dy,dx)=(+0.24,-0.97)):
+  u  +0.1  lum 0.523  R-B +0.072
+  u  +0.2  0.519  +0.144
+  u  +0.3  0.481  +0.134
+  u  +0.4  0.601  +0.119
+  u  +0.5  0.564  +0.100
+  u  +0.6  0.550  +0.106
+  u  +0.7  0.613  +0.056
+  u  +0.8  0.708  -0.083
+  u  +0.9  0.753  -0.156
+  u  +1.0  0.831  -0.087
+Shape: a FLAT dark warm zone 0.48-0.61 from just behind the eye to u 0.7, then a smooth climb to
+0.75-0.83 with the hue crossing to cool from u 0.8.
+
+OURS (3x render, eye at x267, L=91 px):
+  u +0.05 lum 0.397  R-B +0.068
+  u +0.12 0.424  +0.088
+  u +0.19 0.512  +0.146
+  u +0.25 0.554  +0.174
+  u +0.32 0.577  +0.130
+  u +0.38 0.606  +0.096
+  u +0.45 0.649  +0.088
+  u +0.52 0.666  +0.073
+  u +0.58 0.656  -0.031
+  u +0.65 0.677  -0.099
+  u +0.71 0.790  -0.087     <- STEP: +0.113 in 0.06 u
+  u +0.78 0.858  -0.071
+  u +0.85 0.855  -0.068
+  u +0.91 0.832  -0.062
+  u +0.98 0.803  -0.050
+
+TWO SEPARATE DEFECTS, exactly the two diagnoses Main named:
+1. A STEP between breakpoints c3 (u 0.63) and c4 (u 0.81): +0.113 luminance in 0.06 u, where the
+   reference climbs smoothly across the same span. That is the hard seam in the crop, and it is an
+   interpolation artefact, not a wrong constant.
+2. THE SHAPE IS WRONG BEFORE THE SEAM. The reference is FLAT and dark (0.48-0.61) from the eye to
+   u 0.7 and climbs only in the last third. Ours climbs steadily from the eye (0.40 at u 0.05 to 0.68
+   by u 0.65) - so the dark zone is too short at the head and too long at the body, which is why the
+   crop reads as a brown BODY with a cream tail rather than a brown HEAD on a cream body.
+
+FIX, next run: stop fitting six patch values. Take the reference's dense samples (u 0.1 to 1.0 above)
+as the curve, resample them into the shader's breakpoints, and fit SCALE only - the shape comes from
+the measurement, not from six numbers that happen to land on it.
