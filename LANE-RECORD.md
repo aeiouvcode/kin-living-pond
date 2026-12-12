@@ -1055,3 +1055,24 @@ NOT DEPLOYED. uFanVal defaults to 0, so the normal render is unchanged. Visual c
 crop (/downloads/FAN_value_before_after.png): the fan holds its brightness to the free edge on the right,
 and the striations are still visible - the change did not wash out the ray structure, which the sector
 table said was already correct.
+
+## Dec 12 08:27 - uFanVal tuned to the reference: 0.40 lands the fall on 0.044
+
+uFanVal is now a CONTINUOUS constant, not a switch: `tipc = mix(vec3(1.0,0.76,0.64), vec3(1.0,0.93,0.80),
+clamp(uFanVal,0,1))`. Three values rendered and measured on the same p90-against-vB curve:
+  vB bin      uFanVal 0   0.30    0.40    0.50
+  0.10-0.25     0.892    0.892   0.892   0.892
+  0.25-0.40     0.895    0.900   0.901   0.904
+  0.40-0.55     0.872    0.885   0.889   0.893
+  0.55-0.70     0.840    0.860   0.867   0.874
+  0.70-0.85     0.816    0.841   0.849   0.857
+  fall base->tip +0.076  +0.051  +0.044  +0.035
+uFanVal = 0.40 gives +0.044, which is the reference's falloff to three decimals. The delta column is still
+monotone along vB (+0.000, +0.006, +0.017, +0.027, +0.033), so the constant acts where it is aimed.
+
+STAGED, NOT DEPLOYED: proc.gdshader.bak-pre-fanval holds the previous shader; the default in the file is
+still 0.0 so the branch build is unchanged until the flip. Public pages untouched.
+
+VIEWER'S WORD FOR THE FAN: "ragged". A stranger's one-sentence description of the whole tank named the free
+edge that this whole morning was spent measuring, and named it as a silhouette defect rather than a
+transparency one - which is what a value fall along the ray looks like from outside.
