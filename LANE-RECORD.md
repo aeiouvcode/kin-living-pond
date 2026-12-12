@@ -1602,3 +1602,39 @@ whether they vanish.
 
 The revert is verified exact: the reverted build renders BIT-IDENTICAL to the pre-experiment frame, 0 of
 376,980 pixels changed. A revert that renders identical is the cheapest proof that the revert was complete.
+
+## Dec 12 10:34 - the positional test: a NULL, with a control population, and that ends it
+
+Method, exactly as asked. A diagnostic build dumps every blossom's four projected quad corners, its far flag and
+its near value at the shot frame (FT_DUMP). The dump build renders BIT-IDENTICAL to the committed build, 0 of
+376,980 pixels, so the diagnostic did not perturb the frame it measures. 361 blossoms, 261 of them far.
+
+For every dash pixel: distance to its OWN quad edge in px, and distance to the nearest OTHER blossom's visible
+disc boundary (the disc is r 0.96 of the quad half-size). Then the same two histograms for a CONTROL population
+of bright pixels inside blossoms, because "near an edge" means nothing without knowing how much blossom area is
+near an edge anyway.
+
+  DASH pixels (861 of 1110 inside a quad)
+    own quad edge      0-1  1.2%   1-2  1.0%   2-4  3.6%   4-8  3.9%   8+  90.2%
+    another disc edge  0-1 25.2%   1-2 18.3%   2-4 26.7%   4-8 19.9%   8+   9.9%
+  CONTROL bright pixels (344 of 1154 inside a quad)
+    own quad edge      0-1  5.5%   1-2  4.9%   2-4  5.8%   4-8  6.1%   8+  77.6%
+    another disc edge  0-1 24.8%   1-2 20.2%   2-4 24.5%   4-8 19.5%   8+  10.9%
+
+THE HISTOGRAMS ARE THE SAME FOR THE DASHES AND FOR ORDINARY BRIGHT PIXELS. So neither quad edges nor another
+blossom's edge explains them - the second histogram differs by under a point at every bin, which is what a
+population looks like when the mechanism is not there. The far/near split of the neighbouring blossom (645 far
+against 133 near) is a property of the scene, not of the dashes: the control shows 233 against 69, the same
+ratio, because 261 of 361 blossoms are far.
+
+The own-quad-edge result is the opposite of the hypothesis: dashes sit 90.2 per cent at 8+ px from their own
+quad edge, MORE than the control's 77.6 per cent.
+
+CONCLUSION: no positional signature, so the layer/edge hypothesis is out too and the hide-the-far-layer test
+is not worth running. What is left is 1110 px in a 376,980 px frame, 0.29 per cent, about 18 px per blossom,
+with no position and no shading term to blame, and the reference's own blossoms carry visible dark gaps between
+petals. STOPPING HERE is the call: this is smaller than the framing gap and I have spent five renders on it.
+
+THE LESSON: a positional test only means something against a control population drawn from the same object.
+Without the control, "43 per cent of dashes are within 2 px of another blossom's edge" reads as a finding;
+with it, it is 45 per cent for ordinary bright pixels, which reads as nothing.
