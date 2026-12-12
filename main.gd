@@ -416,7 +416,12 @@ func _set_mode(i: int):
 				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 1.15, sby) * (1.0 if is_flower else 0.62)
 				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
 				# ratio to keep every blossom the size it was before the field moved
-				r *= (CAMZ - z) / (CAMZ - zold)
+				# PER CLUSTER, not per blossom. Reading the factor from the blossom's own z stretched
+				# the field's size distribution by 46 per cent (2.4x at the near edge of the new range,
+				# 3.5x at the far edge) and the frame read as confetti: the density did not change, the
+				# grain did. Within a cluster the relative sizes now stay exactly as they were, and the
+				# compensation still holds because a cluster's depth is what sets its apparent size.
+				r *= rsc0
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.

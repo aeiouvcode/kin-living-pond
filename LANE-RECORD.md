@@ -130,3 +130,18 @@ OPEN, and it is a look regression: the field now reads finer-grained than before
 specks and fewer mid-size blossoms - because the per-blossom scale factor ranges from 2.4x at the
 near edge of the new range to 3.5x at the far edge. The size distribution needs a re-tune at the
 new depth, and the merge gate has not been re-run since the field moved.
+
+## Dec 12 06:47 - per-cluster scale fixes the confetti
+
+Scaling by the blossom's own z spread the size distribution by 46 per cent (2.4x near edge to 3.5x
+far edge of the new range) and the frame read as confetti: the density had not changed, the grain
+had. Reading the factor from the CLUSTER's depth and applying it to every blossom in that cluster
+keeps the within-cluster size relationships exactly as they were, and still holds apparent size
+because a cluster's depth is what sets its apparent size.
+
+Measured, t=15 seed 7, hue mask: p90 0.039 / 0.044 / 0.022 = 1.78x (reference 1.56x), coverage 2.9
+per cent. Per-blossom scale read 0.056 / 0.056 / 0.036 = 1.53x with the confetti look; before the
+move it was 0.044 / 0.046 / 0.032 = 1.38x. The field reads as clusters again rather than as dust,
+and every blossom is still behind both fish.
+
+STILL OPEN: the merge gate has NOT been re-run since the field moved by up to 8.5 units in z.
