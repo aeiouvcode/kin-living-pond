@@ -894,3 +894,26 @@ What the dump did establish even through the bad binning: the fin pixels in the 
 fin id, 10,130 px spanning x 71-352 - so the region the critic saw is mostly a single fin, and its
 "upper lobe that reads as a fin" is very likely the DORSAL (a different fid) rather than a lobe of the
 caudal fan. That is still a claim until the one-hot dump names it, and it stays labelled as one.
+
+## Dec 12 08:22 - one-hot fid dump: the decode check FAILED, so nothing is read off it
+
+One-hot encode written as committed: body (1,1,1), fid 1 (1,0,0), 2 (0,1,0), 3 (0,0,1), 4 (1,1,0),
+5 (0,1,1); decoded by normalising each pixel's RGB by its max channel and matching to the nearest code.
+
+THE COUNT CHECK, which Main specified and which is the whole point of having it:
+  whole-frame: body 27,916   fid1 15,110   fid2 0   fid3 0   fid4 0   fid5 0
+  in the fin mask: body 4,388   fid1 13,115   others 0   | mask total 18,359, summed bins 17,503
+FOUR OF FIVE FIN BINS ARE EMPTY and 856 px are unassigned. By the check, the decode is NOT right and no
+measurement is taken from it.
+
+TWO CANDIDATE CAUSES, both plausible and distinguishable next run:
+1. The pale fish's other fins are small in this frame and sit in front of the BODY, so their pixels are a
+   blend of the fin's code and the body's white behind them, and a blended code decodes to neither. The
+   body bin's 4,388 px inside the fin mask is exactly that signature: pixels where hiding the fin changed
+   the image because the BODY was showing through it.
+2. The other fins are simply not on screen in this frame at this size.
+Distinguish them with uDbg 7 = one-hot fid AND the body's alpha set to 0, so every fin pixel is pure code
+against the water and no blend can occur. If the bins then populate, cause 1 was right.
+
+RULED OUT BY THE CHECK ITSELF: the tonemapper. The one-hot decode works - body and fid 1 both decode with
+counts in the thousands - so the encode is sound and the failure is in the pixels, not the pipeline.

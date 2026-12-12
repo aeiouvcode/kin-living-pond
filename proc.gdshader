@@ -154,7 +154,13 @@ void fragment(){
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
 	if (uDbg > 5.5) {
 		// FID DUMP: each fin painted by its own id, so a band can be NAMED before it is judged.
-		ALBEDO = vec3(0.0); EMISSION = vec3(vFid / 6.0); ALPHA = 1.0;
+		vec3 code = vec3(1.0, 1.0, 1.0);
+		if (vFid > 0.5 && vFid < 1.5) code = vec3(1.0, 0.0, 0.0);
+		else if (vFid > 1.5 && vFid < 2.5) code = vec3(0.0, 1.0, 0.0);
+		else if (vFid > 2.5 && vFid < 3.5) code = vec3(0.0, 0.0, 1.0);
+		else if (vFid > 3.5 && vFid < 4.5) code = vec3(1.0, 1.0, 0.0);
+		else if (vFid > 4.5) code = vec3(0.0, 1.0, 1.0);
+		ALBEDO = vec3(0.0); EMISSION = code; ALPHA = 1.0;
 	} else if (uDbg > 3.5 && uDbg < 4.5) {
 		// ALPHA DUMP: the fin's own alpha as greyscale, unlit, opaque. 1.0 = fully fin, 0 = pure water.
 		ALBEDO = vec3(0.0);
