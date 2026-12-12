@@ -3035,3 +3035,31 @@ lum > 0.85 cut. THE GUARD'S MEMBERSHIP DEPENDS ON THE CHANGE IT IS GUARDING, so 
 luminance-threshold aggregate is invalid as a guard for a change that moves luminance across that threshold;
 it needs a FIXED mask (blossom pixels, or a region mask that does not depend on the value under test).
 Until that instrument exists, the field overshoot at +15.6 is REPORTED AS UNVERIFIED, not as cleared.
+
+## Dec 12 19:02 - blue down to 0.910, and the FIXED-MASK measurement corrects my own reference figure
+
+THE MEASUREMENT DEFECT FIRST, because it invalidates the pass condition I was given. Every flower number in the
+last three units was taken on a LUMINANCE-SELECTED population (flower px = lum > 0.62), and lowering blue lowers
+luminance, so THE SELECTED SET MOVES WITH THE CHANGE BEING MEASURED - the same defect I had just demonstrated in
+the field guard, sitting unnoticed inside my own per-flower instrument. Recomputed on a FIXED GEOMETRIC MASK (a
+disc of 0.72 x the blossom radius, no luminance selection at all):
+
+  ours, green 0.795 blue 0.955 (Z8)   RGB (0.779 0.737 0.910) | R-G +0.043 | R-B -0.130
+  ours, green 0.795 blue 0.910 (Z9)   RGB (0.779 0.688 0.882) | R-G +0.091 | R-B -0.103
+  REFERENCE f017, same construction    RGB (0.946 0.863 0.975) | R-G +0.083 | R-B -0.029
+
+SO: R-G NOW MATCHES (+0.091 against +0.083, 0.008 warm) and R-B is 0.074 too blue, down from 0.130.
+AND MY "+0.029" REFERENCE FIGURE WAS WRONG: on a fixed mask the reference sits at R-B -0.029, not +0.029. The
+sign came from a threshold-selected population. The pass condition handed to me was built on my own bad number.
+
+TRANSFER, measured on two points of the same axis: blue 0.955 -> 0.910 moved rendered R-B by +0.027, i.e. about
+0.6 : 1. Closing the remaining 0.074 needs blue near 0.79. NOT DONE, because the fixed mask also shows a value
+gap that blue cannot fix: our flower is (0.779 0.688 0.882) against the reference's (0.946 0.863 0.975), about
+0.15 darker on every channel. Lowering blue dims it further (blue carries 0.114 of the luminance), so blue and
+value have to move TOGETHER - blue down, overall value up - and doing only one of them trades one error for the
+other. That is a two-parameter change and it gets its own unit.
+
+SILHOUETTE through this unit, 5-fold: 0.0463/0.0558 (green 0.795, blue 0.955) -> 0.0564/0.0601 (blue 0.910),
+against the reference's 0.110. About half, holding.
+FIELD scene guard: bright px 22708 -> 10478, R-B -2.1 -> -2.9, R-G +15.4 -> +14.3. The population halved again,
+so the field numbers stay unverifiable for the same structural reason.

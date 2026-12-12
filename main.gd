@@ -383,7 +383,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# across that same threshold. 0.795 is kept because it is the point that matches the reference
 				# on the instrument that compares like with like, and the field figure is reported as an
 				# overshoot that could not be verified rather than as one that was cleared.
-				c = Color(1.0, 0.795 - 0.055 * pink, 0.955 - 0.005 * pink, a)
+				# BLUE DOWN (Dec 12 19:01, ordered). The flower rendered (0.80, 0.78, 0.954) against the
+				# reference's (0.937, 0.822, 0.908): red-minus-blue -0.154 against +0.029, 46 levels apart,
+				# and the excess is entirely in BLUE. No amount of green fixes a lilac. Blue at the rim comes
+				# down 0.045 in one step, the same order as the green step that moved R-G by 0.09 rendered,
+				# and the response is measured rather than predicted. Pass condition: the flower's
+				# red-minus-blue lands near the reference's +0.029. The field figure is a SCENE guard only -
+				# it is dominated by blue water filling most of the frame and cannot adjudicate one flower.
+				c = Color(1.0, 0.795 - 0.055 * pink, 0.910 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
