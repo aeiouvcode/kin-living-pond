@@ -3235,3 +3235,42 @@ correct on every blossom. 1 of 3 blossoms peaks at 5f, one has 5f as second-stro
 confounded by a neighbour. The lobe fit in tools/lobe_fit.py (angular harmonics of the bright MASS rather than
 of the boundary) was tried first and FAILED the acceptance test - it read the clean blossom as 4 lobes and the
 fish body as 2 - so it is kept in the repo as a failed attempt, not as the instrument.
+
+## Dec 12 19:08 - the petal counter passes its acceptance table, stably, at every cut multiple
+
+CORRECTIONS TO THE LAST ENTRY, both from Main reading the images:
+1. (247,293) 51x52 IS NOT A BLOSSOM. At 5x it is a pale curved fragment with no petals and no centre - a petal
+   seen edge-on or a piece of a blossom behind the fish. Removed from the count. The count is therefore FIVE
+   countable blossoms, all five-petal: (202,100), (53,494), (228,688), (19,390), (49,207), of which TWO are
+   fully inside the frame and three are clipped at the edge. No four-petal blossom anywhere in the frame.
+2. tools/lobe_fit.py's failure is recorded as BELOW THE NOISE FLOOR, not as a wrong answer: its amplitudes were
+   0.022 on the clean blossom and 0.012 on the fish body, so it never got a signal and never measured five-ness
+   or four-ness - it measured its own annulus. That is a different verdict from "it answered wrongly" and it
+   decides whether the idea is worth retrying with a better centre estimate. It is.
+
+ISOLATION IS NOW AN ASSERTED PRECONDITION. A first version counted any ray where bright mass resumed beyond the
+object's edge, and blossom 2 straddled its threshold - 9 per cent at one cut multiple, 26 per cent at another -
+so whether it was scored at all depended on where the cut sat. The free-parameter defect again. A NEIGHBOUR is
+not grain: it is bright mass that resumes AND CONTINUES. The criterion is now the LENGTH of the next bright run
+relative to the object's own radius, and it separates by a factor of five and identically at every cut multiple
+from 0.5 to 2.0:
+    the blossom against the pale fish's fin   59 to 63 per cent
+    an isolated blossom                       11 to 13 per cent
+The rule is a MAJORITY of the perimeter shared, which is a statement about the object rather than a tuned cut.
+
+ACCEPTANCE TABLE, tools/petal_count.py, verdicts at cut multiples 0.5 / 1.0 / 2.0:
+  clean blossom (202,100)        DECLINE   DECLINE   DECLINE   STABLE   shared perimeter 59-63%
+  blossom 2 (53,494)             SCORED-5  SCORED-5  SCORED-5  STABLE   5f 0.121-0.126, isolated 11-13%
+  blossom 3 (107,694)            DECLINE   DECLINE   DECLINE   STABLE   clipped, coverage 77%
+  specular highlight (676,649)   DECLINE   DECLINE   DECLINE   STABLE   the glow never ends, 100% shared
+  pale fish body (295,280)       REJECT    REJECT    REJECT    STABLE   dominant 2-fold is not a petal count
+Every case matches its expected verdict and none moves with the cut. The last one needed a guard: the fish body
+passes isolation and carries a dominant 2-fold at 0.09-0.11, above the noise floor, so it would score as a
+two-lobed object. A blossom has at least three petals, so a dominant order below three is rejected - a fact
+about flowers, not a threshold.
+
+WHAT THE INSTRUMENT CAN AND CANNOT DO, stated plainly: it finds five petals on an isolated blossom, and it
+declines the two confounded cases rather than inventing an answer for them. On this frame that leaves it with
+ONE scoreable blossom out of five countable ones, because the rest are clipped or sit against the fish. A
+metric that scores one blossom and declines four is honest, but it is not yet a metric that can be run over the
+whole frame, and the isolation condition is what limits it.
