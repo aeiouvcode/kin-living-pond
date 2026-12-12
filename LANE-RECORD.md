@@ -1793,3 +1793,38 @@ those bottom figures are inflated because the pale fish is being counted as a bl
 history is a p90 horizontal RUN WIDTH ratio (0.051/0.051/0.019) from a statistic this lane already ruled
 contaminated by the fish body. Using it as a sharpness target is the fish-body artefact returning under a new
 name.
+
+## Dec 12 13:17 - 2.6 IS RETIRED AS A SHARPNESS TARGET, and the reference cannot be measured with this instrument
+
+RETIRED: 2.6 IS NOT A SHARPNESS TARGET AND MUST NOT BE REUSED AS ONE. It is a p90 HORIZONTAL RUN WIDTH ratio,
+0.051/0.051/0.019, from a statistic this lane already ruled unusable because the pale fish's body inflates it.
+It has been reused as a depth-of-field sharpness target purely because it looked like a number. That is the
+fish-body artefact returning under a new name, and it is the fifth time in this lane that a statistic has been
+trusted for a property it was not measuring. Anyone reading the earlier entries should treat 2.6 as
+contaminated and not as a target.
+
+THE REFERENCE MEASUREMENT, ATTEMPTED PROPERLY AND FOUND INSTRUMENT-LIMITED. The plan was per-blossom p90
+sharpness against apparent size as a depth proxy, with the fish masked out. Two things broke it, both visible
+in the overlay (REFBLOB_f_001.png):
+
+  1. A brightness-above-local-background mask marks blossom RIMS, not areas, on this content - the green in the
+     overlay outlines every blossom and leaves the interior unpainted. The reference's blossoms are large,
+     smooth and low-contrast against a pale background, so their interiors do not exceed the local mean. A
+     per-blossom AREA, and therefore a per-blossom size, is not available from this mask.
+  2. The fish exclusion, by elongation, picked THE TANK'S LEFT GLASS EDGE - elongation 24.0, a thin vertical
+     strip - instead of a fish. So the fish was never excluded and the glass edge was.
+
+What the per-size-tercile ratios give anyway, across seven frames: large/small 0.14, 0.17, 0.66, 0.42, 0.43,
+0.67, 0.39, with the small-blob p90 varying from 0.076 to 0.31 between frames. No monotone relation survives,
+and the spread between frames is larger than any within-frame trend.
+
+AND THE ONE VERSION THAT DID WORK POINTS THE OTHER WAY. p90 over the rim mask, per screen band, per frame:
+f_001 top/bottom 0.62; f_006 to f_008 0.12 to 0.18. The reference is BOTTOM-SHARPER, which is the opposite of
+a focus falloff. Even with the fish inflating the bottom figures, a reference that runs five times sharper at
+the bottom is not demonstrating one.
+
+CONCLUSION: there is no evidence in the reference of a continuous focus falloff, and the instruments here
+cannot produce a clean negative either - so there is no target with provenance, and building a falloff would
+add a cue the thing we are matching may not use. THE DEPTH IN THE REFERENCE READS FROM SIZE AND OCCLUSION,
+which the build already has, and the two-layer field with a 7 per cent blur difference is enough for that. Arm
+closed unless a better reference instrument turns up.
