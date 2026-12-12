@@ -3004,3 +3004,34 @@ SO THE REMAINING ERROR IS THE PETAL BODY'S HUE, NOT THE SEAM. Making that change
 toward R-G +0.23 unrendered to reach the reference's +0.115 through the water blend, and that touches the
 field-level aggregate warmth which was settled at +11.0 against the reference's +12.5 by a different
 instrument. Two instruments on one axis is a decision, not a tweak, so it is reported rather than made.
+
+## Dec 12 18:59 - body warmth and mask-to-edge as one unit, and the FIELD GUARD TURNED OUT TO BE BROKEN
+
+Both ordered changes in _make_flower, measured together because they trade in opposite directions:
+  body warmth: green at the petal rim 0.915 -> 0.795 (one step, response measured not predicted)
+  scallop:     0.22 -> 0.34 of the radius, so the alpha boundary carries the lobes the chroma used to carry
+
+PER-FLOWER, solo frame, same 40x40 box, flower px = lum > 0.62:
+  green 0.915 (d56bfe9) | warm 1%  | warm R-G +0.064 | whole-flower R-G -0.001
+  green 0.795           | warm 49% | warm R-G +0.090 | whole-flower R-G +0.037
+  green 0.884           | warm 6%  | warm R-G +0.068 | whole-flower R-G +0.007
+REFERENCE f017: warm 44% (loose crop) to 91% (tight box), warm R-G +0.115, flower saturation 0.157.
+So 0.795 is the point that lands inside the reference's warm-area range, and it is the one kept.
+
+SILHOUETTE, 5-fold at L>0.72/0.73/0.74/0.75:
+  before this unit  0.0320 0.0220 0.0248 0.0192
+  after  (0.795)    0.0463 0.0558 (two cuts failed the area assertion)  -> about half the reference's 0.110,
+  against about a quarter before. The scallop deepening recovered more than the desaturation cost.
+  after  (0.884)    0.0324 0.0301 0.0268 0.0341 - lower again, consistent with less warmth in the body.
+
+THE FIELD GUARD IS BROKEN AND THAT IS THE FINDING OF THIS UNIT. The guard was: field bright-pixel R-G must
+move from +11.4 toward the reference's +12.5 without passing it. Measured:
+  green 0.915  field R-G +11.4 | bright px 27258
+  green 0.795  field R-G +15.6 | bright px 11116
+  green 0.884  field R-G +15.4 | bright px 22708
+Two points 0.089 apart in green differ by 0.2 levels, while 0.031 of green accounts for +4.0. The population
+moved by a factor of two and a half across the three runs, because lowering green pushes pixels below the
+lum > 0.85 cut. THE GUARD'S MEMBERSHIP DEPENDS ON THE CHANGE IT IS GUARDING, so it cannot adjudicate it. A
+luminance-threshold aggregate is invalid as a guard for a change that moves luminance across that threshold;
+it needs a FIXED mask (blossom pixels, or a region mask that does not depend on the value under test).
+Until that instrument exists, the field overshoot at +15.6 is REPORTED AS UNVERIFIED, not as cleared.

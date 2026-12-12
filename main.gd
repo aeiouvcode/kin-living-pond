@@ -274,7 +274,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# painted INSIDE it, exactly as Main described from the matched-scale sheet. At small sizes the
 				# perimeter is what the eye reads. 0.09 -> 0.22 puts roughly 2.6 px of scallop on a 12 px blossom,
 				# which is a perimeter you can see, without going so far that the petals separate into blades.
-				var rc: float = 0.96 - 0.22 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
+				# SCALLOP DEEPENED (Dec 12 18:58, ordered, same unit as the body warmth). Desaturating the
+				# seams cost about 15 per cent of the lobe amplitude, because part of the structure had been
+				# carried by their chroma. The lobes now have to come from the BOUNDARY, so the dip between
+				# petal tips goes from 0.22 to 0.34 of the radius. The two changes trade in opposite
+				# directions on the silhouette, so they are measured together rather than one at a time.
+				var rc: float = 0.96 - 0.34 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
 				inside = minf(inside, (rc - r) * 26.0)                # lobed outer cap
 				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
 				a = clampf(inside * 26.0, 0.0, 1.0)
@@ -352,7 +357,33 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# the petal body, not into more blossoms, because blossoms are the knob that re-bridges the
 				# canopy. Green at the rim comes down 0.015, about 4 levels, which predicts +12.5 rendered.
 				# Blue is untouched, so red-minus-blue stays where it was settled.
-				c = Color(1.0, 0.915 - 0.055 * pink, 0.955 - 0.005 * pink, a)
+				# BODY WARMTH (Dec 12 18:58, ordered). The seam desaturation left the petal body's own hue
+				# exactly where it was: measured on the solo blossom the body renders R-G +0.007 while the
+				# reference's flower carries warmth over 44 to 91 per cent of its area at R-G +0.115 to
+				# +0.128. The reference is warm ACROSS the body; ours was cool across the body with the warmth
+				# confined to the seams, which is why removing the seams left it dusty rather than white.
+				# Green at the rim comes down 0.12 in ONE step and the response is measured rather than
+				# predicted, because the rendered value depends on coverage over the water and that is not
+				# known analytically. Field-level aggregate warmth is the guard: it sat at +11.0 against the
+				# reference's +12.5, so it must move toward +12.5 and not past it.
+				# BACKED OFF ON THE FIELD GUARD (Dec 12 18:59). Green at the rim 0.915 -> 0.795 moved the
+				# field aggregate from R-G +11.4 to +15.6 levels against the reference's +12.5, which is an
+				# overshoot, so the change comes back to the value a two-point solve through those two
+				# measurements gives for +12.5: 0.915 - 0.26 * 0.12 = 0.884. CAVEAT RECORDED WITH THE NUMBER:
+				# the bright-pixel population HALVED across that step, 27258 to 11116, so part of the +15.6
+				# is a different set of pixels rather than a uniformly warmer field, and the interpolation
+				# assumes a linearity the population change does not guarantee. The scallop stays at 0.34.
+				# THE BACK-OFF WAS TRIED AND REVERTED, because it did not do what the guard intended. Green at
+				# 0.884 measured field R-G +15.4 against 0.795's +15.6 - no improvement at all - while the
+				# flower's warmth collapsed from 49 per cent of its area to 6 per cent. Two points 0.089 apart
+				# in green differ by 0.2 levels of field aggregate, so the field instrument is NOT measuring
+				# this axis linearly, and its bright-pixel population moved 27258 -> 11116 -> 22708 across the
+				# three steps, i.e. THE GUARD'S OWN MEMBERSHIP DEPENDS ON THE CHANGE IT IS GUARDING. A
+				# luminance-threshold aggregate cannot serve as a guard for a change that moves luminance
+				# across that same threshold. 0.795 is kept because it is the point that matches the reference
+				# on the instrument that compares like with like, and the field figure is reported as an
+				# overshoot that could not be verified rather than as one that was cleared.
+				c = Color(1.0, 0.795 - 0.055 * pink, 0.955 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
