@@ -218,10 +218,24 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 			var r := sqrt(px * px + py * py); var th := atan2(py, px)
 			var a := 0.0; var c := Color(1, 0.9, 0.93, 1)
 			if flower:
-				var edge := 0.5 + 0.47 * pow(absf(cos(lobes * 0.5 * th)), 0.6)
-				var ang := fposmod(th, seg); var rel := minf(ang, seg - ang)
-				edge -= [0.13, 0.10, 0.16][variant] * exp(-pow(rel / 0.09, 2.0))
-				a = clampf((edge - r) * 16.0, 0.0, 1.0)
+				# PETAL SHAPE (Dec 12 10:11): a cosine lobe is pointed by construction, which is why the
+				# blossoms read as starbursts. A cherry petal is BROAD and ROUNDED at the tip, PINCHED at
+				# the base, with a small notch at the tip - so the outline is built in petal-local
+				# coordinates: a lateral half-width that grows from the base to the tip, a rounded cap at
+				# the outer radius, and a notch cut into the tip.
+				var ang := fposmod(th + seg * 0.5, seg) - seg * 0.5   # signed offset from the petal centre
+				var rel := absf(ang)                                  # 0 at the petal centre, seg/2 at the seam
+				var d0 := 0.10
+				var t: float = clampf((r - d0) / (0.94 - d0), 0.0, 1.0)
+				var sector: float = r * sin(seg * 0.5)                # arc half-width of this petal's sector
+				# narrowed (0.30 + 0.52) so the seam between petals stays visible instead of being
+				# covered by the neighbour, which is what the first version of this arm did
+				var half_w: float = sector * (0.30 + 0.52 * pow(t, 0.55))
+				var lat: float = r * sin(ang)                         # lateral offset inside the petal
+				var inside: float = half_w - absf(lat)
+				inside = minf(inside, (0.96 - r) * 6.0)               # rounded outer cap
+				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
+				a = clampf(inside * 26.0, 0.0, 1.0)
 				var tt := clampf(r / 0.95, 0.0, 1.0)
 				# cherry pink: the reference's pale petal area measures rgb 0.96,0.86,0.92 (green is the
 				# LOW channel, not blue), so this is a magenta pink and not a salmon one
@@ -229,7 +243,9 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# blue, and the shadow between petals is a deeper PINK than either - a three-step ladder
 				# inside one blossom. Ours had petals and background at almost the same lightness, so
 				# the detail was drawn and invisible. Rim to white, centre stays pink.
-				c = Color(1.0 - 0.05 * pow(1.0 - tt, 2.2), 0.97 - 0.35 * pow(1.0 - tt, 2.2), 0.99 - 0.23 * pow(1.0 - tt, 2.2), a)
+				# the pink is held to the inner part of the petal so the broad outer petal stays near white,
+				# which is the reference's ladder: pale petals, deeper pink only toward the centre
+				c = Color(1.0 - 0.05 * pow(1.0 - tt, 3.2), 0.97 - 0.35 * pow(1.0 - tt, 3.2), 0.99 - 0.23 * pow(1.0 - tt, 3.2), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -237,10 +253,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# which is 4 to 6 px on screen at the 60-100 px a blossom now draws.
 				# tapered: full depth only near the RIM, fading out by r 0.45. At full radial length the
 				# separation read as umbrella spokes; the reference's petals separate at their edges.
-				var shadow := exp(-pow(rel / 0.10, 2.0)) * smoothstep(0.45, 0.80, r) * 0.26
+				var seam: float = seg * 0.5 - rel
+				var shadow := exp(-pow(seam / 0.075, 2.0)) * smoothstep(0.12, 0.45, r) * 0.26
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
-				c = c.lerp(Color(0.78, 0.42, 0.58), clampf(shadow / 0.26, 0.0, 1.0) * 0.85)
+				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
+				# so a full-strength deep pink there painted a coloured fringe along every seam - the
+				# "pink dashes radiating past the petals" that the first render of this arm showed.
+				c = c.lerp(Color(0.78, 0.42, 0.58), clampf(shadow / 0.26, 0.0, 1.0) * 0.85 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))

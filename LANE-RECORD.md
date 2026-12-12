@@ -1360,3 +1360,24 @@ not interact" holds as far as this frame can show; the interaction I thought I s
 STATE: cropping kept, tilt reverted, value arm kept, detail arm kept, scale arm kept. Next: PETAL SHAPE -
 five broad rounded petals, each nearly as wide as it is long, with a notch at the tip, which is the last
 structural difference between our blossoms and the reference's.
+
+## Dec 12 10:12 - PETAL SHAPE: starburst -> flower, in three passes, each fault named by the look
+
+PASS 1 (broad petals from petal-local coordinates: lateral half-width growing base to tip, rounded outer
+cap at r 0.96, notch at the tip; seam shadow moved to the petal boundary): the silhouette stopped being a
+star, but the seam shadow, applied at full strength where the petal edge alpha is partial, painted
+PINK DASHES RADIATING PAST EVERY PETAL. Worse than the starburst. Not kept.
+
+PASS 2 (shadow multiplied by the petal's own alpha, so it only darkens where the petal is solid): the dashes
+are gone, but the petals were wide enough to cover their neighbours' seams, so the separation collapsed into
+one soft pink mass, and the blossom went pinker than the reference.
+
+PASS 3, KEPT: petals narrowed (half_w 0.30 + 0.52 instead of 0.34 + 0.66), the seam shadow extended inward
+(smoothstep 0.12-0.45 instead of 0.30-0.70), and the pink held to the inner part of the petal (exponent 3.2
+instead of 2.2) so the broad outer petal stays near white. Result at 4x against the reference: five broad
+rounded petals with a visible notch at the tip, pale outer petals and a pink centre, with separation that
+reads.
+
+STILL SHORT: the reference's petals are crisper at their edges and more translucent, its blossoms overlap
+each other more, and its stamens are finer. Shape is no longer the binding difference; density is, and that
+is the last arm.
