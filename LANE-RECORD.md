@@ -4550,3 +4550,17 @@ taken that way rather than from a threshold that would be measuring the water.
 OUR OWN TAIL is fully measurable by threshold, since the whole tail is dark: a radial sweep from the body centroid
 gave 6 lobe peaks and a median notch depth ratio of 0.332, but that sweep also returned a zero radius on one ray and
 used the body centroid rather than the peduncle, so it is recorded as an indication and not as a number.
+
+THE HAND TRACE OF THE REFERENCE'S TAIL, its resolution, and why the first trace is not a lobe profile.
+TRACED AT: a 3x zoom of the region x 100-480, y 380-700, with a grid every 10 original px labelled in original
+coordinates. THE BOUNDARY IS LOCATABLE TO ABOUT ONE GRID SQUARE, so every traced point carries +-4 original px, and
+any ratio taken from two radii carries about +-0.037.
+THE TRACE: 34 points around the fan's visible outer boundary, centroid (313,498), radii 75 to 215 px.
+ITS OUTPUT: 4 lobe peaks at -167, -49, -1 and +49 degrees and a median notch depth ratio of 0.531.
+WHY THAT IS NOT THE LOBE PROFILE. The loop includes the BODY JUNCTION. The minimum radius, 75 px at 125 degrees, is
+the body's own edge rather than a notch between two lobes, and two of the four "notches" sit on that same side. A
+loop that closes across the peduncle measures the body's silhouette against the fin's, and it over-reads notch depth
+- which is why it reports 0.531, deeper than our own sawtooth's 0.332, when the eye reports the opposite.
+THE VALID TRACE covers only the fin's FREE EDGE - the outer boundary that is not shared with the body - with the
+centre at the peduncle rather than the centroid. That is the trace to take, and the resolution above is what its
+numbers will carry.
