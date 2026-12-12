@@ -4348,3 +4348,46 @@ fixed object in the frame: dark-pixel mass at threshold luma 0.30 runs 297 px on
 f_017, where its bounding box is 403x445 px inside a 960x720 frame - 56 per cent of the width and 62 per cent of the
 height. So the clip's fish comes close enough to fill most of the frame, and any fin-edge target has to be stated at
 a named apparent size rather than as a property of the fish.
+### Dec 13 03:1x - the fish unit: a named target frame, a calibrated edge instrument, and a negative result
+
+THE TARGET IS NAMED BY SHARE, NOT BY FRAME, because the aspect ratios differ and a share is the only thing that
+transfers between a 960x720 landscape tank and a 412x915 phone view. Measured as dark-pixel mass at luma 0.30, the
+largest blob, as a share of frame area:
+  ours, field                3.00% of frame   130x167 px   (32% of width, 18% of height)
+  reference whole-moor frames  f_004 7.34% (337x407)   f_001 8.88% (401x323)   f_007 12.23%   f_016 15.64%
+  reference partial/cropped   f_010 3.74%   f_034 4.18%   f_037 4.91%   f_013 / f_019 / f_022 / f_025 under 0.1%
+  reference not-a-fish blobs  f_043 67%   f_049 70%   f_046 32%   f_028 23%  - these are dark background, not the moor,
+                              and they are listed so a later pass does not read them as a huge fish.
+BY WIDTH SHARE, which is the aspect-robust form: ours 32 per cent, the reference's whole-moor frames 35 to 46 per
+cent. So our moor is at or just below the reference's low end and NOT far off it - the area comparison exaggerates
+the gap because a tall frame dilutes an area share. THE NAMED TARGET IS f_004, the RYUKIN title frame: a whole moor
+at 35 per cent of frame width against our 32, with its fins clear of the frame edge. Every fin-edge claim from here
+inherits that share.
+
+LOOKED AT BOTH AT 1:1 BEFORE MEASURING. f_004 and our field frame side by side, and what separates them is not the
+outline: the reference's fins carry visible RAY STRUCTURE, translucency and gradation from black body to grey fin
+tip, and its body has a specular sheen with a blue-black gradient. Ours is a flat black silhouette whose tail is a
+fan of hard triangular spikes. The reference's fins look soft because of what is INSIDE them; ours look hard
+because of a staircase boundary with nothing inside it.
+
+NEW INSTRUMENT, tools/fish_edge.py, calibrated before use. 10-90 per cent luma width across the silhouette
+boundary along its normal, as the inverse of the steepest slope. On a synthetic disc blurred by a known Gaussian:
+sigma 0 -> 1.02 px (the discretisation floor), sigma 1 -> 2.64 against truth 2.56, sigma 2 -> 5.24 against 5.12,
+sigma 4 -> 10.27 against 10.24.
+THE FIRST VERSION OF IT WAS BROKEN AND ITS NUMBERS WERE NOT REPORTED: it searched for the first 0.10 crossing and
+the last 0.90 crossing along each normal, both landed at the ends of the sampling window on real profiles, and all
+four frames returned a median of 10.0 px with quartiles inside half a pixel. That is the window size, not the edge.
+The tell was identical medians across frames of different sizes.
+
+THE MEASUREMENT, at each frame's own scale and as a fraction of the fish's width:
+  ours, field     1.83 px   1.41% of fish width
+  f_004           2.26 px   0.67%
+  f_001           2.01 px   0.50%
+  f_016           2.69 px   0.62%
+  f_017           2.28 px   0.49%
+NEGATIVE RESULT, and it is the useful one: OUR SILHOUETTE EDGE IS NOT WHERE THE FISH FAILS. In relative terms ours is
+2.1 to 2.9 times SOFTER than the reference's, not harder - at matched apparent size, scaling our 130 px fish to
+f_004's 337 px would make our transition 4.74 px against the reference's 2.26. So the silhouette is already too
+blurred, and the thing the eye calls hard and pixelated is the staircase plus the absence of internal structure, not
+the edge transition. Blurring the outline further would make it worse. The fin work belongs to the interior: rays,
+translucency, and a body gradient.
