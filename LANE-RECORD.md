@@ -4479,3 +4479,39 @@ between them, and one mean would describe neither.
 NOTHING IS KNOWN ABOUT THE REFERENCE'S TRANSMISSION YET. The earlier 14 px ring bound (ours 9.79 per cent of the ring
 in intermediate luma, the reference 12.0 to 16.3) still stands as a bound and still cannot separate a membrane from an
 antialiased edge.
+### Dec 13 03:2x - the reference's fin transmission, measured on one frame with a hand-placed polygon
+
+METHOD, as the one-frame version of the differential test. A hand-placed polygon on the tail fan of f_004, read off a
+50 px grid, deliberately excluding the compact body and stopping short of the RYUKIN text. Regress the fin's luma on a
+background estimate across the polygon's pixels: a positive slope is transmission and the slope is the transmission.
+Two background estimates, because either alone is biased: NEAREST (each fin pixel takes the luma of the nearest pixel
+outside the polygon, which preserves local texture) and DIFFUSE (200 mean iterations seeded from the boundary, which
+smooths away the variation the test depends on and is therefore the conservative one).
+
+THE FIN IS BIMODAL, which is the signature of two materials rather than a gradient. Luma histogram over the polygon:
+  0.00-0.08   634 px      0.08-0.17  24,283 px      0.17-0.25   278 px      0.25-0.33   200 px
+  0.33-0.42   176 px      0.42-0.50   198 px         0.50-0.58   313 px      0.58-0.67  7,234 px
+  0.67-0.75 1,190 px      0.75-0.83    16 px         0.83-0.92    12 px
+So an opaque mass at 0.08-0.17 and a light membrane at 0.58-0.75 with a trough between them. Ray to membrane contrast
+is about 0.12 against 0.70 in luma, roughly six to one.
+
+TRANSMISSION, membrane pixels only (luma above 0.25, which excludes the dark rays and any body sliver):
+  NEAREST  n 9,617  background spread 0.092  slope +0.415  se 0.075  95% CI [+0.267, +0.563]
+  DIFFUSE  n 9,617  background spread 0.098  slope +0.251  se 0.071  95% CI [+0.113, +0.390]
+  at luma above 0.35: NEAREST +0.322 [+0.141, +0.502], DIFFUSE +0.222 [+0.079, +0.365]
+Both estimators agree in sign and magnitude and every interval excludes zero, so THE REFERENCE'S MEMBRANE TRANSMITS
+ROUGHLY A QUARTER TO TWO FIFTHS OF WHAT IS BEHIND IT, bracketed at 0.22 to 0.42.
+
+THE FIRST RUN OF THIS TEST WAS INVALID AND ITS NUMBERS ARE NOT USED. With the whole polygon including the dark rays,
+the two estimators read +0.370 and +1.392 - a transmission above 1, which is impossible - because the diffusion
+background is biased where the fin is dark. Excluding the rays is what makes the two agree, and their agreement is
+the reason to believe the membrane-only numbers rather than either one alone.
+
+CAVEATS THAT TRAVEL WITH IT. The polygon is hand-placed, the background estimates are crude, and the background's
+spread inside the membrane subset is only 0.08 to 0.10, so the regression rests on a narrow range of background
+luma. It is a slope from one frame, not a transmission spectrum, and it says nothing about how transmission varies
+across the fin from peduncle to tip.
+
+WHAT IT MEANS FOR THE BUILD. The interior needs two materials, not one graded one: opaque rays at about 0.12 of the
+body's luma and a membrane at about 0.70 that lets a quarter to two fifths of the background through. Adding
+translucency to a single uniform fin would be the wrong shape.
