@@ -1381,3 +1381,20 @@ reads.
 STILL SHORT: the reference's petals are crisper at their edges and more translucent, its blossoms overlap
 each other more, and its stamens are finer. Shape is no longer the binding difference; density is, and that
 is the last arm.
+
+## Dec 12 10:13 - RESOLUTION: the bake was the limit, confirmed at 2x, default raised to 256
+
+The bake was 128 px for a blossom that draws at 60 to 100 px, so the texture was only just above the drawn
+size and the mip chain was doing the rest. FT_TEXN overrides it for the A/B.
+
+AT 5x NEAREST, 128 AGAINST 256, same frame: the 256 bake is visibly crisper - petal edges defined rather
+than smeared, the tip notch readable, and the stamen dots separate instead of merging into a patch. So the
+softness was arithmetic, not art, and no amount of shape work would have fixed it at 128.
+
+DEFAULT RAISED TO 256. Looked at the full 4x comparison against the reference afterwards: the petal
+separation also improved as a side effect, which is what Main predicted would happen if the crispness came
+first. So the seam shadow is NOT deepened yet - the resolution change carried it far enough that the next
+thing to judge is density, not separation.
+
+Cost: the bake is 256x256 RGBA per flower variant, nine textures (three crisp, three soft, plus petals),
+built once at load. Not measured on device; stated as a cost that exists rather than as a cost that is fine.

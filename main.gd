@@ -206,7 +206,9 @@ func _ready():
 	if lg != "": ft_lf = FileAccess.open(lg, FileAccess.WRITE)
 
 func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
-	var n := 128
+	# RESOLUTION TEST (Dec 12 10:13): bake at 256 to see whether the soft petals are an
+	# upscaling artifact or a property of the shape functions. FT_TEXN overrides for the A/B.
+	var n: int = int(OS.get_environment("FT_TEXN")) if OS.get_environment("FT_TEXN") != "" else 256
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	# VARIETY: one texture repeated a few hundred times reads as a stamp. Three lobe counts,
 	# three notch depths and three stamen counts, picked per blossom.
