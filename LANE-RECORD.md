@@ -4582,3 +4582,13 @@ sawtooth is the wrong SHAPE CLASS rather than slightly too spiky. Also carried f
 darker lines running the length of the membrane rather than as separations between lobes, and the membrane has
 places thin enough to show the background cleanly. Both are the two-material reading arriving from a second
 direction, independently of the transmission slope.
+
+RULE, AND IT APPLIES TO EVERY SHAPE MEASURE TAKEN FROM A HAND TRACE: A POLYLINE'S SAMPLING DENSITY BECOMES ITS
+SPECTRUM. Tracing by hand and then reading local maxima measures where the hand moved slowly - the peaks are the
+sampling and the notches are where it bunched. Equal-angle sampling removes the variable, so any lobe count, notch
+depth or tip radius taken from a hand trace must come from one point per equal angle, never from a freehand polyline.
+
+TONIGHT'S FOUR WITHDRAWALS, for the pattern rather than the list: two instruments measured the scene instead of the
+object (the whole-box translucency ratio and the automatic membrane mask, whose water level ran 0.789 against 0.688);
+one was a physical impossibility caught by the bound alone (a transmission slope of 1.392); and one was the sampling
+measuring the hand (the freehand free-edge profile). Every one of them would have been a plausible number.
