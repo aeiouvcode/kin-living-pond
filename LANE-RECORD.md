@@ -1704,3 +1704,36 @@ spacing-to-size ratio would go from 0.60 to 1.20, toward the reference's 1.70 to
 THE NEXT ARM IS BLOSSOM SIZE, NOT SPACING AND NOT FRAMING. Halve the radius, then measure apparent size, the
 spacing-to-size ratio, coverage at five thresholds, the visible blob count at four filter sizes, and both
 colour axes, on the same frame.
+
+## Dec 12 12:40 - the size arm was vetoed by the eye, and the spread arm is the keeper
+
+SIZE ARM (halved radius): every number improved and the picture got worse. Apparent size 6.05 to 3.03 per cent
+of frame width, spacing ratio 0.60 to 1.20, and the coverage curve shape finally agreed with the reference at
+all five thresholds. At phone size the blossoms read as CONFETTI and the field dissolved. NOT COMMITTED.
+
+WHY THE NUMBERS WERE WRONG AND THE EYE WAS RIGHT: fraction of frame width is the correct normalisation for
+COVERAGE, because an areal fraction is genuinely scale-free, and it is the WRONG normalisation for SIZE,
+because legibility depends on absolute pixels on a fixed-resolution screen. Our blossoms were 24.9 px against
+the reference's 22.5 to 30.2 px in absolute pixels all along. Size was never wrong. Dividing by a frame width
+that differs by 2.3x between the two sources manufactured the error. The spacing-to-size ratio survives the
+same objection because it is dimensionless, and it said SPACING all along.
+
+SPREAD ARM, offsets doubled, size and count untouched:
+  quad side            24.9 -> 25.0 px        (held, as intended)
+  nearest neighbour     5.1 -> 10.4 px
+  5th neighbour        15.0 -> 31.1 px
+  spacing/size ratio   0.60 -> 1.25            (reference 1.70 to 2.40)
+  coverage 0.02/0.04/0.06/0.08/0.10  21.55/15.75/11.75/8.34/5.50 -> 24.61/17.44/12.22/8.25/5.46
+  reference f006-f008                 15.0-15.9 / 11.2-12.4 / 9.4-9.9 / 7.8-8.0 / 6.2-6.7
+  blob count fs 31/45/61/91           48/39/30/30 -> 65/67/59/51   (reference 30-38/33/30/26-28)
+  colour red-minus-green              -8.5 -> -10.3  (reference -11.8, -13.3)  MOVED TOWARD
+  colour red-minus-blue              -13.5 -> -11.0  (reference -11.0, -7.2)   MOVED TOWARD, matches f001
+  sharpness                          0.0316 -> 0.0333  (reference f006 0.0339) MOVED TOWARD
+
+Five stations improved, one overshot, and the look is the best frame of the session: the canopy reads as a
+continuous mass with individual blossoms legible in it, and the field carries down the left and along the floor.
+
+THE COLUMNS THAT DISAGREE: the spacing ratio is still SHORT of the reference at 1.25, while the blob count is
+now ABOVE it at 51 to 67 against 26 to 38. Both cannot be fixed by more spreading, so the reference's
+arrangement must differ structurally rather than in degree - fewer, tighter clusters with more open water
+between them, against our many loose ones. That is the next question, not another multiplier.

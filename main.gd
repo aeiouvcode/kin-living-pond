@@ -584,8 +584,13 @@ func _set_mode(i: int):
 				# an elongated group at its own angle: a circular spread of this many blossoms reads as a
 				# vertical column once they start drifting, and the reference's groups lie along a diagonal
 				var ga: float = float(c["ang"])
-				var gx: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * rsc0
-				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * float(c["sq"]) * rsc0
+				# CLUSTER SPREAD (Dec 12 12:40): the blossoms were packed six to nine inside one blossom's
+				# own radius - nearest neighbour 5.1 px for a 25 px blossom - so most of the count was
+				# hidden behind the rest and the field read as stacked discs. The spacing-to-size ratio
+				# was 0.60 against the reference's 1.70 to 2.40. Offsets are doubled, which is a
+				# single-variable change: size and count untouched.
+				var gx: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * 2.2 * rsc0
+				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * 2.2 * float(c["sq"]) * rsc0
 				var ox: float = gx * cos(ga) - gy * sin(ga)
 				var oy: float = gx * sin(ga) + gy * cos(ga)
 				var pzc: float = (CAMZ - z) / CAMZ
