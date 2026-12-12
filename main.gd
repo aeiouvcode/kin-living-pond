@@ -690,6 +690,12 @@ func _set_mode(i: int):
 				# the far alpha floor of 0.85 over water only moved the composite by about two per cent. Far is now
 				# dimmer in albedo AND more transparent, which is what water between the camera and the blossom
 				# actually does, and the soft texture starts at 0.45 of the depth range instead of 0.35.
+				# ABSORPTION TRIED AND REVERTED (Dec 12 14:28): far albedo 0.80/0.82 at alpha 0.62 is the physically
+				# right shape for water absorption, and it did not earn its place. On the isolated-blossom instrument
+				# it moved the far group's p90 by 0.007, inside the error; and it pushed the field colour out of the
+				# reference's range on the neutral side (R-B -1.8, -0.5, -0.0 against -3.6 to -9.9) because the dimmed
+				# far blossoms dropped below the brightness mask and left the near ones carrying the measurement.
+				# A change that cannot be shown to work and costs a settled property is not kept.
 				mt.albedo_color = Color(lerpf(0.86, 1.0, near), lerpf(0.88, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.72, 0.97, near))
 				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 				mi.material_override = mt; add_child(mi)

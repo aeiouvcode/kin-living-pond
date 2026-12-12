@@ -2195,3 +2195,38 @@ real and measured, and the brightness cue is too weak to demonstrate with any in
 NEXT INSTRUMENT, if the brightness falloff is to be held to a number: restrict the measurement to ISOLATED
 blossoms - no neighbour centre within 1.5 radii - so a disc cannot contain another blossom's pixels. That is
 the only clean way to compare near against far on brightness.
+
+## Dec 12 14:28 - the isolated-blossom instrument: the brightness cue is softness only, on this palette
+
+THE INSTRUMENT MAIN ASKED FOR. Pooled over the three sampled times so the sample is not one frame: a blossom
+qualifies if no other blossom's centre lies within 0.80 of its radius plus the other's radius - the minimal
+correct exclusion, since the measured disc is 0.80 r and anything wider starts discarding the field rather than
+the contamination. n = 50 isolated blossoms, split 15 / 18 / 17 across the depth thirds, standard errors 0.016
+to 0.022 on a p90 luminance per blossom. That is enough to resolve a 5 per cent effect and not a 1 per cent one.
+
+RESULT, current build: far 0.753 +/- 0.022, mid 0.746 +/- 0.018, near 0.760 +/- 0.021. A 0.9 per cent
+near-over-far difference, inside the error. NO RESOLVABLE BRIGHTNESS FALLOFF, even though the material alpha
+across the same blossoms runs 0.80 far against 0.97 near.
+
+THREE EARLIER VERSIONS OF THIS INSTRUMENT WERE WRONG, and each failure is instructive:
+  1. proportional disc - a big near blossom's disc covers its dark stamen centre, so near measured darker;
+  2. fixed 5 px disc - on a small far blossom the disc is mostly background;
+  3. annulus 0.35-0.75 r without an isolation filter - neighbouring blossoms inside the ring.
+The annulus PLUS the isolation filter is the version above, and it is the only one whose answer does not move
+when the parameter moves.
+
+THE PHYSICAL REASON THE CUE CANNOT BE MADE TO WORK BY TRANSPARENCY: this palette leaves almost no luminance
+headroom. Frame luminance p50 is 0.694 for the water and the bright petals average 0.890, so a semi-transparent
+far blossom converges toward the WATER, not toward darkness - and the water is where a third of the frame
+already sits. Making far blossoms more transparent therefore reduces their contrast against the water instead
+of dimming them, which is exactly what the softness texture already does.
+
+ABSORPTION TRIED AND REVERTED: far albedo 0.80/0.82 at alpha 0.62 is the right shape for absorption, and it
+moved the far group's p90 by 0.007 - inside the error - while pushing the field colour out of the reference's
+range on the neutral side (R-B -1.8, -0.5, -0.0 against -3.6 to -9.9) and dropping bright coverage from 17.2
+to 13.1 per cent. Unverifiable gain, settled property lost, so it is out and the revert was checked
+BIT-IDENTICAL against the previous build (0 changed pixels).
+
+WHAT THE FIELD HAS, THEN: one measured depth cue, the blurred texture on far blossoms, at 1.41x the edge
+gradient of the near field. Not two. That is a weaker depth cue than the reference footage has, and it is the
+honest state rather than an assumption.
