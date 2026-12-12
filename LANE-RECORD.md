@@ -422,3 +422,27 @@ TWO SEPARATE DEFECTS, exactly the two diagnoses Main named:
 FIX, next run: stop fitting six patch values. Take the reference's dense samples (u 0.1 to 1.0 above)
 as the curve, resample them into the shader's breakpoints, and fit SCALE only - the shape comes from
 the measurement, not from six numbers that happen to land on it.
+
+## Dec 12 08:04 - dense 10-point gradient, scale-only fit: the seam is gone
+
+Method as assigned: the reference's DENSE samples (u 0.1 to 1.0, ten points behind the eye) are the
+curve, and only a single scale factor is fitted - not ten free constants. That distinction mattered:
+fitting ten constants diverged (residual max 0.168, constants driven to 0.674/0.186/0.000) because
+adjacent constants fight over the same three-pixel probes. Ten constants with a single scale is
+stable and the shape comes from the measurement.
+
+Scale sweep, residual against the dense reference at 3x:
+  0.85  mean|d| 0.058  max 0.232
+  0.95  mean|d| 0.056  max 0.175   <- shipped
+  1.05  mean|d| 0.079  max 0.142
+Residual curve at 0.95: +0.040 +0.034 +0.054 -0.023 -0.003 +0.091 +0.076 +0.015 -0.049 -0.175
+(u 0.1 to 1.0). Positive through the head and mid, negative at the tail: our range is NARROWER than
+the reference's - lighting compresses it - and no single scale can widen a range, which is why the
+tail stays 0.175 short.
+
+THE SEAM IS GONE. The u 0.6 to 0.7 step was +0.113 in the six-point fit; it is now +0.047 across
+0.1 u, against the reference's own +0.063. Ten points at 0.1 spacing hold the flat zone, the corner
+and the climb, which six could not.
+
+KEPT FOR THE NEXT RUN: uScale is a uniform (default 0.95, FT_SCALE overrides), uDbg is a uniform
+(0 normal, 1 UV dump, 2 branch paint), and no shader reads OS.get_environment any more.

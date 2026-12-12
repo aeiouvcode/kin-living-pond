@@ -519,6 +519,13 @@ func _make_model_fish(kind: String) -> Fish:
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
+	var dbg := 0.0
+	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0
+	if OS.get_environment("FT_BRANCH") != "": dbg = 2.0
+	sm.set_shader_parameter("uDbg", dbg)
+	var sc := 0.95
+	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
+	sm.set_shader_parameter("uScale", sc)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")
@@ -541,7 +548,10 @@ func _make_fish(kind: String) -> Fish:
 		if m["uv"]:
 			var P: Array = FIN_PARAMS[fin_i]; fin_i += 1
 			var sm := ShaderMaterial.new(); sm.shader = fin_shader
-			sm.set_shader_parameter("uCol", K["fin"]); sm.set_shader_parameter("uEdge", K["edge"]); sm.set_shader_parameter("uVein", K["vein"])
+			if OS.get_environment("FT_MAGENTA3") != "":
+				sm.set_shader_parameter("uCol", Vector3(1.0, 0.0, 1.0)); sm.set_shader_parameter("uEdge", Vector3(1.0, 0.0, 1.0)); sm.set_shader_parameter("uVein", Vector3(1.0, 0.0, 1.0))
+			else:
+				sm.set_shader_parameter("uCol", K["fin"]); sm.set_shader_parameter("uEdge", K["edge"]); sm.set_shader_parameter("uVein", K["vein"])
 			sm.set_shader_parameter("uAlpha", K["alpha"] * P[4]); sm.set_shader_parameter("uK", P[0]); sm.set_shader_parameter("uFlap", P[1])
 			sm.set_shader_parameter("uFlow", P[2]); sm.set_shader_parameter("uRayN", float(P[3])); sm.set_shader_parameter("uShim", 0.2)
 			sm.render_priority = fin_i % 3
@@ -551,6 +561,7 @@ func _make_fish(kind: String) -> Fish:
 			var bm := ShaderMaterial.new(); bm.shader = body_shader
 			bm.set_shader_parameter("uTop", K["top"]); bm.set_shader_parameter("uBelly", K["belly"]); bm.set_shader_parameter("uRim", K["rim"])
 			bm.set_shader_parameter("uPearl", K["pearl"]); bm.set_shader_parameter("uShim", 0.2)
+			bm.set_shader_parameter("uMag", 1.0 if OS.get_environment("FT_MAGENTA") != "" else 0.0)
 			mi.material_override = bm; f.mats.append(bm); f.body_mat = bm
 		else:
 			var sm2 := StandardMaterial3D.new()
@@ -562,7 +573,11 @@ func _make_fish(kind: String) -> Fish:
 				3:
 					sm2.albedo_color = Color(0.08, 0.06, 0.05); sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; sm2.cull_mode = BaseMaterial3D.CULL_DISABLED
 				_:
-					sm2.albedo_color = Color(0.69, 0.5, 0.5) if kind == "pearl" else Color(0.08, 0.08, 0.12); sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					if OS.get_environment("FT_MAGENTA2") != "":
+						sm2.albedo_color = Color(1.0, 0.0, 1.0)
+					else:
+						sm2.albedo_color = Color(0.69, 0.5, 0.5) if kind == "pearl" else Color(0.08, 0.08, 0.12)
+					sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mi.material_override = sm2
 		f.node.add_child(mi)
 	return f
@@ -684,6 +699,9 @@ func _poke(f: Fish, w: Vector3):
 	if mode == 1 or mode == 0: say(["Too touchy...", "Hey!", "Rude."][rng.randi() % 3], 1.5)
 
 func _process(dt: float):
+	if OS.get_environment("FT_DUMP") != "" and not _dumped:
+		_dumped = true
+		_dump_tree(self, 0)
 	if ft_warp > 0:
 		var wn: int = ft_warp
 		ft_warp = 0
@@ -1297,6 +1315,35 @@ func _ft_sep():
 			var bb: Vector3 = _bounds(0.0)
 			if absf(p.pos.x - sgn * need) < bb.x: p.pos.x -= sgn * need
 			if absf(q.pos.x + sgn * need) < bb.x: q.pos.x += sgn * need
+
+var _dumped := false
+
+func _dump_tree(n: Node, depth: int) -> void:
+	var pad := "  ".repeat(depth)
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		var sc: int = mi.mesh.get_surface_count() if mi.mesh else 0
+		var mo: String = "none"
+		if mi.material_override:
+			mo = mi.material_override.get_class()
+			if mi.material_override is ShaderMaterial:
+				var sh: Shader = (mi.material_override as ShaderMaterial).shader
+				mo += " shader=" + (sh.resource_path if sh else "null")
+		print("DUMP %s%s surfaces=%d override=%s" % [pad, mi.name, sc, mo])
+		for i in sc:
+			var m: Material = mi.mesh.surface_get_material(i) if mi.mesh else null
+			var d: String = "null"
+			if m:
+				d = m.get_class()
+				if m is ShaderMaterial:
+					var sh2: Shader = (m as ShaderMaterial).shader
+					d += " shader=" + (sh2.resource_path if sh2 else "null")
+			print("DUMP %s    surface[%d] = %s" % [pad, i, d])
+	else:
+		if depth <= 2:
+			print("DUMP %s%s (%s)" % [pad, n.name, n.get_class()])
+	for c in n.get_children():
+		_dump_tree(c, depth + 1)
 
 func _ft_row():
 	for fi in fishes.size():

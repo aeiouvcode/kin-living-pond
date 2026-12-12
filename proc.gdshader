@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
+uniform float uScale = 1.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
 uniform float uChain[14];
 varying float vFid;
@@ -76,19 +77,25 @@ void fragment(){
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		// head cap gets a touch more colour, belly pale
 		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
-		// HEAD-TO-BODY GRADIENT, six patches of the reference's pale fish. Hue REVERSES: R-B +0.064
-		// head, +0.139 cheek, +0.103 mid, +0.018 rear, -0.089 tail-base, -0.083 tail, luminance 0.402
-		// to 0.781. u runs from the eye (vUV.x 0.424) to the peduncle (0.80) on the measured UV table.
+		// HEAD-TO-BODY GRADIENT sampled from the reference's DENSE profile, ten points from just
+		// behind the eye (u 0.1) to the peduncle (u 1.0), linearly interpolated. Six patch values
+		// matched while the curve between them did not: a flat dark zone to u 0.7, a corner, then a
+		// cool climb. Uniformly spaced breakpoints hold that shape because there are ten of them.
 		float u = clamp((vUV.x - 0.424) / 0.376, 0.0, 1.0);
-		vec3 c0 = vec3(0.350, 0.236, 0.161);
-		vec3 c1 = vec3(0.665, 0.432, 0.336);
-		vec3 c2 = vec3(0.702, 0.530, 0.472);
-		vec3 c3 = vec3(0.806, 0.626, 0.600);
-		vec3 c4 = vec3(0.655, 0.652, 0.692);
-		vec3 c5 = vec3(1.000, 0.948, 1.000);
-		vec3 grad = mix(mix(mix(c0, c1, smoothstep(0.0, 0.22, u)),
-		                    mix(c2, c3, smoothstep(0.42, 0.63, u)), smoothstep(0.22, 0.42, u)),
-		                mix(c4, c5, smoothstep(0.81, 1.0, u)), smoothstep(0.63, 0.81, u));
+		float t = clamp((u - 0.1) / 0.9, 0.0, 1.0) * 9.0;
+		vec3 cc[10];
+		cc[0] = vec3(0.575, 0.500, 0.503);
+		cc[1] = vec3(0.615, 0.480, 0.471);
+		cc[2] = vec3(0.577, 0.440, 0.443);
+		cc[3] = vec3(0.690, 0.561, 0.571);
+		cc[4] = vec3(0.653, 0.521, 0.553);
+		cc[5] = vec3(0.644, 0.505, 0.538);
+		cc[6] = vec3(0.681, 0.577, 0.625);
+		cc[7] = vec3(0.715, 0.688, 0.798);
+		cc[8] = vec3(0.736, 0.734, 0.892);
+		cc[9] = vec3(0.853, 0.799, 0.940);
+		int i0 = int(floor(t));
+		vec3 grad = mix(cc[i0], cc[min(i0 + 1, 9)], fract(t)) * uScale;
 		float detail = clamp(dot(pearl, vec3(0.299, 0.587, 0.114)) / 0.90, 0.60, 1.25);
 		pearl = mix(pearl, grad * detail, 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
