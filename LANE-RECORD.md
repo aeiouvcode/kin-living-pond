@@ -1907,3 +1907,37 @@ STILL SHORT AT 5x, all three named rather than glossed:
      red-minus-blue +50, the reference +0 to +13, i.e. four times too warm over a larger area. The reference's
      centre is a soft yellow-green smudge. This is the clearest remaining mismatch and it is measurable.
   3. Petal outlines are hard-edged where the reference's fade; see (1) for the same caveat.
+
+## Dec 12 13:38 - the centre: wrong colour AND wrong place, and the wrong place is the finding
+
+MAIN'S DIRECTION was right and incomplete, and the measurement added the part neither of us had. Ours was a
+saturated orange dot at red-minus-blue +50 against the reference's +0 to +13.
+
+INSTRUMENT, built so that a mis-centred disc cannot hide a yellow core (the first version of this measurement
+was mis-centred and wrongly reported the reference as having none). For each blossom: find the YELLOWEST pixel
+inside it, then report (a) that peak yellowness, (b) the area above two thresholds inside a disc of half the
+blossom radius around that peak, (c) how far the peak sits from the blossom's centre in radii.
+
+REFERENCE, twelve blossoms across f006/f007/f008, peak yellowness:
+  -1.5  +7.5  -7.0  -46.5  /  -4.5  -8.0  +16.0  -22.0  /  -2.0  -8.5  +29.0  +32.5
+Ours before: +39.5 +42.5 +65.0 +22.0, with 6 to 11 per cent of the half-radius disc above the first threshold.
+Ours after: +5.0 +4.5 +29.5 -3.5, with 0 to 2.2 per cent.
+
+THE FINDING, and it is the reason the colour change alone was not the whole answer: the reference's yellowest
+point sits at 0.47 to 0.60 of the blossom's radius from its centre on ELEVEN OF TWELVE blossoms (the twelfth
+is at 0.13). Ours sat at 0.08 to 0.17, i.e. dead centre, on every blossom. So our centre dot was in the wrong
+PLACE as well as the wrong colour: what the reference has is a soft olive WASH out toward the inner petal,
+not a stamen cluster in the middle. Where it exists at all - two blossoms of twelve - it covers 7 and 16 per
+cent of the half-radius disc at peak +29 and +32, and it is olive at low saturation, 239,220,196, not orange.
+
+CHANGE KEPT: spokes to 0.24 of the radius at 0.45 strength, colour rotated from orange (0.98,0.84,0.36) to a
+pale olive (0.96,0.90,0.72), stamen dots paler and wider (sigma 0.038 to 0.055), centre disc from a saturated
+pink (0.93,0.52,0.58) to a pale one (0.95,0.66,0.70).
+
+WHAT I SAW AT 1:1, before the numbers: the blossom mass reads softer and more uniform, and individual flowers
+are LESS legible than before - the warm centre was carrying a lot of the legibility of a single blossom. That
+is a real trade and it is the thing to watch if the field starts reading as pale discs.
+
+STILL OPEN: the reference's olive wash, where it has one, is bigger than ours (7-16 per cent of the disc
+against 2). Reproducing it means a warm tint at 0.6 of the radius rather than at the centre, which risks the
+dusty look the neutral seam produced. Not attempted in this pass; it is the next candidate.

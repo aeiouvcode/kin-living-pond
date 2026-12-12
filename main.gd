@@ -375,17 +375,31 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.40 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
+				# CENTRE (Dec 12 13:36): measured against the reference, ours was a saturated ORANGE dot
+				# on nearly every blossom. Instrument: find the yellowest pixel inside the blossom, then
+				# report its yellowness (R+G)/2-B and the area above two thresholds in a disc of half the
+				# blossom radius. REFERENCE peaks per blossom: -1.5 +7.5 -7.0 -46.5 / -4.5 -8.0 +16.0
+				# -22.0 / -2.0 -8.5 +29.0 +32.5 - i.e. NO yellow core at all on ten of twelve, and the
+				# two that have one are olive at low saturation (211,201,181). OURS peaked +39.5 +42.5
+				# +65.0 +22.0 with 6 to 11 per cent of the disc above the first threshold. So the move is
+				# less red and more green, saturation down, and the saturated core SMALLER so the falloff
+				# does the work: spokes to 0.24 of the radius at 0.45 strength, colour rotated from
+				# orange to a pale olive.
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
-				if r < 0.30:
-					var st := smoothstep(0.30, 0.10, r) * (0.55 + 0.45 * spoke)
-					c = c.lerp(Color(0.98, 0.84, 0.36), st * 0.75)
+				if r < 0.24:
+					var st := smoothstep(0.24, 0.08, r) * (0.55 + 0.45 * spoke)
+					c = c.lerp(Color(0.96, 0.90, 0.72), st * 0.45)
 				# STAMEN DOTS: discrete, on a ring at r 0.20, sized to survive mipmapping. The spokes
 				# alone read as a soft glow; the reference has dots you could count.
 				var dotn: float = [7.0, 6.0, 9.0][variant]
 				var dth: float = fposmod(th + TAU / (2.0 * dotn), TAU / dotn) - TAU / (2.0 * dotn)
-				var dot: float = exp(-pow((dth * 0.20) / 0.028, 2.0) - pow((r - 0.20) / 0.038, 2.0))
-				if dot > 0.12: c = c.lerp(Color(1.0, 0.78, 0.22), clampf(dot, 0.0, 1.0) * 0.75)
-				if r < 0.11: c = Color(0.93, 0.52, 0.58, a)
+				# WIDER, SOFTER PATCH (Dec 12 13:38): the reference's yellow, where it appears at all, is a
+				# WASH rather than a dot - 7 and 16 per cent of the half-radius disc on the two blossoms of
+				# twelve that have one, at peak yellowness +29 and +32. Ours was a dot covering 2 per cent.
+				# Widened so the falloff does the work, with the peak left where it already matched.
+				var dot: float = exp(-pow((dth * 0.20) / 0.028, 2.0) - pow((r - 0.20) / 0.055, 2.0))
+				if dot > 0.12: c = c.lerp(Color(0.97, 0.88, 0.62), clampf(dot, 0.0, 1.0) * 0.55)
+				if r < 0.11: c = Color(0.95, 0.66, 0.70, a)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
 				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
 				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
