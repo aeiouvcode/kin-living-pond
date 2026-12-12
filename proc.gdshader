@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uNoFog = 0.0;
+uniform float uHideBody = 0.0;   // 1 hides the body so fin codes are pure against the water
 uniform float uNoCut = 0.0;   // 1 disables the striation alpha cutout that erodes the fan rim
 uniform float uAFade = 0.55;   // alpha at the fan's free edge; the reference stays solid there
 uniform float uScale = 1.0;
@@ -160,7 +161,8 @@ void fragment(){
 		else if (vFid > 2.5 && vFid < 3.5) code = vec3(0.0, 0.0, 1.0);
 		else if (vFid > 3.5 && vFid < 4.5) code = vec3(1.0, 1.0, 0.0);
 		else if (vFid > 4.5) code = vec3(0.0, 1.0, 1.0);
-		ALBEDO = vec3(0.0); EMISSION = code; ALPHA = 1.0;
+		ALBEDO = vec3(0.0); EMISSION = code;
+		ALPHA = (uHideBody > 0.5 && vFid < 0.5) ? 0.0 : 1.0;   // hide the body so no code can blend
 	} else if (uDbg > 3.5 && uDbg < 4.5) {
 		// ALPHA DUMP: the fin's own alpha as greyscale, unlit, opaque. 1.0 = fully fin, 0 = pure water.
 		ALBEDO = vec3(0.0);

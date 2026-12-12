@@ -917,3 +917,27 @@ against the water and no blend can occur. If the bins then populate, cause 1 was
 
 RULED OUT BY THE CHECK ITSELF: the tonemapper. The one-hot decode works - body and fid 1 both decode with
 counts in the thousands - so the encode is sound and the failure is in the pixels, not the pipeline.
+
+## Dec 12 08:23 - body hidden: the blend hypothesis is REFUTED, and the fins in the crop are all fid 1
+
+uDbg 6 with uHideBody (env FT_HIDEBODY) setting the body's alpha to 0 so no fin code can blend with it.
+Count check, fin mask (18,359 px):
+  before hiding the body:  body 4,388   fid1 13,115   fid2-5 0   unassigned   856
+  with the body hidden:    body    68   fid1 13,430   fid2-5 0   unassigned 4,861
+The body bin collapsed from 4,388 to 68, which confirms the blend was real - and the other four fin bins
+STAYED AT ZERO. So cause 1 is refuted as the explanation for the empty bins: the fins 2-5 are not present
+in this frame's image at all, and the unassigned pixels rose to 4,861 because with the body hidden more of
+the fin mask is water and other surfaces carrying no fin code.
+
+WHAT THAT ESTABLISHES, and it changes the target: every fin pixel in the crop the critic judged is fid 1
+(the caudal fan) plus 68 px of body. So the critic's "upper lobe that reads as a fin" and "lower two thirds
+is a veil" are two parts of THE SAME MESH. The difference is inside one fin, not between fins, and it is
+not the vFid gate.
+
+WHERE THE LOBE DIFFERENCE MUST LIVE: vA. The caudal fan is fin_grid(1.0, 30, 14, ...) with the rays
+periodic in vA and the ray-tip cutout threshold varying with vA. Lobes are vA ranges, so the measurement is
+alpha and modulation PER vA BAND within fid 1 - and the uDbg 1 UV dump already gives vA per pixel, so this
+needs no new instrument and no new render.
+
+Also recorded: the fin mask over-covers by construction (it is a difference image), so 4,861 px inside it
+carry no fin code. The mask is right for locating the fin and wrong for counting its area.
