@@ -527,6 +527,7 @@ func _make_model_fish(kind: String) -> Fish:
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
 	sm.set_shader_parameter("uScale", sc)
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
+	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")

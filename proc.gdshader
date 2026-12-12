@@ -4,6 +4,7 @@ uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uScale = 1.0;
 uniform float uBodyGrad = 0.0;
+uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
 uniform float uChain[14];
 varying float vFid;
@@ -126,8 +127,13 @@ void fragment(){
 		// vB instead of darkening with it.
 		// TRANSMISSION IS A FUNCTION OF POSITION ALONG THE FIN, not a constant: thick and warm at the
 		// base, thin and water-coloured at the tip. A constant mix washed the base out.
-		float tr = 0.05 + 0.70 * smoothstep(0.05, 0.95, vB);
-		col = mix(col, uWaterCol * 1.30, tr * (1.0 - uDark)) * (1.0 + 0.16 * vB);
+		// TRANSMISSION ADDS LIGHT, IT DOES NOT ADD PIGMENT. A thin membrane passes more light and
+		// washes toward the LIGHT's colour, near-white here, not the saturated water. The reference's
+		// tip is 0.939 at R-B -0.032: bright and almost neutral. Onset at vB 0.35 keeps the base dense.
+		if (uFanTrans > 0.5) {
+			float tr = 0.55 * smoothstep(0.35, 1.0, vB);
+			col = mix(col, vec3(0.98, 0.97, 0.96), tr * (1.0 - uDark));
+		}
 		float rim = smoothstep(0.90, 1.0, vB);
 		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
 		alpha = mix(0.92, mix(0.55, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);

@@ -504,3 +504,17 @@ Transmission is now tr = 0.05 + 0.70 * smoothstep(0.05, 0.95, vB) with a 1.16 va
 the constant mix. Peak improves to 0.908 against 0.875, but the BASE is now too dark and too blue
 (0.697 vs 0.806, R-B -0.197 vs -0.027): tr rises too early, so the base picks up water where the
 reference is still dense and warm. Next: delay the onset to vB 0.35 and lift the base value.
+
+## Dec 12 08:10 - the fan's pixel value is not set by col; parked behind a flag
+
+Tested the light-transmission version (mix toward vec3(0.98,0.97,0.96), onset vB 0.35):
+  base 0.697 (unchanged - the term does not reach the base at all)
+  peak 0.847 (worse than 0.908)
+  tip  0.798 (worse than 0.856)
+Adding a NEAR-WHITE mix made the tip DARKER. That is only possible if `col` is not what sets the
+fan's visible value: the fin branch also writes `alpha` and `emis`, and the composite is dominated by
+those. So the fan needs the same enumeration the body needed - which of col / alpha / emis /
+BACKLIGHT actually moves the pixel - before another transmission variant is worth trying.
+
+Parked behind uFanTrans (default 0) so the branch carries only the verified body fix. The body is
+green; the fan is unmeasured, not wrong.
