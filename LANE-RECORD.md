@@ -1133,3 +1133,29 @@ THE BODY SEAM IS MEASURABLE. Luma along the body's midline (median over y 450-48
 Largest single step: x = 106, +0.077 in 2 px (0.626 -> 0.702). Everywhere else the body varies gently
 between 0.63 and 0.71. A 0.077 jump in 2 px is a hard edge, and it sits at the gill - the seam named from
 the pair. The body is the next target and the seam now has a number.
+
+## Dec 12 08:35 - the gill seam against the reference, same statistic, magnitude AND kind
+
+SAME 1-px-difference statistic on both bodies. The reference is sampled along its body axis from the eye
+(705,318) with slope 0.24, median over a 15-px perpendicular window; ours along the midline of the 412-wide
+frame, median over y 450-480.
+
+  OURS  x 82..96:  0.661 0.668 0.668 0.665 0.667 0.672 | 0.660 0.584 0.633 0.656 0.656 0.665 0.657 0.655 0.661
+  REF   t 40..62:  0.475 0.484 0.488 0.511 0.547 0.554 0.546 0.554 0.573 0.597 0.613 0.613 0.636 0.585 0.566 0.566 0.558 0.557 0.559 0.555 0.548 0.540 0.543
+
+MAGNITUDE: ours is a 1-px dip to 0.584 from 0.672 - depth 0.088. The reference's is a 1-px dip to 0.585
+from 0.636 - depth 0.051. Ours is 1.7x too deep.
+
+KIND, AND THIS IS THE PART THAT EXPLAINS WHY IT READS AS A SEAM: the reference's line SITS ON A RAMP. Its
+body brightens gradually from 0.475 at t=40 to 0.636 at t=52 - +0.16 over 12 px, 0.013 per pixel - and only
+then takes the thin 0.051 line. Ours is FLAT at 0.66-0.67 for twenty-odd pixels and then drops 0.088 in one
+pixel and recovers in one. So the reference has a soft shaded form with a fine edge on it, and we have a
+flat panel with a drawn line across it.
+
+Main's expectation was right in the specific way that matters: the step is roughly the right KIND and the
+wrong MAGNITUDE, and the magnitude is not the whole story - the missing gradual ramp (0.16 over 12 px) is
+the form that the line is supposed to sit on. Fixing the line's depth alone would leave a shallower line on
+a flat panel and still read as a seam.
+
+TWO NUMBERS FOR THE FIX: a gill ramp of about 0.16 luma over about 12 px (0.013 per px), and a line depth
+of about 0.05 rather than 0.088.
