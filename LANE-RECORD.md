@@ -873,3 +873,24 @@ caudal fan. The critic's "upper lobe" is most likely a different FIN.
 NEXT INSTRUMENT, and it is the coherence lesson again: a fid dump (uDbg 6 -> ALBEDO = vec3(vFid/6)) so each
 fin is identified by its own id, then per-fid alpha and modulation measured separately. Until the four
 objects are identified, "which lobe is wrong" is a claim about an unnamed object.
+
+## Dec 12 08:21 - fid dump added, and it needs a different encode before it can name anything
+
+Added uDbg 6 (env FT_FIDDBG): EMISSION = vec3(vFid/6), ALBEDO 0, ALPHA 1, and the fin-hide branch
+narrowed to 4.5 < uDbg < 5.5 so it cannot fire at 6.
+
+IT DID NOT NAME THE FINS, for a reason worth recording: the emitted value passes through the tonemapper, so
+vFid/6 comes out on a compressed, non-linear scale (the lowest distinct values in the dump are 0.012,
+0.016, 0.020, 0.024 ... rather than the 0.167, 0.333, 0.500 the shader writes). Binning on the written
+value therefore selects the wrong pixels: my fid-1 bin took 10,130 px spanning the entire fin set, which is
+a bin that has swallowed everything.
+
+FIX FOR NEXT RUN, one line: encode the fid ONE-HOT across the three channels - fid 1 (1,0,0), 2 (0,1,0),
+3 (0,0,1), 4 (1,1,0), 5 (0,1,1) - so each pixel's fid is read from the RELATIVE channel magnitudes, which a
+monotone global scale cannot change. A compressed scalar cannot be decoded without knowing the map; a
+one-hot code can.
+
+What the dump did establish even through the bad binning: the fin pixels in the crop are dominated by ONE
+fin id, 10,130 px spanning x 71-352 - so the region the critic saw is mostly a single fin, and its
+"upper lobe that reads as a fin" is very likely the DORSAL (a different fid) rather than a lobe of the
+caudal fan. That is still a claim until the one-hot dump names it, and it stays labelled as one.
