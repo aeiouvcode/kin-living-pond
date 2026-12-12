@@ -4515,3 +4515,22 @@ across the fin from peduncle to tip.
 WHAT IT MEANS FOR THE BUILD. The interior needs two materials, not one graded one: opaque rays at about 0.12 of the
 body's luma and a membrane at about 0.70 that lets a quarter to two fifths of the background through. Adding
 translucency to a single uniform fin would be the wrong shape.
+
+RULE, BESIDE THE OTHERS: A PHYSICAL BOUND IS THE CHEAPEST VALIDITY TEST THERE IS. A transmission above 1, a taper of
+-0.3, a share above 100 per cent - any of those invalidates a run on sight and needs no reference to compare against.
+The slope of +1.392 in the first whole-polygon run was caught by exactly this and by nothing else.
+
+EROSION SWEEP ON THE TAIL POLYGON, the check that the polygon's boundary was not leaking. Any pixel inside the polygon
+that lies in open water has fin luma equal to background luma and contributes a slope of exactly 1, which biases the
+estimate up; the water at 0.6-0.7 overlaps the membrane at 0.58-0.75, so the regression cannot separate them by luma.
+Eroding by 3, 6, 9 and 12 px and re-running, membrane pixels only:
+  erode  px    | NEAREST slope [95% CI]        | DIFFUSE slope [95% CI]
+     0  34,534 | +0.415 [+0.267, +0.563]       | +0.251 [+0.113, +0.390]
+     3  32,606 | +0.417 [+0.263, +0.571]       | +0.228 [+0.105, +0.352]
+     6  30,734 | +0.422 [+0.267, +0.577]       | +0.232 [+0.107, +0.357]
+     9  28,914 | +0.430 [+0.270, +0.590]       | +0.256 [+0.129, +0.384]
+    12  27,145 | +0.441 [+0.277, +0.605]       | +0.259 [+0.129, +0.389]
+STABLE, AND IN THE WRONG DIRECTION FOR A LEAK: a boundary leak would pull the slope DOWN as the boundary is removed,
+and instead it rises slightly, from 0.415 to 0.441, with every interval overlapping. So the boundary was not
+contributing and the interior value is the number: transmission 0.22 to 0.44 of the background, from two estimators
+with different biases agreeing in sign and magnitude.
