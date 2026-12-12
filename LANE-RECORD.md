@@ -145,3 +145,23 @@ move it was 0.044 / 0.046 / 0.032 = 1.38x. The field reads as clusters again rat
 and every blossom is still behind both fish.
 
 STILL OPEN: the merge gate has NOT been re-run since the field moved by up to 8.5 units in z.
+
+## Dec 12 06:49 - technique: grep the diff for the metric's inputs
+
+Before claiming a change cannot affect a metric, list the metric's inputs and grep the diff for
+every one of them. For the merge gate the inputs are NEAR_Z, pos.z, STATION, f.sc, fish.json, fs
+and head_r; `git diff <last-gate-commit>..HEAD -- main.gd | grep -E "^[+-]" | grep -iE "<those>"`
+returned nothing, which is what made it safe to move the blossom field by 8.5 units without
+re-running the gate that night. Naming the inputs is the hard part, and being able to name them is
+itself a sign the instrument is well specified.
+
+WHAT THE TECHNIQUE DOES NOT COVER, and this is the one to check next run: any quantity the metric
+reports that is expressed RELATIVE to a constant the change touched. BACK_Z doubled from -6 to -12
+in this same commit, and BACK_Z feeds pzq for the water quad and the tank bounds. If any part of
+the gate's geometry is a fraction of BACK_Z, it silently rescaled by two and the last recorded
+overlap numbers are in different units. Re-derive any such quantity in absolute world units and
+say so in the record.
+
+OPEN, in order: (1) the empirical merge-gate re-run, checking the BACK_Z denominator question
+first; (2) band re-tune, one constant at a time - overall scale up ~11 per cent to restore the top
+band, then the depth falloff down to bring 1.78x toward the reference's 1.56x.
