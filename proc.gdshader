@@ -124,7 +124,10 @@ void fragment(){
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
 		// picks up the water's colour and loses little brightness. So mix toward the water colour with
 		// vB instead of darkening with it.
-		col = mix(col, uWaterCol * 1.45, 0.75 * smoothstep(0.10, 1.0, vB) * (1.0 - uDark));
+		// TRANSMISSION IS A FUNCTION OF POSITION ALONG THE FIN, not a constant: thick and warm at the
+		// base, thin and water-coloured at the tip. A constant mix washed the base out.
+		float tr = 0.05 + 0.70 * smoothstep(0.05, 0.95, vB);
+		col = mix(col, uWaterCol * 1.30, tr * (1.0 - uDark)) * (1.0 + 0.16 * vB);
 		float rim = smoothstep(0.90, 1.0, vB);
 		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
 		alpha = mix(0.92, mix(0.55, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);

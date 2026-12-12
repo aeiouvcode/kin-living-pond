@@ -487,3 +487,20 @@ measuring somewhere else. The correct fan extent at 1x, measured on the row thro
 So the fan term (mix toward uWaterCol * 1.45 at 0.75 strength) is UNVERIFIED - it may help, hurt or
 do nothing, and the current table cannot say. Next run: place the fan stations on the fan, then
 report the same six stations.
+
+## Dec 12 08:09 - fan stations finally ON the fan; transmission is now a function of vB
+
+The earlier "fan" table was body. Corrected stations, reference sampled along its own axis beyond the
+peduncle (u 1.08 / 1.30 / 1.52), ours at x 124 / 152 / 178 on y=470 - inside the measured extent
+119 to 185:
+  station  REFERENCE               OURS (u-dependent transmission)
+  base     0.867 0.759 0.894/0.806  0.654 0.689 0.851/0.697
+  peak     0.934 0.847 0.862/0.875  0.920 0.886 0.991/0.908
+  tip      0.965 0.914 0.997/0.939  0.835 0.845 0.970/0.856
+The reference's fan is BRIGHT - 0.81 to 0.94 - and only mildly blue (R-B -0.027 base, -0.032 tip). The
+-0.196 I reported earlier came from the mis-placed stations and is withdrawn.
+
+Transmission is now tr = 0.05 + 0.70 * smoothstep(0.05, 0.95, vB) with a 1.16 value lift, replacing
+the constant mix. Peak improves to 0.908 against 0.875, but the BASE is now too dark and too blue
+(0.697 vs 0.806, R-B -0.197 vs -0.027): tr rises too early, so the base picks up water where the
+reference is still dense and warm. Next: delay the onset to vB 0.35 and lift the base value.
