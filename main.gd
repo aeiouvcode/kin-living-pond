@@ -395,16 +395,16 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.40 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
-				# CENTRE (Dec 12 13:36): measured against the reference, ours was a saturated ORANGE dot
-				# on nearly every blossom. Instrument: find the yellowest pixel inside the blossom, then
-				# report its yellowness (R+G)/2-B and the area above two thresholds in a disc of half the
-				# blossom radius. REFERENCE peaks per blossom: -1.5 +7.5 -7.0 -46.5 / -4.5 -8.0 +16.0
-				# -22.0 / -2.0 -8.5 +29.0 +32.5 - i.e. NO yellow core at all on ten of twelve, and the
-				# two that have one are olive at low saturation (211,201,181). OURS peaked +39.5 +42.5
-				# +65.0 +22.0 with 6 to 11 per cent of the disc above the first threshold. So the move is
-				# less red and more green, saturation down, and the saturated core SMALLER so the falloff
-				# does the work: spokes to 0.24 of the radius at 0.45 strength, colour rotated from
-				# orange to a pale olive.
+				# CENTRE - CORRECTED Dec 12 17:05. The block that stood here claimed, from a per-blossom
+				# instrument, that the reference has "NO yellow core at all on ten of twelve" blossoms, and
+				# the centre colour was paled on the strength of it. THAT CLAIM WAS WRONG and it had been
+				# shaping the baker since 13:36. A whole-frame count of pixels meeting R>0.75, G 0.55-0.92,
+				# B<0.55, R-B>0.25 finds 379 to 508 per reference frame (0.055 to 0.073 per cent) at mean
+				# RGB (0.84 0.61 0.43) - a saturated warm yellow - and the flowers in the 1:1 frames show
+				# those centres plainly. Ours carried ONE pixel. Whatever the per-blossom instrument sampled,
+				# it was not the centres. The centre now carries a yellow on the warm variants (see the
+				# centre disk below, which is where the colour actually lands) and stays neutral on the cool
+				# one, so the field keeps its white dominance.
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0, 8.0][variant]))
 				if r < 0.24:
 					var st := smoothstep(0.24, 0.08, r) * (0.55 + 0.45 * spoke)

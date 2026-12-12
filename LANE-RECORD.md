@@ -2688,3 +2688,26 @@ pink discs, which is the difference a person sees first at this framing.
 
 ALSO NOTED, NOT ACTED ON: the vertical bright lines at x 30 and x 381 are the tank's side walls. Forcing the
 glass layer to zero (FT_NOGLASS) left them bit-identical, so they are the tank geometry, not a post-layer seam.
+
+## Dec 12 17:10 - are the blossoms undersized? NO: 0.29 against 0.27 of the fish's length
+
+Ordered question: measure the on-screen diameter of a single blossom in both, in PIXELS. And the wrong comment in
+the baker had to go - it claimed the reference has "NO yellow core at all on ten of twelve" blossoms, which the
+whole-frame count and the 1:1 picture both contradict. It has been replaced with what the measurement says.
+
+BLOSSOM SIZE, measured three ways. The yellow centres are now discrete blobs on both sides, so they give both a
+count and a spacing:
+
+| frame | frame px | yellow centres | centre area (median) | centre diam | centre spacing | moor length | SPACING / MOOR LENGTH |
+|---|---|---|---|---|---|---|---|
+| OURS | 412x915 | 14 | 11.5 px | 3.8 px | 48.0 px (11.7% of width) | 167 px | 0.29 |
+| REF f017 | 960x720 | 9 | 42.0 px | 7.3 px | 125.2 px (13.0% of width) | 470 px | 0.27 |
+| REF f015 | 960x720 | 16 | 12.0 px | 3.9 px | 6.7 px | 387 px | 0.02 (merged cluster, not usable) |
+
+The scale-invariant number is the one that answers the question: blossom spacing relative to the fish's own
+length is 0.29 for us and 0.27 for the reference, within 7 per cent. THE BLOSSOMS ARE THE RIGHT SIZE.
+
+WHY THEY LOOKED SMALL IN THE SIDE-BY-SIDE: that sheet scaled the reference's 960x720 frame up to 915 height, a
+1.27x magnification of everything in it, and the reference is 4:3 landscape against our 0.45:1 portrait, so its
+fish fills far more of the frame vertically. The impression was an artefact of my own comparison sheet, which is
+the third time tonight a measurement looked wrong because of how it was displayed.
