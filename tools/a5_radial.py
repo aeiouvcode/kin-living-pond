@@ -42,3 +42,50 @@ def show(rows, keys):
     print("  r/R  " + ''.join(f'{k:>11}' for k in keys))
     for i in range(len(rows[keys[0]])):
         print(f'  {rows[keys[0]][i][0]:.2f}  ' + ''.join(f'{rows[k][i][1]:11.3f}' for k in keys))
+
+
+def phase_profile(L, cx, cy, R, nang=720, lo=0.30, hi=0.95, step=0.05):
+    """WHERE THE FIVE-FOLD PATTERN SITS ANGULARLY, AS A FUNCTION OF RADIUS.
+
+    Main's test (Dec 13 05:1x): a groove at a FIXED angular position and running radially shows the same angular
+    phase at every radius, so the phase is flat in r. A separation that follows petal BOUNDARIES - petals as
+    separate shapes whose edges cross - has an angular position that DRIFTS with radius, because the boundary is a
+    slanted curve in polar coordinates. Flat phase means a painted spoke; drifting phase means geometry.
+
+    The phase is the argument of the 5th harmonic, reported in degrees within one 72 degree period. It is only
+    meaningful where the amplitude is not noise, so each annulus also carries its a5 and the caller is expected to
+    weight or threshold by it.
+    """
+    out = []
+    for f in np.arange(lo, hi + 1e-9, step):
+        th = np.linspace(0, 2 * np.pi, nang, endpoint=False)
+        rr = f * R
+        xs = (cx + rr * np.cos(th)).astype(int); ys = (cy + rr * np.sin(th)).astype(int)
+        ok = (xs >= 0) & (xs < L.shape[1]) & (ys >= 0) & (ys < L.shape[0])
+        if ok.sum() < nang * 0.9:
+            out.append((float(f), float('nan'), float('nan')))
+            continue
+        v = L[ys[ok], xs[ok]]; m = float(v.mean())
+        c5 = np.sum((v - m) * np.exp(-5j * th[ok])) * 2.0 / len(v)
+        amp = float(abs(c5) / m) if m else float('nan')
+        ph = float((np.degrees(-np.angle(c5)) / 5.0) % 72.0)     # petal-tip phase inside one period
+        out.append((float(f), amp, ph))
+    return out
+
+
+def phase_drift(rows, frac=0.5):
+    """Peak-to-peak angular drift over the annuli whose amplitude is at least frac of the largest, in degrees.
+
+    Unwrapped modulo the 72 degree period, taking the shortest arc, so a drift that crosses the wrap point is not
+    reported as 71 degrees.
+    """
+    amps = [r[1] for r in rows if np.isfinite(r[1])]
+    if not amps:
+        return float('nan'), 0
+    thr = frac * max(amps)
+    ph = np.array([r[2] for r in rows if np.isfinite(r[1]) and r[1] >= thr])
+    if len(ph) < 2:
+        return float('nan'), len(ph)
+    ref = ph[0]
+    d = (ph - ref + 36.0) % 72.0 - 36.0
+    return float(d.max() - d.min()), len(ph)

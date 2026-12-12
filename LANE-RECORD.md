@@ -3998,3 +3998,36 @@ outline, and the scallop argument currently forbids touching it because our scal
 That contradiction is where this unit ends: the two requirements pull opposite ways and one of them has to be
 re-examined with a measurement that separates edge softness from notch depth, which is the same measurement the
 outline a5 gap has been waiting on since the rim confound was found.
+
+## Dec 13 05:15 - THE SEPARATION TEST: ours is a painted spoke, the reference's pattern MOVES with radius
+
+MAIN'S TEST, measured on both objects with one instrument (tools/a5_radial.py, phase_profile and phase_drift). The
+argument of the 5th harmonic of the luma, annulus by annulus, reported inside one 72 degree period. A groove at a
+fixed angular position and running radially shows the SAME phase at every radius; a separation that follows petal
+boundaries, which are slanted curves in polar coordinates, shows a phase that DRIFTS with radius.
+
+  case          drift over annuli with a5 at least half the maximum
+  ours v0        0.0 deg
+  ours v1        0.5 deg
+  ours v2        0.7 deg
+  ours v3        0.0 deg
+  REF blossom 2  7 deg  (restricting to a5 above 0.03, where the structure is real)
+  REF clean     14 deg  (same restriction)
+
+SO THE TEST DISCRIMINATES AND IT COMES BACK ON MAIN'S SIDE: ours is flat to within a degree, the reference moves.
+
+WHAT IT DOES NOT SAY, stated before the result is used for anything. The reference's drift is 7 to 14 degrees out of
+a 72 degree period, i.e. 10 to 20 per cent of a period, not the tens of degrees a wholly separate petal crossing
+its neighbour would sweep. So the simplest reading is a BOUNDARY THAT IS GENTLY SLANTED rather than five fully
+independent petal shapes. And the drift does NOT explain the reference's quieter 0.60 annulus: a slanted boundary
+still puts a 5-fold modulation at every radius, and the two objects' 0.60 amplitudes overlap anyway (ours 0.015 to
+0.040, the reference 0.005 to 0.035). That part of the three-questions-one-answer story is not supported yet.
+
+WHERE THE PHASE IS NOISE: at annuli where a5 falls below 0.01 the phase jumps by tens of degrees on both objects -
+blossom 2 reads 20 and 26 degrees at 0.55 and 0.60 where its amplitude is 0.001 and 0.005 - so any drift figure has
+to state the amplitude threshold it used, as the table above does.
+
+WHAT IT MEANS FOR THE BUILD: our separation is a value term painted at a fixed angular position, which is exactly
+what a painted groove is. The reference's is positional. Reproducing it is a structural change - petals as separate
+shapes with their own slanted edges - and this measurement says that change is the right CLASS and sizes the effect
+at 7 to 14 degrees rather than guessing at it.
