@@ -2061,3 +2061,31 @@ taking the boundary changes the frame-wide gradient a lot. Without filling, the 
 0.0286 on f006/f007 and ours reads 0.0211 - the reference crisper than ours. Both numbers are correct for
 their own definition. The arm's conclusion that our edges sit at the top of the reference's range therefore
 holds only under the unfilled definition, and it is stated here rather than quietly dropped.
+
+## Dec 12 13:54 - A3: deeper seam, and the width was the artefact not the depth
+
+PETAL-LUMINANCE RANGE RETIRED at Main's instruction: A3 darkens the seam and the darkened pixels cross the
+0.84 threshold and drop out of the mask, so that instrument cuts off the dark end of the very change being
+made. The 13 per cent loss it reported was a threshold artefact. BOUNDARY GRADIENT is kept as the edge
+instrument, and from here every edge number states its mask definition, because the filled and unfilled
+definitions give opposite answers about whether we are crisper than the reference.
+
+A3 AS ORDERED: seam depth 0.40 to 0.62, rim fade retained. Measured, FILLED-MASK DEFINITION:
+  per blossom 0.0258 (target 0.0147), frame-wide 0.0225 (target 0.0212). Both targets exceeded.
+But at 5x the seam read as broad pink WEDGES between the petals rather than as a line, and the bright pixel
+count fell from 36.7k to 30.9k. The wedges are a WIDTH artefact, not a depth one, so the depth was kept and
+the width narrowed 0.095 to 0.070.
+
+A4, KEPT:
+  boundary gradient per blossom 0.0196 (target 0.0147, +33 per cent)
+  boundary gradient frame-wide  0.0229 (target 0.0212, +8 per cent)   [filled-mask definition]
+  bright pixels 36,774 - back to the pre-A3 level, so no coverage was lost
+  field colour red-minus-green +11.0, red-minus-blue -5.0
+At 5x the petals now separate by a crisp pink line with no wedges and no star of spokes at the rim, and the
+rim fade is doing its job - the spokes complaint was a shape error and it did not come back.
+
+COST STATED: red-minus-green fell from +11.8 to +11.0 against the reference's +12.5 to +13.7. A narrower pink
+seam removes pink from the field, so the two arms pull against each other: seam crispness costs petal warmth.
+On the same judgement already recorded, a field sitting a little cooler than the reference is the better error
+than a canopy reading yellow-cream, so this is kept and the cost is written down rather than compensated
+blind.

@@ -352,7 +352,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# 13.1 11.2 8.4. The body's pink already dies by the tip, so the tip pink was the SEAM:
 				# the shadow term is at full strength everywhere past r 0.72 and the five seams converge
 				# there. Faded out toward the rim, which is also what stops it reading as a star of spokes.
-				var shadow := exp(-pow(inside_nb / 0.095, 2.0)) * smoothstep(0.28, 0.72, r) * (1.0 - smoothstep(0.86, 1.0, r)) * 0.40
+				# A3 (Dec 12 13:53): seam depth 0.40 to 0.62, ordered on the boundary-gradient instrument
+				# (per blossom 0.0258 against a 0.0147 target, frame-wide 0.0225 against 0.0212, filled-mask
+				# definition). Narrowed at the same time from 0.095 to 0.070 because at 0.62 deep the seam read
+				# as broad pink WEDGES between the petals rather than as a line, which is a width problem and
+				# not a depth one. The rim fade is kept: a deeper seam without it would converge into spokes.
+				var shadow := exp(-pow(inside_nb / 0.070, 2.0)) * smoothstep(0.28, 0.72, r) * (1.0 - smoothstep(0.86, 1.0, r)) * 0.62
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
 				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
