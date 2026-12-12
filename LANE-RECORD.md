@@ -4209,3 +4209,33 @@ WHERE THE BLOSSOM STANDS, measured, all of it against the reference's two blosso
   edge sharpness     0.2058 against 0.0831, ours sharper, and the softening control eliminates sharpness as the
                      cause of the rim gap
   rim a5             ours 0.090 to 0.128 against 0.050 to 0.111, OPEN, and the only gap left
+
+## Dec 13 06:15 - THE PLAY-SIZE GATE: the rim gap does not read, and the thing that does read is not the rim
+
+ONE RENDER, ours and the reference blossom side by side at the size the aquarium is viewed, r 30 px, ours scaled
+once to that radius. /downloads/RIM_playsize_ours_vs_ref.png, top row 1:1, bottom row 4x.
+
+AT PLAY SIZE THE RIM DIFFERENCE DOES NOT READ. Both are small pale blossoms. The thing the rim a5 measures - our
+petal tips staying distinct where the reference's merge - is not visible at r 30 px; it becomes visible at 4x and
+only there.
+
+WHAT DOES READ AT PLAY SIZE IN THAT PAIR, and it is a different thing: the reference blossom has a saturated
+yellow-orange centre and ours has a pale peach one. Measured at FIELD level with the whole-frame criterion the lane
+already used on Dec 12 (R>0.75, G 0.55-0.92, B<0.55, R-B>0.25):
+  reference f_017     508 px   0.073% of frame   mean rgb 0.84 0.62 0.41
+  reference f_020      43 px   0.006% of frame   mean rgb 0.77 0.59 0.51
+  ours, final field   260 px   0.069% of frame   mean rgb 0.86 0.67 0.48
+  ours, solo-gate      1 px    0.000% of frame
+So the field is INSIDE the reference's own frame-to-frame range and close to f_017. The pale centre in the pair is
+the VARIANT drawn on that one blossom - the solo gate keeps whatever variant it picked, and it picked a cool one
+whose centre is deliberately neutral. Not a field defect.
+
+AND THE REFERENCE'S OWN FRAMES VARY BY 12x ON THIS CRITERION, 0.073 per cent against 0.006. That is the natural
+spread of the metric across two frames of the same tank, and it is why a single frame's yellow-centre count must not
+be chased as a target.
+
+CONCLUSION FOR THE LANE: the last open number in the blossom, the rim a5, is BELOW THE RESOLUTION OF THE THING BEING
+LOOKED AT. The absolute-band instrument and the notch work are still correct as measurements, and the prediction
+structure that caught tonight's three reverts is worth keeping, but they are not where the remaining visible error
+is. What the eye can see at play size is the field's composition, the fish, and the water, not a 0.09 against 0.05
+harmonic in the outermost fifteen per cent of a thirty-pixel flower.
