@@ -1339,3 +1339,24 @@ This is the first arm where the flowers read as flowers at draw size.
 STILL SHORT OF THE REFERENCE, by eye: its blossoms are larger relative to their spacing and overlap each
 other heavily where ours stay isolated, its petals are softer-edged, and its stamens are finer and sparser
 than ours. Orientation and cropping is the next arm per Main's order, then density last.
+
+## Dec 12 10:10 - ORIENTATION/CROPPING ARM: cropping is the win, tilt is invisible, and the spikiness is SHAPE
+
+Three renders, same seed, same frame: value arm / orientation arm (tilt to +-0.90 rad for a fifth, plus
+cropping) / cropping only with the tilt reverted.
+
+CROPPING IS A CLEAR WIN. Blossoms now hang off the top edge and the field reads as continuing past the
+frame, which is what the reference does and what ours did not.
+
+THE TILT MADE NO VISIBLE DIFFERENCE at the size a blossom draws. Middle and right panels are
+indistinguishable by eye in this frame, so the wider tilt neither helped nor hurt - it is reverted and the
+rng draw is kept so the sequence is unchanged across arms.
+
+AND I ATTRIBUTED THE SPIKY LOOK TO THE TILT AND WAS WRONG. The slivers I took for a tilt artifact are
+present with the OLD tilt too. So they are PETAL SHAPE - narrow pointed spikes rather than broad rounded
+petals - exactly as Main said, and the tilt was innocent. That also means Main's "orientation and shape do
+not interact" holds as far as this frame can show; the interaction I thought I saw was the shape alone.
+
+STATE: cropping kept, tilt reverted, value arm kept, detail arm kept, scale arm kept. Next: PETAL SHAPE -
+five broad rounded petals, each nearly as wide as it is long, with a notch at the tip, which is the last
+structural difference between our blossoms and the reference's.

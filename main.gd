@@ -455,6 +455,16 @@ func _set_mode(i: int):
 				# grain did. Within a cluster the relative sizes now stay exactly as they were, and the
 				# compensation still holds because a cluster's depth is what sets its apparent size.
 				r *= rsc0 * FIELD_SCALE
+				# ORIENTATION ARM (Dec 12 10:09): the reference shows blossoms at many angles, some
+				# nearly edge-on. The old bound was +-0.52 rad on both axes, which reads frontal. A
+				# fifth of blossoms now go to +-0.90 rad; the rest keep the old bound, because below
+				# about 0.55 of apparent width a pale quad reads as a bright scratch and that is the
+				# failure this bound was set against.
+				# TILT REVERTED (Dec 12 10:10): with the petals still narrow spikes, a +-0.90 rad tilt
+				# compresses them into slivers - the arm made the field worse, so the wide tilt waits
+				# until the petal shape is fixed. The rng draw stays so the sequence is unchanged.
+				var _twide: bool = rng.randf() < 0.20
+				var tmax: float = 0.52
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
@@ -473,7 +483,7 @@ func _set_mode(i: int):
 				var px0: float = float(c["fx"]) * hw * pzc + ox
 				var py0: float = float(c["fy"]) * hh * pzc + oy
 				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "c0": mt.albedo_color, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
-					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
+					"t0": rng.randf_range(-tmax, tmax), "t1": rng.randf_range(-tmax, tmax)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
 				# below 0.55 of its width. Below that a pale quad reads as a bright scratch.
@@ -866,12 +876,15 @@ func _update_blossoms(dt: float):
 		# bound the blossom by its own radius rather than a percentage of the half-width: at 1.05 a
 		# blossom could hang five per cent past the frame edge, which is the sliver bug again
 		# the quad rotates, so bound by its diagonal rather than its radius
-		var lim: float = maxf(hw * pz - b["r"] * 1.42, 0.0)
+		# CROPPING (Dec 12 10:09): the reference lets blossoms run off the frame edge, which is what
+		# makes the field read as continuing past the frame. The old bound held every blossom fully
+		# inside; this lets a blossom hang off by most of its own radius.
+		var lim: float = maxf(hw * pz - b["r"] * 0.55, 0.0)
 		if b["x"] > lim: b["x"] = lim; b["vx"] *= -0.5
 		if b["x"] < -lim: b["x"] = -lim; b["vx"] *= -0.5
 		# blossoms get their OWN vertical bounds. They were using the fish bound, whose top is the
 		# caption clearance at hh*0.30, so the whole field was pinned below a third of the height.
-		var yt: float = 0.82 * hh * pz; var yb: float = -0.80 * hh * pz
+		var yt: float = 0.92 * hh * pz; var yb: float = -0.90 * hh * pz
 		if b["y"] > yt: b["y"] = yt; b["vy"] *= -0.3
 		if b["y"] < yb: b["y"] = yb; b["vy"] *= -0.3
 		# THE OCCLUSION CUE GOES ON THE OVERLAP, not on the depth plane. Softening everything near the
