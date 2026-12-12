@@ -2575,3 +2575,41 @@ parameter that needs finding.
 WHAT IS KEPT: the 1.00x build at 0.049, committed as 6e306ec before this measurement. The 0.50x and 0.72x builds
 were rendered and reverted, not committed. The choice between 0.044-with-no-sheen and 0.049-with-39.5-per-cent is
 a judgement for Main, not something to settle by picking a number here.
+
+## Dec 12 16:40 - MOTION SAMPLING, first pass: our side measured, the reference side is camera-dominated
+
+Ordered unit: sample every ~40 ms of scene time and compare per-frame mean absolute difference and the
+motion-energy distribution against the reference.
+
+OUR SIDE, 8 frames at 33 ms sim-time steps (FT_WARP 903/905/908/910/913/915/918/920, shot time = (warp+3)/60,
+so t 15.100 to 15.383):
+
+| step | pairs | whole-frame MAD | p50 abs diff | p95 | frac >0.05 |
+|---|---|---|---|---|---|
+| 33 ms | 6 | 0.0071 | 0.0023 | 0.0141 | 0.011 |
+| 50 ms | 5 | 0.0099 | 0.0039 | 0.0192 | 0.015 |
+
+Within the moor's own region (mask = either frame dark, 12.1k px) the same steps give MAD 0.0942 and 0.1263,
+p50 0.0113 and 0.0129, frac>0.05 0.222 and 0.279. So the fish IS moving; the whole-frame figure is small only
+because the frame is mostly still water and blossoms.
+
+REFERENCE, consecutive pairs (16.7 ms), fixed box x370-700 y180-620 around the moor in f013-f018:
+
+| pair | MAD | p50 | frac >0.05 |
+|---|---|---|---|
+| f013->f014 | 0.1899 | 0.1015 | 0.603 |
+| f014->f015 | 0.2235 | 0.1012 | 0.628 |
+| f015->f016 | 0.3101 | 0.1930 | 0.663 |
+| f016->f017 | 0.1582 | 0.0525 | 0.510 |
+| f017->f018 | 0.3136 | 0.3445 | 0.902 |
+| mean | 0.2390 | | 0.661 |
+
+THE COMPARISON IS NOT YET VALID, and the reason is structural: the reference is a HANDHELD, MOVING-CAMERA video,
+so a region MAD measures the camera as much as the fish - the same box sees the fish in a different place in every
+pair. Our camera is fixed. A 0.239 against 0.094 at half the timestep therefore does not mean our fish moves a
+fifth as much; it means one of the two numbers is mostly camera.
+
+WHAT THE UNIT NEEDS BEFORE IT CAN PRODUCE A TARGET: either registration (estimate and remove the frame-to-frame
+camera transform, then measure the residual) or a per-frame fish mask on the reference side, which runs into the
+same problem the fin did - the moor is 154 px in f019-f027 but about 92k px in f017, so any mask has to be built
+per frame rather than once.
