@@ -1159,3 +1159,26 @@ a flat panel and still read as a seam.
 
 TWO NUMBERS FOR THE FIX: a gill ramp of about 0.16 luma over about 12 px (0.013 per px), and a line depth
 of about 0.05 rather than 0.088.
+
+## Dec 12 08:36 - CORRECTION: the body's range is NOT half the reference's; the difference is LEVEL
+
+I told Main the body's modelling range was about half the reference's. That was wrong and the error was
+mine: I compared OUR FLANK PLATEAU (0.63-0.71) against the REFERENCE'S WHOLE-BODY SPAN (0.46-0.64). Same
+statistic on both profiles, whole body to whole body, excluding the eye and the tail:
+  ours       n=79  min 0.584  max 0.789  RANGE 0.205  mean 0.693  mean|step| 0.0081  max|step| 0.076  3 steps >0.03  78% of steps <0.01
+  reference  n=72  min 0.463  max 0.636  RANGE 0.173  mean 0.537  mean|step| 0.0072  max|step| 0.051  2 steps >0.03  79% of steps <0.01
+OUR RANGE IS LARGER THAN THE REFERENCE'S (0.205 against 0.173), the step statistics are nearly identical
+(mean 0.0081 against 0.0072; 78 against 79 per cent of steps under 0.01), and the deepest single step is
+1.5x (0.076 against 0.051).
+
+THE ONE REAL DIFFERENCE IS LEVEL: our body is 0.156 BRIGHTER along the same line - mean 0.693 against 0.537.
+
+AND IT CONTRADICTS THE EARLIER BODY STATIONS, which is the part that matters. Those measured ours at lum
+0.509 behind the gill against the reference's 0.515 - a match within 0.006. So our body is matched where
+those stations sit and 0.156 too bright on the mid-flank line. Two readings of the same fish that differ by
+0.15 in one place and agree in another are not describing one level error; they are describing a
+DISTRIBUTION difference across the body.
+
+So the next measurement is a 2-D GRID over the body in both, four or five rows from the back to the belly,
+same statistic, before any term is touched. Until that exists, "the body is too flat" is withdrawn and
+"the body is 0.156 too bright on one line" is a local fact of unknown extent.
