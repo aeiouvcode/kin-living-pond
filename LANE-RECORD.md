@@ -3631,3 +3631,38 @@ predict that lifting the seam's shadow term on variants 1, 2 and 3 to the value 
 the dominant variant from about 0.197 to about 0.07, and that the field's measured colour on a fixed mask does not
 move by more than 0.005 per channel, since the seam is a small fraction of the blossom's area. If the field colour
 does move, the term is not local to the seam and the change is withdrawn.
+
+## Dec 13 03:25 - WHY THE GROOVE DIFFERS BY VARIANT: the seam is painted before the wash, so the wash fills it
+
+INFERENCE FROM THE CODE PLUS THE ORDERING, not yet a controlled test, and labelled as such. The seam lerp at
+main.gd is one line shared by every variant, target (0.82, 0.66, 0.76), luminance 0.719. So the groove's target
+does not differ by variant. What differs is what is painted ON TOP of it: the warm/cool wash band is centred at
+0.60 of the radius, which is exactly where the seam sample at 0.85 of the seam radius lands, and it is applied
+AFTER the seam. The wash strength is |warm_amt| times 0.45 for the warm variants and 0.90 for the cool one.
+
+  variant   warm_amt   wash strength   measured seam dL at 0.85Rmin
+  v0          -1.0        0.90 (cool)        +0.072
+  v1           0.0        0.00               +0.197
+  v2           0.45       0.20               +0.170
+  v3           1.0        0.45               +0.134
+
+Monotonic in the wash strength in exactly the order the code order predicts: the variant with NO wash (v1, drawn
+on 55 per cent of the canopy) keeps the full dark groove, and every variant that gets a wash has it partially
+filled in. Four points, one ordering, no exceptions.
+
+WHICH CORRECTS THE MECHANISM I PREDICTED FOR THE SEAM CHANGE. I predicted that lifting variants 1 to 3 to variant
+0's seam term would fix them. There is no per-variant seam term to lift: variant 0 reads light because its cool
+wash paints over the groove, not because its seam is painted differently. So the change is to the ONE shared seam
+target, and the prediction has to be re-derived from it rather than reused.
+
+THE CONSTRAINT THAT MAKES THIS NOT A SIMPLE LIFT: the Dec 12 18:56 entry records that cooling this seam cut the
+measured lobe amplitude from 0.0181 to 0.0132 and that the visible structure lives in the LUMINANCE drop. So
+raising the seam's luminance toward the reference's nearly-invisible 0.023 step trades the seam structure away,
+and the thing that would have to carry the petals instead is the boundary scallop - which this session measured as
+SHALLOWER than the reference's, 62 to 66 per cent of the sector above the mid-level against 41. Both cannot stay
+as they are: softening the groove without deepening the notches would flatten the blossom further.
+
+FIRST STEP OF THE SEAM UNIT, therefore, is a controlled test of the mechanism above rather than a colour change:
+bake one variant with the wash disabled and measure its seam contrast. If the groove goes to about 0.197 on every
+variant with the wash off, the mechanism is confirmed and the seam target is the thing to move. If it does not,
+the wash is not what is filling the groove and the colour change would be aimed at the wrong term.
