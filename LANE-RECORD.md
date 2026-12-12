@@ -676,3 +676,23 @@ WHAT SURVIVES AND WHAT IS WITHDRAWN:
   full. vB runs radially and tops out near 0.79.
 - NEXT: re-measure the reference fan with the SAME statistic and the SAME coverage filter before any
   shape claim, and drop every station whose column coverage is below about 0.9.
+
+## Dec 12 08:17 - attempt at the reference fan, failed to locate it, one usable fact
+
+I extrapolated the reference fan's position from the eye coordinate (318,705) and the body axis and cropped
+y 240-360, x 760-940. The crop is NOT the fan: it is bright lavender background with pale out-of-focus
+blossoms. Region mean luma 0.746, so I cannot threshold the fan out of that background at all.
+
+THE USABLE FACT: the reference's background around the pale fish is BRIGHT, about 0.75, against our water
+behind the fan at 0.687. Our water is 0.06 darker there. Consequences:
+- For a translucent fin, 0.06 of background difference passes through at (1-alpha): at alpha 0.5 it is
+  0.03 of the gap, small but real and in the direction that makes OUR fin look darker for the same
+  material.
+- The reference tip at 0.939 sits ABOVE its own background at 0.75, so that tip cannot be a translucent
+  blend at all - a blend against 0.75 tops out at 0.75 unless the fin is brighter than the water. Its fin
+  must be near-opaque and brighter than the water, which is Main's transmission reading and not the
+  fading reading.
+
+NEXT: locate the reference fan by eye from a crop first, then measure it with the same 90th-percentile
+statistic and the same coverage filter. Do not extrapolate the position from the eye coordinate again -
+that is the fifth coordinate claim in this lane and the fourth one to be wrong.
