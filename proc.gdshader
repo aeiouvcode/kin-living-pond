@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uNoFog = 0.0;
+uniform float uFanVal = 0.0;   // 1: base-to-tip gradient moves CHROMA at constant luminance instead of losing value
 uniform float uHideBody = 0.0;   // 1 hides the body so fin codes are pure against the water
 uniform float uNoCut = 0.0;   // 1 disables the striation alpha cutout that erodes the fan rim
 uniform float uAFade = 0.55;   // alpha at the fan's free edge; the reference stays solid there
@@ -122,7 +123,8 @@ void fragment(){
 	} else {
 		float rf = (vFid < 1.5) ? 70.0 : 36.0; float ray = 0.5 + 0.5*sin(vA*rf + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
 		float ray2 = smoothstep(0.35, 0.9, ray);
-		vec3 base = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.64), smoothstep(0.1, 0.95, vB));
+		vec3 tipc = (uFanVal > 0.5) ? vec3(1.0, 0.93, 0.80) : vec3(1.0, 0.76, 0.64);
+		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, smoothstep(0.1, 0.95, vB));
 		vec3 mbase = mix(vec3(0.04,0.04,0.08), vec3(0.20,0.17,0.32), smoothstep(0.1, 0.95, vB));
 		col = mix(base, mbase, uDark) * (0.90 + 0.14*ray2);
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours

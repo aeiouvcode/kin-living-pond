@@ -1025,3 +1025,33 @@ measured per sector on the pale fish alone.
 
 TWO CONFOUNDS IN FIVE MINUTES, both found by looking rather than by computing: the leftmost-vs-rightmost
 axis, and the moor's tail inside the region. The annotated crop is what caught the second one.
+
+## Dec 12 08:26 - the value fall has a cause, and removing it flattens the curve
+
+THE TERM: the fan's base colour is `base = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.64),
+smoothstep(0.1,0.95,vB))`. Its luminance goes 0.943 at the base to 0.800 at the tip - a 0.14 fall written
+into the colour itself. That is the value gradient, and it is the one term in the fin branch that falls
+along the ray.
+
+THE CHANGE, gated as uFanVal (env FT_FANVAL, default off): the tip colour becomes vec3(1.0,0.93,0.80),
+which has luminance 0.936 - the same as the base - with a wider R-B spread (0.20 against 0.12). So the
+gradient moves CHROMA and holds VALUE, which is what the reference's fan does.
+
+MEASURED, p90 against vB on the pale fan, all sectors pooled:
+  vB bin        n     before   after    delta
+  0.10-0.25    219    0.892    0.892   +0.000
+  0.25-0.40    420    0.895    0.910   +0.015
+  0.40-0.55    684    0.872    0.911   +0.038
+  0.55-0.70    937    0.840    0.907   +0.068
+  0.70-0.85   1300    0.816    0.900   +0.083
+  fall base->tip: before +0.076, after -0.007
+
+THE CONTROL IS IN THE DELTA COLUMN: the change is +0.000 at the base and +0.083 at the tip, growing
+monotonically along vB. A term that acts along the ray produces exactly that shape, and a term that acted
+globally would shift every bin equally. This is the control this lane has been asking for all morning and
+it came free with the measurement.
+
+NOT DEPLOYED. uFanVal defaults to 0, so the normal render is unchanged. Visual check done on a side-by-side
+crop (/downloads/FAN_value_before_after.png): the fan holds its brightness to the free edge on the right,
+and the striations are still visible - the change did not wash out the ray structure, which the sector
+table said was already correct.
