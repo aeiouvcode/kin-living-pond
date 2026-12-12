@@ -4307,3 +4307,44 @@ blossom radius, which the play-size pair already does for the boundary and would
 
 WHAT IS CLEAN FROM THIS RUN is the per-variant table above: same seed, same frame, same scale, only the variant
 changes, so those four numbers are comparable to each other without any scaling argument.
+### Dec 13 03:1x - the reference's yellow-centre draw across seventeen frames, wash_amt renamed, and the two levers kept apart
+
+TWO LEVERS, ONE EFFECT EACH, and they must never be reported as one. SOFTENING THE BAKE'S RIM ALPHA fixes the
+petal-edge fringe, which is a 2.10 px antialias ramp against the reference's roughly 5 px. It will NOT move the rim
+a5, because the matched-softening control already showed sharpness is not what causes that gap. If a future session
+softens the rim and reports the a5 gap closed, something else moved and must be found.
+
+`warm_amt` IS NOW `wash_amt`, because the old name promised an ordering the value does not have. It is the signed
+weight of the wash lerp at r 0.60 - the sign choosing cool against warm - and it is NOT a measure of yellowness:
+measured per variant at one seed and one scale, yellow centre runs 1 px at -1.00, 1 px at 0.00, 87 px at +0.45 and
+67 px at +1.00. Rename checked inert: the pinned-variant-2 frame is BIT-IDENTICAL before and after, sha256
+4c0d15c20ab47115e9... at t 15.10.
+
+THE REFERENCE'S YELLOW-CENTRE DRAW, measured before touching the variant mix as the spread rule requires. Same
+criterion, every third frame, blobs of at least six pixels:
+  f_001 1406 px 37 centres max 171     f_004 2108 px 46 max 322     f_007  216 px  4 max 193
+  f_010  453 px  8 max 159             f_013  457 px 19 max 145     f_016  435 px  7 max 128
+  f_019  248 px  2 max 177             f_022    5 px  0               f_025  408 px  9 max 149
+  f_028    3 px  0                     f_031    9 px  0               f_034   41 px  3 max 13
+  f_037  136 px  6 max 35              f_040    0 px  0               f_043  301 px  8 max 147
+  f_046    0 px  0                     f_049  577 px 17 max 86
+ACROSS 17 FRAMES: total px 0 to 2108, median 248; centres per frame 0 to 46, median 6; largest single centre
+median 128 px; FIVE OF SEVENTEEN FRAMES CARRY NONE AT ALL.
+OURS, field FB7: 260 px, 15 centres, largest 29 px.
+
+WHAT THAT SETTLES. Our total, 260 px, is the reference's MEDIAN, 248. Our count, 15, is above its median of 6. So the
+two-thirds-of-the-canopy-carries-no-centre finding is NOT a deficit in how much yellow the field shows: the field
+shows a typical reference frame's amount. And the reference does NOT reliably put yellow in most of its blossoms -
+it puts it in a few, sometimes in none - so RE-WEIGHTING THE VARIANT MIX TOWARD WARM IS NOT SUPPORTED by any of
+this, and the two-thirds figure must not be used to justify it.
+
+WHAT IT LEAVES OPEN. Individual centres are smaller here than there - largest 29 px against a median largest of 128 -
+and that is still confounded by frame scale (ours 412x915, the reference 960x720) and by the reference's canopy
+merging into clusters up to 245x282 px. The confound breaks only by measuring apparent blossom radius on both sides
+at matched viewport, which is the same matching the play-size pair does for the boundary.
+
+FIRST DATUM FOR THE FISH UNIT, recorded because it reframes what the fish has to be. The reference's fish is not a
+fixed object in the frame: dark-pixel mass at threshold luma 0.30 runs 297 px on f_025, 26,185 on f_010 and 98,546 on
+f_017, where its bounding box is 403x445 px inside a 960x720 frame - 56 per cent of the width and 62 per cent of the
+height. So the clip's fish comes close enough to fill most of the frame, and any fin-edge target has to be stated at
+a named apparent size rather than as a property of the fish.

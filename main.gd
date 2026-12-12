@@ -571,14 +571,22 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# reference's extreme is COOL, not warm. A fourth variant carries a cool wash, which widens
 				# the low end without putting warmth on any more blossoms and pulls the FIELD back from the
 				# warm edge of the reference's range toward its middle.
-				var warm_amt: float = [-1.0, 0.0, 0.45, 1.0][variant]
+				# NAMED FOR WHAT IT CONTROLS (Dec 13 03:1x). This was called warm_amt, which promised an
+				# ordering it does not have: measured on the rendered solo frames at the same seed and scale,
+				# the yellow-centre count runs 1 px on variant 0 (-1.00), 1 px on variant 1 (0.00), 87 px on
+				# variant 2 (+0.45) and 67 px on variant 3 (+1.00) - so +0.45 gives MORE yellow than +1.00.
+				# The name now says what the number is: the WEIGHT OF THE WASH LERP at r 0.60, signed, with
+				# the sign choosing between a cool wash and a warm one. It is not a measure of yellowness and
+				# must not be used as one. The measured per-variant yellow is the authority, and the fact that
+				# it is not monotone in this number is recorded rather than explained.
+				var wash_amt: float = [-1.0, 0.0, 0.45, 1.0][variant]
 				var wash: float = exp(-pow((r - 0.60) / 0.18, 2.0))
 				if nowash:
 					pass
-				elif warm_amt < 0.0:
-					c = c.lerp(Color(0.93, 0.94, 1.0), wash * (-warm_amt) * 0.90)
+				elif wash_amt < 0.0:
+					c = c.lerp(Color(0.93, 0.94, 1.0), wash * (-wash_amt) * 0.90)
 				else:
-					c = c.lerp(Color(0.97, 0.89, 0.66), wash * warm_amt * 0.45)
+					c = c.lerp(Color(0.97, 0.89, 0.66), wash * wash_amt * 0.45)
 				# CENTRE DISK DESATURATED (Dec 12 13:41): with the dot cut back, the blossom's yellowest
 				# point was still landing at 0.07-0.09 of the radius on two of four blossoms - and the
 				# culprit was this disk, a saturated pink at (0.95,0.66,0.70) whose yellowness is +27,
@@ -592,7 +600,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# yellow disk and the cool variant keeps the neutral one, so the FIELD keeps its white dominance
 				# and the warm blossoms get the centre the reference's flowers have.
 				if r < 0.17:
-					c = Color(0.96, 0.82, 0.84, a) if warm_amt <= 0.0 else Color(0.89, 0.67, 0.42, a)
+					c = Color(0.96, 0.82, 0.84, a) if wash_amt <= 0.0 else Color(0.89, 0.67, 0.42, a)
 				# PETAL BODY MODULATION (Dec 13 04:2x). The a5 decomposition says our five-fold energy sits in the
 				# BOUNDARY NOTCH (peak 0.090 to 0.183 at r/R 1.00) while both reference blossoms peak INSIDE at
 				# 0.80 to 0.90 and fall at the rim, and in the band 0.70 to 0.80 the reference runs 0.038 to 0.113
