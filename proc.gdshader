@@ -226,6 +226,12 @@ void fragment(){
 		// shading pattern instead of flattening it. Target from the same-frame instrument: the reference's pale
 		// body sits 0.197 to 0.203 above its water; ours sat 0.053 below after the old dim was removed.
 		emis += (1.0 - uDark) * col * 0.60;
+		// MOOR IRIDESCENCE (Dec 12 16:15). The reference's moor is blue-dominant over 78 per cent of its body
+		// (B-R above 0.02, reaching +0.447 on the flank patch, sheen hue 241 deg, sat 0.34) against ours at 14
+		// per cent and a maximum of +0.075. Its sheen centroid moves across frames (u 0.49/0.58/0.34/0.32), so
+		// it is view-dependent rather than a painted patch - a grazing-angle term, not a decal. Fresnel gated so
+		// the flank catches it and the face-on body does not, which is also why the interior value barely moves.
+		emis += uDark * vec3(0.17, 0.20, 0.46) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.2);
 		EMISSION = emis;
 		ALPHA = alpha;
 	}

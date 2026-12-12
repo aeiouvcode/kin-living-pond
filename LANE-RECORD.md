@@ -2517,3 +2517,31 @@ reference's -0.005, so ours is about 0.03 too warm on that axis. Going further o
 already 0.965 against the reference's 0.94.
 
 Water held throughout: 0.708 -> 0.714 across all four builds, i.e. the fish brightened and the water did not.
+
+## Dec 12 16:20 - the moor's blue sheen: measured as hue and saturation, and it is view-dependent
+
+Instrument: within the largest dark region (lum<0.45), eroded 2 px, count pixels with B-R above 0.02 and report
+the fraction, the sheen's mean RGB, its hue and saturation, and its centroid in body-relative coordinates.
+
+| frame | body px | sheen px | fraction | B-R range in body | sheen RGB | hue | sat | centroid (u,v) |
+|---|---|---|---|---|---|---|---|---|
+| REF f015 | 71492 | 41050 | 57.4% | -0.094 to +0.761 | 0.13 0.14 0.21 | 238.4 | 0.37 | 0.49, 0.34 |
+| REF f017 | 92189 | 72048 | 78.2% | -0.259 to +0.447 | 0.14 0.14 0.22 | 241.1 | 0.34 | 0.58, 0.44 |
+| REF f025 | 172 | 73 | 42.4% | -0.027 to +0.047 | 0.01 0.02 0.04 | 227.6 | 0.77 | 0.34, 0.51 |
+| REF f027 | 208 | 27 | 13.0% | -0.133 to +0.063 | 0.04 0.04 0.08 | 232.9 | 0.53 | 0.32, 0.41 |
+| OURS before | 9369 | 1329 | 14.2% | -0.012 to +0.075 | 0.07 0.08 0.10 | 225.9 | 0.35 | 0.41, 0.52 |
+| OURS sheen v1 | 9361 | 1720 | 18.4% | -0.012 to +0.129 | 0.06 0.07 0.10 | 227.6 | 0.39 | 0.39, 0.47 |
+| OURS sheen v2 | 9345 | 3695 | 39.5% | -0.012 to +0.224 | 0.05 0.06 0.10 | 231.7 | 0.48 | 0.43, 0.45 |
+
+VIEW-DEPENDENT, NOT A PAINTED PATCH: the sheen's centroid moves across reference frames (u 0.49, 0.58, 0.34,
+0.32), so it tracks the fish's orientation. That is a grazing-angle term, and the shader now uses a fresnel one.
+
+v2 = emis += uDark * vec3(0.17,0.20,0.46) * pow(1 - dot(NORMAL,VIEW), 1.2). Coverage 14.2 -> 39.5 per cent,
+max B-R +0.075 -> +0.224, hue 226 -> 232 against the reference's 241, sat 0.35 -> 0.48 against its 0.34.
+
+COST, STATED: the interior mean rose 0.044 -> 0.049, i.e. 0.005 above the settled reference value. The blue
+sheen and the near-black body pull against each other, and this build buys sheen with 0.005 of value.
+
+WHAT IS STILL WRONG, from the 2x crop: our sheen lands on the HEAD AND UPPER BACK, which are the grazing angles,
+while the reference's is a patch on the FLANK. A fresnel term cannot put it on the flank; that needs a
+body-local term (the shader already has vUV and a `side` mask used for the operculum line).
