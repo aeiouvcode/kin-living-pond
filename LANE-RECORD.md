@@ -344,3 +344,32 @@ NEXT RUN, in this order, no colour work until it is done:
 
 The colour targets are settled and do not need re-deriving: six patches, lum 0.402/0.505/0.600/0.677/
 0.746/0.781 and R-B +0.064/+0.139/+0.103/+0.018/-0.089/-0.083, from the reference's pale fish.
+
+## Dec 12 08:00 - ROOT CAUSE of the three inert results: OS.get_environment inside a shader
+
+`SHADER ERROR: Unknown identifier in expression: 'OS'.` Godot shaders cannot call OS.get_environment.
+Every debug hook I gated that way made proc.gdshader FAIL TO COMPILE, and Godot then drew the mesh
+with a default material - which is why the branch paint produced a grey fish with no magenta and no
+green, and why the six-patch loop returned identical readings on every iteration while the constants
+reached the pack. The grey I read as "a third surface" was a compile fallback.
+
+Three failures, one cause, and the log said so in a line I had been filtering out because my greps
+looked for "SCRIPT ERROR" and the shader reports "SHADER ERROR" and "Shader compilation failed".
+Any change to a shader now gets: run once, grep the whole log for SHADER ERROR, then measure.
+
+THE UV TABLE WAS ALSO AN ARTEFACT of the same bug - it was read off a fallback material. The real
+table, from a uDbg UNIFORM instead of an env var: snout vUV.x 0.24, eye 0.424, peduncle 0.80.
+
+SIX-PATCH FIT NOW CONVERGES. Loop /tmp/fit6.py, 3x render, probes at the six u breakpoints
+(x 268/284/301/317/331/358 on y=1332). Fitted albedo constants (these are INPUTS, not the reference's
+pixel values - lighting sits between them):
+  c0 vec3(0.350,0.236,0.161)  c1 vec3(0.665,0.432,0.336)  c2 vec3(0.702,0.530,0.472)
+  c3 vec3(0.806,0.626,0.600)  c4 vec3(0.655,0.652,0.692)  c5 vec3(1.000,0.948,1.000)
+Residual at 3x: lum within 0.016 and R-B within 0.013 at all six patches. Re-checked at the PHONE
+resolution 412x915 (probes 89/95/100/106/110/119 on y=444): lum 0.394 0.519 0.601 0.658 0.766 0.752
+against 0.402 0.505 0.600 0.677 0.746 0.781, R-B +0.066 +0.151 +0.107 -0.008 -0.090 -0.041 against
++0.064 +0.139 +0.103 +0.018 -0.089 -0.057. Max error 0.029 luminance, 0.026 R-B, and the hue
+REVERSAL is present: warm head, warm cheek, cool tail.
+
+uDbg is a uniform now (0 normal, 1 UV dump, 2 branch paint), set from main.gd. That is the correct
+way to gate a debug path in a shader and it is the fix for the class of failure above.

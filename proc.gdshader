@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
+uniform float uDbg = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
 uniform float uChain[14];
 varying float vFid;
@@ -75,20 +76,21 @@ void fragment(){
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		// head cap gets a touch more colour, belly pale
 		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
-		// HEAD-TO-BODY RAMP, measured off the reference's pale fish (f_005) along its own axis:
-		// head lum 0.402, cheek 0.505, mid 0.600, rear 0.677, tail-base 0.746, tail 0.781 - a near-2x
-		// monotone ramp with a warm head and a cool tail. Our pale body measured FLAT at 0.873/0.783/
-		// 0.850/0.853, which is why it disappears against pale petals. Both the RAMP and the LEVEL are
-		// applied: the level has to come into the reference's range or the shape is right and the
-		// brightness wrong. vUV.x is 0 at the head and 1 at the tail.
-		float hp = smoothstep(0.355, 0.62, vUV.x);
-		float rampv = mix(0.373, 0.729, hp);
-		vec3 rampt = mix(vec3(0.93, 0.80, 0.80), vec3(1.0), hp);
-		// HUE, not only level. The reference's body is warm - mid rgb 0.685 0.561 0.582, R-B +0.103 -
-		// while ours measured 0.628 0.594 0.639, B above R, i.e. cool grey. Ramping the level without
-		// this made the fish darker and GREYER, which is not the reference's darker and warmer.
-		pearl *= mix(vec3(1.0), vec3(1.10, 0.90, 0.86), 1.0 - uDark);
-		pearl *= mix(vec3(1.0), rampv * rampt, 1.0 - uDark);
+		// HEAD-TO-BODY GRADIENT, six patches of the reference's pale fish. Hue REVERSES: R-B +0.064
+		// head, +0.139 cheek, +0.103 mid, +0.018 rear, -0.089 tail-base, -0.083 tail, luminance 0.402
+		// to 0.781. u runs from the eye (vUV.x 0.424) to the peduncle (0.80) on the measured UV table.
+		float u = clamp((vUV.x - 0.424) / 0.376, 0.0, 1.0);
+		vec3 c0 = vec3(0.350, 0.236, 0.161);
+		vec3 c1 = vec3(0.665, 0.432, 0.336);
+		vec3 c2 = vec3(0.702, 0.530, 0.472);
+		vec3 c3 = vec3(0.806, 0.626, 0.600);
+		vec3 c4 = vec3(0.655, 0.652, 0.692);
+		vec3 c5 = vec3(1.000, 0.948, 1.000);
+		vec3 grad = mix(mix(mix(c0, c1, smoothstep(0.0, 0.22, u)),
+		                    mix(c2, c3, smoothstep(0.42, 0.63, u)), smoothstep(0.22, 0.42, u)),
+		                mix(c4, c5, smoothstep(0.81, 1.0, u)), smoothstep(0.63, 0.81, u));
+		float detail = clamp(dot(pearl, vec3(0.299, 0.587, 0.114)) / 0.90, 0.60, 1.25);
+		pearl = mix(pearl, grad * detail, 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
@@ -118,7 +120,15 @@ void fragment(){
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
 	col = mix(col, uWaterCol, fogf * 0.22);
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
-	ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;
+	if (uDbg > 1.5) {
+		ALBEDO = (fin < 0.5) ? vec3(1.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+		EMISSION = vec3(0.0);
+	} else if (uDbg > 0.5) {
+		ALBEDO = vec3(vUV.x, vUV.y, 0.0);
+		EMISSION = vec3(0.0);
+	} else {
+		ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;
+	}
 	EMISSION = emis;
 	ALPHA = alpha;
 }
