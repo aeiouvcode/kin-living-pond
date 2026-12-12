@@ -4534,3 +4534,19 @@ STABLE, AND IN THE WRONG DIRECTION FOR A LEAK: a boundary leak would pull the sl
 and instead it rises slightly, from 0.415 to 0.441, with every interval overlapping. So the boundary was not
 contributing and the interior value is the number: transmission 0.22 to 0.44 of the background, from two estimators
 with different biases agreeing in sign and magnitude.
+
+WHY THE SLOPE RISES UNDER EROSION, recorded so a later pass does not read it as an anomaly. The fin's rays fan out and
+their tips converge at the outer edge, so the outer band of the polygon is RAY-RICH and slope-poor. Eroding removes
+ray-dense edge, the membrane's share of the sample rises, and the slope rises with it. Six per cent over 12 px of
+erosion is the size that effect should be, and it is anatomically right rather than suspicious.
+
+THE LOBE PROFILE OF THE REFERENCE'S TAIL IS NOT AUTOMATICALLY MEASURABLE, and the measurement that establishes that is
+the same one that makes the transmission test work: the membrane's luma sits at 0.58 to 0.75 while the open water's
+median is about 0.68, so the two OVERLAP and no threshold separates the membrane's outer edge from the water it is
+seen against. The bimodality that makes the two-material reading possible is between the RAYS and the membrane, not
+between the membrane and the water. So lobe count, notch depth over lobe length and tip radius of curvature on the
+reference need a HAND-TRACED outer outline, the same way the transmission polygon was hand-placed, and they should be
+taken that way rather than from a threshold that would be measuring the water.
+OUR OWN TAIL is fully measurable by threshold, since the whole tail is dark: a radial sweep from the body centroid
+gave 6 lobe peaks and a median notch depth ratio of 0.332, but that sweep also returned a zero radius on one ray and
+used the body centroid rather than the peduncle, so it is recorded as an indication and not as a number.
