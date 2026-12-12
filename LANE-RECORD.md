@@ -3306,3 +3306,38 @@ WHAT THIS LEAVES: the instrument scores five petals on one isolated blossom and 
 and the two obvious ways to fix the geometry both fail for stated reasons. The next attempt needs a centre
 constraint that is independent of the five-fold statistic - the yellow centre, or the seam lines, found by an
 entirely different cue, and only then a fit - rather than a search over the same number it is trying to measure.
+
+## Dec 12 19:10 - the frame is not the only limit: there is a SCALE limit too, and it is separate
+
+Main's question before any more geometry work: is this frame the limit, in which case geometry is not the
+bottleneck. Checked by scanning three other reference frames with tools/scan_frame.py, which reports every
+candidate WITH the reason it was declined so an empty frame cannot look like a result.
+
+f_012: 9 candidates, 2 SCORED | f_020: 2 candidates, 1 SCORED | f_025: 14 candidates, 6 SCORED
+The SCORED ones in those frames are SMALL - 292 to 404 px, 20 to 30 px across, r 10 to 15 - and they do not
+report five. Their amplitude tables, which is the part that matters:
+  f_012 (401,653) r15  UNCERTAIN   2f 0.193  3f 0.178  4f 0.234  5f 0.186  6f 0.257
+  f_012 (906,360) r29  REJECT      2f 0.295  3f 0.184  4f 0.082  5f 0.060  6f 0.035
+  f_020 (120, 92) r12  SCORED 3f   2f 0.062  3f 0.135  4f 0.028  5f 0.042  6f 0.028
+  f_020 (782,123) r12  REJECT      2f 0.204  3f 0.046  4f 0.021  5f 0.007  6f 0.022
+  f_025 (364, 61) r12  SCORED 3f   2f 0.166  3f 0.224  4f 0.094  5f 0.072  6f 0.022
+  f_025 ( 41,117) r12  UNCERTAIN   2f 0.187  3f 0.183  4f 0.178  5f 0.099  6f 0.096
+  f_025 (854,183) r17  REJECT      2f 0.299  3f 0.029  4f 0.058  5f 0.027  6f 0.015
+EVERY HARMONIC IS POPULATED at r 12 to 17 - amplitudes broadband, 0.02 to 0.30 across 2f to 6f, with no harmonic
+standing out. That is noise being reported as a count: the two "SCORED 3" verdicts are a 3-fold that edges out
+its neighbours by under two on a profile whose structure is grain and pixel quantisation. The one blossom that
+reports five correctly is 86x87 px, r about 40 - SIXTEEN TIMES the area of the small ones.
+
+SO THERE ARE TWO SEPARATE LIMITS AND NEITHER IS SOLVED:
+  GEOMETRY - large blossoms are clipped by the frame edge or share most of their perimeter with the fish, so
+             they are declined. That is the limit Main identified.
+  SCALE    - small distant blossoms are declined for the opposite reason: they are SCORED, and the score is
+             noise. The acceptance rule (peak above 0.02 and 1.2x the runner-up) is TOO PERMISSIVE at small
+             radii, where every harmonic sits at 0.05 to 0.25.
+The second is the more dangerous, because it produces a number rather than a decline.
+
+NEXT: a signal-to-noise criterion instead of an absolute amplitude floor - a petal seam must stand out of the
+frame's own grain by a stated multiple, measured from quiet water rather than chosen. A first attempt at
+estimating grain (median absolute second difference) returned ZERO, which is itself informative: this footage is
+compressed smooth enough that a second-difference estimator is degenerate, so the grain estimate needs a better
+estimator before the gate can rest on it.
