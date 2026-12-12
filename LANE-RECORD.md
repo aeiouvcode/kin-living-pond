@@ -1865,3 +1865,45 @@ FOUR ATTEMPTS, and the first three are why the fourth worked:
 THE RESIDUAL, stated plainly: the field is now PALER and more uniform than the spread build. The water lines
 that used to give contrast were the defect, so replacing them with pale petal is the right direction, but the
 tonal range the reference has - a clear deeper pink shadow line between petals - is not yet there.
+
+## Dec 12 13:30 - seam hue and petal whiteness: two axes matched, three things still short
+
+MAIN'S ORDER was: the seam should be a deeper SATURATED PINK of the petal's own hue at low alpha rather than
+a neutral darkening, and the petals away from the base should go WHITER. Both are now in, and both were
+measured rather than chosen.
+
+THE INSTRUMENT. Two, and they disagree; both are reported.
+  A. AGGREGATE, the one the warmth and blue axes were settled on: mean red-minus-green and red-minus-blue
+     over all bright pixels (lum > 0.85). 30k-44k pixels per frame.
+  B. PER-BAND PROFILE: the same axes on petal pixels only, in five radial bands from centre to tip. About
+     100-170 pixels in its outer bands.
+Reference, instrument A: R-G +13.7 / +12.5 / +12.6 and R-B -3.6 / -8.7 / -9.9 on f006 / f007 / f008.
+Ours BEFORE: R-G -0.9, R-B -17.9. Ours AFTER: R-G +12.6, R-B -5.4. Inside the reference's range on both axes.
+
+WHY A NEUTRAL WHITE COULD NOT WORK. The blossom draws at roughly 0.65 effective coverage over blue-grey
+water, so every rendered petal is pulled toward the water's cast. Solving that blend for the reference's
+rendered value gives a shader colour near 255,236,242 - a distinctly PINK white. The reference's "white" is
+a warm pink-white, not a neutral one. That is the whole reason the earlier whiter-and-neutral attempt
+measured -0.9 where the reference sits at +13.
+
+THE SEAM went from a pale near-neutral mauve (saturation 0.13) to a saturated pink of the same hue (0.36) at
+a lower lerp cap, so it reads as transmitted light rather than as a dark mark. Its strength now fades out
+toward the rim, which also stops the five seams converging into a star of spokes at the edge.
+
+WHAT THE TWO INSTRUMENTS DISAGREE ABOUT, stated as open rather than settled. Instrument B says the reference's
+pink is a BUMP along the radius - strongest mid-petal and WHITER AT THE TIP than at mid (9.2 12.3 12.6 9.9
+7.6 on f006, 19.7 16.2 13.1 11.2 8.4 on f007) - while a monotone ramp makes ours pinkest at the tip
+(13.5 9.8 6.9 10.2 13.6). A bump was built to match it and made the aggregate WORSE (+12.7 down to +7.9),
+so it was reverted. Two instruments, one says matched and one says the radial shape is wrong; the aggregate
+covers 300 times more pixels, so it is the one being trusted, and the per-band shape stays open. Tuning the
+shader to a 94-pixel outer band would be fitting noise.
+
+STILL SHORT AT 5x, all three named rather than glossed:
+  1. Our seams are CRISP and REGULAR, converging like spokes; the reference has no crisp line anywhere, only
+     soft shading. Part of that is the reference being a compressed video frame with motion blur, and the
+     sharpness arm already settled that our edge strength sits at the top of the reference's range rather
+     than below it - so this is a shape-and-softness difference, not a resolution one.
+  2. Our centre is a SATURATED ORANGE DOT. Measured on the yellowest 15 per cent of the centre disc: ours
+     red-minus-blue +50, the reference +0 to +13, i.e. four times too warm over a larger area. The reference's
+     centre is a soft yellow-green smudge. This is the clearest remaining mismatch and it is measurable.
+  3. Petal outlines are hard-edged where the reference's fade; see (1) for the same caveat.

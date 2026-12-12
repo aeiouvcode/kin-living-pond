@@ -298,7 +298,35 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# -7.2 for the reference, so the petals are 5 to 9 levels too blue. Same instrument as the
 				# red-green fix, same shape of change: blue at the rim comes down 0.025, about 6 levels,
 				# which predicts landing near -10 and inside the reference's range.
-				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.90 - 0.33 * pow(1.0 - tt, 5.0), 0.965 - 0.23 * pow(1.0 - tt, 5.0), a)
+				# WHITE PETAL, PINK BASE (Dec 12 13:26): measured on the reference's cleanest blossoms, the
+				# petal BODY is essentially WHITE with a hint of blue - 250,248,255 and 245,230,253 - and the
+				# pink is a BASE property that has decayed to nothing by the outer third. Radial bands on
+				# four reference blossoms give red-minus-green +9 to +19 at the centre falling to -3 to +3
+				# at the tip. OURS was the other way round: the RIM colour itself was (1.0,0.90,0.965), i.e.
+				# red-minus-green +26 at the very tip, so the whole petal was pink and the flower read
+				# flat however deep the shadow went. Rim now white-blue, pink added toward the base only.
+				# TUNED AGAINST THE REFERENCE'S RADIAL BANDS (Dec 12 13:27): the first version of this change
+				# made the whole petal white and the pink fell off by pow(1-tt,5), which took red-minus-green
+				# to -7 at mid radius where the reference sits at +8, i.e. it overshot into a greenish petal.
+				# The reference's decay is gentle: +9 at the centre, +8 at mid, +5, +2 at the tip. A slower
+				# exponent and a warmer base reproduce that ramp.
+				# SHAPED PINK TRIED AND REVERTED (Dec 12 13:35): a radial bump was built to match the
+				# reference's per-band profile, and it made the AGGREGATE worse - red-minus-green over all
+				# bright pixels fell from +12.7 to +7.9 against the reference's +12.5 to +13.7, i.e. the
+				# petals went visibly pale. The two instruments disagree (see the lane record); the
+				# aggregate covers 30k-44k pixels and is the instrument the warmth and blue axes were
+				# settled on, the per-band profile covers about 100 pixels in its outer bands. Kept the
+				# monotone ramp and left the per-band shape as an open question rather than tuning to noise.
+				var pink: float = pow(1.0 - tt, 1.6)
+				# WARM WHITE, NOT NEUTRAL WHITE (Dec 12 13:29): the bright-pixel instrument (lum>0.85, the
+				# same one used for the warmth and blue axes) says the reference's petals are a WARM
+				# pink-white - red-minus-green +13.7 and +12.5 on f006/f007, red-minus-blue -3.6 and -8.7 -
+				# while ours measured +1.6 and -16.3: 12 levels too green-dominant and 12 too blue. A neutral
+				# white in the shader cannot produce that, because the blossom draws at about 0.65 effective
+				# coverage over blue-grey water, which pulls every rendered petal toward the water's cast.
+				# Solving the blend for the reference's rendered value gives a shader colour of roughly
+				# 255,236,242 - a distinctly PINK white. That is what the reference's petal body actually is.
+				c = Color(1.0, 0.925 - 0.055 * pink, 0.955 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -316,7 +344,15 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# separates its petals with a SHADOW, so with the holes gone the shadow can carry it:
 				# stronger and deeper, which is safe now because it is a line along the seam rather than
 				# the neighbour's edge crossing a gap.
-				var shadow := exp(-pow(inside_nb / 0.078, 2.0)) * smoothstep(0.28, 0.72, r) * 0.40
+				# SOFTER WIDER SEAM (Dec 12 13:27): at 0.078 wide the pink line read as crisp regular
+				# SPOKES at 5x - a stripe per petal boundary rather than transmitted light. Widened.
+				# SEAM FADES AT THE RIM (Dec 12 13:31): the pink-extent profile - red-minus-green on petal
+				# pixels only (lum>0.85) in five radial bands - showed ours RISING toward the tip, 13.5 9.8
+				# 7.1 10.7 13.7, where both reference blossoms FALL, 9.2 12.3 12.6 9.9 7.6 and 19.7 16.2
+				# 13.1 11.2 8.4. The body's pink already dies by the tip, so the tip pink was the SEAM:
+				# the shadow term is at full strength everywhere past r 0.72 and the five seams converge
+				# there. Faded out toward the rim, which is also what stops it reading as a star of spokes.
+				var shadow := exp(-pow(inside_nb / 0.095, 2.0)) * smoothstep(0.28, 0.72, r) * (1.0 - smoothstep(0.86, 1.0, r)) * 0.40
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
 				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
@@ -331,7 +367,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# to 65 per cent of the way toward a colour 0.25 below the petal in green - a 40-level drop -
 				# so it read as a dark mark rather than as depth at drawn size. A shadow between two
 				# near-white petals is 3 to 8 levels down: target lightened and the lerp capped at 0.45.
-				c = c.lerp(Color(0.90, 0.78, 0.86), clampf(shadow / 0.40, 0.0, 1.0) * 0.62 * clampf(a * 2.5, 0.0, 1.0))
+				# SEAM HUE (Dec 12 13:26): the seam target was a near-NEUTRAL pale mauve - saturation 0.13 -
+				# which gives the tonal range back but makes the blossom look dusty. A line between petals
+				# is light TRANSMITTING through the petal edge, so it is a deeper, more SATURATED version of
+				# the petal's own hue, not a darker grey: same hue (322 deg), saturation raised from 0.13 to
+				# 0.36, and the lerp capped lower so the value drop stays small.
+				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.40 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
