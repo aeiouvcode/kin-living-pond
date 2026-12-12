@@ -717,3 +717,33 @@ Crop saved for the next run at /downloads/REF_fan_candidate.png.
 THE INSTRUMENT FOR IT, fixed in advance so the next run cannot choose it after seeing the numbers:
 90th percentile within a column, coverage filter at 0.9 on BOTH images, stations dropped rather than
 averaged, and the fan's own mask built from chroma plus a connected-region check against the blossom.
+
+## Dec 12 08:18 - the reference fan's chroma, sampled by eye before any mask exists
+
+Points picked from the verified crop (/downloads/REF_fan_candidate.png, region x 330-570 y 130-330 at 3x)
+and sampled as a 5x5 median. Coordinates are in the full 960x720 reference frame:
+  point       R      G      B     lum    sat    R-B     G-B
+  fan_A     0.918  0.878  0.996  0.899  0.118  -0.078  -0.118   (y175 x450)
+  fan_B     0.886  0.827  0.910  0.848  0.091  -0.024  -0.082   (y190 x470)
+  fan_C     0.929  0.886  0.976  0.900  0.092  -0.047  -0.090   (y165 x500)
+  fan_D     0.855  0.816  0.910  0.824  0.103  -0.055  -0.094   (y200 x430)
+  fan_E     0.855  0.800  0.906  0.819  0.117  -0.051  -0.106   (y212 x480)
+  blossom   0.984  0.765  0.847  0.819  0.223  +0.137  -0.082   (y145 x550)
+  blossom2  0.824  0.796  0.937  0.815  0.151  -0.114  -0.141   (y320 x520)
+  water     0.694  0.718  0.902  0.726  0.230  -0.208  -0.184   (y140 x355)
+  water2    1.000  0.937  0.969  0.951  0.063  +0.031  -0.031   (y220 x560)
+
+WHAT THE MEASUREMENT SAYS, and it is not "pink-to-lavender separates cleanly":
+- the fan's R-B is -0.024 to -0.078, nearly neutral and slightly cool, at lum 0.82-0.90;
+- open water is far cooler, R-B about -0.21, sat 0.23;
+- a WARM blossom is clearly separate, R-B +0.14;
+- but a PALE COOL blossom at (y320 x520) reads R-B -0.114, which sits BETWEEN the water and the fan.
+So warm blossoms are separable by chroma and pale cool ones are not, and the second bright point I sampled
+at (y220 x560) is lum 0.951 with R-B +0.031 - inside the fan's own band. THE CHROMA BAND ALONE WILL NOT
+BUILD THIS MASK. The connected-region check has to do real work, not confirm: the fan is the large
+connected component whose interior is in the band, and bright isolated patches inside the band get
+excluded by size and by not being contiguous with the fan's body attachment.
+
+The fan's own level is 0.82-0.90 at these five points, which is consistent with the 0.806-0.939 range the
+reference was previously credited with. Nothing here contradicts the reference being brighter than our
+fan; it is the SHAPE that is still unmeasured.
