@@ -2452,3 +2452,39 @@ tools/profile.py is in the tree for this: it takes a frame, finds the largest co
 touch the edge, and reports the body profile (mean, min, max, range, mean|step|, max|step|). It needs the
 pale-fish mask variant rather than the bright-blob variant to be used on our frame, because our fish sits at the
 water's own luminance and a brightness threshold finds the water instead.
+
+## Dec 12 15:45 - the mid-flank 0.156 RETIRED: it was a frame-pairing artefact, and the real gap is the opposite sign
+
+Measured fish-minus-water separation WITHIN one frame on both sides, water sampled from patches beside the fish
+in the same rows rather than from a global average.
+
+REFERENCE f017 (the frame where the pale fish is large and unobstructed behind the moor):
+  water, two pooled patches        mean 0.688  median 0.679
+  pale body, box x240-395 y80-300  mean 0.811  SEP +0.123     (this box clips the moor's fin at its lower right)
+  pale body, box x250-340 y95-250  mean 0.885  SEP +0.197
+  pale body, box x255-330 y110-230 mean 0.890  SEP +0.203
+  The tighter the box, the higher the value: the pale body's own plateau is about 0.89, and the box that
+  includes water and the moor's fin pulls it down to 0.81. Both are reported rather than the flattering one.
+
+OURS, t 15.10:
+  pale body x104-159 y451-493     mean 0.698
+  water beside it                 mean 0.708
+  SEPARATION                      -0.010
+
+SO THE SIGN FLIPS. The reference's pale fish sits about 0.20 ABOVE its water; ours sits at it. In absolute
+terms our pale body is about 0.19 DARKER than the reference's, not 0.156 brighter. The old 0.156 came from
+comparing our fish (at the water's level, in a frame whose water is 0.694) against a reference figure of 0.537
+that must have been measured in one of the darker-water frames (f019-f027 have water near 0.59). Two correct
+numbers from two different frames, compared as if they described the same object - the same class of error as
+the blossom threshold and the 2.6 sharpness ratio.
+
+RETIRED: "the body is 0.156 too bright on the mid-flank line". The replacement finding is:
+  the pale fish has almost no separation from the water (-0.010), where the reference's has about +0.20.
+
+That is a contrast and value change on the PALE fish, not the moor, and it is the more visible of the two
+because a fish the same value as its water reads as a ghost. Our pale fish is currently visible mostly by hue.
+
+Instrument: tools/separation.py (warm-hue candidate finder with water sampled from a band beside the fish).
+WARNING on it: on the reference frames it picks blossom clusters, not fish (f015 returned a 36941-px blossom
+mass), so its automatic candidate is NOT trustworthy on this video; the numbers above come from hand-placed
+boxes checked against a 1:1 look at the frame.
