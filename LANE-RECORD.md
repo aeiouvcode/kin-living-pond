@@ -3876,3 +3876,42 @@ PREDICTED, with the guards named: interior a5 at 0.70 to 0.80 rises from 0.006 t
 to 0.113 band; the rim a5 at 1.00 and the outline scallop DO NOT MOVE, because the geometry is untouched; the lobe
 count stays five on every variant; the field's colour on fixed rectangles moves by less than 0.005 per channel. If
 the scallop or the rim a5 moves, the modulation is reaching the boundary and the change is withdrawn.
+
+## Dec 13 04:30 - PETAL BODY MODULATION: the five-fold energy moved inward, and the outline numbers did not budge
+
+THE CHANGE: a value gradient inside each petal, brightest on its own centre line and darker toward its lateral
+edges, in a band that is ZERO at the rim (smoothstep in 0.50 to 0.72, out 0.86 to 0.99, depth 0.16 of the petal's
+value). Geometry untouched.
+
+PREDICTIONS SCORED, and the guards are the important half:
+  interior a5 at 0.70 to 0.80    predicted into the reference's 0.038 to 0.113 band
+                                 v0 0.006 -> 0.041, v1 0.037 -> 0.057, v2 0.031 -> 0.053, v3 0.023 -> 0.052 at 0.70
+                                 v0 0.049 -> 0.089, v1 0.071 -> 0.092, v2 0.065 -> 0.090, v3 0.063 -> 0.094 at 0.80
+  rim a5 at 1.00                 UNMOVED as predicted: 0.183/0.090/0.115/0.131 -> 0.182/0.093/0.118/0.130
+  outline scallop                UNMOVED as predicted: 0.275/0.414/0.385/0.342 both before and after
+  outline a1, a5, width          UNMOVED: a1 0.034/0.126/0.113/0.080 and a5 0.112/0.103/0.105/0.108 both runs
+  lobe count                     FIVE on all four, 5f 0.117 to 0.121
+  field colour, fixed rects      max delta 0.0025 per channel, 1.5 per cent of pixels moved by more than 8 levels
+
+TWO SIDE EFFECTS I DID NOT PREDICT, recorded rather than smoothed over:
+  1. the 0.90 annulus rose 0.015 to 0.018 on every variant, because the band does not reach zero until 0.99. The
+     prediction named the 1.00 annulus and that one held exactly; 0.90 was not named and it moved.
+  2. the seam-step metric at 0.85 of the seam radius rose, 0.044 -> 0.064 on the dominant variant, against the
+     reference's 0.023. The modulation darkens the petal's LATERAL EDGES, which is where that metric samples, so it
+     is measuring the new body shading as well as the groove. Both are things the reference has - its a5 profile
+     peaks in the body at 0.70 to 0.90 - so this is the metric conflating two properties rather than a regression,
+     but it means the seam number and the body number can no longer be read independently.
+
+WHAT IT LOOKS LIKE, /downloads/BODY_solo4x_before_after.png and BODY_field2x_before_after.png: the solo object's
+petals now carry a soft internal gradient and read as five separate overlapping petals with depth, where before
+they were flat lobes with a uniform value. The field is marginally darker overall (minus 0.0025) because the
+modulation only ever multiplies down.
+
+THE HONEST STATE OF THE BLOSSOM after tonight, each number against the reference:
+  petal count      5 everywhere, the reference's measured value, on every variant
+  a1               0.034 to 0.126 against the reference's 0.132 and 0.039
+  a5 (outline)     0.103 to 0.112 against 0.058 and 0.051, still about twice, and now understood as a LOCATION
+                   difference rather than a depth one: the interior band matches, the rim does not, and the rim
+                   difference is confounded by the reference's translucent edge
+  width / scallop  0.61 to 0.65 and 0.28 to 0.41 against 0.41 and 0.40
+  seam step        0.057 to 0.064 against 0.023, and now entangled with the body shading

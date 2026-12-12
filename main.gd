@@ -593,6 +593,15 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# and the warm blossoms get the centre the reference's flowers have.
 				if r < 0.17:
 					c = Color(0.96, 0.82, 0.84, a) if warm_amt <= 0.0 else Color(0.89, 0.67, 0.42, a)
+				# PETAL BODY MODULATION (Dec 13 04:2x). The a5 decomposition says our five-fold energy sits in the
+				# BOUNDARY NOTCH (peak 0.090 to 0.183 at r/R 1.00) while both reference blossoms peak INSIDE at
+				# 0.80 to 0.90 and fall at the rim, and in the band 0.70 to 0.80 the reference runs 0.038 to 0.113
+				# against our 0.006 to 0.071. So the content has to move inward, not get deeper: a value gradient
+				# inside each petal, brightest on its own centre line and darker toward its lateral edges, in a
+				# band that is ZERO at the rim so the notch depth and the rim a5 cannot move with it.
+				var band: float = smoothstep(0.50, 0.72, r) * (1.0 - smoothstep(0.86, 0.99, r))
+				var latn: float = clampf(absf(lat) / maxf(half_w, 0.001), 0.0, 1.0)
+				c = c * (1.0 - 0.16 * band * latn * latn)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
 				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
 				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
