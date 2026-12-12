@@ -398,8 +398,29 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# twelve that have one, at peak yellowness +29 and +32. Ours was a dot covering 2 per cent.
 				# Widened so the falloff does the work, with the peak left where it already matched.
 				var dot: float = exp(-pow((dth * 0.20) / 0.028, 2.0) - pow((r - 0.20) / 0.055, 2.0))
-				if dot > 0.12: c = c.lerp(Color(0.97, 0.88, 0.62), clampf(dot, 0.0, 1.0) * 0.55)
-				if r < 0.11: c = Color(0.95, 0.66, 0.70, a)
+				if dot > 0.12: c = c.lerp(Color(0.97, 0.88, 0.62), clampf(dot, 0.0, 1.0) * 0.25)
+				# WARM WASH AT 0.6 OF THE RADIUS (Dec 12 13:40): the reference puts its warmth at 0.47 to
+				# 0.60 of the blossom radius on eleven of twelve blossoms, not at the centre, and only on
+				# some blossoms - its peak yellowness runs -46.5 to +32.5 across twelve. So the wash is
+				# PER VARIANT rather than uniform: a third of the blossoms near-neutral, a third faint, a
+				# third carrying it. Widening the SPREAD is the target, not raising the mean, and the dot
+				# above was cut back at the same time because it was the wrong anchor.
+				# BUT RARE, AND PALER (Dec 12 13:42): the per-blossom numbers matched the reference while the
+				# FIELD got worse - a third of every blossom carried the warm variant, so the whole canopy
+				# read yellow-cream and lost the white-dominance established earlier. A per-blossom statistic
+				# cannot see how MANY blossoms carry a trait; that is a field property, and the reference
+				# has it on about two blossoms in twelve. So the variant is now rare (see the variant pick
+				# in the blossom builder) and the wash is paler and less olive.
+				var warm_amt: float = [0.10, 0.45, 1.0][variant]
+				var wash: float = exp(-pow((r - 0.60) / 0.18, 2.0)) * warm_amt
+				c = c.lerp(Color(0.97, 0.89, 0.66), wash * 0.45)
+				# CENTRE DISK DESATURATED (Dec 12 13:41): with the dot cut back, the blossom's yellowest
+				# point was still landing at 0.07-0.09 of the radius on two of four blossoms - and the
+				# culprit was this disk, a saturated pink at (0.95,0.66,0.70) whose yellowness is +27,
+				# above the measuring threshold and sitting dead centre. The reference's centre is
+				# essentially neutral (its yellowest point is at 0.47-0.60 of the radius on eleven of
+				# twelve blossoms), so the disk goes pale.
+				if r < 0.11: c = Color(0.96, 0.82, 0.84, a)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
 				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
 				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
@@ -589,7 +610,11 @@ func _set_mode(i: int):
 				# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
 				# tint, so the tank reads as deep rather than as one sheet of decals
 				var near: float = clampf(inverse_lerp(-11.0, -6.5, z), 0.0, 1.0)
-				var fi: int = int(rng.randf() * 3.0)
+				# WARM VARIANT MADE RARE (Dec 12 13:42): equal thirds put the warm wash on a third of every
+				# blossom and the canopy went yellow-cream. The reference carries it on about two blossoms
+				# in twelve, so the pick is weighted rather than uniform.
+				var fpick: float = rng.randf()
+				var fi: int = 0 if fpick < 0.62 else (1 if fpick < 0.87 else 2)
 				var tex_c: ImageTexture = flower_tex[fi] if is_flower else petal_tex
 				var tex_s: ImageTexture = flower_soft[fi] if is_flower else petal_soft
 				# FAR BLOSSOMS are blurred because distance blurs them, which is a lens cue and is kept.

@@ -1941,3 +1941,41 @@ is a real trade and it is the thing to watch if the field starts reading as pale
 STILL OPEN: the reference's olive wash, where it has one, is bigger than ours (7-16 per cent of the disc
 against 2). Reproducing it means a warm tint at 0.6 of the radius rather than at the centre, which risks the
 dusty look the neutral seam produced. Not attempted in this pass; it is the next candidate.
+
+## Dec 12 13:43 - the warm wash: right radius, and the FIELD caught what the per-blossom numbers missed
+
+MAIN ORDERED the warmth moved to about 0.6 of the blossom radius, present on some blossoms and near-absent
+on others, with the SPREAD widened rather than the mean moved, plus a legibility check against the state
+before the centre change.
+
+FIRST ATTEMPT WAS WRONG IN A WAY THE PER-BLOSSOM NUMBERS COULD NOT SEE. Wash at 0.6 radius, strength 0.55,
+on an equal third of blossoms (the variant pick was `int(rng.randf() * 3.0)`). The per-blossom statistics came
+out close to the reference - one blossom at peak +28.5 covering 11.4 per cent of the disc against the
+reference's +29/+32 covering 7 and 16.4 per cent - and at 5x the same blossom showed an olive-yellow BLOTCH
+that read as a bruise, and at 1:1 the whole canopy had gone yellow-cream. The field-level bright-pixel
+red-minus-blue went from -5.4 to +5.1 against the reference's -3.6 to -9.9: the white-dominance established
+two units ago was gone.
+
+THE LESSON: a per-blossom statistic cannot see HOW MANY blossoms carry a trait. Frequency is a field property
+and it needs a field instrument. The reference carries its warm wash on about two blossoms in twelve; an equal
+third is three times too many, and no amount of getting the individual blossom right would have shown that.
+
+SECOND ATTEMPT, kept: variant pick weighted so the neutral variant is 62 per cent, the faint one 25, the warm
+one 13 - close to the reference's two in twelve - with the wash paler (0.97,0.89,0.66) and narrower (sigma
+0.18). Field red-minus-blue came back to -2.7 against the reference's -3.6 to -9.9, i.e. at the warm edge of
+the range rather than outside it, and red-minus-green held at +12.5 against +12.5 to +13.7.
+
+LEGIBILITY CHECK, and it does NOT come back. Per-blossom luminance range and petal-to-water contrast over eight
+blossoms, before the centre change against now:
+  luminance range    median 0.216 -> 0.203   (mean 0.196 -> 0.186)
+  petal-water contrast median 0.083 -> 0.087 (mean 0.082 -> 0.084)
+Contrast is marginally better; the luminance RANGE is still about six per cent short of before. So the warm
+wash did not restore the legibility the orange dot was providing. Part of that range was the dot's own dark
+blue channel rather than legibility in any useful sense, but the check as ordered does not pass, and that is
+the honest reading rather than a favourable one.
+
+SPREAD ACROSS BLOSSOMS, ours now: peaks -9.5, +1.0, +22.5, -6.0 with the yellowest point at 0.04 to 0.51 of
+the radius. Reference: -46.5 to +32.5 with the yellowest point at 0.47 to 0.60 on eleven of twelve. The radius
+is now right and the spread is wider, but NO blossom in this frame crosses the measuring threshold, so the
+area where it appears is 0 against the reference's 7 and 16.4 per cent. More strength on the rare variant
+would fix that and would push the field colour past the reference's warm edge. That is the open trade.
