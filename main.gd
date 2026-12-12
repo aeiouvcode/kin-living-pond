@@ -232,10 +232,25 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				var sector: float = r * sin(seg * 0.5)                # arc half-width of this petal's sector
 				# narrowed (0.30 + 0.52) so the seam between petals stays visible instead of being
 				# covered by the neighbour, which is what the first version of this arm did
-				var half_w: float = sector * (0.30 + 0.52 * pow(t, 0.55))
+				# OVERLAP (Dec 12 10:19): the petals used to be NARROWER than their own sector - 0.82 of it at
+				# the rim - so every petal sat in its own slot with a gap either side and the blossom read
+				# as a pinwheel of five separate blades. The reference's petals CROSS their neighbours:
+				# each one runs past its own slot and lies over the next. Widened so the crossing begins
+				# past t 0.74 while the base stays pinched. No extra cost: the pixel's own sector still
+				# decides which petal paints it, which is what gives a consistent shingle order.
+				# PASS 3 (Dec 12 10:21): pass 2 gave five lobes but the seams cut almost to the centre, so the
+				# flower read as a clover with narrow blades. The reference's petals are BROAD and touch
+				# over most of their length, with only a shallow dip between tips. Pinch kept at the base
+				# (0.55) and the petals run past their own slot past t 0.75 (1.15 at the tip).
+				var half_w: float = sector * (0.55 + 0.60 * t)
 				var lat: float = r * sin(ang)                         # lateral offset inside the petal
 				var inside: float = half_w - absf(lat)
-				inside = minf(inside, (0.96 - r) * 6.0)               # rounded outer cap
+				# LOBED OUTLINE (Dec 12 10:20, pass 2): a cap at a FIXED radius makes the whole
+				# blossom a disc whatever the petals do inside it, and pass 1 read as a round blob with
+				# dark chevrons on it. The cap now falls away with lateral distance from the petal
+				# centre, so each tip reaches 0.96 and the outline dips between petals: five lobes.
+				var rc: float = 0.96 - 0.09 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
+				inside = minf(inside, (rc - r) * 26.0)                # lobed outer cap
 				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
 				a = clampf(inside * 26.0, 0.0, 1.0)
 				var tt := clampf(r / 0.95, 0.0, 1.0)
@@ -247,7 +262,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# the detail was drawn and invisible. Rim to white, centre stays pink.
 				# the pink is held to the inner part of the petal so the broad outer petal stays near white,
 				# which is the reference's ladder: pale petals, deeper pink only toward the centre
-				c = Color(1.0 - 0.05 * pow(1.0 - tt, 3.2), 0.97 - 0.35 * pow(1.0 - tt, 3.2), 0.99 - 0.23 * pow(1.0 - tt, 3.2), a)
+				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.97 - 0.35 * pow(1.0 - tt, 5.0), 0.99 - 0.23 * pow(1.0 - tt, 5.0), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -255,8 +270,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# which is 4 to 6 px on screen at the 60-100 px a blossom now draws.
 				# tapered: full depth only near the RIM, fading out by r 0.45. At full radial length the
 				# separation read as umbrella spokes; the reference's petals separate at their edges.
-				var seam: float = seg * 0.5 - rel
-				var shadow := exp(-pow(seam / 0.075, 2.0)) * smoothstep(0.12, 0.45, r) * 0.26
+				# OVERLAP SHADOW: with the petals crossing, the line you see is the NEIGHBOUR'S outer edge
+				# lying across this petal, not a gap at our own sector boundary. The neighbour sits seg
+				# away, so its lateral offset at this pixel is r*sin(seg-|rel|) and its half-width is
+				# the same as ours at the same radius. Shadow where that edge crosses.
+				var inside_nb: float = half_w - r * sin(seg - rel)
+				var shadow := exp(-pow(inside_nb / 0.055, 2.0)) * smoothstep(0.40, 0.78, r) * 0.18
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
 				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
@@ -282,7 +301,20 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# tints it rather than disappearing behind it.
 				# TRANSLUCENCY at the RIM, where a petal is thinnest: the background and a fish behind it
 				# tint the blossom instead of being hidden by it
-				a *= lerpf(1.0, 0.74, smoothstep(0.50, 0.95, r))
+				# PETAL OPACITY (Dec 12 10:22): measured, not guessed. The reference's outer petal reads
+				# rgb 248,246,255 against a background of 186,195,237 - the petal sits 62 levels above
+				# the water and is essentially white. Ours read 220,227,250 against 185,193,222: 35
+				# levels up, and GREEN ABOVE RED, which is the water's cast showing through. Solving
+				# 250a + 185(1-a) = 248 gives a = 0.97, so the membrane was far too thin: the reference's
+				# blossoms are near-opaque, including where they cross the dark fish in f041-f050.
+				# DEAD CODE FOUND AND FIXED (Dec 12 10:23): this line multiplied `a` AFTER the colour
+				# had already been built with the old `a` at line 256, and the pixel written is `c`.
+				# So the rim translucency NEVER reached the flower texture - every description of a
+				# translucent flower rim in this lane has been describing something that was not
+				# applied, on flowers; the single-petal sprites do set c.a and were unaffected.
+				# The measurement says near-opaque is correct anyway (petal 248 against water 186),
+				# so the term now writes to c.a with the solved value instead of a dead 0.84.
+				c.a = a * lerpf(1.0, 0.97, smoothstep(0.50, 0.95, r))
 			else:
 				# a PETAL, not an ellipse: tapered, curved, notched at the tip, with a darker rim and a
 				# warmer base. A flat ellipse reads as a placeholder whatever you do to its bound.

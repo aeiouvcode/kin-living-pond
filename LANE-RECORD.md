@@ -1469,3 +1469,44 @@ every threshold, which no single threshold could tell me.
 NEXT: petal OVERLAP (draw in order, each crossing its neighbour, shadow at the crossing) and PINK EXTENT
 (pink stopping short of the tip). Then re-run the same sweep, and if overlap moves coverage toward the
 f001-f005 column at constant count, density needs no count change at all.
+
+## Dec 12 10:23 - OVERLAP AND PINK EXTENT: three passes, pass 3 kept, and a dead line found underneath
+
+LOOKED BETWEEN EVERY PASS. Pass 1 widened the petals past their sector (0.42 + 0.78t) and the blossoms
+turned into ROUND DISCS with dark chevron scratches on them: the crossing worked but the outline was a
+circle, because the outer cap was `(0.96 - r) * 6` at a FIXED radius whatever the petals did inside it. The
+chevrons were the neighbour-edge shadow landing on a merged field at odd angles.
+Pass 2 made the cap fall away with lateral distance (`rc = 0.96 - 0.09..0.20`), which gave five lobes, but
+the seams cut almost to the centre and it read as a CLOVER of narrow blades.
+PASS 3 KEPT: half_w `sector * (0.55 + 0.60t)`, rc dip 0.09, overlap shadow `exp(-(inside_nb/0.055)^2) *
+smoothstep(0.40,0.78,r) * 0.18`. Five broad petals that touch over most of their length, cross near the rim,
+and a soft shadow where one lies over the next. Near-white tips, pink at the base.
+
+DEAD CODE, FOUND BECAUSE TWO ALPHA CHANGES RENDERED BIT-IDENTICAL. The flower branch multiplied `a` on its
+last line, AFTER the colour had already been built with the old `a`, and the pixel written is `c`. So the rim
+translucency NEVER reached the flower texture: every description of a translucent flower rim in this lane has
+been describing something that was not applied. The single-petal sprite branch sets `c.a` and was unaffected,
+which is why the translucency check looked right on those. Fixed to write `c.a`. The fix moved 39,811 px.
+
+COVERAGE AFTER OVERLAP, PAIRED ON THE SAME SEED (the median-of-three I reported before hid the change, because
+the median is the same number when one of three moves):
+
+  threshold        0.02    0.04    0.06    0.08    0.10
+  prev (R27)      20.88   15.55   12.17    9.14    6.66
+  now  (OV11)     21.03   15.75   12.41    9.48    6.91
+  delta           +0.15   +0.20   +0.24   +0.35   +0.24
+
+Positive at every threshold, so the sign is real: overlap raises coverage at constant count by 2 to 4 per
+cent relative. But the SEED-TO-SEED spread at the same threshold is 11.04 (seed 11) to 12.17 (seed 7), about
+8 per cent, which is LARGER than the effect. So overlap does not close the 25 to 30 per cent to f001-f005,
+and coverage cannot reliably resolve a change this small. The remaining candidate for that gap is the camera
+framing, which is Main's one-line lever and has not been tried.
+
+THE CYAN LOBES, MEASURED. Our outer petal reads 220,227,250 against water 185,193,222, i.e. GREEN ABOVE RED.
+The reference's petal reads 248,246,255 against 186,195,237. The far blossoms use the BLURRED texture, and
+blurring a texture that has a transparent surround lowers its effective alpha at the petal edges, so the
+water's cast shows through - not the material's alpha floor, which is already 0.85. Lever for next time:
+composite the blurred variant against a warm petal colour instead of transparency, or make the blur smaller.
+
+ALSO SEEN AND NOT YET TOUCHED: our blossom is perfectly radially symmetric, where the reference's petals are
+different sizes at slightly different angles. Per-petal size and angle jitter inside one blossom is the fix.
