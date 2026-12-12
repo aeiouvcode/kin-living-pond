@@ -228,14 +228,31 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				c = Color(0.98 - 0.03 * pow(1.0 - tt, 2.2), 0.88 - 0.26 * pow(1.0 - tt, 2.2), 0.95 - 0.19 * pow(1.0 - tt, 2.2), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
+				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
+				# a hairline and vanished at draw size; this is 0.34 deep and 0.12 wide in texture space,
+				# which is 4 to 6 px on screen at the 60-100 px a blossom now draws.
+				# tapered: full depth only near the RIM, fading out by r 0.45. At full radial length the
+				# separation read as umbrella spokes; the reference's petals separate at their edges.
+				var shadow := exp(-pow(rel / 0.10, 2.0)) * smoothstep(0.45, 0.80, r) * 0.26
+				c.r -= shadow; c.g -= shadow * 0.9; c.b -= shadow * 0.85
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
 				if r < 0.30:
 					var st := smoothstep(0.30, 0.10, r) * (0.55 + 0.45 * spoke)
 					c = c.lerp(Color(0.98, 0.84, 0.36), st * 0.75)
+				# STAMEN DOTS: discrete, on a ring at r 0.20, sized to survive mipmapping. The spokes
+				# alone read as a soft glow; the reference has dots you could count.
+				var dotn: float = [7.0, 6.0, 9.0][variant]
+				var dth: float = fposmod(th + TAU / (2.0 * dotn), TAU / dotn) - TAU / (2.0 * dotn)
+				var dot: float = exp(-pow((dth * 0.20) / 0.028, 2.0) - pow((r - 0.20) / 0.038, 2.0))
+				if dot > 0.12: c = c.lerp(Color(1.0, 0.78, 0.22), clampf(dot, 0.0, 1.0) * 0.75)
 				if r < 0.11: c = Color(0.93, 0.52, 0.58, a)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
+				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
+				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
+				# tints it rather than disappearing behind it.
+				a *= lerpf(1.0, 0.84, smoothstep(0.10, 0.25, r))
 			else:
 				# a PETAL, not an ellipse: tapered, curved, notched at the tip, with a darker rim and a
 				# warmer base. A flat ellipse reads as a placeholder whatever you do to its bound.

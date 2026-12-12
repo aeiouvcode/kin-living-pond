@@ -1294,3 +1294,27 @@ regression; the look says the middle clusters got bigger, and the look is what I
 
 VERDICT: keep the scale change - it closes most of the top-band gap and is neutral elsewhere - and go to
 DETAIL next, which the look says is now the binding difference rather than size.
+
+## Dec 12 10:07 - DETAIL ARM: looked at, overshot once, refined, kept
+
+FIRST PASS (shadow 0.34 deep at full radial length, dots 0.95 strength): LOOKED WRONG IN A NEW WAY. The petal
+separation read as UMBRELLA SPOKES - hard radial lines from centre to rim - and the stamen dots merged into a
+single yellow ring. So the flat ring became a mechanical one: a different kind of wrong, not an improvement.
+
+REFINED (shadow 0.26 deep, tapered so it is full only near the rim and gone by r 0.45; dots 0.75 strength and
+smaller): the spokes are gone, the separation now reads as petal edges, and the dots read as a fine cluster.
+Compared side by side with the reference at 4x, this is the first arm where our blossoms have internal
+structure rather than a flat disc. Kept.
+
+CONTROL THAT THE ARM CHANGED STRUCTURE AND NOT SIZE - component bbox p90, same frame, same instrument:
+  scale arm   0.067 / 0.032 / 0.036  (n = 29 / 14 / 24)
+  detail arm  0.060 / 0.047 / 0.037  (n = 34 / 17 / 25)
+Sizes are unchanged within scatter. The component COUNT rose in every band, and the reason is worth having:
+the petal shadow lines now separate blossoms that were merging into one component, so the instrument gets
+more honest as the sprite gets more structure. The middle band, which was declared unmeasurable, moved
+0.032 -> 0.047 purely from that splitting - a reminder that the middle number is a property of the mask as
+much as of the blossoms.
+
+STILL SHORT OF THE REFERENCE, by eye: the reference's petals are thinner and more translucent at their edges,
+its stamens are finer and sparser, and its blossoms overlap each other far more. Next variable per Main's
+order is ORIENTATION AND FRAME CROPPING, then density last.
