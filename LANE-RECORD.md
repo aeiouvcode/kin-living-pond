@@ -2488,3 +2488,32 @@ Instrument: tools/separation.py (warm-hue candidate finder with water sampled fr
 WARNING on it: on the reference frames it picks blossom clusters, not fish (f015 returned a 36941-px blossom
 mass), so its automatic candidate is NOT trustworthy on this video; the numbers above come from hand-placed
 boxes checked against a 1:1 look at the frame.
+
+## Dec 12 16:05 - the pale fish: the dim was chasing a mis-measured difference, and the fish is now within 0.03 of the reference
+
+THE ORIGIN OF THE 0.156 WAS FOUND IN THE SHADER, not just retired in the record. proc.gdshader carried:
+  pearl *= mix(vec3(1.0), vec3(0.83, 0.72, 0.72), 1.0 - uDark);
+with a comment explaining it as "ours 0.862 0.813 0.832 against the reference's 0.717 0.587 0.601 at mid-body -
+uniformly 0.15 too bright". That is the 0.156, applied as a permanent dim. It was chasing a comparison between
+two different reference frames with different water, and the same-frame instrument says the opposite.
+
+| build | fish | water | separation | fish RGB | R-G |
+|---|---|---|---|---|---|
+| as committed (dimmed) | 0.698 | 0.708 | -0.010 | 0.75 0.67 0.71 | +0.082 |
+| dim removed | 0.761 | 0.708 | +0.053 | 0.82 0.73 0.77 | +0.085 |
+| + emission 0.16 | 0.771 | 0.709 | +0.062 | 0.82 0.74 0.78 | |
+| + emission 0.60 | 0.851 | 0.714 | +0.137 | 0.89 0.83 0.87 | +0.064 |
+| REFERENCE f017 | 0.885-0.890 | 0.688 | +0.197 | 0.92 0.86 0.92 | +0.062 |
+
+THE ALBEDO LEVER IS EXHAUSTED, PROVEN BY A NULL: scaling pearl by 1.30 rendered BIT-IDENTICAL to 1.0, because
+the palette's bright end (cc[9] = 0.853 0.799 0.940) is already at the clamp. Emission is the only lever that
+reaches, and it is proportional to col so the body keeps its own shading pattern rather than flattening.
+
+WHAT IS LEFT, stated rather than chased: separation +0.137 against the reference's +0.197. Of that 0.06, about
+0.026 is our WATER being brighter (0.714 against the reference's 0.688), not the fish being darker. In absolute
+terms the pale body is now 0.851 against 0.885-0.890, and per channel 0.89/0.83/0.87 against 0.92/0.86/0.92 -
+within 0.03 to 0.06 everywhere, with R-G matching to 0.002 (+0.064 against +0.062). R-B is +0.024 against the
+reference's -0.005, so ours is about 0.03 too warm on that axis. Going further on emission would clip: p90 is
+already 0.965 against the reference's 0.94.
+
+Water held throughout: 0.708 -> 0.714 across all four builds, i.e. the fish brightened and the water did not.

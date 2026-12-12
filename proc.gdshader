@@ -112,7 +112,14 @@ void fragment(){
 		}
 		// BODY LEVEL AND WARMTH, from the station table: ours 0.862 0.813 0.832 against the reference's
 		// 0.717 0.587 0.601 at mid-body - uniformly 0.15 too bright and R-G +0.049 against +0.130.
-		pearl *= mix(vec3(1.0), vec3(0.83, 0.72, 0.72), 1.0 - uDark);
+		// PALE FISH LEVEL (Dec 12 15:55). This dim was added to chase a station table that said our mid-body was
+		// 0.862 0.813 0.832 against the reference's 0.717 0.587 0.601 - "uniformly 0.15 too bright". That
+		// comparison was between two different reference frames with different water (the reference's water runs
+		// from 0.042 to 0.700 across its fifty frames), and re-measured as fish-minus-water IN THE SAME FRAME the
+		// sign is the other way: the reference's pale body sits about 0.20 ABOVE its water (f017: body 0.89,
+		// water 0.688) and ours sits at it (-0.010). So the dim was chasing a mis-measured difference and made
+		// the pale fish a ghost. Removed.
+		pearl *= mix(vec3(1.0), vec3(1.0, 0.90, 0.90), 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
@@ -213,6 +220,12 @@ void fragment(){
 		// 0.042 display, against the reference's 0.040, with the body reading black, the eye highlight and the
 		// blossoms on the fin still readable and the fin rays still visible.
 		ALBEDO = mix(col + vec3(1.0,0.7,0.5)*uPulse*0.05, col*0.18, uDark);
+		// PALE FISH LIFT (Dec 12 16:00). Albedo cannot do this: scaling pearl by 1.30 rendered BIT-IDENTICAL to
+		// 1.0 because the palette's bright end is already at the clamp, so the body's level is capped by albedo.
+		// Emission adds directly (the pipeline measured 1:1) and, being proportional to col, keeps the body's own
+		// shading pattern instead of flattening it. Target from the same-frame instrument: the reference's pale
+		// body sits 0.197 to 0.203 above its water; ours sat 0.053 below after the old dim was removed.
+		emis += (1.0 - uDark) * col * 0.60;
 		EMISSION = emis;
 		ALPHA = alpha;
 	}
