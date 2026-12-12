@@ -2089,3 +2089,45 @@ seam removes pink from the field, so the two arms pull against each other: seam 
 On the same judgement already recorded, a field sitting a little cooler than the reference is the better error
 than a canopy reading yellow-cream, so this is kept and the cost is written down rather than compensated
 blind.
+
+## Dec 12 14:07 - composition at 1:1: the canopy was a sheet, and coverage and connectivity are one knob
+
+THE READING AT 1:1, before any number: the upper third was one continuous sheet of blossom running off both
+edges, ending in a fairly straight lower boundary, with a broken diagonal band beneath and a sparse lower
+half. It read as a roof with a thin fall under it. Numbers: bright coverage top/middle/bottom 27.8 / 19.9 /
+5.5 per cent, stable across three sampled times, and the largest single connected mass in the top third was
+26,180 px - 74.9 per cent of that band's bright pixels. One sheet. The bottom third's largest mass was 644 px,
+about one blossom, so the bottom was genuinely discrete.
+
+ATTEMPT 1, WRONG: hang two of the seven canopy clusters lower and raise the counts, to make the lower edge
+ragged. The mass went UP, 74.9 to 92.2 per cent, because hanging clusters lower CONNECTS the canopy rather
+than breaking it. A connected mass is broken by GAPS, not by a ragged edge.
+
+ATTEMPT 2, KEPT: the seven canopy clusters are spread into distinct horizontal slots with jitter, each one
+smaller (8 to 13 blossoms, spread 0.05 to 0.10 instead of 0.06 to 0.15), and the two gap groups reach further
+down and sit closer to the camera, with the floor groups given more blossoms.
+  top band largest mass   74.9 -> 44.2 per cent (39.1 and 43.2 at the other two times)   TARGET MET (<50)
+  bottom band coverage     5.5 -> 8.8 per cent (8.7 and 8.9)                              TARGET SHORT (2x asked)
+  top band coverage       27.8 -> 14.5 per cent
+  field colour            R-G +11.0 -> +10.0, R-B -5.0 -> -6.8
+
+ATTEMPT 3, REVERTED: ten smaller canopy slots restored the upper band's coverage to 31.7 per cent, and the
+largest mass went straight back to 91.7 per cent. The extra slots fill the gaps that were doing the breaking.
+So COVERAGE AND CONNECTIVITY ARE THE SAME KNOB at this threshold: any change that restores canopy area
+re-bridges it. The mass target and a 2x bottom target cannot both be met by moving counts; the bottom needs
+its own change, which the closer gap groups already started.
+
+THE COSTS I AM NOT HIDING. The canopy is half as dense, and at 1:1 the upper-left corner now reads as a hole
+rather than a canopy edge. The field colour moved a full level on red-minus-green and 1.8 on red-minus-blue,
+because fewer blossoms means less pink in the field - so a composition change does move the settled colour,
+contrary to the assumption that it would not.
+
+## Dec 12 14:07 - touch targets
+
+64x64 design px with 8 px separation, and a faint ring outside the filled dot so the glyph reads as something
+tappable rather than as decoration. Measured on the render (design-to-screen factor 0.763 at 412 wide):
+  hit area      56x50 -> 64x64 design px = 48.8 x 48.8 CSS px on a 412 wide phone (was 42.7 x 38.2)
+  gap between neighbouring targets  4 -> 8 design px = 6.1 CSS px (was 3)
+  glyph disc    22 -> 26.7 design px, ring out to 44 design px
+  pitch         59.6 -> 72.1 design px, measured at 55.0 screen px between dot centres
+Both axes now clear the 44 px guidance, and the wrong-target risk is a 6 px gap rather than a 3 px one.

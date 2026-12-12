@@ -181,16 +181,24 @@ func _ready():
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cl.add_child(label)
 	var hb := HBoxContainer.new(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; hb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	hb.offset_top = -70; hb.offset_bottom = -20; hb.add_theme_constant_override("separation", 4); cl.add_child(hb)
+	# TOUCH TARGETS (Dec 12 14:00): 56x50 design px is 42.7 x 38.2 CSS px on a 412 wide phone, under the
+	# 44 px guidance on both axes, with 4 px between neighbours - a thumb landing between two modes is a
+	# wrong state rather than a missed tap. 64x64 with 8 px separation is 49x49 CSS px and a 6 px gap, and
+	# five of them still fit in 336 of the 540 design pixels.
+	hb.offset_top = -84; hb.offset_bottom = -16; hb.add_theme_constant_override("separation", 8); cl.add_child(hb)
 	var dimg := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	for y in 32:
 		for x in 32:
 			var dd := Vector2(x + 0.5 - 16.0, y + 0.5 - 16.0).length()
-			dimg.set_pixel(x, y, Color(1, 1, 1, clampf((7.0 - dd) * 1.5, 0.0, 1.0)))
+			# a faint ring outside the filled dot, so the glyph reads as something you can tap rather
+			# than as decoration, without making it heavy
+			var dalpha: float = clampf((7.0 - dd) * 1.5, 0.0, 1.0)
+			var dring: float = clampf((1.5 - absf(dd - 11.0)) * 1.3, 0.0, 1.0) * 0.42
+			dimg.set_pixel(x, y, Color(1, 1, 1, maxf(dalpha, dring)))
 	var dtex := ImageTexture.create_from_image(dimg)
 	for i in MODES.size():
 		var b := TextureButton.new(); b.texture_normal = dtex; b.ignore_texture_size = true; b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		b.custom_minimum_size = Vector2(56, 50); b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(64, 64); b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
 	_set_mode(0)
 	if OS.get_environment("FT_MODE") != "": _set_mode(int(OS.get_environment("FT_MODE")))
@@ -575,9 +583,25 @@ func _set_mode(i: int):
 			var fy: float
 			var nm: int
 			var sw: float
+			var zlo: float = -2.3
+			var zhi: float = -0.7
 			if ci < 7:
-				fy = rng.randf_range(0.34, 0.80); fx = rng.randf_range(-0.78, 0.78)
-				nm = 13 + int(rng.randf() * 5.0); sw = rng.randf_range(0.06, 0.13)
+				# RAGGED CANOPY EDGE (Dec 12 14:00): at fy 0.34..0.80 across all seven top groups the canopy's
+				# lower boundary came out as one straight-ish line and the top band read as a SHEET - its largest
+				# connected mass was 26,180 px, 74.9 per cent of that band's bright pixels. Two of the seven now
+				# hang lower and the rest sit higher, so the edge is ragged and the mass breaks up.
+				# SECOND PASS (Dec 12 14:01): the first attempt made it WORSE - the top band's largest
+				# connected mass went from 74.9 to 92.2 per cent, because hanging two clusters lower
+				# CONNECTED the canopy instead of breaking it, and the counts went up rather than down.
+				# A connected mass is broken by GAPS, not by ragged edges, so the seven groups are now
+				# spread into distinct horizontal slots with jitter, and each is smaller.
+				# TEN SLOTS TRIED AND REVERTED (Dec 12 14:06): ten smaller slots restored the upper band's
+				# coverage to 31.7 per cent but the largest connected mass went straight back to 91.7, because
+				# the extra slots fill the gaps that were doing the breaking. Coverage and connectivity are
+				# the same knob: the seven-slot version below is the one that satisfies the mass target.
+				fy = rng.randf_range(0.20, 0.82)
+				fx = -0.80 + 1.60 * (float(ci) / 6.0) + rng.randf_range(-0.10, 0.10)
+				nm = 8 + int(rng.randf() * 6.0); sw = rng.randf_range(0.05, 0.10)
 			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
@@ -589,15 +613,19 @@ func _set_mode(i: int):
 					# sparse and loose: two or three blossoms strung out, not a group
 					fx = rng.randf_range(0.34, 0.78); nm = 8 + int(rng.randf() * 4.0); sw = rng.randf_range(0.20, 0.32)
 			elif ci < 16:
-				# the gap between the mid groups and the floor groups: band 4 was the one band under 8
-				fy = rng.randf_range(-0.36, -0.60); fx = rng.randf_range(-0.72, 0.72)
-				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
+				# EXTENDED DOWNWARD (Dec 12 14:00): the bottom third carried 5.5 per cent bright coverage
+				# against 27.8 in the top, so the fall had no source. These two groups reach further down and
+				# sit closer to the camera, which is what makes them read at 1:1 rather than dissolving.
+				fy = rng.randf_range(-0.34, -0.66); fx = rng.randf_range(-0.72, 0.72)
+				nm = 26 + int(rng.randf() * 9.0); sw = rng.randf_range(0.06, 0.14)
+				zlo = -1.95; zhi = -0.45
 			else:
-				fy = rng.randf_range(-0.62, -0.85); fx = rng.randf_range(-0.72, 0.72)
-				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
+				fy = rng.randf_range(-0.62, -0.88); fx = rng.randf_range(-0.72, 0.72)
+				nm = 27 + int(rng.randf() * 10.0); sw = rng.randf_range(0.06, 0.13)
+				zlo = -1.95; zhi = -0.45
 			cl.append({"fx": fx,
 				"fy": fy,
-				"z": -7.153 + 1.4516 * rng.randf_range(-2.3, -0.7),
+				"z": -7.153 + 1.4516 * rng.randf_range(zlo, zhi),
 				"s": sw * hw,
 				"n": nm,
 				"front": (ci % 3) == 2,
