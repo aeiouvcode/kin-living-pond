@@ -2866,3 +2866,21 @@ only way to get the unambiguous boundary the instrument was built for.
 THE LESSON, and it is the sharpest of the night: I trusted a variable's name to tell me what it contained, and a
 variable called petal_tex held a petal. The check that caught it took one look at the dumped image, and I should
 have looked before reporting any number derived from it.
+
+## Dec 12 18:05 - the reference crops get the same look: one is contaminated, the target is 0.108 not 0.1527
+
+Main's instruction: check the hand-cropped reference flower before trusting its 0.1527. Looked at both crops at 3x
+(/downloads/REF_flower_crops_3x.png):
+
+- CROP A (x30-130 y80-180, the one that measured 0.1527): a white flower with lobes, BUT the crop also contains a
+  neighbouring petal at the top right and another flower along the bottom edge. Its silhouette is a measurement of
+  a CLUSTER, not a blossom, and 0.1527 is contaminated upward by the neighbours.
+- CROP B (x150-250 y40-140, which measured 0.1080): one clean five-petalled blossom with the yellow-orange stamen
+  centre, fully inside the crop, no neighbour touching it. Its 5-fold 0.1080 and 5/3 0.68 are the usable numbers.
+
+SO THE REFERENCE'S SILHOUETTE TARGET IS ABOUT 0.108, from one clean blossom, not 0.1527 from a cluster. n=1 is
+still thin and the honest label is "one measured blossom", not "the reference's value".
+
+OUR SIDE STILL HAS NO VALID SILHOUETTE NUMBER, because the only thing measured so far was a petal. The instrument
+that fixes it is a RENDER-PATH debug mode: one blossom drawn at a known size on a flat background, so the boundary
+is the alpha edge of a single object and there is nothing to isolate.
