@@ -246,9 +246,23 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	# rotation and size. If the field reads stamped, vary those, not this.
 	var lobes: float = 5.0
 	var seg := TAU / lobes
+	# LOPSIDED, PER VARIANT (Dec 13 03:4x). The reference's blossom 2 has its yellow centre 3.8 px from the blob
+	# centroid on a radius of about 45, so its flower sits off its own geometric centre by roughly eight per cent,
+	# and its outline harmonic content shows it: a1 0.132 against a5 0.058. Ours is a1 0.010 against a5 0.082 -
+	# symmetric about the texture centre, so perfectly regular, which is what makes it read as a stamp. This shifts
+	# the whole flower inside its own quad, which is a rigid shift: it adds a FIRST harmonic and leaves the 5-fold
+	# modulation and every other harmonic where they were. That is the prediction the change has to meet; if a2 to
+	# a4 rise with a1, the shape got lumpy rather than uneven and the change is withdrawn.
+	# AMPLITUDE IS LIMITED BY THE FRAME. The petal tip sits at 0.96 of the unit disc, so only 0.04 of radius is
+	# available before the far lobe is clipped flat by the texture's own edge. The tip goes to 0.95 (a one per cent
+	# shrink, well inside the size distribution's own spread) and the largest shift is 0.047, which lands at 0.997.
+	var lopsided: Array = [Vector2(0.016, 0.000), Vector2(-0.033, 0.033), Vector2(0.000, -0.036), Vector2(0.024, 0.000)]
 	for y in n:
 		for x in n:
 			var px := (x + 0.5) / n * 2.0 - 1.0; var py := (y + 0.5) / n * 2.0 - 1.0
+			if flower:
+				var off: Vector2 = lopsided[variant]
+				px -= off.x; py -= off.y
 			var r := sqrt(px * px + py * py); var th := atan2(py, px)
 			var a := 0.0; var c := Color(1, 0.9, 0.93, 1)
 			if flower:
@@ -296,7 +310,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# carried by their chroma. The lobes now have to come from the BOUNDARY, so the dip between
 				# petal tips goes from 0.22 to 0.34 of the radius. The two changes trade in opposite
 				# directions on the silhouette, so they are measured together rather than one at a time.
-				var rc: float = 0.96 - 0.34 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
+				var rc: float = 0.95 - 0.34 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
 				inside = minf(inside, (rc - r) * 26.0)                # lobed outer cap
 				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
 				a = clampf(inside * 26.0, 0.0, 1.0)

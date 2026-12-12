@@ -3726,3 +3726,44 @@ NEXT, ALREADY QUEUED BY MAIN AND INDEPENDENT: the regularity. Five lobes is fixe
 is a1 0.132 against a5 0.058, a ratio of 2.25; ours is a1 0.010 and a5 0.082 on every variant, because the shape is
 shared. Vary the lobe radii per variant and per instance and measure a1/a5 against 2.25, checking the field still
 reads five-petalled everywhere.
+
+## Dec 13 03:55 - REGULARITY, FIRST PASS: a rigid shift per variant, and the radius at which a1 can be trusted
+
+THE CHANGE: each flower texture is shifted inside its own quad by a per-variant vector, which is a rigid
+translation and therefore adds a FIRST harmonic and nothing else. Shifts in texture units, verified by the
+centroid of the alpha mask, not assumed: v0 (+0.0162, 0), v1 (-0.0331, +0.0331), v2 (+0.0003, -0.0360),
+v3 (+0.0240, 0). The petal tip went 0.96 -> 0.95 so the far lobe lands at 0.997 of the frame instead of being
+clipped flat by the texture's own edge.
+
+MEASURED AT THE TEXTURE'S NATIVE SIZE, r~115, which is where a1 can be trusted (see below):
+
+  variant  a1 before  a1 after  shift      a2      a3      a4      a5 before  a5 after
+  v0         0.001      0.017    0.0162    0.000   0.001   0.002     0.112      0.113
+  v1         0.001      0.053    0.0468    0.002   0.002   0.018     0.112      0.113
+  v2         0.001      0.041    0.0360    0.000   0.001   0.012     0.112      0.113
+  v3         0.001      0.027    0.0240    0.000   0.001   0.005     0.112      0.113
+
+PREDICTION SCORED: a1 rises, a5 flat, a2 and a3 flat. All four hold. a1 lands within 0.002 to 0.006 of the shift
+itself, which is the number the geometry says it must be. The a4 rise on v1 and v2 is a SIDEBAND rather than
+lumpiness - translating a shape that has 5-fold content of 0.113 by d produces 4-fold and 6-fold content of order
+d times a5, which at d 0.047 is 0.005, and the measured 0.018 is the same order - and it stays under the 0.02 line
+I set in the prediction.
+
+THE INSTRUMENT FINDING THAT MATTERS MOST: a1 CANNOT BE MEASURED AT THE FIELD'S OWN APPARENT RADIUS. The same
+synthetic five-lobe, shifted by a known number of pixels, reads:
+  at R 32 (the field's size)   d 0.5 px -> a1 0.035 against a true 0.016; d 3.0 px -> 0.109 against 0.094
+  at R 115 (native)            d 1.8 px -> a1 0.020 against 0.016; d 5.4 px -> 0.052 against 0.047
+So at the field's size there is a POSITIVE FLOOR of about 0.017 and the slope is right, which is why the first
+readings looked like the change had half failed: the shift was there, the measurement at r 30 was reporting a
+floor. The unshifted bakes read a1 0.001 at r 115, so the floor is a property of the sampling radius, not of the
+object. RULE FROM HERE: a1 is quoted at r 115 only.
+
+WHY IT IS NOT ENOUGH YET: the largest a1 achieved is 0.053 against the reference's 0.132, because the frame only
+leaves 0.04 of radius for the shift before the far petal clips. At the field's real sizes the unevenness is
+visible on the nearest blossoms and does not read on the small ones, and the field's colour is unchanged (max
+0.0007 per channel on four fixed rectangles, 1.9 per cent of pixels moved by more than 8 levels).
+
+NEXT, PRE-AUTHORISED BY MAIN: the size-compensated version, flower scaled to 0.865 of its frame and the quad
+multiplied by 1.156 to hold apparent size, which allows a shift up to about 0.13 and so an a1 at the reference's.
+The 14 per cent resolution cost has to be MEASURED, not asserted: render the compensated and uncompensated bakes
+at the field's real sizes and compare, and report before it ships if it is visibly softer.

@@ -64,6 +64,31 @@ def place(path, R, canvas=(768, 768)):
     return L, r_tex, n
 
 
+def place_centred(path, R, canvas=(768, 768)):
+    """place(), but returns the paste's EXACT centre instead of leaving the caller to assume the canvas centre.
+
+    THE HALF-PIXEL MATTERED (Dec 13 03:5x). n is round(256*R/r_tex), which is often ODD - 63 at R 30 - so the
+    pasted block spans an odd number of pixels from an integer offset and its centre lands on a half pixel. A
+    caller sampling the canvas centre is then 0.5 px off in x and in y, which in texture units is about 0.016, and
+    the lopsidedness signal being measured is 0.016 to 0.047. That offset was cancelling most of the shift on the
+    axis-aligned variants: v0's a1 read 0.004 for a 0.0162 shift, and the four variants' a1 came out monotonic in
+    the shift but with a slope near 1.34 and an intercept near -0.018 instead of the slope of 1 the geometry
+    requires.
+    """
+    pre, al = load_premul(path)
+    r_tex = tex_radius(al)
+    n = max(8, int(round(256 * R / r_tex)))
+    pr = np.stack([np.asarray(Image.fromarray(pre[:, :, c], 'F').resize((n, n), Image.LANCZOS), np.float32)
+                   for c in range(3)], axis=2)
+    pa = np.clip(np.asarray(Image.fromarray(al, 'F').resize((n, n), Image.LANCZOS), np.float32), 0.0, 1.0)
+    H, W = canvas[1], canvas[0]
+    comp = np.tile(WATER, (H, W, 1)).astype(np.float32)
+    y0, x0 = H // 2 - n // 2, W // 2 - n // 2
+    comp[y0:y0 + n, x0:x0 + n] = pr + comp[y0:y0 + n, x0:x0 + n] * (1.0 - pa[:, :, None])
+    L = 0.299 * comp[:, :, 0] + 0.587 * comp[:, :, 1] + 0.114 * comp[:, :, 2]
+    return L, x0 + n / 2.0, y0 + n / 2.0
+
+
 def measure(path, R, canvas=(768, 768), mult=1.0):
     L, r_tex, n = place(path, R, canvas)
     cut, med, spread = water_cut(L, mult)
