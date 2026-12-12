@@ -1638,3 +1638,33 @@ petals. STOPPING HERE is the call: this is smaller than the framing gap and I ha
 THE LESSON: a positional test only means something against a control population drawn from the same object.
 Without the control, "43 per cent of dashes are within 2 px of another blossom's edge" reads as a finding;
 with it, it is 45 per cent for ordinary bright pixels, which reads as nothing.
+
+## Dec 12 10:35 - the framing arm is the WRONG ARM: the field is packed three times too tightly
+
+Measured before spending a render on the camera. Blossom apparent size and spacing, both as a fraction of frame
+width so the two different frame shapes are comparable:
+
+  OURS, from the exact quad geometry of the shot frame (361 quads, no detector involved)
+    median quad side                          24.9 px  = 6.05% of frame width
+    median distance to the 5th nearest blossom 15.0 px = 3.64%
+    spacing / size ratio                       0.60
+
+  REFERENCE, bright blobs on frames where the blossoms are separable
+    f_006 86 blobs, side 2.74% of width, neighbour 4.98%, ratio 1.82
+    f_007 86 blobs, side 2.34%, neighbour 4.30%, ratio 1.84
+    f_008 102 blobs, side 2.47%, neighbour 4.21%, ratio 1.70
+    f_001 59 blobs, side 3.00%, neighbour 7.20%, ratio 2.40
+
+TWO THINGS FALL OUT. First, OUR BLOSSOMS ARE TWICE THE REFERENCE'S SIZE relative to frame width (6.05 per cent
+against 2.3 to 3.0), so moving the camera closer to raise coverage would push apparent size further out of
+range - the framing lever trades the one thing that is already wrong for the one thing we want.
+
+Second and bigger: THE SPACING TO SIZE RATIO IS 0.60 FOR OURS AGAINST 1.70 TO 2.40 FOR THE REFERENCE. Our
+blossoms are packed about three times too tightly. And the median distance to the NEAREST blossom is 5.1 px
+while the blossom itself is 24.9 px across, which means most of the 361 quads are stacked almost exactly on
+top of each other and contribute nothing to the visible field. That is the density code's own design - "groups
+of six to nine packed inside one blossom's own radius" - and it means the count is being wasted rather than
+spent.
+
+So the coverage gap is neither framing nor count. It is that our blossoms hide behind each other. The
+single-variable test is to SPREAD the groups, keeping count, blossom size and camera fixed.
