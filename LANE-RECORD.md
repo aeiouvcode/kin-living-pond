@@ -1236,3 +1236,35 @@ OCCLUSION SOFTNESS, LOOKED AT rather than measured: the blossom sitting over the
 diffuse petal edges and a bright halo bleeding into the dark; blossoms over open water nearby have a
 defined rim. So it reads softer, with the caveat that a dark surround also changes how an edge reads, so
 the strongest supportable claim is "diffuse petals and a halo", not "measurably blurred".
+
+## Dec 12 10:04 - the run-based instrument was measuring the wrong thing; component widths invert the conclusion
+
+THE EYE FIRST, because it was asked first and it disagrees with the number. Side by side at the same frame
+width (reference scaled 960 -> 412), middle band: the reference's blossoms are markedly LARGER than ours.
+Ours read as small confetti; the reference's read as individual flowers you can see the stamens on. So the
+answer to "do our middle-distance blossoms look too big" is NO - they look too SMALL, and it is the
+reference that is big.
+
+WHY THE INSTRUMENT SAID THE OPPOSITE: p90 HORIZONTAL RUN WIDTH fragments a blossom. A flower with a bright
+core and dark stamens breaks into several short runs, so the bigger and more detailed a blossom is, the more
+runs it produces and the SMALLER its p90 run width reads. The instrument was measuring blossom detail, not
+blossom size.
+
+COMPONENT BBOX WIDTH, p90 per band, fraction of frame width (touching blossoms merge, which biases the
+other way, so this is a bracket rather than a truth):
+  ours       0.044 / 0.053 / 0.031
+  reference  0.081 / 0.065 / 0.030
+So the FLOOR matches (0.031 against 0.030), the MIDDLE is 1.2x small (0.053 against 0.065), and the TOP is
+1.8x SMALL (0.044 against 0.081). The earlier "top and floor match within noise" is WITHDRAWN - it was the
+run-fragmentation artifact.
+
+THE DIAL, therefore, is not a middle-band subtraction (my previous proposal, withdrawn): it is the UPPER END
+OF THE BAND LERP, which is too low. Current: lerpf(0.40, 1.15, sby). To hit 0.030 at the floor, 0.065 at
+the middle and 0.081 at the top the multiplier has to go 0.40 / ~0.95 / ~2.10, which is convex - roughly
+lerpf(0.40, 2.10, pow(sby, 1.6)). Expected after one render: floor 0.031 unchanged, middle 0.053 -> 0.065,
+top 0.044 -> 0.081.
+
+OCCLUSION COMPARISON, CONFOUND NOT RESOLVED: I could not find a matched-size pair automatically - no blossom
+component in this frame sits over a dark surround in my mask, so the "over the tail" blossom I compared by
+eye is not isolated by the mask. The claim therefore stays "diffuse petals and a halo, size not controlled",
+which is the weaker of the two claims and should be quoted that way.
