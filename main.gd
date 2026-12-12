@@ -334,6 +334,11 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# The measurement says near-opaque is correct anyway (petal 248 against water 186),
 				# so the term now writes to c.a with the solved value instead of a dead 0.84.
 				c.a = a * lerpf(1.0, 0.97, smoothstep(0.50, 0.95, r))
+				# SEAM FILL TRIED AND REVERTED (Dec 12 10:31): filling the gaps with a shadow pink
+				# painted dark radial spokes - the umbrella failure again - and the blue-grey dashes
+				# survived it (918 against 1110). TIP NOTCH NARROWED AND ALSO REVERTED: the dashes
+				# survived that too, and the count rose to 1206. Both changes are out. The dashes do
+				# not live in the flower's geometry or its shading.
 				# NEUTRAL SURROUND (Dec 12 10:27): the pixels outside the petal keep whatever RGB the
 				# formula left there, and `c.r *= 0.93 + 0.07*(1-r)` leaves them GREEN ABOVE RED by
 				# 0.04. Bilinear filtering and the mip chain blend that surround into the visible edge,

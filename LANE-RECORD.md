@@ -1573,3 +1573,32 @@ the next thing to test rather than another shadow tweak.
 THE RESAMPLER RULE, now recorded: any colour judgement at magnification must name the resampler, and every
 comparison sheet is NEAREST. Two of this lane's sheets were LANCZOS, which overshoots at high-contrast edges
 and manufactures colour fringes exactly at the petal edges being judged.
+
+## Dec 12 10:32 - the blue-grey dashes: three hypotheses tested, all three out, and the shadow exonerated
+
+THE SHADOW IS EXONERATED, WITH NUMBERS. Blue-grey dash pixels, defined as B-R > 6 with luminance 198-236
+inside a bright neighbourhood (a 9 px mean above 232, so the pixel is inside a blossom and not the water):
+
+  crossing shadow at ZERO        943
+  crossing shadow at 0.45 (kept) 1110
+  crossing shadow at FULL        1179
+  identical in the zero and full renders  646
+
+So the shadow accounts for about 236 of roughly 1,180 dashes, and 646 exist identically whether the shadow is
+on or off. Turning the shadow down would hide a fifth of a defect that is not the shadow's, and would remove
+shading that is now correct.
+
+HYPOTHESIS 2, SEAM FILL: fill the gaps with a shadow pink fading out at the outer edge. RENDERED WORSE -
+dark radial spokes from the centre, which is the umbrella failure from earlier in this lane - and the dashes
+survived it at 918. REVERTED.
+
+HYPOTHESIS 3, THE TIP GAP: the notch and the cap dip make a 2 to 4 px slot between adjacent petal tips, so
+narrow both (notch 0.085 -> 0.048, cap dip 0.09 -> 0.055). The dashes survived and ROSE to 1206. REVERTED.
+
+So the dashes do not live in the flower's geometry or in its shading: they survive every change to the
+texture. That points at the QUADS rather than the petals - a blossom's quad edge crossing another blossom, or
+a far blossom's blurred dark edge showing through - and the next test is to hide the soft/far layer and see
+whether they vanish.
+
+The revert is verified exact: the reverted build renders BIT-IDENTICAL to the pre-experiment frame, 0 of
+376,980 pixels changed. A revert that renders identical is the cheapest proof that the revert was complete.
