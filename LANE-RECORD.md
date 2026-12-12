@@ -747,3 +747,21 @@ excluded by size and by not being contiguous with the fan's body attachment.
 The fan's own level is 0.82-0.90 at these five points, which is consistent with the 0.806-0.939 range the
 reference was previously credited with. Nothing here contradicts the reference being brighter than our
 fan; it is the SHAPE that is still unmeasured.
+
+## Dec 12 08:19 - mask parameters PRE-REGISTERED, committed before the mask was ever computed
+
+1. MINIMUM COMPONENT SIZE: 1500 px. Derivation, not a preference: the pale fish's body length is L = 118 px
+   (the settled fix). A caudal fan of this form is about as tall as the body is long and about half as
+   wide, so its expected area is roughly L*L*0.3 = 4200 px; 1500 px is 36 per cent of that. Below it the
+   component is too small to be a caudal fan of this fish. Note honestly that this does NOT separate the
+   fan from a blossom: a blossom in this frame is about 70 px across, roughly 3800 px, which is the same
+   order. Size is a floor, not a discriminator; the next rule is what discriminates.
+2. "CONNECTS TO THE BODY": the component must come within 8 px of the body mask, where the body mask is
+   the pale region (lum > 0.70) inside a 40 px disc centred on the eye at (703, 313). 8 px is derived from
+   the fan's own ray spacing near the peduncle - the rays are 2 to 4 px apart where they converge, so a
+   gap of up to 8 px between the nearest ray pixel and the body is plausible without the component being
+   a separate object. A blossom in open water cannot satisfy this rule at any threshold.
+
+FIXED BEFORE THE RUN: p90 within a column; coverage filter 0.9 on both images; stations dropped not
+averaged; mask = component meeting both rules above; and if no component meets both, the reference is
+reported UNMEASURABLE at this resolution and no number is produced.
