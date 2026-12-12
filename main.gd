@@ -811,7 +811,7 @@ func _update_blossoms(dt: float):
 			for f: Fish in fishes:
 				if not f.on: continue
 				if float(b["z"]) <= f.pos.z: continue
-				var fb: Rect2 = _fish_screen_bbox(f)
+				var fb: Rect2 = _fish_body_bbox(f)
 				if fb.size.x <= 0.0: continue
 				var cpt: Vector2 = Vector2(clampf(sp.x, fb.position.x, fb.end.x), clampf(sp.y, fb.position.y, fb.end.y))
 				if sp.distance_to(cpt) < rpx: want_soft = true; break
@@ -826,9 +826,11 @@ func _update_blossoms(dt: float):
 			var gated: bool = want_soft and not bool(b["far"])
 			var mt2: StandardMaterial3D = b["mat"]
 			var base: Color = b["c0"]
+			var strv: String = OS.get_environment("FT_CAR_STR")
+			var ca: float = float(strv) if strv != "" else 0.55
 			if gated:
 				var wat := Color(0.637, 0.675, 0.841)
-				mt2.albedo_color = Color(lerpf(base.r, wat.r, 0.45), lerpf(base.g, wat.g, 0.45), lerpf(base.b, wat.b, 0.45), base.a * 0.55)
+				mt2.albedo_color = Color(lerpf(base.r, wat.r, 1.0 - ca), lerpf(base.g, wat.g, 1.0 - ca), lerpf(base.b, wat.b, 1.0 - ca), base.a * ca)
 			else:
 				mt2.albedo_color = base
 		elif want_soft != bool(b["soft"]):
@@ -851,7 +853,7 @@ func _update_blossoms(dt: float):
 		for fi2 in fishes.size():
 			var f2: Fish = fishes[fi2]
 			if not f2.on: line += "f%d off " % fi2; continue
-			var fb: Rect2 = _fish_screen_bbox(f2)
+			var fb: Rect2 = _fish_body_bbox(f2)
 			var nfront: int = 0; var nbox: int = 0; var best: float = 1e9
 			for bb in blossoms:
 				var spd: Vector2 = cam.unproject_position(Vector3(float(bb["x"]), float(bb["y"]), float(bb["z"])))
@@ -992,6 +994,15 @@ func _mi_aabb_xy(n: Node, x0: Array, x1: Array, y0: Array, y1: Array) -> void:
 			y0[0] = minf(y0[0], sp.y); y1[0] = maxf(y1[0], sp.y)
 	for c in n.get_children():
 		_mi_aabb_xy(c, x0, x1, y0, y1)
+
+func _fish_body_bbox(f: Fish) -> Rect2:
+	# THE CUE ANCHORS TO THE BODY, NOT THE FISH. The whole-fish box is mostly tail fan, which is the
+	# largest thing on screen and the least important to see through, so fading against it softened
+	# blossoms that cover nothing but water. The body mesh is the shape a viewer reads as the animal.
+	var x0: Array = [1e9]; var x1: Array = [-1e9]; var y0: Array = [1e9]; var y1: Array = [-1e9]
+	_mi_aabb_xy(f.body, x0, x1, y0, y1)
+	if x1[0] < x0[0]: return Rect2()
+	return Rect2(x0[0], y0[0], x1[0] - x0[0], y1[0] - y0[0])
 
 func _fish_screen_bbox(f: Fish) -> Rect2:
 	var x0: Array = [1e9]; var x1: Array = [-1e9]; var y0: Array = [1e9]; var y1: Array = [-1e9]

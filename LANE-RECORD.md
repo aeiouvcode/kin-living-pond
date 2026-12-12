@@ -69,3 +69,21 @@ y 258-519, x 41-343, which is the fish line and not the whole field. Visually th
 the fish wash out and the open-water ones stay crisp. Two open tuning questions: the fish's
 screen box includes the whole tail fan, so blossoms near the fan fade without covering the body;
 and 0.55 alpha with a 0.45 pull to water colour may be too strong - the near ones read ghostly.
+
+## Dec 12 06:42 - the alpha carrier fails the 1x test, and the body box cannot come from the mesh
+
+Strength sweep at t=17.5, same gate, versus the crisp control: 0.40 -> 7306 px above 6/255, max
+78; 0.55 -> 7231, max 66; 0.72 -> 7064, max 45. All three change about 2 per cent of the frame.
+At 1x on a 412-wide frame none of the three is distinguishable from the crisp control by eye. The
+2x crop read it; the 1x frame does not. The cue fails the acceptance test at every strength tried.
+
+Why: the carrier lowers the blossom's own contrast, spread over the blossom's texture detail. The
+pale fish and the blossoms are nearly the same value, so washing a blossom toward the water colour
+does not separate the fish's OUTLINE from it. A carrier that changes the blossom's VALUE toward the
+fish's own tone where it covers the body is the next candidate, not another alpha value.
+
+BODY BOX: f.body is the mesh whose local space the fin shader bends in, and the tail fan is
+geometry inside that same mesh, so _fish_body_bbox returns exactly the whole-fish box - the gate
+diagnostic prints identical numbers before and after the change (hits 20-37, same box rect). A
+body-only box cannot come from the mesh. It has to be the synthetic body envelope the merge gate
+already uses (position, direction, scale, fins excluded).
