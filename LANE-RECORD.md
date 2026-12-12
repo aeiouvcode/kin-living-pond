@@ -1761,3 +1761,35 @@ THE OTHER FOUR MODES, rendered at 1:1 for the first time:
   mode 4 "Clear water"    near-black field with large opaque white balls, pale fish half-occluded behind one.
                           The balls read as moons rather than bokeh: the reference's are soft-edged and
                           semi-transparent, and a fish half-hidden behind one reads as an accident.
+
+## Dec 12 13:15 - depth-of-field unit: both checks fail, and the 2.6 has no provenance in sharpness
+
+Three frames at t 12.55, 15.05, 17.55 (targets 12.5/15.0/17.5, within 0.05 s; FT_SHOTS is a FRAME index, so the
+time is (FT_WARP + FT_SHOTS)/60 and the warp was set to 750/900/1050). Every blossom's screen quad and its z
+dumped at the shot, so bands and occluders are known rather than guessed. Statistic: p90 of the gradient
+magnitude inside each blossom's own disc (r < 0.9 of the quad half-size), then p90 per band.
+
+CHECK 1, p90 SHARPNESS PER SCREEN BAND, per frame rather than averaged:
+  t=12.55   top 0.0367   middle 0.0442   bottom 0.0423   TOP/BOTTOM 0.87
+  t=15.05   top 0.0373   middle 0.0338   bottom 0.0455   TOP/BOTTOM 0.82
+  t=17.55   top 0.0363   middle 0.0439   bottom 0.0434   TOP/BOTTOM 0.84
+NOT monotone - the middle is the sharpest band in two of the three frames - and the ratio is 0.82 to 0.87, the
+OPPOSITE direction from the specified top-sharp/bottom-soft, against a target of 2.6.
+
+CHECK 2, THE OCCLUDING BLOSSOM SOFTER THAN THE ONES BEHIND IT: FAILS. The field is TWO LAYERS, not a
+continuum: 100 blossoms at z -8.1 to -9.7 (the near layer, CRISP texture) and 261 at z -19.4 to -22.7 (the far
+layer, BLURRED texture), with nothing between. Near layer p90 0.0466 / 0.0468 / 0.0449 against the far layer's
+0.0435 / 0.0256 / 0.0461. The near layer is EQUAL OR SHARPER, never softer. The two-layer blur difference is
+about 7 per cent, which is not a depth cue.
+
+THE EXPONENT FIT IS NOT WORTH QUOTING. Per-frame exponents -0.37, -0.69, -0.28 with an RMS log residual of
+1.20, 1.17, 1.17 - a factor of about 3.3. No single power law fits, because the depth distribution is two
+discrete populations rather than a range, so the right move is a curve (or nothing) rather than an exponent.
+Reporting the fit without the residual would have been the least-bad exponent dressed up as an answer.
+
+AND THE 2.6 ITSELF HAS NO PROVENANCE IN SHARPNESS. Measured the same way on the reference's own frames, its
+top/bottom p90 sharpness ratio is 0.62 (f_001) and 0.12 to 0.18 (f_006 to f_008) - the OPPOSITE direction, and
+those bottom figures are inflated because the pale fish is being counted as a blossom. The 2.6 in this lane's
+history is a p90 horizontal RUN WIDTH ratio (0.051/0.051/0.019) from a statistic this lane already ruled
+contaminated by the fish body. Using it as a sharpness target is the fish-body artefact returning under a new
+name.
