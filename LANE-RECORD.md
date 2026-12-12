@@ -1737,3 +1737,27 @@ THE COLUMNS THAT DISAGREE: the spacing ratio is still SHORT of the reference at 
 now ABOVE it at 51 to 67 against 26 to 38. Both cannot be fixed by more spreading, so the reference's
 arrangement must differ structurally rather than in degree - fewer, tighter clusters with more open water
 between them, against our many loose ones. That is the next question, not another multiplier.
+
+## Dec 12 12:44 - caption band cleared of blossoms, and the other four modes looked at for the first time
+
+THE DEFECT WAS A GUARD THAT WAS NEVER WRONG, ONLY UNEXERCISED. The code keeps the FISH out of the caption band
+("the label sits at 23.5 per cent from the top, so fish stop below it") and nothing kept the BLOSSOMS out,
+because until the spread arm the canopy never reached it. My own arm filled the band and made the omission
+visible. The band is fy 0.368 to 0.530 in the same screen-fraction units the clusters are placed in, so a
+blossom whose own radius reaches into it is now pushed to the nearer side.
+
+LOOKED AT THE RESULT: the caption sits in open water with the canopy above and clusters below, which is what
+the reference does. RESIDUAL: the canopy above the band now ends on a flat horizontal edge, which reads
+slightly like a shelf. Honest cost of the fix, not hidden.
+
+THE OTHER FOUR MODES, rendered at 1:1 for the first time:
+  mode 1 "Too touchy..."  bright blue water, both fish, no blossoms. The cleanest of the five and the closest
+                          to the reference's own blue frames.
+  mode 2 "Play with them" lavender field, large white bokeh balls, both fish. Reasonable; one ball's edge
+                          runs through the caption's line, and the balls are large and flat.
+  mode 3 "Touch & tilt"   a round bowl with a bright rim, one pale fish inside, the water line crossing it.
+                          THE BOWL IS SMALL - about 40 per cent of the frame width with empty lavender all
+                          around it, where the reference's bowl shot fills the frame.
+  mode 4 "Clear water"    near-black field with large opaque white balls, pale fish half-occluded behind one.
+                          The balls read as moons rather than bokeh: the reference's are soft-edged and
+                          semi-transparent, and a fish half-hidden behind one reads as an accident.

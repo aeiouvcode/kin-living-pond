@@ -596,6 +596,20 @@ func _set_mode(i: int):
 				var pzc: float = (CAMZ - z) / CAMZ
 				var px0: float = float(c["fx"]) * hw * pzc + ox
 				var py0: float = float(c["fy"]) * hh * pzc + oy
+				# CAPTION BAND (Dec 12 12:44): the band was kept clear of the FISH and never of the
+				# BLOSSOMS, because until the spread arm the canopy never reached it - a guard that was
+				# never wrong, only unexercised, and the second population arrived later. The label sits
+				# at 23.5 per cent from the top and runs to 23.5 per cent plus 74 px, which in these
+				# screen-fraction units is fy 0.368 to 0.530. A blossom whose own radius reaches into
+				# that band is pushed to the nearer side, so the canopy keeps its shape above and below
+				# and the caption sits in open water the way the reference's captions do.
+				var sy: float = py0 / (hh * pzc)
+				var rb: float = r / (hh * pzc)
+				if sy > 0.368 - rb and sy < 0.530 + rb:
+					if (sy - (0.368 - rb)) < ((0.530 + rb) - sy):
+						py0 = (0.368 - rb - 0.012) * hh * pzc
+					else:
+						py0 = (0.530 + rb + 0.012) * hh * pzc
 				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "c0": mt.albedo_color, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 					"t0": rng.randf_range(-tmax, tmax), "t1": rng.randf_range(-tmax, tmax)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
