@@ -3119,3 +3119,21 @@ ORDERED, in this order, and nothing else in the blossom lane until they are done
    coverage at 1.0 and report it before any further blossom colour figure enters the record. Term 4 (the petal
    alpha fade by apparent width) makes silhouette extent a function of viewing angle, so silhouette is reported
    as a curve over orientation or with the gate pinned face-on and said to be pinned.
+
+## Dec 12 19:18 - FLEET RULE ON EVERY MEASUREMENT (applies from here forward, not retrofitted)
+
+From a defect in another lane: a function that deletes repeated words was justified with a measurement on
+material that contained no repeated words, so the number was guaranteed clean and was quoted as proof. Same
+shape as this lane's day - a mask whose membership moved with the value under test, a four-lobe object measured
+with a five-fold metric, a solo blossom carrying the far tint.
+
+TWO RULES ON EVERY NUMBER THIS LANE REPORTS:
+1. NAME THE MATERIAL. Source, capture geometry, viewport, clip or frame set, and a hash of it. A number that
+   cannot be traced to the material that produced it is not a measurement and does not enter the record.
+   This lane's standing material for blossom work: the reference video at /downloads/video-c0960ac6.mp4,
+   960x720 at 59.94 fps, frame f017 and the clean crop x150-250 y40-140; our side rendered headless at
+   412x915 from the 540x960 design viewport, FT_SEED=7 FT_WARP=903, frame t=15.10 s, sha256 of the PNG quoted
+   with the number.
+2. STATE WHAT THE MATERIAL CONTAINS THAT COULD MAKE THE METRIC FAIL, and refuse to report if it contains none.
+   If the metric cannot see the failure it exists to catch, say so and do not send the number. A refusal is
+   better than a clean-looking empty result.
