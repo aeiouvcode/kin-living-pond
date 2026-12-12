@@ -696,3 +696,24 @@ behind the fan at 0.687. Our water is 0.06 darker there. Consequences:
 NEXT: locate the reference fan by eye from a crop first, then measure it with the same 90th-percentile
 statistic and the same coverage filter. Do not extrapolate the position from the eye coordinate again -
 that is the fifth coordinate claim in this lane and the fourth one to be wrong.
+
+## Dec 12 08:17 - the reference fan is LOCATED by eye, and it is not where I extrapolated
+
+Two crops read directly. The full frame shows the pale fish at x 560-730, y 200-350 facing right, eye at
+(313, 703) confirming the earlier fix. The body's head fills x 470-760 and the fish faces RIGHT, so the
+caudal fan is to its LEFT, which is the large translucent sheet sweeping up and left at roughly
+x 340-540, y 150-300. My earlier extrapolation put the fan at x 760-940 - the opposite side - because I
+applied the body axis backwards. That is the fifth coordinate claim in this lane and the fourth wrong one.
+
+THE REFERENCE FAN REGION: x 340-540, y 150-300, and it is a hard measurement target for three reasons
+that all have to be handled before any number from it is worth anything:
+1. it overlaps the black moor's dorsal fin at its lower right;
+2. a cherry blossom sits over its upper edge, and blossoms are the brightest thing in the frame;
+3. the reference background there is bright (about 0.75), so the fan is a pale object on a pale ground
+   and a luma threshold cannot separate them. Segmenting it needs the fan's own pink-to-lavender chroma,
+   not brightness.
+Crop saved for the next run at /downloads/REF_fan_candidate.png.
+
+THE INSTRUMENT FOR IT, fixed in advance so the next run cannot choose it after seeing the numbers:
+90th percentile within a column, coverage filter at 0.9 on BOTH images, stations dropped rather than
+averaged, and the fan's own mask built from chroma plus a connected-region check against the blossom.
