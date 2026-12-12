@@ -1421,3 +1421,51 @@ gap is real and large, and the arm starts from that.
 NEXT: petal OVERLAP (petals drawn in an order so each crosses its neighbour, with a shadow where it crosses)
 and the PINK EXTENT (pink should stop well short of the tip, petals near-white over most of their length).
 Both are inside the blossom, so they come before density.
+
+## Dec 12 10:19 - the density claim is WITHDRAWN, and the reason is that the video is not one shot
+
+LOOKING AT ALL FIFTY FRAMES AT ONCE settled this in one look, after three failed attempts to measure it blind.
+The reference is a product ad cut from at least four DIFFERENT SETS:
+
+  f001-f009   pale blue-white background, a dense field of pink-white cherry blossom flowers over the whole
+              frame, a near-black moor and a pale cream ryukin. Titles "RYUKIN", "they come whimsically".
+  f010-f018   the same set, camera closer on the pale fish, blossoms only at the frame edges.
+  f019-f027   a BRIGHT BLUE background, pale fish and water surface, NO BLOSSOMS AT ALL. "Too touchy..."
+  f028-f040   a DIFFERENT tank: large WHITE BOKEH CIRCLES on a mid blue field, no blossoms. "Play with them",
+              "Touch & tilt to watch".
+  f041-f050   the SAME cherry blossoms on a NEAR BLACK background with the pale fish. "Clear water",
+              "& a shimmering effect".
+
+SO THE "12,061 to 49,892 px" RANGE I REPORTED WAS MEASURING FIVE DIFFERENT SCENES. Worse: my first detector
+was scoring the reference's white BOKEH CIRCLES in f028-f040 as blossoms, and the blue frames f019-f027 have
+no blossoms, which is why coverage appeared to span 97x. Every coverage number I gave before this is
+withdrawn. The 2-8x shortfall does not exist.
+
+THE COMPARABLE SET IS f001-f009: pale background, blossoms over the whole frame, one dark and one pale fish.
+That is our shot. f041-f050 is the same blossoms on a black background, worth knowing about separately.
+
+DENSITY, MEASURED PROPERLY: coverage at five thresholds rather than one, so the answer cannot be an artefact
+of my threshold. If ours sits below the reference at EVERY threshold the gap is real; if the ordering
+crosses, the gap is threshold noise.
+
+  threshold                 0.02    0.04    0.06    0.08    0.10
+  ref f001-f005 (dense)    28.88   22.00   15.76   11.38    8.07
+  ref f006-f009 (fish mid) 15.45   11.86    9.53    7.86    6.34
+  ref f041-f050 (black bg) 18.72   16.51   14.57   13.27   12.18
+  ours, three seeds        20.22   14.70   11.04    8.00    5.57
+
+OURS TRACKS f006-f009 AT EVERY THRESHOLD and sits 25 to 30 per cent below f001-f005. Both are the same set
+with the same blossoms: the camera is simply framing a denser part of the field in f001-f005. So our blossom
+coverage is INSIDE the reference's own frame-to-frame spread for the comparable shot. Density is not the gap.
+What is left is the 25 to 30 per cent to the densest framing, and the overlap arm is the cheap way to get it.
+
+INSTRUMENT FAILURES, all three, recorded because the pattern matters: a hue mask (r-b, r) marked the pale
+fish as blossom; a brightness-versus-local-background mask marked the RIM of every bright object rather than
+its area, including a bright halo around the black moor; and both undercounted our own white petals while
+overcounting the reference's saturated ones. Thresholds that key on colour or on brightness-above-background
+do not measure area on this content. The five-threshold sweep is trusted only because the ORDERING holds at
+every threshold, which no single threshold could tell me.
+
+NEXT: petal OVERLAP (draw in order, each crossing its neighbour, shadow at the crossing) and PINK EXTENT
+(pink stopping short of the tip). Then re-run the same sweep, and if overlap moves coverage toward the
+f001-f005 column at constant count, density needs no count change at all.
