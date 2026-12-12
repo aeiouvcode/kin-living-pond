@@ -1318,3 +1318,24 @@ much as of the blossoms.
 STILL SHORT OF THE REFERENCE, by eye: the reference's petals are thinner and more translucent at their edges,
 its stamens are finer and sparser, and its blossoms overlap each other far more. Next variable per Main's
 order is ORIENTATION AND FRAME CROPPING, then density last.
+
+## Dec 12 10:08 - VALUE ARM: the detail was drawn and invisible; a value ladder makes it appear
+
+CHANGE, three parts in the flower bake: the petal rim goes to near WHITE (1.0 / 0.97 / 0.99 against the old
+0.98 / 0.88 / 0.95), the inter-petal shadow becomes a deeper PINK (lerp toward 0.78 / 0.42 / 0.58 at 0.85)
+instead of a neutral darkening, and the alpha now falls toward 0.74 at the rim so a petal's edge is thin
+enough for the background - or a fish behind it - to tint it.
+
+WHY IT WAS NEEDED: the previous arm's petal separation and stamen dots were drawn correctly and could not be
+seen, because our petals and our water sat at almost the same lightness. The reference has a three-step
+ladder inside one blossom - near-white petals, a mid-blue ground, a deeper pink shadow - and that ladder is
+what makes its flowers read at a glance.
+
+WHAT I SAW AFTER (4x zoom, reference / detail arm / value arm): the petal separation is now VISIBLE as pink
+lines between near-white petals, the petals read as separate shapes rather than a flat disc, and the rim
+translucency shows against the dark moor's tail - the petals blend into the dark instead of sitting on it.
+This is the first arm where the flowers read as flowers at draw size.
+
+STILL SHORT OF THE REFERENCE, by eye: its blossoms are larger relative to their spacing and overlap each
+other heavily where ours stay isolated, its petals are softer-edged, and its stamens are finer and sparser
+than ours. Orientation and cropping is the next arm per Main's order, then density last.

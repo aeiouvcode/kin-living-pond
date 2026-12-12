@@ -225,7 +225,11 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				var tt := clampf(r / 0.95, 0.0, 1.0)
 				# cherry pink: the reference's pale petal area measures rgb 0.96,0.86,0.92 (green is the
 				# LOW channel, not blue), so this is a magenta pink and not a salmon one
-				c = Color(0.98 - 0.03 * pow(1.0 - tt, 2.2), 0.88 - 0.26 * pow(1.0 - tt, 2.2), 0.95 - 0.19 * pow(1.0 - tt, 2.2), a)
+				# VALUE ARM (Dec 12 10:08): the reference's petals are near WHITE, its water is a mid
+				# blue, and the shadow between petals is a deeper PINK than either - a three-step ladder
+				# inside one blossom. Ours had petals and background at almost the same lightness, so
+				# the detail was drawn and invisible. Rim to white, centre stays pink.
+				c = Color(1.0 - 0.05 * pow(1.0 - tt, 2.2), 0.97 - 0.35 * pow(1.0 - tt, 2.2), 0.99 - 0.23 * pow(1.0 - tt, 2.2), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -234,7 +238,9 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# tapered: full depth only near the RIM, fading out by r 0.45. At full radial length the
 				# separation read as umbrella spokes; the reference's petals separate at their edges.
 				var shadow := exp(-pow(rel / 0.10, 2.0)) * smoothstep(0.45, 0.80, r) * 0.26
-				c.r -= shadow; c.g -= shadow * 0.9; c.b -= shadow * 0.85
+				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
+				# ladder read as three values instead of as a dimmer version of two
+				c = c.lerp(Color(0.78, 0.42, 0.58), clampf(shadow / 0.26, 0.0, 1.0) * 0.85)
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
@@ -252,7 +258,9 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
 				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
 				# tints it rather than disappearing behind it.
-				a *= lerpf(1.0, 0.84, smoothstep(0.10, 0.25, r))
+				# TRANSLUCENCY at the RIM, where a petal is thinnest: the background and a fish behind it
+				# tint the blossom instead of being hidden by it
+				a *= lerpf(1.0, 0.74, smoothstep(0.50, 0.95, r))
 			else:
 				# a PETAL, not an ellipse: tapered, curved, notched at the tip, with a darker rim and a
 				# warmer base. A flat ellipse reads as a placeholder whatever you do to its bound.
