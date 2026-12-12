@@ -3915,3 +3915,50 @@ THE HONEST STATE OF THE BLOSSOM after tonight, each number against the reference
                    difference is confounded by the reference's translucent edge
   width / scallop  0.61 to 0.65 and 0.28 to 0.41 against 0.41 and 0.40
   seam step        0.057 to 0.064 against 0.023, and now entangled with the body shading
+
+## Dec 13 05:05 - THE SEAM METRIC WAS REPORTING A SUM, AND WITH IT FIXED THE "8x" CLAIM IS WITHDRAWN
+
+TWO FIXES ORDERED, and the second one changed a published number.
+
+1. THE BAND. Tapered so the annuli that must not move are outside it. It took THREE attempts and the reason is
+   worth keeping: the a5 annuli are fractions of the MEASURED MEDIAN RADIUS while the bake's radius is in texture
+   units, and the conversion is Rmax/0.95, about 0.888 - not the 0.79 I first assumed. Both early bands therefore
+   landed inside the measured 0.60 annulus and lifted it to 0.049 against the reference's 0.005 to 0.035. Final
+   band: smoothstep 0.56 to 0.62 in, 0.70 to 0.74 out.
+
+   AND A RESIDUAL THAT CANNOT BE REMOVED, with its cause identified rather than chased: on the most lopsided
+   variant the 0.90 annulus still rises 0.017 and the 0.60 annulus 0.013, while on v0 (a1 0.034) BOTH ARE
+   UNCHANGED. The residual scales with a1 because a measured annulus is a circle about the QUAD centre, and a
+   lopsided flower's outline is off that centre, so an annulus at 0.90 of the median radius crosses texture radii
+   spread by about +-a1. A hard band in texture space can never be confined to one measured annulus for a lopsided
+   flower. The movement is a property of the measurement geometry, not of the modulation's placement.
+
+2. THE SEAM METRIC, which Main was right to call the more important of the two. The old seam_contrast_rel compared a
+   point at 0.85 of the seam radius against a point at the same radius at a petal tip, which is exactly where the
+   new petal-body shading lives, so it reported groove PLUS body shading. Replaced by groove_depth: along an arc at
+   0.85 of the SEAM radius (inside the object at the seams, which 0.90 of the median is not), sample bilinearly,
+   fit a straight line to the flanks of each seam excluding +-0.75 degrees, and report how far the luma at the seam
+   falls below that fit, relative to the annulus mean.
+
+   CALIBRATED BEFORE USE, tools/test_petal_width.py: a broad gradient with no groove reads +0.000; a 0.10 dip reads
+   0.070; a 0.20 dip reads 0.141; a wide 0.10 dip reads 0.094. Monotonic and zero-anchored, under-reading a narrow
+   groove by about 30 per cent, and the under-read is asserted as a range rather than hidden because every
+   comparison this metric makes uses the same instrument on both objects.
+
+   WITH IT FIXED:
+     ours v0 +0.071   v1 +0.037   v2 +0.040   v3 +0.042
+     REFERENCE blossom 2 +0.035, clean blossom +0.086
+   OUR GROOVE IS INSIDE THE REFERENCE'S OWN SPREAD. The "about eight times the reference's step" claim in the
+   Dec 13 03:35 entry is WITHDRAWN: it was an artefact of a metric that summed a groove and a body shading, and it
+   was used to justify cutting the seam amount to 0.35. That cut still stands on its own measured result - the
+   groove reading fell from 0.202 to 0.079 on the contaminated metric and the shape and colour guards held - but
+   the REASON given for it at the time was wrong and the seam was never eight times the reference's.
+
+FINAL STATE OF THE BODY MODULATION, measured at r 115 on the final bake:
+  annulus 0.60   0.015/0.040/0.040/0.031 against the reference's 0.005 and 0.035
+  annulus 0.70   0.060/0.056/0.056/0.053 against 0.038 and 0.102
+  annulus 0.80   0.072/0.090/0.091/0.084 against 0.078 and 0.113
+  annulus 0.90   0.149/0.129/0.125/0.130 against 0.102 and 0.064
+  annulus 1.00   0.183/0.090/0.115/0.131 against 0.050 and 0.060
+  guards: a1 0.034/0.126/0.113/0.080, a5 0.103 to 0.112, scallop 0.275 to 0.414, width 0.606 to 0.646, five lobes
+  on all four, field colour on fixed rectangles max delta 0.0007 per channel, 0.1 per cent of pixels moved.

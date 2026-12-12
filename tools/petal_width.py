@@ -126,6 +126,7 @@ def measure(L, cx, cy, mult=1.0, rmax_mult=1.8, name="", cut_override=None):
         seam_m |= np.abs(np.angle(np.exp(1j * (ths - t0)))) < np.deg2rad(10)
     tip_m &= ok; seam_m &= ok
     out["tip_luma_rel"] = float(lv[tip_m].mean()); out["seam_luma_rel"] = float(lv[seam_m].mean())
+    out.update(groove_depth(L, cx, cy, rs, ths, tips, seams))
     out["seam_contrast_rel"] = out["tip_luma_rel"] - out["seam_luma_rel"]
     out["level_rel"] = float(rr)
     for lev in (0.85, 0.75, 0.60):
@@ -154,7 +155,7 @@ def show(o):
         return
     print(f'{o["name"]:34} Rmax {o["Rmax"]:5.1f} Rmin {o["Rmin"]:5.1f} scallop {o["scallop_depth"]*100:2.0f}%  '
           f'width {o["width_deg"]:4.1f} deg = {o["width_frac"]*100:3.0f}% of its 72 deg sector  '
-          f'medR {o["median_r"]:5.1f} clamp {o["clamped_rays"]:3d}  seam dL@0.85Rmin {o["seam_contrast_rel"]:+.3f}  a1/a5 {o["unevenness_a1_over_a5"]:4.2f}  a1 {o["a_rel"][1]:.3f} a5 {o["a_rel"][5]:.3f}  dL 0.85R {o["seam_contrast_0.85"]:+.3f} ({o["seam_inside_0.85"]*100:3.0f}% inside)  '
+          f'medR {o["median_r"]:5.1f} clamp {o["clamped_rays"]:3d}  groove {o.get("groove_depth",float("nan")):+.3f}  dL@0.85Rmin(contaminated) {o["seam_contrast_rel"]:+.3f}  a1/a5 {o["unevenness_a1_over_a5"]:4.2f}  a1 {o["a_rel"][1]:.3f} a5 {o["a_rel"][5]:.3f}  dL 0.85R {o["seam_contrast_0.85"]:+.3f} ({o["seam_inside_0.85"]*100:3.0f}% inside)  '
           f'0.75R {o["seam_contrast_0.75"]:+.3f} ({o["seam_inside_0.75"]*100:3.0f}%)  '
           f'0.60R {o["seam_contrast_0.6"]:+.3f} ({o["seam_inside_0.6"]*100:3.0f}%)')
 
@@ -169,3 +170,53 @@ if __name__ == "__main__":
         ys, xs = np.nonzero(M)
         cy, cx = (ys.mean(), xs.mean()) if len(xs) else (L.shape[0] / 2, L.shape[1] / 2)
         show(measure(L, cx, cy, name=p.split('/')[-1]))
+
+def groove_depth(L, cx, cy, rs, ths, tips, seams, level=0.85, half=20.0, gap=6.0, nang=720):
+    """THE GROOVE'S OWN DEPTH, with the broad body trend removed.
+
+    WHY THE OLD SEAM STEP IS CONTAMINATED. seam_contrast_rel samples a point at 0.85 of the seam radius and compares
+    it with a point at the same radius at a petal tip. The petal-body modulation darkens the petal's LATERAL EDGES,
+    which is exactly where the seam sample sits, so that number reports a groove PLUS a body shading and cannot be
+    read as the groove. It moved 0.044 -> 0.064 when the body modulation was added, with no change to the seam.
+
+    WHAT THIS DOES INSTEAD: along the arc at `level` of the median radius, take the luma profile across +-half degrees
+    around a seam, fit a straight line to the FLANKS ONLY (|angle| between gap and half, so the dip itself cannot
+    pull the fit), and report how far the luma at the seam angle falls BELOW that fit. A broad lateral gradient is
+    removed by the fit; a narrow groove is not. Averaged over the five seams, in luma units, and reported relative
+    to the annulus mean so brightness cancels.
+    """
+    # THE SAMPLING ARC MUST BE INSIDE THE OBJECT AT THE SEAM TOO, so the level is a fraction of the SEAM radius and
+    # not of the median: at 0.90 of the median the arc leaves the object at every seam (the seam radius is 0.62 of
+    # the tip while the median is about 0.80), and the water it lands in reads as a groove of 0.205 on a synthetic
+    # with no groove at all. The 5th percentile rather than the minimum, so one stray ray cannot set the level.
+    rmin_robust = float(np.percentile(rs, 5))
+    rr = level * rmin_robust
+    th = np.linspace(0, 2 * np.pi, nang, endpoint=False)
+    # BILINEAR, not nearest pixel. A seam at the field's sizes is one to three pixels wide, and a nearest-pixel
+    # lookup under-read a narrow synthetic groove by two thirds (0.034 for a 0.10 dip at a 4 degree sigma) purely
+    # because the dip fell between samples. Interpolating is the difference between measuring the groove and
+    # measuring the pixel grid.
+    from scipy import ndimage as _ndi
+    ys_f = cy + rr * np.sin(th); xs_f = cx + rr * np.cos(th)
+    ok = (xs_f >= 0) & (xs_f < L.shape[1] - 1) & (ys_f >= 0) & (ys_f < L.shape[0] - 1)
+    lv = _ndi.map_coordinates(L, np.vstack([ys_f, xs_f]), order=1, mode='nearest')
+    mean_l = float(lv[ok].mean()) if ok.any() else float('nan')
+    depths = []
+    for s0 in seams:
+        d = np.angle(np.exp(1j * (th - s0)))
+        win = ok & (np.abs(d) <= np.deg2rad(half))
+        flank = win & (np.abs(d) >= np.deg2rad(gap))
+        if flank.sum() < 20:
+            continue
+        A = np.vstack([np.ones(flank.sum()), d[flank]]).T
+        coef, *_ = np.linalg.lstsq(A, lv[flank], rcond=None)
+        fit_at_seam = coef[0]
+        # THE GROOVE'S OWN SAMPLES, not a window over it. At the field's sizes a seam is one to two pixels wide, and
+        # averaging over +-2 degrees diluted a synthetic 0.10 dip to 0.036 because the dip is narrower than the
+        # window. +-0.75 degrees is the three samples nearest the seam at 720 samples over the circle.
+        near = ok & (np.abs(d) <= np.deg2rad(0.75))
+        if near.sum() == 0:
+            continue
+        depths.append((fit_at_seam - float(lv[near].mean())) / mean_l)
+    return {"groove_depth": float(np.mean(depths)) if depths else float('nan'),
+            "groove_n": len(depths), "groove_level_px": rr, "groove_mean_luma": mean_l}

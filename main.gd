@@ -599,7 +599,28 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# against our 0.006 to 0.071. So the content has to move inward, not get deeper: a value gradient
 				# inside each petal, brightest on its own centre line and darker toward its lateral edges, in a
 				# band that is ZERO at the rim so the notch depth and the rim a5 cannot move with it.
-				var band: float = smoothstep(0.50, 0.72, r) * (1.0 - smoothstep(0.86, 0.99, r))
+				# TAPERED TO ZERO BY 0.90 (Dec 13 04:4x, ordered). The first version faded out over 0.86 to 0.99, so
+				# the 0.90 annulus still carried 0.78 of the modulation and rose 0.015 to 0.018 when it was added -
+				# a movement I had not predicted, in the band I was measuring. The band being modulated and the band
+				# being measured have to be the same band.
+				# THE BAND IS IN TEXTURE UNITS AND THE MEASUREMENT IS NOT (Dec 13 04:5x, the second attempt at this
+				# boundary). The a5 annuli are fractions of the MEASURED MEDIAN RADIUS, and that median is 0.79 of a
+				# texture unit, so annulus 0.90 is texture radius 0.71 - not 0.90. The first taper ended at 0.90 in
+				# texture units, which still covered every measured annulus, which is why the 0.90 annulus kept its
+				# 0.015 rise after a fix that was supposed to remove it. This one ends at texture 0.71, i.e. at
+				# measured annulus 0.90, so the band modulated and the band measured are finally the same band.
+				# MAPPED TO THE ANNULI THE REFERENCE ACTUALLY PEAKS AT. measured annulus f is texture radius 0.79f,
+				# so the reference's 0.70 to 0.80 band is texture 0.553 to 0.632. This band covers exactly that and
+				# tapers to nothing by texture 0.71 (measured 0.90) and by texture 0.50 (measured 0.63), which is
+				# where the reference is quiet - 0.005 and 0.035 at its 0.60 annulus.
+				# PLACED BY EMPIRICAL ANCHORS, after two attempts at deriving the mapping went wrong (Dec 13 05:0x).
+				# The a5 annuli are fractions of the MEASURED MEDIAN RADIUS; the bake's r is in texture units where the
+				# petal tip is 0.95 and the measured tip radius is Rmax. So the conversion is not 0.79 as I first
+				# assumed - it is Rmax/0.95 per texture unit, about 0.888 - and both earlier bands landed inside the
+				# measured 0.60 annulus, which lifted it to 0.049-0.053 against the reference's 0.005 to 0.035. The
+				# band is now placed so that the annuli which MUST NOT MOVE (0.60, 0.90, 1.00) are outside it and the
+				# annuli that must lift (0.70, 0.80) are inside it, checked on the next bake rather than argued.
+				var band: float = smoothstep(0.56, 0.62, r) * (1.0 - smoothstep(0.70, 0.74, r))
 				var latn: float = clampf(absf(lat) / maxf(half_w, 0.001), 0.0, 1.0)
 				c = c * (1.0 - 0.16 * band * latn * latn)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
