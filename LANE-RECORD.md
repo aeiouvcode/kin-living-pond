@@ -1510,3 +1510,43 @@ composite the blurred variant against a warm petal colour instead of transparenc
 
 ALSO SEEN AND NOT YET TOUCHED: our blossom is perfectly radially symmetric, where the reference's petals are
 different sizes at slightly different angles. Per-petal size and angle jitter inside one blossom is the fix.
+
+## Dec 12 10:28 - THE CYAN: wrong twice, right on the third, and the number that settles it
+
+MY BLUR DIAGNOSIS WAS WRONG AND IS WITHDRAWN. I said the blurred variant's transparent surround lowered
+edge alpha so the water's cast showed through. CONTROL: forcing every blossom to the crisp texture moved the
+sampled petal pixel by ONE level (220,226,250 -> 221,227,250). A second control, forcing the material alpha to
+1.0, moved it by THREE. Neither was the cause. A third, neutralising the post-process water grade, rendered
+BIT-IDENTICAL. A fourth, forcing the chromatic aberration to zero, moved the frame maximum from 41 to 33, so
+CA contributes a little and is not the cause either.
+
+THE ACTUAL CAUSE, found by reading the per-blossom variety tint: it multiplied RED by `tint` and GREEN by
+(1 - (tint-1)*0.6). For tint BELOW 1 that RAISES green while lowering red. At the low end of the old
+0.88..1.12 range the albedo becomes 0.81, 1.01, 1.0 - GREEN DOMINANT - which on a near-white texture is a
+mint petal. Predicted red-minus-green of +0.198, about 50 levels of 255. The measured frame maximum was 49.
+Prediction and measurement agree, so this one is not a guess. The axis is now red against blue with green
+untouched, and no blossom can go green.
+
+AND A WIRING ERROR INSIDE THE DIAGNOSIS, the same class as the dead alpha line: my first CA control patched
+the uniform's DEFAULT, but main.gd sets uCA at runtime (0.0012 or 0.002), so the default was dead and that
+control was a no-op that rendered bit-identical. Two bit-identical renders in one hour, both from wiring.
+
+WHAT THE CYAN ACTUALLY WAS, IN ONE NUMBER. Not cyan in absolute terms: NEUTRAL where the reference is WARM.
+Mean red-minus-green over bright pixels (lum > 225), which is the petals and nothing else:
+
+  ours, before this arm   +0.6
+  ours, after             -9.8
+  reference f001         -13.3
+  reference f006         -11.8
+
+and red-minus-blue: ours -16.4 against the reference's -11.0 and -7.2. So the petals were about 13 levels too
+neutral and are now within 2 to 5 of the reference. Two passes: the first warmth pass (green at the rim 0.97
+-> 0.90) fixed the mint but the old +-12 per cent tint axis then swung low-tint blossoms BLUE-VIOLET and
+high-tint ones PEACH, so the range was halved to +-5 per cent and the peach went with it.
+
+ALSO: my 4x comparison sheets were upscaled with LANCZOS, which overshoots at high-contrast edges and
+manufactures colour fringes. The sheets are now NEAREST so the viewer cannot add a colour that is not in the
+frame.
+
+STILL OPEN: the blurred far blossoms read slightly blue-violet (low alpha over the blue water), and the
+crossing shadow is now a lighter desaturated pink but has not been judged at drawn size yet.

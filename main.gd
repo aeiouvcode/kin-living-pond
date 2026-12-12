@@ -262,7 +262,13 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# the detail was drawn and invisible. Rim to white, centre stays pink.
 				# the pink is held to the inner part of the petal so the broad outer petal stays near white,
 				# which is the reference's ladder: pale petals, deeper pink only toward the centre
-				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.97 - 0.35 * pow(1.0 - tt, 5.0), 0.99 - 0.23 * pow(1.0 - tt, 5.0), a)
+				# PETAL WARMTH (Dec 12 10:28), measured as a SEPARATION from the water so the water's own
+				# cast cancels: on bright pixels (lum>225) the reference's blossoms sit 22 levels BELOW
+				# its water on the red-minus-green axis (water G-R +9, bright pixels -13), while ours
+				# sat only 7 levels below (water +9, bright pixels +2). Ours was not cyan in absolute
+				# terms, it was NEUTRAL where the reference is warm. Green at the rim drops from 0.97 to
+				# 0.90, about 18 levels, to open that separation.
+				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.90 - 0.33 * pow(1.0 - tt, 5.0), 0.99 - 0.23 * pow(1.0 - tt, 5.0), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -275,13 +281,18 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# away, so its lateral offset at this pixel is r*sin(seg-|rel|) and its half-width is
 				# the same as ours at the same radius. Shadow where that edge crosses.
 				var inside_nb: float = half_w - r * sin(seg - rel)
-				var shadow := exp(-pow(inside_nb / 0.055, 2.0)) * smoothstep(0.40, 0.78, r) * 0.18
+				var shadow := exp(-pow(inside_nb / 0.078, 2.0)) * smoothstep(0.40, 0.78, r) * 0.20
 				# and the shadow is a deeper PINK rather than a neutral darkening, which is what makes the
 				# ladder read as three values instead of as a dimmer version of two
 				# the shadow is multiplied by the petal's own alpha: at the petal EDGE alpha is partial,
 				# so a full-strength deep pink there painted a coloured fringe along every seam - the
 				# "pink dashes radiating past the petals" that the first render of this arm showed.
-				c = c.lerp(Color(0.78, 0.42, 0.58), clampf(shadow / 0.26, 0.0, 1.0) * 0.85 * clampf(a * 2.5, 0.0, 1.0))
+				# SHADOW COLOUR (Dec 12 10:24): the crossing shadow was lerping to 0.78,0.42,0.58, which is a
+				# dusty rose only while the surrounding petal is pink. Over a near-white petal it reads as a
+				# DARK BROWN CHEVRON, i.e. dirt on the flower rather than depth. A shadow between two
+				# near-white petals is a desaturated pink one or two steps down, so the target colour is
+				# lightened and the term is widened to read as shading rather than as a mark.
+				c = c.lerp(Color(0.87, 0.68, 0.76), clampf(shadow / 0.26, 0.0, 1.0) * 0.85 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
@@ -315,6 +326,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# The measurement says near-opaque is correct anyway (petal 248 against water 186),
 				# so the term now writes to c.a with the solved value instead of a dead 0.84.
 				c.a = a * lerpf(1.0, 0.97, smoothstep(0.50, 0.95, r))
+				# NEUTRAL SURROUND (Dec 12 10:27): the pixels outside the petal keep whatever RGB the
+				# formula left there, and `c.r *= 0.93 + 0.07*(1-r)` leaves them GREEN ABOVE RED by
+				# 0.04. Bilinear filtering and the mip chain blend that surround into the visible edge,
+				# which drags every petal rim toward green - the halo the cyan map shows around every
+				# blossom. A fully transparent pixel must carry the petal's own colour, not a tinted one.
+				if c.a < 0.004: c = Color(1.0, 0.97, 0.99, 0.0)
 			else:
 				# a PETAL, not an ellipse: tapered, curved, notched at the tip, with a darker rim and a
 				# warmer base. A flat ellipse reads as a placeholder whatever you do to its bound.
@@ -331,16 +348,28 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				c = base.lerp(tip, smoothstep(0.0, 0.85, t))
 				c = c.lerp(Color(0.86, 0.62, 0.76), (1.0 - rim) * 0.55)
 				c.a = a
+				if c.a < 0.004: c = Color(1.0, 0.88, 0.95, 0.0)
 			img.set_pixel(x, y, c)
 	if soft:
 		# A 1/3 down-and-up blur is invisible once the texture is mipmapped and drawn at forty-odd
 		# pixels: measured against a crisp control it moved 375 pixels of a 412x915 frame by more
 		# than 4/255, about one pixel per blossom, and the overlap-gated version rendered BIT
 		# IDENTICAL to the crisp one. The blur has to survive the mip chain, so it is coarse.
+		# CYAN FIX (Dec 12 10:24): blurring the whole RGBA lowers ALPHA at the petal edge, because
+		# the surround is transparent, and the water then shows through the petal - which is the
+		# measured cyan (our outer petal 220,227,250 against water 185,193,222, green above red;
+		# the reference's 248,246,255 against 186,195,237). So the blur is applied to the colour and
+		# the CRISP alpha is put back: the petal keeps its opacity and the distance blur still reads.
 		var w := img.get_width(); var h := img.get_height()
+		var a0 := img.duplicate()
 		for k in 2:
 			img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
 			img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+		for yy in h:
+			for xx in w:
+				var cc := img.get_pixel(xx, yy)
+				cc.a = a0.get_pixel(xx, yy).a
+				img.set_pixel(xx, yy, cc)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -522,8 +551,21 @@ func _set_mode(i: int):
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
-				var tint: float = rng.randf_range(0.88, 1.12)
-				mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g * (1.0 - (tint - 1.0) * 0.6), mt.albedo_color.b, mt.albedo_color.a)
+				# RANGE NARROWED (Dec 12 10:28, pass 2): once green was out of the axis, the old
+				# 0.88..1.12 range swung red against blue by 12 per cent each way, so low-tint blossoms
+				# went BLUE-VIOLET and high-tint ones went PEACH. The reference's blossoms do not vary
+				# that far in hue. Half the range, which keeps the variety and removes the swing.
+				var tint: float = rng.randf_range(0.95, 1.05)
+				# CYAN, THE ACTUAL CAUSE (Dec 12 10:25). The per-blossom variety tint multiplied RED by
+				# `tint` and GREEN by (1 - (tint-1)*0.6). For tint below 1 that RAISES green while lowering
+				# red: at the low end of the 0.88..1.12 range the albedo becomes 0.81, 1.01, 1.0, i.e.
+				# GREEN DOMINANT, which on a near-white texture is a mint petal. Predicted G-R of +0.198,
+				# about 50 levels of 255, against a measured maximum of 49 in the frame. The axis is now
+				# red against blue - warm to cool - with green untouched, so the variety survives and no
+				# blossom can go green. Two controls ruled out the earlier suspects: forcing the crisp
+				# texture instead of the blurred one moved the sampled pixel by 1 level, and forcing the
+				# material alpha to 1.0 moved it by 3.
+				mt.albedo_color = Color(mt.albedo_color.r * tint, mt.albedo_color.g, mt.albedo_color.b * (2.0 - tint), mt.albedo_color.a)
 				# packed inside one blossom's own radius: offsets are gaussian about the group centre,
 				# so most members sit on top of each other and only the tails reach the edge
 				# an elongated group at its own angle: a circular spread of this many blossoms reads as a
