@@ -633,3 +633,46 @@ colour innocent.
 
 NEXT TEST, one render: raise the alpha floor at the free edge from 0.55 to 0.90, leave col alone. Predicted
 free edge 0.90*0.87 + 0.10*0.687 = 0.852 linear, about 0.93 encoded, against the reference's 0.939.
+
+## Dec 12 08:16 - two ablations that should have moved the free edge and did not
+
+ALPHA FLOOR, uAFade 0.55 -> 0.90 (env FT_AFADE), colour untouched, one render:
+  attach 0.829 -> 0.829 (+0.000)   mid 0.803 -> 0.803 (+0.000)
+  near-edge 0.771 -> 0.783 (+0.012)   free-edge 0.723 -> 0.726 (+0.004)
+Predicted +0.06 at the free edge. Got +0.004. The alpha change is not reaching the pixel.
+
+STRIATION CUTOUT disabled (uNoCut, env FT_NOCUT), one render:
+  attach +0.000   mid +0.000   near-edge +0.004   free-edge +0.025
+and the alpha DUMP's maximum at the free edge is unchanged at 0.561 with the cutout off, so the cutout
+was never what limited that station either.
+
+WHY: THE FREE-EDGE STATION IS A RIM PIXEL, NOT A MATERIAL PROBE. Measured mask coverage per column -
+mask pixels over the column's span - is 1.00 from x 128 to x 164, 0.90 at x 170, and 0.44 at x 182. The
+free-edge station sits where the fan's mesh covers under half of each pixel, so its value is dominated by
+mesh-edge antialiasing against the water, and no material term can move it much. Arithmetic check with
+coverage 0.2: alpha 0.58 gives 0.705 and alpha 0.90 gives 0.720, so +0.015 is the most that station can
+show - which is the order of what it did show. The station cannot discriminate; the null is the station's
+fault, not the term's.
+
+STATISTIC SENSITIVITY, same pixels, four ways:
+  station      x   n   median  p75    p90    max    cover
+  attach     128  26   0.829  0.852  0.880  0.916   1.00
+  mid        146  85   0.803  0.842  0.866  0.921   1.00
+  near-edge  170  65   0.771  0.801  0.818  0.837   0.90
+  free-edge  182  17   0.723  0.733  0.748  0.762   0.44
+
+UV DUMP AT THE SAME STATIONS (uDbg 1: R = vUV.x, G = vUV.y), one render:
+  vUV.y = 0.116 at the attachment, 0.506 mid, 0.773 near-edge, 0.788 free-edge; range over the fan
+  0.051 to 0.89. So vB does run radially, as assumed, but it only reaches 0.79 at the free edge, not 1.0,
+  and the alpha floor change should still have moved alpha from 0.58 to 0.90 there. It did not reach.
+
+WHAT SURVIVES AND WHAT IS WITHDRAWN:
+- WITHDRAWN: the "no free parameter" claim. The free-edge alpha of 0.280 that the model used came from a
+  rim pixel with 0.44 coverage, so the arithmetic that reproduced 0.729 was partly circular. The
+  attachment end of that arithmetic stands (coverage 1.00); the free edge does not.
+- WITHDRAWN: the shape inversion as a measured fact. Over the covered span the fall is 0.88 to 0.82 at
+  the 90th percentile, about 0.06, not the 0.19 the median suggested.
+- STANDS: fog is innocent (removing it steepens the fall). The fan's own colour is flat where coverage is
+  full. vB runs radially and tops out near 0.79.
+- NEXT: re-measure the reference fan with the SAME statistic and the SAME coverage filter before any
+  shape claim, and drop every station whose column coverage is below about 0.9.

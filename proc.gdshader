@@ -3,6 +3,8 @@ render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uNoFog = 0.0;
+uniform float uNoCut = 0.0;   // 1 disables the striation alpha cutout that erodes the fan rim
+uniform float uAFade = 0.55;   // alpha at the fan's free edge; the reference stays solid there
 uniform float uScale = 1.0;
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
@@ -137,8 +139,8 @@ void fragment(){
 		}
 		float rim = smoothstep(0.90, 1.0, vB);
 		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
-		alpha = mix(0.92, mix(0.55, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);
-		if (vFid < 2.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
+		alpha = mix(0.92, mix(uAFade, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);
+		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		emis = mix(vec3(1.0,0.80,0.68), vec3(0.5,0.38,0.95), uDark) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;

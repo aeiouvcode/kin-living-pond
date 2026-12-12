@@ -525,6 +525,8 @@ func _make_model_fish(kind: String) -> Fish:
 	if OS.get_environment("FT_ALPHADBG") != "": dbg = 4.0
 	if OS.get_environment("FT_FINHIDE") != "": dbg = 5.0
 	sm.set_shader_parameter("uNoFog", 1.0 if OS.get_environment("FT_NOFOG") != "" else 0.0)
+	sm.set_shader_parameter("uNoCut", 1.0 if OS.get_environment("FT_NOCUT") != "" else 0.0)
+	sm.set_shader_parameter("uAFade", float(OS.get_environment("FT_AFADE")) if OS.get_environment("FT_AFADE") != "" else 0.55)
 	sm.set_shader_parameter("uDbg", dbg)
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
