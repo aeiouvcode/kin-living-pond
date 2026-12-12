@@ -3500,3 +3500,75 @@ not an estimator problem. NOT a petal counter for the whole tank.
 
 REFERENCE PETAL COUNT: FIVE, by count of six countable blossoms in f017, with no four-petal blossom anywhere.
 That is the gate value, measured rather than assumed.
+
+## Dec 13 03:00 - FIELD PETAL COUNT: three quarters of the canopy carried a count the reference never shows
+
+WHAT WAS WRONG, and it was not a matter of taste. main.gd bakes four flower textures and draws one per blossom.
+The lobe count came from the variant table at line 230, lobes [5, 4, 6, 5], and the per-blossom draw at line 765
+was 12 / 55 / 20 / 13 per cent over variants 0 to 3. So BY CONSTRUCTION the field was 25 per cent five-petal,
+55 per cent FOUR-petal and 20 per cent six-petal. The reference is five on every countable blossom: five in f017,
+all five-petal, none four, coordinates in this file. The anti-stamp variety was bought with the one property of
+this flower whose true value is measured.
+
+THE MEASUREMENT DOMAIN, AND A FAILED FIRST ATTEMPT KEPT. The bake fills its own 256 px frame, so petal_count's
+water-derived cut has no water to derive from: median luminance comes out as the flower (0.88), the cut lands at
+1.11 against a frame maximum of 0.94, and the instrument reports nothing above the cut on all four variants. That
+is the instrument's denominator being absent, not a loose threshold. Fixed by compositing each bake into a water
+field at a NAMED apparent radius, premultiplied so a shrinking petal gets no dark fringe, with the luminance, cut,
+centroid and r0 convention of scan_frame.py unchanged. tools/bake_lobes.py.
+
+  A  r ~115 px in a 768 square      B  r ~30 px in the render's 412x915 frame
+  case    before              after         case    before              after
+  v0      5   (5f 0.122)      5 (0.122)     v0      5   (5f 0.116)      5 (0.116)
+  v1      4   (4f 0.123)      5 (0.122)     v1      4   (4f 0.120)      5 (0.117)
+  v2      6   (6f 0.120)      5 (5f 0.146)  v2      6   (6f 0.115)      5 (0.117)
+  v3      UNCERTAIN            UNCERTAIN     v3      5   (5f 0.116)      5 (0.116)
+          (5f 0.205 vs 8f 0.176, both)              next harmonic 0.003-0.004 after
+
+THE CONTROL IS IN THE TABLE: the measure MOVED on exactly the two variants that changed (v1 four to five, v2 six
+to five) and STAYED on the two that did not (v0, v3). Four variants, two radii, one seed.
+
+VARIANT 3 AT NATIVE RESOLUTION IS RECORDED, NOT TUNED. At 1:1 the 5-fold (0.205) is the largest harmonic but the
+8-fold (0.176) is inside the instrument's 1.20 dominance rule, so it declines to name a count. The 8-fold is
+variant 3's spoke count. At the field's actual apparent size that structure is gone (8f 0.003). Not a defect in
+the flower and not a reason to change the instrument.
+
+THE RENDER CANNOT CONFIRM THIS, AND SAYS SO RATHER THAN QUOTING A NUMBER. Same seed, same frame, t 15.10, before
+and after: 22 and 18 candidates, ZERO SCORED in both. The two largest (r 40.5 and 37.8) are declined for shared
+perimeter at 86-89 and 78 per cent - they are merged with their neighbours in the clump - and every other
+candidate is below MIN_RESOLVABLE_R 25, the largest of those at r 24.5 then 27.5. The field is drawn at sizes the
+counter cannot resolve. The bake table is the instrument here; the render is a sanity check that the field was
+not broken.
+
+NO COLOUR REGRESSION, on fixed masks over the same frame. Bright mask mean rgb 0.784 0.780 0.906 before and
+0.784 0.781 0.906 after, a maximum change of 0.001 per channel; bright mask coverage 35.3 to 35.4 per cent; whole
+frame mean 0.671 0.692 0.840 to 0.672 0.693 0.840. Pixels changed by more than 8 levels: 7.4 per cent of the
+frame, more than 32 levels: 1.4 per cent. The change is local to blossom outlines.
+
+THE SOLO GATE, BEFORE AND AFTER, same seed and frame: SOLOEXPECT screen (189.0, 167.9) in the 540x1199 design
+viewport, radius 38.9 design px, which is (144, 128) at r 29.7 in the 412x915 render - unchanged, so the gate's
+placement and size did not move. The object goes from a four-lobed clover to a five-petal flower.
+/downloads/LOBES_solo4x_before_after.png. Solo region changed by more than 8 levels on 7.6 per cent of its
+pixels, whole frame 0.7.
+
+WITHDRAWN, MY OWN NOTE: I had recorded the coverage `ca` line at main.gd ~1381 as a live defect lerping blossom
+colour toward the water every frame. It is inside the FT_CARRIER=alpha branch, which no default render sets. It is
+an experimental measurement path, not a term eating the live colour, and it is not the next blocker.
+
+WHAT COULD MAKE THE BAKE TABLE FAIL: the water there is a flat colour with no texture, ripples, neighbours or mip
+chain, so case B is an OPTIMISTIC analogue of the render rather than a measurement of it. The table measures the
+object's silhouette, not the render's legibility. Denominators: 4 variants per table, 2 radii, 1 frame per render,
+1 seed.
+
+VARIETY AFTER THE FIX, and the risk in it. All four variants are five-lobed, so the anti-stamp variety now rests
+on the centre: warm amount -1, 0, 0.45, 1 and spoke counts 7, 6, 9, 8, plus per-blossom rotation and size. One
+frame's crop of the field was inspected and does not read stamped at this frame. That is a look, not a test, and
+it is the thing to check first if the field starts reading like a pattern. If it does, vary size and rotation, not
+the petal count: the count is the one property with a measured truth.
+
+NEXT, AND THE FIX REVEALED IT: THE PETALS ARE NOW NARROWER. Five petals put each petal in a 72 degree sector where
+the dominant four-lobe variant gave it 90, and the lateral width constants (0.90 of its own sector at the base,
+1.15 at the tip, set on Dec 12 13:20 when four-lobed blossoms were the majority) are unchanged. In the solo
+before-and-after the seams now read deeper and the petals thinner than the reference's broad overlapping petals.
+That is the next measurable: petal width relative to its own sector, on the solo object where the boundary is
+unambiguous.

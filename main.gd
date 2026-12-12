@@ -156,7 +156,13 @@ func _ready():
 	# SINGLE-BLOSSOM INSTRUMENT (Dec 12 17:50): the field cannot give an isolated blossom, so dump the BAKED
 	# TEXTURE and measure the silhouette on one object with an unambiguous boundary. Set FT_DUMPFLOWER to a path.
 	if OS.get_environment("FT_DUMPFLOWER") != "":
-		petal_tex.get_image().save_png(OS.get_environment("FT_DUMPFLOWER"))
+		# FIELD VARIANT DUMP (Dec 13 02:5x): the field bakes FOUR flower textures and picks one per blossom, so
+		# the single petal_tex dump could never see the variants that make up most of the canopy. Each is written
+		# beside the requested path with a _vN suffix so the lobe count of every variant is measurable offline.
+		var dp: String = OS.get_environment("FT_DUMPFLOWER")
+		for v in 4:
+			flower_tex[v].get_image().save_png("%s_v%d.png" % [dp.get_basename(), v])
+		petal_tex.get_image().save_png(dp)
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
@@ -227,7 +233,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	# VARIETY: one texture repeated a few hundred times reads as a stamp. Three lobe counts,
 	# three notch depths and three stamen counts, picked per blossom.
-	var lobes: float = [5.0, 4.0, 6.0, 5.0][variant]
+	# PETAL COUNT IS FIVE, ON EVERY VARIANT (Dec 13 03:0x). The table used to be [5,4,6,5] and the field drew
+	# variant 1 on 55 per cent of blossoms and variant 2 on 20, so three quarters of the canopy carried four or
+	# six petals. The reference is five on every countable blossom: five in f017, all five-petal, none four
+	# (coordinates in LANE-RECORD.md). Petal count is the ONE property of this flower with a measured truth, so
+	# it is the last thing that should be spent on variety. The variety lives in the centre instead - warm
+	# amount -1, 0, 0.45, 1 and spoke counts 7, 6, 9, 8 - which the reference does not pin, plus per-blossom
+	# rotation and size. If the field reads stamped, vary those, not this.
+	var lobes: float = 5.0
 	var seg := TAU / lobes
 	for y in n:
 		for x in n:
