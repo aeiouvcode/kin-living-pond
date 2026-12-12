@@ -186,6 +186,26 @@ overlap computed as the intersection area of the two fish body envelopes per fra
 PROBE (known-bad input to the analysis): two identical rects return 1120 px2, a pair 1 px apart
 returns 0. So the detector fires when it should and the zero is not an artefact of the comparison.
 
-SCOPE, unchanged from the earlier run: the envelope is a spine strip about 13 px tall, so it
-carries body length and the fan-excluded profile in x, not body thickness. The zero is a statement
-about that strip, and it is the same strip that read zero before the field moved.
+SCOPE, and read this before quoting the zero anywhere: "0 overlap frames" is a statement about a
+SPINE STRIP, not about the fish. The envelope is eleven stations along the body's spine, about 13 px
+tall, so it carries body length and the fan-excluded profile in x and NOT body thickness. Two fish
+could pass with their bodies intersecting in z - one in front of the other, thickness crossing
+thickness - and this gate would report zero. That is a separate question needing a separate
+envelope; nothing in this file claims the fish never intersect in thickness.
+
+## Dec 12 07:46 - band re-tune step 1: the overall scale alone lands the target
+
+FIELD_SCALE := 1.13 applied to every blossom radius (on top of the per-cluster depth factor).
+Three times, seed 7, hue mask, p90 per band, median:
+  0.041 / 0.046 / 0.027 = 1.55x, coverage 3.3 per cent
+against the reference's 0.042 / 0.032 / 0.027 = 1.56x, and the pre-move build's 0.044 / 0.046 /
+0.032 = 1.38x.
+
+STEP 2 IS NOT NEEDED AND SHOULD NOT BE APPLIED. The plan was to reduce the depth falloff next to
+bring 1.78x down toward 1.56x, but raising the overall scale already moved the ratio from 1.78x to
+1.55x - the floor band grew 23 per cent (0.022 to 0.027) while the top grew 5 per cent (0.039 to
+0.041), because larger blossoms merge into wider runs where they overlap. Applying the falloff
+change as well would push the ratio under the reference and change two constants to fix one.
+Top and floor now match the reference exactly; the middle is 0.046 against 0.032, which is the
+known residual: the reference's middle band is its unstable one, and the depth term that would move
+it was eliminated with numbers earlier today.

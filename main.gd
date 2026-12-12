@@ -1,6 +1,10 @@
 extends Node3D
 # KIN goldfish, Godot port. Geometry is the same procedural fish exported from the Three.js build.
 
+# OVERALL FIELD SIZE. After the field moved behind the fish, the top band measured p90 0.039
+# against 0.044 before the move (and 0.042 in the reference), so the whole field is 12.8 per cent
+# small. One constant, tuned on its own before the depth falloff is touched.
+const FIELD_SCALE := 1.13
 const CAMZ := 3.2
 const BACK_Z := -12.0   # the backdrop plane. Every depth in the scene is a fraction of this,
                        # so deepening the tank is one number, not a search for absolute offsets
@@ -421,7 +425,7 @@ func _set_mode(i: int):
 				# 3.5x at the far edge) and the frame read as confetti: the density did not change, the
 				# grain did. Within a cluster the relative sizes now stay exactly as they were, and the
 				# compensation still holds because a cluster's depth is what sets its apparent size.
-				r *= rsc0
+				r *= rsc0 * FIELD_SCALE
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
