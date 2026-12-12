@@ -136,6 +136,12 @@ var solo_printed := false
 var hh := 1.1647
 var hw := 0.65
 var UU := 1.3
+# FLOWER_SCALE, the size-compensated bake (Dec 13 04:0x). The unit disc leaves only 0.04 of radius for a shift
+# before the far petal clips flat, which capped a1 at 0.053 against the reference's 0.132. The flower is therefore
+# baked at 1/1.156 of its old size inside the same 256 px texture, which leaves room for a shift up to 0.13, and
+# the QUAD is multiplied by the same 1.156 so the apparent size is unchanged. The cost is 14 per cent of texel
+# density at the same drawn size, which is measured rather than asserted (LANE-RECORD, resolution cost).
+const FLOWER_SCALE := 1.156
 
 func _ready():
 	rng.randomize()
@@ -256,11 +262,13 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	# AMPLITUDE IS LIMITED BY THE FRAME. The petal tip sits at 0.96 of the unit disc, so only 0.04 of radius is
 	# available before the far lobe is clipped flat by the texture's own edge. The tip goes to 0.95 (a one per cent
 	# shrink, well inside the size distribution's own spread) and the largest shift is 0.047, which lands at 0.997.
-	var lopsided: Array = [Vector2(0.016, 0.000), Vector2(-0.033, 0.033), Vector2(0.000, -0.036), Vector2(0.024, 0.000)]
+	var lopsided: Array = [Vector2(0.030, 0.000), Vector2(-0.092, 0.092), Vector2(0.000, -0.100), Vector2(0.070, 0.000)]
 	for y in n:
 		for x in n:
 			var px := (x + 0.5) / n * 2.0 - 1.0; var py := (y + 0.5) / n * 2.0 - 1.0
 			if flower:
+				# scale first, then shift, so the shift is in the texture's own units and is not itself scaled
+				px *= FLOWER_SCALE; py *= FLOWER_SCALE
 				var off: Vector2 = lopsided[variant]
 				px -= off.x; py -= off.y
 			var r := sqrt(px * px + py * py); var th := atan2(py, px)
@@ -1426,7 +1434,9 @@ func _update_blossoms(dt: float):
 			b["soft"] = want_soft
 			(b["mat"] as StandardMaterial3D).albedo_texture = b["ts"] if want_soft else b["tc"]
 		var n: MeshInstance3D = b["n"]
-		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
+		# FLOWER_SCALE compensation: the bake draws the flower at 1/1.156 of its frame, so the quad grows by the
+		# same factor and the apparent size is exactly what it was before the change.
+		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0 * FLOWER_SCALE, b["r"] * 2.0 * FLOWER_SCALE)
 		n.position = Vector3(b["x"], b["y"], b["z"])
 		n.rotation = Vector3(b["t0"] + sin(t * 0.4 + b["ph"]) * 0.20, b["t1"] + sin(t * 0.3 + b["ph"] * 3.0) * 0.20, b["rot"])
 		if solo_dbg and not solo_printed:

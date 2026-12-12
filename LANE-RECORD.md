@@ -3767,3 +3767,39 @@ NEXT, PRE-AUTHORISED BY MAIN: the size-compensated version, flower scaled to 0.8
 multiplied by 1.156 to hold apparent size, which allows a shift up to about 0.13 and so an a1 at the reference's.
 The 14 per cent resolution cost has to be MEASURED, not asserted: render the compensated and uncompensated bakes
 at the field's real sizes and compare, and report before it ships if it is visibly softer.
+
+## Dec 13 04:00 - SIZE-COMPENSATED BAKE: a1 reaches the reference's range, and the 14 per cent cost measured
+
+THE CHANGE: the flower is baked at 1/1.156 of its old size inside the same 256 px texture, which leaves room for a
+shift up to 0.13 of the frame, and the QUAD is multiplied by the same 1.156 so the apparent size is exactly what it
+was. Shifts in final texture units: v0 (0.030, 0), v1 (-0.092, +0.092), v2 (0, -0.100), v3 (0.070, 0).
+
+  variant  a1      shift    a2      a3      a4      a5      width  scallop
+  v0       0.034   0.030    0.000   0.000   0.009   0.112   0.65   0.27
+  v1       0.147   0.130    0.006   0.008   0.041   0.098   0.56   0.44
+  v2       0.113   0.100    0.003   0.005   0.032   0.105   0.61   0.39
+  v3       0.080   0.070    0.000   0.002   0.020   0.108   0.61   0.34
+  REFERENCE 0.132 / 0.039 on its two measurable blossoms, a5 0.058 / 0.051
+
+a1 now covers the reference's own range rather than stopping at 40 per cent of it, a5 stays 0.098 to 0.112, a2 and
+a3 stay under 0.008, and a4 rises to 0.041 on the most lopsided variant, which is the sideband of order d times a5
+and not lumpiness. The lobe count is still FIVE on all four at the field's size (5f 0.117 to 0.121).
+NOTE THE WIDTH AND SCALLOP COLUMNS MOVE WITH a1, which is expected and is the same thing the reference showed: a
+shifted flower's outline has a longer radius on one side, so the mid-level between its own extremes drops and the
+width above it narrows. v1 now reads width 0.56 and scallop 0.44 against the reference's 0.41 and 0.40, where the
+symmetric build read 0.63 and 0.22. The two measurements agree for the first time.
+
+THE 14 PER CENT COST, MEASURED RATHER THAN ASSERTED, on the rendered frames at the field's real sizes:
+  solo blossom, fixed disc r 40     highpass sd 0.00782 -> 0.00779   (-0.4 per cent)
+  field clump 1 / 2 / 3             highpass sd 0.00649 -> 0.00636, 0.01039 -> 0.01031, 0.00312 -> 0.00302
+                                    (-2.0, -0.8, -3.2 per cent)
+  field colour, fixed rectangles    max delta 0.0015 per channel
+So the cost is between 0.4 and 3.2 per cent of edge crispness, and the reason it is that small is worth recording:
+the field draws a blossom at 30 to 60 px from a 256 px texture, so the texture is oversampled four to eight times
+at the sizes it is used. A 14 per cent reduction in texel density is invisible at that oversampling, and the
+highpass number says so rather than an opinion saying so.
+
+WHAT IT LOOKS LIKE, /downloads/REG_compensated_field2x.png and REG_compensated_solo4x.png: the blossoms no longer
+read as copies of one another. Some are visibly lopsided in the way the reference's are. The one thing to watch is
+that the most lopsided variant, a1 0.147, is at the top of the reference's range rather than inside it, and if it
+starts reading as deformed rather than natural the first lever is that variant's shift, not the mechanism.
