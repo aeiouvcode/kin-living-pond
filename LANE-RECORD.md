@@ -3666,3 +3666,63 @@ FIRST STEP OF THE SEAM UNIT, therefore, is a controlled test of the mechanism ab
 bake one variant with the wash disabled and measure its seam contrast. If the groove goes to about 0.197 on every
 variant with the wash off, the mechanism is confirmed and the seam target is the thing to move. If it does not,
 the wash is not what is filling the groove and the colour change would be aimed at the wrong term.
+
+## Dec 13 03:35 - SEAM AMOUNT CUT TO 0.35: the controlled test first, then the change, then a falsifier that was wrong
+
+STEP 1, THE CONTROLLED TEST OF THE MECHANISM, before any colour was touched. FT_NOWASH disables the warm/cool wash
+in the bake (a debug path, no default run sets it) and the same four variants were re-measured at the render's own
+radius:
+
+  variant   seam dL @0.85Rmin, wash ON   wash OFF
+  v0        +0.072                      +0.202
+  v1        +0.202                      +0.202
+  v2        +0.175                      +0.202
+  v3        +0.134                      +0.202
+
+ALL FOUR READ +0.202 WITH THE WASH OFF. The groove's own strength was the same on every variant all along; the
+wash, painted after the seam, is what fills it. The inference in the entry above is now a measurement. Which also
+means the mechanism I gave for the seam change was wrong - there was no per-variant seam term to lift - and the
+change had to be to the ONE shared seam lerp.
+
+STEP 2, THE CHANGE: the seam lerp's amount, 1.00 to 0.35. Hue and shape of the lerp unchanged, only how much of it
+lands, so the structure the Dec 12 entry warned lives in the luminance drop is reduced rather than removed.
+
+  variant          before   after    predicted
+  v0 (12%)         +0.072   +0.038
+  v1 (55%)         +0.202   +0.079   about 0.07
+  v2 (20%)         +0.175   +0.070
+  v3 (13%)         +0.134   +0.058
+  REFERENCE        +0.023
+
+The dominant variant landed at 0.079 against a predicted 0.07, 0.009 above. The remaining gap to the reference is
+3.4x where it was 8.8x, and I am not cutting further: the reference's step is nearly invisible and our petal body
+is brighter than the reference's, so matching 0.023 exactly would remove the groove rather than soften it.
+
+SHAPE CONTROL, unchanged as required: all four bakes still read 5 lobes at r~30 with 5f 0.115-0.116 (was 0.116-0.117),
+bbox 64x66 identical, scallop 21-22 per cent (was 21-22), width 63-65 per cent (was 63-65). The change is in value,
+not in shape.
+
+MY FALSIFIER WAS BADLY CONSTRUCTED AND THE FIRST READING FAILED IT. I stated the field's colour must not move more
+than 0.005 per channel on "a fixed mask". The mask I reached for was the bright mask, and it moved +0.0047, +0.0075,
++0.0066 - OVER the line. But a bright mask's MEMBERSHIP depends on brightness, so lightening the seam pushes pixels
+above the cut and changes both the set and its mean: that is this lane's own rule about a measurement set whose
+membership moves with the value under test. The falsifier needed a geometric mask and I did not say so. On FIXED
+RECTANGLES, membership independent of the value:
+
+  field dense (55,225)-(375,555)   max delta 0.0044
+  field upper (60,120)-(360,300)   max delta 0.0020
+  two water-side boxes             max delta 0.0017 and 0.0006
+
+So the change stands on the check as it should have been built, at 0.0044 against the 0.005 line, and the
+brightness-mask reading is recorded rather than discarded because it is what a reader would have measured first.
+
+WHAT THE EYE SAYS, /downloads/SEAM_solo4x_before_after.png and SEAM_field2x_before_after.png: the mauve wedges
+between petals are gone from the solo object and the petals now read as one soft flower; the field's blossoms are
+softer at the smallest sizes, which is the cost, and still show five lobes where they are resolvable. Pixels
+changed by more than 8 levels: 3.0 per cent of the field, 0.2 per cent of the solo frame; more than 32 levels:
+0.0 per cent in both.
+
+NEXT, ALREADY QUEUED BY MAIN AND INDEPENDENT: the regularity. Five lobes is fixed, the radii are not. The reference
+is a1 0.132 against a5 0.058, a ratio of 2.25; ours is a1 0.010 and a5 0.082 on every variant, because the shape is
+shared. Vary the lobe radii per variant and per instance and measure a1/a5 against 2.25, checking the field still
+reads five-petalled everywhere.

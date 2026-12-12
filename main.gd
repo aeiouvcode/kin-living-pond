@@ -230,6 +230,10 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	# RESOLUTION TEST (Dec 12 10:13): bake at 256 to see whether the soft petals are an
 	# upscaling artifact or a property of the shape functions. FT_TEXN overrides for the A/B.
 	var n: int = int(OS.get_environment("FT_TEXN")) if OS.get_environment("FT_TEXN") != "" else 256
+	# WASH OFF, for the controlled test of whether the warm/cool wash is what fills the groove. Hoisted out of the
+	# pixel loop because OS.get_environment per pixel would dominate the bake. A debug path only: no default run
+	# sets it, so nothing the user sees depends on it.
+	var nowash: bool = OS.get_environment("FT_NOWASH") != ""
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	# VARIETY: one texture repeated a few hundred times reads as a stamp. Three lobe counts,
 	# three notch depths and three stamen counts, picked per blossom.
@@ -479,7 +483,15 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# TONAL GRADING: the lerp was clamped at shadow/0.40 while the shadow term reaches 0.62, so every
 				# seam core saturated the clamp and painted a FLAT patch of the target colour. Dividing by the
 				# term's own maximum makes the lerp proportional and gives the seam a gradient instead of a fill.
-				c = c.lerp(Color(0.82, 0.66, 0.76), clampf(shadow / 0.62, 0.0, 1.0) * 1.00 * clampf(a * 2.5, 0.0, 1.0))
+				# SEAM AMOUNT CUT TO 0.35 OF ITSELF (Dec 13 03:3x), and the reason is a measurement rather than a
+				# look. On the solo object at the render's own radius the luma step across the groove measured
+				# +0.202 on the variant drawn on 55 per cent of the canopy, against +0.023 on the reference's
+				# isolated blossom: about eight times. A controlled bake with the warm/cool wash disabled made all
+				# four variants read +0.202 identically, which confirms the wash is what was filling the groove on
+				# the other three and that the groove's own strength was the same everywhere. The hue and the shape
+				# of the lerp are unchanged; only how much of it lands is cut, so the structure the Dec 12 entry
+				# warned lives in the luminance drop is reduced rather than removed. Predicted: 0.202 -> 0.07.
+				c = c.lerp(Color(0.82, 0.66, 0.76), clampf(shadow / 0.62, 0.0, 1.0) * 0.35 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				# CENTRE - CORRECTED Dec 12 17:05. The block that stood here claimed, from a per-blossom
@@ -533,7 +545,9 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# warm edge of the reference's range toward its middle.
 				var warm_amt: float = [-1.0, 0.0, 0.45, 1.0][variant]
 				var wash: float = exp(-pow((r - 0.60) / 0.18, 2.0))
-				if warm_amt < 0.0:
+				if nowash:
+					pass
+				elif warm_amt < 0.0:
 					c = c.lerp(Color(0.93, 0.94, 1.0), wash * (-warm_amt) * 0.90)
 				else:
 					c = c.lerp(Color(0.97, 0.89, 0.66), wash * warm_amt * 0.45)
