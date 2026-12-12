@@ -250,9 +250,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				c.a = a
 			img.set_pixel(x, y, c)
 	if soft:
+		# A 1/3 down-and-up blur is invisible once the texture is mipmapped and drawn at forty-odd
+		# pixels: measured against a crisp control it moved 375 pixels of a 412x915 frame by more
+		# than 4/255, about one pixel per blossom, and the overlap-gated version rendered BIT
+		# IDENTICAL to the crisp one. The blur has to survive the mip chain, so it is coarse.
 		var w := img.get_width(); var h := img.get_height()
-		img.resize(maxi(w / 3, 1), maxi(h / 3, 1), Image.INTERPOLATE_BILINEAR)
-		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+		for k in 2:
+			img.resize(maxi(w / 6, 1), maxi(h / 6, 1), Image.INTERPOLATE_BILINEAR)
+			img.resize(w, h, Image.INTERPOLATE_BILINEAR)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -364,10 +369,13 @@ func _set_mode(i: int):
 				# tint, so the tank reads as deep rather than as one sheet of decals
 				var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
 				var fi: int = int(rng.randf() * 3.0)
-				var tex: ImageTexture = flower_tex[fi] if is_flower else petal_tex
-				# the critic saw the blossom that cuts a fish as sharp as the ones behind it: the ones in
-				# front of the fish plane are closest to the lens, so they take the soft texture too
-				if near < 0.35 or z > 0.05: tex = flower_soft[fi] if is_flower else petal_soft
+				var tex_c: ImageTexture = flower_tex[fi] if is_flower else petal_tex
+				var tex_s: ImageTexture = flower_soft[fi] if is_flower else petal_soft
+				# FAR BLOSSOMS are blurred because distance blurs them, which is a lens cue and is kept.
+				# The NEAR field is not blurred by distance: the occlusion cue belongs to a blossom that
+				# is actually in front of a fish, and it is switched per frame in _update_blossoms.
+				var far: bool = near < 0.35
+				var tex: ImageTexture = tex_s if far else tex_c
 				var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
 				# HUE, not count. Measured with a no-blossom control render, the build's blossoms came out at
 				# mean rgb 0.83,0.80,0.89 - COOLER than the water, so they were invisible despite covering
@@ -383,15 +391,18 @@ func _set_mode(i: int):
 				# the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half the
 				# old size and there are four times as many: same area, a clump instead of confetti.
 				# The spread within a group is what gives the field depth - one size reads flat.
-				# SIZE FOLLOWS THE BAND. Measured with the critic's own instrument on the reference's
-				# blossom scene: run widths p90 are 0.085 at the top of frame, 0.079 in the middle and
-				# 0.033 at the floor, a 2.6x fall. The build was non-monotone, largest in the middle.
-				# So the group's height in the frame drives its size, floor to canopy.
+				# SIZE FOLLOWS THE BAND, AND ONLY THE BAND. Measured on one hue mask applied to both
+				# images with the pale fish excluded (it counts as a blossom otherwise - a 0.26-wide run
+				# at y=440 on the reference is the fish's body, which is what made the reference look like
+				# a 2.6x fall). p90 run width per band, median of three times:
+				#   reference 0.042 / 0.032 / 0.027 = 1.56x
+				#   band only 0.044 / 0.046 / 0.032 = 1.38x
+				#   band + pz^0.6 0.049 / 0.056 / 0.027 = 1.82x, and the MIDDLE became the largest
+				#   band squared + depth 0.051 / 0.051 / 0.019 = 2.62x, floor far under the reference
+				# A depth term moves the one band that already differs further from the reference, so it
+				# is eliminated rather than re-tuned. Top and floor match within noise; the middle differs
+				# and the reference's middle is itself the unstable band.
 				var sby: float = clampf((float(c["fy"]) + 0.85) / 1.7, 0.0, 1.0)
-				# and the depth term, because perspective alone puts the biggest apparent blossoms in the
-				# MIDDLE band - the near clusters sit at the fish line - when the reference's biggest are
-				# at the top. pow(pz, 0.6) offsets part of the perspective fall with distance so the
-				# canopy reads large and the floor reads small, which is the measured reference trend.
 				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 1.15, sby) * (1.0 if is_flower else 0.62)
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
@@ -410,7 +421,7 @@ func _set_mode(i: int):
 				var pzc: float = (CAMZ - z) / CAMZ
 				var px0: float = float(c["fx"]) * hw * pzc + ox
 				var py0: float = float(c["fy"]) * hh * pzc + oy
-				blossoms.append({"n": mi, "mat": mt, "a0": mt.albedo_color.a, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
@@ -724,8 +735,11 @@ func _update_post(dt: float):
 	post_mat.set_shader_parameter("uAsp", vs.x / vs.y); post_mat.set_shader_parameter("uT", t); post_mat.set_shader_parameter("uTilt", tilt)
 	if MODES[mode].get("bowl", false): post_mat.set_shader_parameter("uBowl", bowl_r / (2.0 * hh))
 
+var _soft_n := [0]
+
 func _update_blossoms(dt: float):
 	var b3 := _bounds(0.0)
+	_soft_n[0] = 0
 	for b in blossoms:
 		var pz: float = (CAMZ - b["z"]) / CAMZ
 		b["vx"] += (sin(t * 0.37 + b["ph"] * 2.0) * 0.02 + tilt.x * 0.02) * dt
@@ -777,6 +791,30 @@ func _update_blossoms(dt: float):
 		var yt: float = 0.82 * hh * pz; var yb: float = -0.80 * hh * pz
 		if b["y"] > yt: b["y"] = yt; b["vy"] *= -0.3
 		if b["y"] < yb: b["y"] = yb; b["vy"] *= -0.3
+		# THE OCCLUSION CUE GOES ON THE OVERLAP, not on the depth plane. Softening everything near the
+		# lens is a depth-of-field effect and reads as one; the cue that says "this blossom is in front
+		# of that fish" is softness exactly where one thing covers another. Tested in screen space
+		# against the fish's DRAWN box each frame, because the fish moves and the box is what the eye
+		# sees. A blossom behind the fish stays crisp: it is being covered, not covering.
+		var want_soft: bool = bool(b["far"])
+		if OS.get_environment("FT_NOSOFT") != "": want_soft = bool(b["far"])
+		if OS.get_environment("FT_ALLSOFT") != "": want_soft = true
+		if not want_soft:
+			var vs2: Vector2 = get_viewport().get_visible_rect().size
+			var sp: Vector2 = cam.unproject_position(Vector3(float(b["x"]), float(b["y"]), float(b["z"])))
+			var wsc: float = 2.0 * hw * pz / maxf(vs2.x, 1.0)
+			var rpx: float = float(b["r"]) * 0.85 / maxf(wsc, 1e-5)
+			for f: Fish in fishes:
+				if not f.on: continue
+				if float(b["z"]) <= f.pos.z: continue
+				var fb: Rect2 = _fish_screen_bbox(f)
+				if fb.size.x <= 0.0: continue
+				var cpt: Vector2 = Vector2(clampf(sp.x, fb.position.x, fb.end.x), clampf(sp.y, fb.position.y, fb.end.y))
+				if sp.distance_to(cpt) < rpx: want_soft = true; break
+		if want_soft: _soft_n[0] += 1
+		if want_soft != bool(b["soft"]):
+			b["soft"] = want_soft
+			(b["mat"] as StandardMaterial3D).albedo_texture = b["ts"] if want_soft else b["tc"]
 		var n: MeshInstance3D = b["n"]
 		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
 		n.position = Vector3(b["x"], b["y"], b["z"])
@@ -788,6 +826,8 @@ func _update_blossoms(dt: float):
 		if b["petal"]:
 			var nz: float = absf((n.basis * Vector3(0.0, 0.0, 1.0)).normalized().z)
 			(b["mat"] as StandardMaterial3D).albedo_color.a = float(b["a0"]) * smoothstep(0.32, 0.58, nz)
+	if OS.get_environment("FT_SOFTDBG") != "" and int(t * 60.0) % 30 == 0:
+		print("SOFTDBG t=", snappedf(t, 0.1), " soft=", _soft_n[0], " total=", blossoms.size())
 
 func _update_balls(dt: float):
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)

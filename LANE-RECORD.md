@@ -21,24 +21,33 @@ Two constraint lessons that produced this, both instances of the same error:
   clips. The guard must be touch minus a stated margin (28 px was measured to work).
 - a preference pull that fades to nothing as the fish arrives is not a restoring force: near
   its station the fish is free to wander straight back across the tank.
+## Dec 12 06:35 - blossom size: the depth term is eliminated, not re-tuned
 
-## Solid-body overlap gate: what it does and does not cover
+Measured on ONE hue mask applied to both images, with the pale cream fish excluded from the
+blossom set (it counts as a blossom otherwise: a 0.26-wide run at y=440 on the reference frame
+is the fish's body, and it sits in the middle band, which is what produced the "2.6x fall").
+p90 run width per band, median of three times t 12.5 / 15.0 / 17.5:
 
-Metric: each fish's solid body is a capsule along its own heading, from -0.48 to +0.16 in
-model units (the body builder's own x extent), radius 0.19 (its maximum half-height). The
-mesh hangs under a pivot scaled 3.8, so the world envelope is 0.524 long by 0.156 radius per
-fish. Test: exact segment-to-segment distance between the two capsules against the sum of the
-radii. Fins and tails are excluded by construction - a body crossing a translucent tail fan is
-not a defect and must not be counted (that error produced a phantom 1.7 per cent of instants
-and one 34-frame "merge" that was the pale fish passing in front of the moor's tail).
+  reference              0.042 / 0.032 / 0.027 = 1.56x
+  band only              0.044 / 0.046 / 0.032 = 1.38x
+  band + pz^0.6          0.049 / 0.056 / 0.027 = 1.82x   middle becomes the largest
+  band squared + depth   0.051 / 0.051 / 0.019 = 2.62x   floor far under the reference
 
-Result, three seeds, every frame from t 8.00 to 19.98, 720 frames each, 2160 total:
-0 body-overlap frames, closest approach 2.63 to 2.65 world units, 0.0 per minute per seed.
-Self-test: with both bodies at the same point the test returns -0.31, so a zero here is a
-measurement and not a dead detector.
+The ratio is monotone in the exponent, so a smaller exponent lands anywhere in between - but a
+term that moves the ONE band that already differs further from the reference does not need a
+smaller exponent, it does not belong. Band only. Top and floor match within noise; the middle
+differs and the reference's own middle is the unstable band. Closed, with an open residual.
 
-SCOPE, and this is the part to read before trusting the zero: the pair is held 2.9 world units
-apart in z by the depth stations, so the bodies cannot approach until the depth springs fail.
-The gate therefore covers the horizontal plane only. It says nothing about a scenario where
-the depth axis is disturbed or a fish is displaced in z, and it does not protect a future
-change to the steering that moves either fish's depth.
+## Dec 12 06:35 - the soft-texture occlusion cue did not exist
+
+The "soft" flower texture was a single 1/3 down-and-up bilinear resize. Rendered against a crisp
+control (FT_NOSOFT) it moved 375 pixels of a 412x915 frame by more than 4/255 - about one pixel
+per blossom - and the overlap-gated version rendered BIT IDENTICAL to the crisp one. At the
+forty-odd pixels a blossom occupies, the mip chain had already destroyed the blur. Any earlier
+conclusion that "the crossing blossom is softer" was reading something else in the same pass.
+
+With the blur strengthened (two rounds of 1/6 down-and-up, FT_ALLSOFT) the swap does change the
+image: 4123 px above 6/255, max 26/255. But the overlap-gated version is still bit identical to
+crisp at t=17.5, so the gate is selecting blossoms that change nothing visible. That is an open
+defect: the gate needs a diagnostic (which blossoms it selects, where they land on screen) before
+the acceptance test "visible at 1x on a phone" can be claimed either way.
