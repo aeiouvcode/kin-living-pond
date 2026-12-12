@@ -2966,3 +2966,41 @@ radius and shown NEAREST at 420 px, so neither side is scaled against the other.
 
 NEXT if the scallop is wanted: the petal mask must reach the quad's edge so the ALPHA boundary is lobed, and the
 wedges need to lose their saturation and gain tonal grading. That is a texture change, not a shader constant.
+
+## Dec 12 18:57 - seam desaturated and tonally graded as ordered; the instrument then says the warmth belongs in the BODY
+
+TWO CHANGES, both on the seam term in _make_flower:
+1. Seam colour (0.94, 0.60, 0.80) -> (0.82, 0.66, 0.76): saturation 0.36 -> 0.20 with LUMINANCE HELD, 0.724 ->
+   0.719. Held deliberately, because the earlier cooling attempt cut the lobe amplitude 0.0181 -> 0.0132 and
+   proved the structure lives in the value drop rather than the hue.
+2. The lerp was clamped at shadow/0.40 while the shadow term reaches 0.62, so every seam core saturated the
+   clamp and painted a FLAT patch. Divided by the term's own maximum, so the seam now has a gradient.
+
+MEASURED, same solo frame, same instrument, 40x40 box on the blossom, flower pixels = lum > 0.62:
+  wedge pixels (R-G > 0.06)   385 of 1936 = 20%  ->  28 of 1936 = 1%
+  wedge R-G                   +0.120            ->  +0.064
+  wedge saturation            0.249              ->  0.133
+  whole-flower saturation     0.208              ->  0.193
+  wedge RGB                   (0.764,0.644,0.856) -> (0.795,0.731,0.843)
+The saturated wedge population is essentially gone, which is the ordered change and it is visible in
+PETALS_desat_before_after.png.
+
+COST, REPORTED RATHER THAN HIDDEN: the silhouette range fell with it.
+  5-fold at L>0.72/0.73/0.74/0.75:  0.0382 0.0266 0.0275 0.0223  ->  0.0320 0.0220 0.0248 0.0192
+That is about a 15 per cent loss, and it is the predicted trade: the lobes were partly carried by the seam's
+chroma. Against the reference's 0.110 the range moves from "about a third" to "about a quarter".
+
+AND THE INSTRUMENT NOW POINTS SOMEWHERE ELSE. The reference's own flower, same rule, clean crop f017:
+  flower saturation 0.157 (tight box 0.162)
+  warm pixels 44% of the flower in the loose crop, 91% in the tight 60x60 box, at R-G +0.115 to +0.128,
+  saturation 0.153 to 0.165, RGB (0.937, 0.822, 0.908)
+OURS, after the change: warm pixels 1%, R-G +0.064, RGB (0.795, 0.731, 0.843), body R-G +0.007.
+So the reference is warm ACROSS ITS BODY at a MODERATE saturation, and ours is cool across its body with the
+warmth confined to a few pixels. The original defect was not that our flower had chroma - it is that the chroma
+was CONCENTRATED into narrow saturated wedges against a cool body, which is a contrast pattern rather than a
+hue. Removing the wedges fixed the logo read and left the body's cool cast untouched.
+
+SO THE REMAINING ERROR IS THE PETAL BODY'S HUE, NOT THE SEAM. Making that change means warming the texture
+toward R-G +0.23 unrendered to reach the reference's +0.115 through the water blend, and that touches the
+field-level aggregate warmth which was settled at +11.0 against the reference's +12.5 by a different
+instrument. Two instruments on one axis is a decision, not a tweak, so it is reported rather than made.

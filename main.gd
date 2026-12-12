@@ -410,7 +410,18 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# is light TRANSMITTING through the petal edge, so it is a deeper, more SATURATED version of
 				# the petal's own hue, not a darker grey: same hue (322 deg), saturation raised from 0.13 to
 				# 0.36, and the lerp capped lower so the value drop stays small.
-				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 1.00 * clampf(a * 2.5, 0.0, 1.0))
+				# SEAM DESATURATED, NOT DARKENED (Dec 12 18:56). Main looked at the matched-scale sheet and
+				# named the saturated magenta wedges as the bigger error than the round outline: they read as a
+				# LOGO printed on a pale disc rather than as a flower, and they read that way at every size the
+				# field actually draws at. The seam colour was (0.94, 0.60, 0.80), saturation 0.36. It is now
+				# (0.82, 0.66, 0.76), saturation 0.20, with LUMINANCE HELD: 0.719 against the old 0.724, because
+				# the earlier attempt to cool this seam cut the lobe amplitude from 0.0181 to 0.0132 and showed
+				# the structure lives in the luminance drop, not in the hue. So the chroma comes out and the
+				# value drop stays.
+				# TONAL GRADING: the lerp was clamped at shadow/0.40 while the shadow term reaches 0.62, so every
+				# seam core saturated the clamp and painted a FLAT patch of the target colour. Dividing by the
+				# term's own maximum makes the lerp proportional and gives the seam a gradient instead of a fill.
+				c = c.lerp(Color(0.82, 0.66, 0.76), clampf(shadow / 0.62, 0.0, 1.0) * 1.00 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				# CENTRE - CORRECTED Dec 12 17:05. The block that stood here claimed, from a per-blossom
