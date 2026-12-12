@@ -3962,3 +3962,39 @@ FINAL STATE OF THE BODY MODULATION, measured at r 115 on the final bake:
   annulus 1.00   0.183/0.090/0.115/0.131 against 0.050 and 0.060
   guards: a1 0.034/0.126/0.113/0.080, a5 0.103 to 0.112, scallop 0.275 to 0.414, width 0.606 to 0.646, five lobes
   on all four, field colour on fixed rectangles max delta 0.0007 per channel, 0.1 per cent of pixels moved.
+
+## Dec 13 05:10 - WAS THE 0.35 SEAM CUT NEEDED? YES, ON A REASON THAT IS NOT THE ONE I GAVE. And the band's cost
+
+THE MEASUREMENT THE RETRACTION OWED, three builds, one corrected instrument, reference 0.035 and 0.086:
+
+  build                       v0      v1      v2      v3
+  211c7f4  pre-cut          +0.018  +0.102  +0.083  +0.059
+  7ccbe4e  cut only         +0.008  +0.036  +0.030  +0.022
+  fdf7559  cut + body       +0.071  +0.037  +0.040  +0.042
+
+SO THE CUT WAS JUSTIFIED, and not for the reason I gave. v1, the variant drawn on 55 per cent of the canopy, read
+0.102 BEFORE the cut, ABOVE the reference's highest measurable blossom at 0.086. That is a real defect and the cut
+fixed it. What was wrong was the "eight times" figure and the implication that the whole seam was grossly too dark:
+v2 at 0.083 and v3 at 0.059 were already inside the reference's spread, and v0 at 0.018 was BELOW it.
+
+AND THE CUT OVERSHOT THREE OF THE FOUR. After it, v0 0.008, v2 0.030 and v3 0.022 all sit BELOW the reference's low
+sample of 0.035. So the correct statement is: the cut was needed for one variant and too much for the other three,
+and the body modulation has since lifted them back - v0 0.008 to 0.071, v2 0.030 to 0.040, v3 0.022 to 0.042 - so
+all four are inside the reference's spread in the current build. Nothing is reverted; the decision stands and the
+explanation is now measured instead of asserted.
+
+THE BAND'S COST, from the four-panel sheet (/downloads/BODY_4panel_prebody_oldband_final_ref.png: pre-body, old
+band, final band, reference at matched scale). Main's read is correct: the final band's petals merge at their bases
+more than the old band's, and the mechanism is the band's own shape. The old band ran 0.50 to 0.90 in texture
+units, so the lateral darkening covered the petal from near its base to its rim. The final band runs 0.56 to 0.74,
+so the same darkening now covers only the outer part and the inner half of each petal's lateral edge is unshaded -
+which is exactly where the eye reads one petal ending and the next beginning.
+
+AND THE REFERENCE'S SEPARATION IS NOT A VALUE CUE AT ALL. Its 0.60 annulus is quiet, 0.005 and 0.035, while its
+petals are deeply separated: its separation is GEOMETRIC, carried by the outline cleft rather than by a groove at
+mid radius. Which means restoring our separation with a value cue at 0.60 would push that annulus above the
+reference's quiet band - the exact movement the band was tapered to prevent. The honest lever for separation is the
+outline, and the scallop argument currently forbids touching it because our scallop matches at 0.41 against 0.40.
+That contradiction is where this unit ends: the two requirements pull opposite ways and one of them has to be
+re-examined with a measurement that separates edge softness from notch depth, which is the same measurement the
+outline a5 gap has been waiting on since the rim confound was found.
