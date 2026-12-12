@@ -3341,3 +3341,28 @@ frame's own grain by a stated multiple, measured from quiet water rather than ch
 estimating grain (median absolute second difference) returned ZERO, which is itself informative: this footage is
 compressed smooth enough that a second-difference estimator is degenerate, so the grain estimate needs a better
 estimator before the gate can rest on it.
+
+## Dec 12 19:13 - radius distribution pooled over 50 frames: NO SIZE GATE IS AVAILABLE
+
+463 candidates pooled across all 50 extracted frames, detection only (no scoring), same water-derived cut, same
+roundness filter, same size bounds:
+
+  radius   5-10  10-15  15-20  20-25  25-30  30-35  35-40  40-45  45-50  50-55
+  count     100    152     47     34     33     26     21     21      8     10
+  fully inside the frame: 84, 146, 40, 28, 26, 21, 16, 17, 5, 7
+
+NOT BIMODAL IN A USABLE WAY. There is a spike at the detector's own floor - 73 candidates sit at exactly r = 8,
+a 16x16 blob, the smallest the filter admits - and then a CONTINUOUS continuum from 9 to 45 px with no gap
+anywhere. The real blossoms in f017 sit at r 26, 31, 33, 43 and 56; the fragments and out-of-focus blobs sit at
+r 10 to 20. THEY OCCUPY THE SAME CONTINUUM. There is no radius at which a size gate could separate them.
+
+AND THE CONTINUUM IS EXPECTED RATHER THAN AN ARTEFACT, which is the part that closes the question: this is a
+canopy receding into the tank, so blossoms exist at many depths and their apparent radius is a DEPTH CUE, not a
+CATEGORY CUE. Every radius in that range is a plausible blossom at some distance. A size gate on this scene would
+be a gate on depth - which is what Main warned about when the false positives were first noticed as an order of
+magnitude smaller: they are smaller because they are not blossoms, but a small real blossom is indistinguishable
+from them by size alone.
+
+SO: two problems remain and the cheaper one is closed off. No size gate. The signal-to-noise route is the only
+one left, and its first task is a grain estimator that passes three tests - non-zero and stable on quiet water,
+clearly larger on texture, identical on repeated measurement of the same frame.
