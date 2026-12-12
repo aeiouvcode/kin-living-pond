@@ -51,3 +51,21 @@ image: 4123 px above 6/255, max 26/255. But the overlap-gated version is still b
 crisp at t=17.5, so the gate is selecting blossoms that change nothing visible. That is an open
 defect: the gate needs a diagnostic (which blossoms it selects, where they land on screen) before
 the acceptance test "visible at 1x on a phone" can be claimed either way.
+
+## Dec 12 06:40 - the gate is right, the blur was the wrong carrier
+
+Diagnostic (FT_GATEDBG, one summary line per second): at t=17.5 the gate selects 20-37 blossoms
+per fish, best gap between a blossom's disc and the fish box is -19 to -25 px, i.e. real overlap,
+and every one of the 353 blossoms is in front of both fish (fish sit at z -2.89 and -5.80, the
+blossom field at about 0). So the selection is not broken and the earlier "thirteen selected"
+figure was my own debug print reading a partial count inside the loop.
+
+The frame is still BIT IDENTICAL to the crisp control with the blur carrier in place, and
+FT_ALLSOFT moves 4123 px for 234 blossoms - about eighteen pixels each. At forty-odd pixels of
+drawn size the mip chain has already done the blurring, so a texture blur cannot be the carrier.
+
+Alpha plus contrast on the same gate: 7231 px above 6/255, max 66/255, change confined to
+y 258-519, x 41-343, which is the fish line and not the whole field. Visually the blossoms over
+the fish wash out and the open-water ones stay crisp. Two open tuning questions: the fish's
+screen box includes the whole tail fan, so blossoms near the fan fade without covering the body;
+and 0.55 alpha with a 0.45 pull to water colour may be too strong - the near ones read ghostly.

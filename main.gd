@@ -421,7 +421,7 @@ func _set_mode(i: int):
 				var pzc: float = (CAMZ - z) / CAMZ
 				var px0: float = float(c["fx"]) * hw * pzc + ox
 				var py0: float = float(c["fy"]) * hh * pzc + oy
-				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "c0": mt.albedo_color, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
 					"t0": rng.randf_range(-0.52, 0.52), "t1": rng.randf_range(-0.52, 0.52)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
@@ -736,10 +736,14 @@ func _update_post(dt: float):
 	if MODES[mode].get("bowl", false): post_mat.set_shader_parameter("uBowl", bowl_r / (2.0 * hh))
 
 var _soft_n := [0]
+var _frame_n := 0
+var _gated: Array = []
 
 func _update_blossoms(dt: float):
 	var b3 := _bounds(0.0)
 	_soft_n[0] = 0
+	_frame_n += 1
+	if _frame_n % 60 == 0: _gated.clear()
 	for b in blossoms:
 		var pz: float = (CAMZ - b["z"]) / CAMZ
 		b["vx"] += (sin(t * 0.37 + b["ph"] * 2.0) * 0.02 + tilt.x * 0.02) * dt
@@ -812,7 +816,22 @@ func _update_blossoms(dt: float):
 				var cpt: Vector2 = Vector2(clampf(sp.x, fb.position.x, fb.end.x), clampf(sp.y, fb.position.y, fb.end.y))
 				if sp.distance_to(cpt) < rpx: want_soft = true; break
 		if want_soft: _soft_n[0] += 1
-		if want_soft != bool(b["soft"]):
+		# CARRIER. The blur is a weak carrier: at the forty-odd pixels a blossom draws, the mip chain
+		# has already blurred it, so even a 1/6 double blur moves about eighteen pixels per blossom and
+		# the overlap-gated set renders indistinguishable from crisp. Alpha and contrast move every
+		# pixel of the blossom, which is what a legible cue needs. Selected by env so the two carriers
+		# are measured against the same gate and the same frame.
+		var carrier_alpha: bool = OS.get_environment("FT_CARRIER") == "alpha"
+		if carrier_alpha:
+			var gated: bool = want_soft and not bool(b["far"])
+			var mt2: StandardMaterial3D = b["mat"]
+			var base: Color = b["c0"]
+			if gated:
+				var wat := Color(0.637, 0.675, 0.841)
+				mt2.albedo_color = Color(lerpf(base.r, wat.r, 0.45), lerpf(base.g, wat.g, 0.45), lerpf(base.b, wat.b, 0.45), base.a * 0.55)
+			else:
+				mt2.albedo_color = base
+		elif want_soft != bool(b["soft"]):
 			b["soft"] = want_soft
 			(b["mat"] as StandardMaterial3D).albedo_texture = b["ts"] if want_soft else b["tc"]
 		var n: MeshInstance3D = b["n"]
@@ -826,6 +845,25 @@ func _update_blossoms(dt: float):
 		if b["petal"]:
 			var nz: float = absf((n.basis * Vector3(0.0, 0.0, 1.0)).normalized().z)
 			(b["mat"] as StandardMaterial3D).albedo_color.a = float(b["a0"]) * smoothstep(0.32, 0.58, nz)
+	if OS.get_environment("FT_GATEDBG") != "" and _frame_n % 60 == 0:
+		var vsd: Vector2 = get_viewport().get_visible_rect().size
+		var line: String = "GATE f%d " % _frame_n
+		for fi2 in fishes.size():
+			var f2: Fish = fishes[fi2]
+			if not f2.on: line += "f%d off " % fi2; continue
+			var fb: Rect2 = _fish_screen_bbox(f2)
+			var nfront: int = 0; var nbox: int = 0; var best: float = 1e9
+			for bb in blossoms:
+				var spd: Vector2 = cam.unproject_position(Vector3(float(bb["x"]), float(bb["y"]), float(bb["z"])))
+				var wd: float = 2.0 * hw * ((CAMZ - float(bb["z"])) / CAMZ) / maxf(vsd.x, 1.0)
+				var rpd: float = float(bb["r"]) / maxf(wd, 1e-5)
+				var cpt: Vector2 = Vector2(clampf(spd.x, fb.position.x, fb.end.x), clampf(spd.y, fb.position.y, fb.end.y))
+				var dd: float = spd.distance_to(cpt)
+				if float(bb["z"]) > f2.pos.z: nfront += 1
+				if dd < rpd: nbox += 1
+				best = minf(best, dd - rpd)
+			line += "f%d z=%.2f box=%s front=%d hits=%d bestgap=%.1f  " % [fi2, f2.pos.z, str(fb), nfront, nbox, best]
+		print(line)
 	if OS.get_environment("FT_SOFTDBG") != "" and int(t * 60.0) % 30 == 0:
 		print("SOFTDBG t=", snappedf(t, 0.1), " soft=", _soft_n[0], " total=", blossoms.size())
 
