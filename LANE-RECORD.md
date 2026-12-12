@@ -2781,3 +2781,33 @@ reference's +0.048) and buys 65 per cent more petal structure, so pink stays.
 
 STILL SHORT: 0.0181 against 0.0261 is 69 per cent. The remaining lever is the notch depth in the petal outline
 rather than the seam, which is the next increment.
+
+## Dec 12 17:45 - the silhouette: instrument underpowered, scallop deepened, result MIXED and reported as mixed
+
+Main's point from the matched-scale sheet: the lobes are INTERIOR wedges inside a circular perimeter, and at the
+size these render the perimeter is what the eye reads first. Measure the radius as a function of angle and its
+5-fold harmonic on the SILHOUETTE rather than the interior.
+
+THE INSTRUMENT IS UNDERPOWERED ON BOTH SIDES, and this is the finding to record before any number from it:
+isolated blossoms are rare in our field (they cluster), and at matched scale the reference yields 2 to 4 usable
+ones. Two isolation settings gave OPPOSITE answers on the same reference frame - 5/3 of 1.61 at a strict
+isolation threshold and 0.64 at a looser one - so the silhouette statistic cannot arbitrate anything yet.
+
+WHAT I DID ANYWAY, because the visual point stands independently: the outer cap already had a scallop -
+`rc = 0.96 - 0.09*pow(...)` - which on a 12 px blossom is about ONE PIXEL of dip at the petal seam. Deepened to
+0.22, about 2.6 px.
+
+RESULT, MIXED:
+| build | interior 5-fold | interior 5/3 | outline 5-fold (n=3) | outline 5/3 (n=3) |
+|---|---|---|---|---|
+| scallop 0.09 | 0.0181 | 1.33 | 0.1681 | 0.90 |
+| scallop 0.22 | 0.0152 | 1.08 | 0.1696 | 0.95 |
+The interior five-fold FELL 16 per cent and its dominance fell from 1.33 to 1.08; the silhouette harmonic moved
+by 0.9 per cent, which is inside the noise of a 3-blossom sample. So the change is not a measured win on either
+metric. At 4x the perimeter IS visibly scalloped, and at 1:1 that difference is not something I can claim from
+the numbers.
+
+KEPT, with that caveat written down, because Main identified the perimeter as what reads at small size and the
+4x crop shows a lobed outline where it was circular. If the next pass wants a number rather than a look, the
+instrument needs isolated blossoms - which means either a sparser test mode or a synthetic single blossom, not a
+sample of 3 drawn from a cluster.

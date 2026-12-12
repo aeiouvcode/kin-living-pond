@@ -263,7 +263,12 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# blossom a disc whatever the petals do inside it, and pass 1 read as a round blob with
 				# dark chevrons on it. The cap now falls away with lateral distance from the petal
 				# centre, so each tip reaches 0.96 and the outline dips between petals: five lobes.
-				var rc: float = 0.96 - 0.09 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
+				# SILHOUETTE SCALLOP DEEPENED (Dec 12 17:40): the scallop was 0.09 of the radius at the petal seam,
+				# which on a blossom of radius 12 px is about one pixel - so the outline read as a circle with lobes
+				# painted INSIDE it, exactly as Main described from the matched-scale sheet. At small sizes the
+				# perimeter is what the eye reads. 0.09 -> 0.22 puts roughly 2.6 px of scallop on a 12 px blossom,
+				# which is a perimeter you can see, without going so far that the petals separate into blades.
+				var rc: float = 0.96 - 0.22 * pow(clampf(absf(lat) / (sector * 1.15), 0.0, 1.0), 2.0)
 				inside = minf(inside, (rc - r) * 26.0)                # lobed outer cap
 				inside -= 0.085 * exp(-pow(lat / 0.075, 2.0)) * smoothstep(0.72, 0.94, r)   # tip notch
 				a = clampf(inside * 26.0, 0.0, 1.0)
