@@ -1668,3 +1668,39 @@ spent.
 
 So the coverage gap is neither framing nor count. It is that our blossoms hide behind each other. The
 single-variable test is to SPREAD the groups, keeping count, blossom size and camera fixed.
+
+## Dec 12 10:37 - the visible count settles it, and the deficit is BLOSSOM SIZE, not spacing or count
+
+Same detector on our own frame, run across FOUR background-filter sizes so no conclusion rests on one setting.
+Cells are blob count / coverage per cent.
+
+  frame      fs=31      fs=45      fs=61      fs=91
+  ref f001  95/11.6    88/15.7    75/19.3    49/24.1
+  ref f006  30/ 6.4    33/ 8.7    30/10.8    28/14.0
+  ref f007  37/ 6.4    35/ 8.6    37/10.3    34/13.2
+  ref f008  38/ 6.3    33/ 8.8    30/11.3    26/15.2
+  ref f044  23/ 7.7    19/10.3    15/12.7     8/16.6
+  ours CY15 48/ 8.3    39/11.0    30/13.4    30/16.6
+  ours OV11 70/ 8.7    50/11.2    36/13.5    34/16.2
+
+A UNIT ERROR ALMOST WROTE A FALSE TABLE FIRST: the background offset is in 0-255 levels, and 0.045 levels is
+"brighter than the local mean at all", which gave 41 per cent coverage for every frame. Scaled to 11.5 levels
+the numbers land where the five-threshold sweep already said they should. A table that looks plausible is not
+a table that is right.
+
+OUR VISIBLE COUNT IS IN RANGE AT EVERY FILTER SIZE. Against the comparable frames f006 to f008 (30 to 38
+blobs) ours reads 48, 39, 30, 30. The only reference frame that beats us is f001, the densest framing of the
+same set. So the count is NOT deficient and spreading the groups would be a shuffle, not a fix.
+
+THE OVERLAP ARM DID WHAT MAIN PREDICTED, and the blob count shows it: OV11 before the arm reads 70, 50, 36,
+34 and CY15 after reads 48, 39, 30, 30, at unchanged coverage. Adjacent blossoms merged into fewer, larger
+masses, which is exactly "clusters that read as separate rosettes become a continuous mass".
+
+SO THE ONE STATION THAT IS ROBUSTLY WRONG IS BLOSSOM SIZE: 6.05 per cent of frame width against the
+reference's 2.3 to 3.0, and it is wrong at every filter size and on every comparable frame. It also explains
+the spacing ratio without a second cause: at HALF the blossom size and the same world spacing, our
+spacing-to-size ratio would go from 0.60 to 1.20, toward the reference's 1.70 to 2.40.
+
+THE NEXT ARM IS BLOSSOM SIZE, NOT SPACING AND NOT FRAMING. Halve the radius, then measure apparent size, the
+spacing-to-size ratio, coverage at five thresholds, the visible blob count at four filter sizes, and both
+colour axes, on the same frame.
