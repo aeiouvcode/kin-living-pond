@@ -4564,3 +4564,21 @@ loop that closes across the peduncle measures the body's silhouette against the 
 THE VALID TRACE covers only the fin's FREE EDGE - the outer boundary that is not shared with the body - with the
 centre at the peduncle rather than the centroid. That is the trace to take, and the resolution above is what its
 numbers will carry.
+
+SECOND ATTEMPT AT THE FREE-EDGE PROFILE, ALSO WITHDRAWN, and the reason is a property of the trace rather than of the
+tail. Restricting to the free edge (27 points from the top junction around the left and the bottom to the right
+junction) and putting the centre at the peduncle, assumed at (370,444) from the midpoint of the two junctions, gives
+a radial profile that jumps between adjacent angles: 220, 196, 121, 172, 143, 98, 75 px within a few degrees, and
+"peaks" at 64 and 69 degrees with a "notch" at 66 degrees between them. That notch is an artefact of uneven point
+spacing around the arc, not a scallop: where the traced points bunch up, the angular ordering is unstable and the
+local maxima it produces are the sampling, not the shape. Reported ratio 0.385 means nothing.
+THE CORRECT METHOD IS AN ANGULAR SWEEP, not a polyline: for each 5 degree step around the free edge, read the radius
+off the 3x zoom at that angle, so every sample is one point per equal angle and the profile cannot be dominated by
+where the hand happened to put points. That is the trace to take, at the same +-4 px per reading.
+
+WHAT IS SETTLED WITHOUT THE NUMBER, from the zoomed trace and agreed: the reference's free edge is a SMOOTH SWEEP
+with shallow scallops a handful of grid squares deep - on the order of 10 to 20 px against a 215 px radius - so our
+sawtooth is the wrong SHAPE CLASS rather than slightly too spiky. Also carried from the trace: the rays read as fine
+darker lines running the length of the membrane rather than as separations between lobes, and the membrane has
+places thin enough to show the background cleanly. Both are the two-material reading arriving from a second
+direction, independently of the transmission slope.
