@@ -267,3 +267,31 @@ Before this change the same patches read head 0.868, mid 0.784, rear 0.855, i.e.
 OPEN: the rear third is still ~0.15 above the reference, and the visual read is a warmer, darker
 fish overall rather than the reference's cream body with a brown head. The numbers at head and mid
 match; the judgement of whether the whole-body darkening is right belongs to the critic, not to me.
+
+## Dec 12 07:55 - six-patch fit attempted as a closed loop; converged at the head, diverged at the rear
+
+Main's read is right and it is in the reference numbers I already had: the hue ramp REVERSES. R-B by
+patch: head +0.064, cheek +0.139, mid +0.103, rear +0.018, tail-base -0.089, tail -0.083, while
+luminance climbs 0.402 to 0.781. A single warm term across the body gives a chocolate pearl - warm
+everywhere, cool nowhere except the fins - which is exactly what the three-point fit produced.
+
+WHAT I BUILT: /tmp/fit6.py, a closed loop that writes the six measured colours into the shader,
+exports, renders, measures the six patches on OUR fish at t=15 seed 7, and adds the residual back
+into the constants. Four iterations, ~10 s each, so a colour fit costs a minute rather than a night
+of guessing.
+
+WHAT IT DID: at the head it converged - lum 0.404 against 0.402, R-B +0.063 against +0.064. From the
+mid backwards it diverged: R-B at patch 3 went to -0.322 against a target of +0.018 and the constants
+were driven to saturated extremes (c3 0.805/0.790/0.000, c4 1.000/1.000/0.838) while still missing.
+
+WHY, AND IT IS THE SAME CLASS AS THE REST OF TONIGHT: the loop was correcting the wrong places. The
+u -> screen-x mapping came from a SIX-SAMPLE UV probe (vUV.x 0.36 at x=80 through 0.58 at x=120), and
+a linear fit through six samples of a curved mapping puts patches 3-5 on the wrong part of the body.
+A closed loop against a wrong coordinate map does not fail by stopping; it fails by driving the
+parameters somewhere absurd while the residual stays large. That is worth knowing as a shape, not
+just as an incident.
+
+REVERTED to the three-point fit (2a2d9ba). NEXT: dump vUV.x PER PIXEL along the body (an FT_UVDBG
+frame already writes vUV.x into the red channel - read the whole row, not six points), build the
+u -> x table from that, then re-run the loop unchanged. The loop itself is sound and cheap; only its
+coordinate map was wrong.
