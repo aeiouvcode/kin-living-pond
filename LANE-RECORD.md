@@ -2367,3 +2367,29 @@ our fin structure is close to it. At OUR size it is not, and our size is the one
 The remaining lever is the emission amplitude, and the constraint is that the mean must stay at 0.044 while
 the ray peak rises. Ours currently peaks around 0.055 on the rays; matching the original's 0.0086 absolute
 striation amplitude needs roughly 2.3x more emission range with the body level pulled down to compensate.
+
+## Dec 12 15:25 - the second iteration, diminishing returns, and the arithmetic that bounds this
+
+Widening the dark fin's emitted ray range from 1.6 to 4.0 (level pulled down to hold the mean):
+
+| frame | mean | local 5x5 sd | resid9 | fin band mean |
+|---|---|---|---|---|
+| emit 1.6x | 0.044 | 0.0038 | 0.0031 | 0.053 |
+| emit 4.0x | 0.045 | 0.0044 | 0.0039 | 0.053 |
+| REF f027 | 0.044 | 0.0136 | 0.0312 | 0.030 |
+
+Doubling the ray range bought 16 per cent of structure, not 100 per cent. The reason is arithmetic: a 5x5 local
+sd is bounded by the range available to the fin, and the post and water layers put a floor near 0.04 in front of
+it. At a mean of 0.045 there is very little room between the floor and the body value for anything to vary in,
+so no emission amplitude can reproduce the 0.0086 the fin had at a 0.235 mean. The striations were visible
+before partly BECAUSE the body was bright enough to leave room for them.
+
+### The finding that may settle it
+The reference's FIN BAND is darker than its body: band mean 0.030 against body mean 0.044, ratio 0.68. Ours is
+the other way round, band 0.053 against body 0.045, ratio 1.18. So the reference's fan is a dark mass with
+visible ray EDGES at its boundary, not a bright striated fan. If that holds, the flat black fan is closer to the
+reference than the striated one, and the ray edges belong at the fan's rim rather than across its face.
+
+That is a decision for Main rather than something to keep tuning, because the two goals now conflict on the
+numbers: matching the interior value leaves no dynamic range for internal striations, and the reference itself
+shows a darker-than-body fin.

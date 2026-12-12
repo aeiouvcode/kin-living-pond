@@ -170,7 +170,7 @@ void fragment(){
 		// EMITTED, which bypasses the lighting that the dimming removed. Pale fish untouched: the dark arm is
 		// its own term.
 		emis = mix(vec3(1.0,0.80,0.68) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2),
-		           vec3(0.10,0.09,0.14) * (0.020 + 0.16*vB) * (0.25 + 1.6*ray2), uDark);
+		           vec3(0.10,0.09,0.14) * (0.012 + 0.09*vB) * (4.0*ray2), uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
