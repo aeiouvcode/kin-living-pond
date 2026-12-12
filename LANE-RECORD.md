@@ -844,3 +844,32 @@ WHAT IS MEASURED, for the critic handoff:
 
 RECOMMENDATION: the critic pass, as pre-authorised. The eye can answer "does the fan read as a fin or as
 a veil" in one sentence, which is more than this lane can currently measure.
+
+## Dec 12 08:21 - the critic's verdict, and the first thing it rules OUT
+
+CRITIC VERDICT: a VEIL over the lower two thirds; the wrong end is the FREE EDGE of the middle and lower
+lobes; the upper lobe reads as a fin and is right. Middle and lower lobes reach alpha 6.5 and 4.6 at the
+free edge with modulation 0.3 and 0.9 - background, not a fin. It could not locate the fan in the
+reference crop and has not seen the fan in motion.
+
+FIRST HYPOTHESIS, CHECKED AND RULED OUT: the ray-tip cutout is gated `vFid < 2.5` (proc.gdshader line 143),
+so only fins 0-2 get the scalloped termination. The fins are fin_grid(fid) at 1.0 (caudal fan, 30x14 grid),
+2.0, 3.0, 4.0, 5.0 (procfish.gd lines 106-140). The gate therefore covers the caudal fan (1.0) AND the
+dorsal (2.0), so it CANNOT explain a difference between them, and it cannot explain a difference between
+lobes of the caudal fan, which all share fid 1.0. Ruled out as the cause of the critic's split.
+
+OUR OWN FOUR BANDS, same geometry as the crop the critic saw (x 120-215, four horizontal bands), at the
+last column with coverage >= 0.9:
+  band     xEnd  alphaEnd  modulation  p90
+  upper     174   0.413      0.046     0.752
+  middle    178   0.557      0.118     0.832
+  lower     168   0.639      0.091     0.820
+  bottom    170   0.432      0.018     0.728
+This does NOT line up with the critic's ranking - it has middle and lower as the strongest, upper and
+bottom as the weakest. Which means the critic's four bands and my four bands are not the same objects:
+the crop I sent spans x 55-210 y 390-525, so its top band contains the DORSAL fin, not a lobe of the
+caudal fan. The critic's "upper lobe" is most likely a different FIN.
+
+NEXT INSTRUMENT, and it is the coherence lesson again: a fid dump (uDbg 6 -> ALBEDO = vec3(vFid/6)) so each
+fin is identified by its own id, then per-fid alpha and modulation measured separately. Until the four
+objects are identified, "which lobe is wrong" is a claim about an unnamed object.
