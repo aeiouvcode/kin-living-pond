@@ -996,3 +996,32 @@ patch would be treating the symptom where the worst sector shows it.
 CAVEAT ON THE ALPHA COLUMN: alphaMax reads 1.000 in every cell, because the difference mask over-covers and
 includes body pixels whose alpha is 1. Per-cell alphaMax is therefore not informative and is not used above.
 A per-cell alpha MEDIAN would be, and is not computed yet.
+
+## Dec 12 08:25 - SECOND confound in five minutes, found by looking at the annotated crop
+
+The annotated crop showed the green vA boundaries drawn on BOTH fish. The moor's tail is inside the
+sub-region I measured (x 60-360, y 360-535), so the per-sector table in the entry above mixed the pale
+fish's fan with the moor's tail. WITHDRAWN.
+
+Redone on the PALE FISH'S FAN ONLY (x 120-200, y 400-520; 3,672 px), modulation = p90-p10 per bin:
+  sector                vB 0.10-0.35        vB 0.35-0.60        vB 0.60-0.85
+  vA 0.00-0.25 ( 312)   mod .045 p90 .856   mod .047 p90 .827   mod .059 p90 .793
+  vA 0.25-0.50 ( 939)   mod .070 p90 .863   mod .092 p90 .853   mod .101 p90 .830
+  vA 0.50-0.75 (1111)   mod .096 p90 .916   mod .148 p90 .884   mod .090 p90 .799
+  vA 0.75-1.00 (1310)   mod .085 p90 .898   mod .107 p90 .876   mod .107 p90 .828
+alpha medians per sector: .655 / .611 / .588 / .587; p90 alpha .78 in all four.
+
+THE PICTURE INVERTS AGAIN AND THIS TIME IT MATCHES THE CRITIC:
+- MODULATION RISES WITH RADIUS in three of four sectors. The ray structure SHARPENS toward the free edge,
+  which is what the critic described as the good lobe. The fan's ray termination is not the defect.
+- VALUE FALLS WITH RADIUS in every sector: p90 .856 -> .793, .863 -> .830, .916 -> .799, .898 -> .828.
+  A fall of 0.06 to 0.12.
+- ALPHA IS ROUGHLY UNIFORM ACROSS SECTORS (.587 to .655 median, .78 p90), so the earlier "alpha falls to
+  0.28 at the free edge" was the contaminated rim station, not the fin.
+
+SO THE REMAINING DEFECT IS A VALUE GRADIENT ALONG THE RAY, not a fading edge and not a missing ray-tip
+term. That is the same quantity measured early in this lane (0.150 fall against a reference 0.044), now
+measured per sector on the pale fish alone.
+
+TWO CONFOUNDS IN FIVE MINUTES, both found by looking rather than by computing: the leftmost-vs-rightmost
+axis, and the moor's tail inside the region. The annotated crop is what caught the second one.
