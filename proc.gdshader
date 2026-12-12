@@ -142,21 +142,29 @@ void fragment(){
 		emis = mix(vec3(1.0,0.80,0.68), vec3(0.5,0.38,0.95), uDark) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.14,0.11,0.28), uDark);
+		if (uDbg > 4.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
 	}
 	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);
 	float topf = smoothstep(-0.9, 0.9, vWP.y);
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
 	col = mix(col, uWaterCol, fogf * 0.22);
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
-	if (uDbg > 1.5) {
+	if (uDbg > 3.5 && uDbg < 4.5) {
+		// ALPHA DUMP: the fin's own alpha as greyscale, unlit, opaque. 1.0 = fully fin, 0 = pure water.
+		ALBEDO = vec3(alpha);
+		EMISSION = vec3(0.0);
+		ALPHA = 1.0;
+	} else if (uDbg > 1.5) {
 		ALBEDO = (fin < 0.5) ? vec3(1.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 		EMISSION = vec3(0.0);
+		ALPHA = alpha;
 	} else if (uDbg > 0.5) {
 		ALBEDO = vec3(vUV.x, vUV.y, 0.0);
 		EMISSION = vec3(0.0);
+		ALPHA = alpha;
 	} else {
 		ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;
+		EMISSION = emis;
+		ALPHA = alpha;
 	}
-	EMISSION = emis;
-	ALPHA = alpha;
 }

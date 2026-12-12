@@ -541,3 +541,40 @@ TWO MECHANISMS IN THAT EXPRESSION EXPLAIN A TIP THAT DOES NOT FOLLOW `col`:
 
 So the 0.08 tip deficit may not be a fin colour at all. That is the hypothesis the four-channel
 enumeration has to test, and the background station is part of it.
+
+## Dec 12 08:14 - alpha and the water behind the fin, measured at 1x frame 15.10
+
+Two new debug paths, both inert at default: uDbg 4 = ALPHA DUMP (EMISSION = alpha as grey, opaque),
+uDbg 5 = FIN HIDE (the fin branch writes alpha 0 so the water behind shows through).
+Env: FT_ALPHADBG=1 / FT_FINHIDE=1. Fin located by differencing the normal and fin-hidden renders,
+so the probe is placed by the measured silhouette, not by assumed geometry.
+
+FOUR STATIONS along the fan, axis from the attached edge (x 186) to the free edge (x 71):
+  station    x   n   fin RGB              finLum  water  alphaEnc
+  attach   186   6  0.751/0.696/0.775     0.719   0.687   0.273
+  mid      138  52  0.890/0.812/0.825     0.828   0.690   0.727
+  near-tip 100  55  0.792/0.667/0.682     0.697   0.347   0.869
+  free-tip  76  25  0.714/0.624/0.659     0.648   0.290   1.000
+
+THREE FINDINGS:
+1. THE FREE-TIP STATION IS NOT ON A CUTOUT. The alpha dump is saturated there, and the water behind
+   it is dark (0.290 against 0.687 behind the attached edge), so the background contributes nothing to
+   that pixel. The tip's deficit is the FIN'S OWN output. Main's water hypothesis is answered: our
+   water behind the tip is dark, but at alpha 1 it cannot reach the pixel.
+2. THE ATTACHED EDGE IS A BLEND, NOT THE FIN. Six fan pixels, alpha at the bottom of the dump, and the
+   water behind it is 0.687 against a measured 0.719 - the pixel is almost entirely body. THAT is why
+   the base was bit-identical when the fin's colour changed: the fin contributes a few per cent there.
+3. THE VALUE PROFILE RUNS THE WRONG WAY. Ours: 0.719 attach, 0.828 mid, 0.697, 0.648 free tip - peak
+   near the body, falling 0.18 to the free edge. Reference: 0.806 base, 0.875 peak, 0.939 tip - rising
+   0.13 to the free edge. That is a bigger defect than the 0.08 tip gap I reported, and it is a shape
+   difference, not a level.
+
+CALIBRATION NOT ESTABLISHED: the analytic alpha is 0.72-0.92 at the base and 0.43-0.55 at the tip, and
+the dump's encoded readings do not reproduce those numbers (emission passes through the tonemapper). So
+the alpha column is trustworthy only as an ORDERING and a saturation, not as an absolute value. The
+ordering and the saturation carry findings 1-3 above; the numbers do not.
+
+HARNESS, TWO TRAPS, both cost renders today:
+- FT_SHOTS must be >= 3. At FT_SHOTS=1 the screenshot at 15 s comes back fully black at both 1x and 3x.
+- FT_WARP is in FRAMES (903 = 15.05 s), not seconds. FT_WARP=15 lands at 0.27 s on a black frame.
+- the 3x resolution renders returned black all session at a working FT_SHOTS; 1x renders normally.
