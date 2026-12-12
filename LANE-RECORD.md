@@ -295,3 +295,24 @@ REVERTED to the three-point fit (2a2d9ba). NEXT: dump vUV.x PER PIXEL along the 
 frame already writes vUV.x into the red channel - read the whole row, not six points), build the
 u -> x table from that, then re-run the loop unchanged. The loop itself is sound and cheap; only its
 coordinate map was wrong.
+
+## Dec 12 07:57 - six-patch fit at 3x: the readings did not move, and the constants ARE in the pack
+
+Set up properly this time: a per-pixel UV table from an FT_UVDBG frame at 3x (1236x2745, the fish is
+105 px from eye to peduncle there, against 31 px at 1x, so six patches are actually resolvable), the
+body spanning vUV.x 0.235 at the snout to 0.643 at the peduncle, probes at x 267/288/309/330/351/372
+on y=1332 - verified by drawing the probe lines on the crop, so they land on the fish.
+
+The loop then produced IDENTICAL readings on every iteration - lum 0.442 0.470 0.485 0.498 0.539
+0.639, R-B -0.028 -0.026 -0.024 -0.024 -0.022 -0.116 - while the constants it wrote moved to
+saturated extremes, and `strings out/index.pck` confirms the pack contains the final values
+(c0 0.493,0.150,0.062; c3 1,1,1). So the constants reach the pack and the sampled pixels do not
+come from the branch that uses them, at least not at those coordinates.
+
+That is the same class as the body.gdshader error earlier tonight, and I am not going to fit a fourth
+time before identifying the surface. NEXT: an isolation render that paints the fin<0.5 branch
+magenta and the fin branch green at 3x, so the probe coordinates can be checked against the branch
+that actually covers them. Only then is a colour fit meaningful.
+
+Branch left at the committed three-point ramp (HEAD, tree clean). The loop script /tmp/fit6.py and
+the UV table above are the reusable parts.
