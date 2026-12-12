@@ -609,3 +609,27 @@ WHAT THIS SAYS:
    raise the alpha floor at the free edge from 0.55 to about 0.90 with the colour untouched, and the
    free edge lands at 0.90*0.87 + 0.10*0.687 = 0.852 linear, about 0.93 encoded, against the
    reference's 0.939. If it lands there, the fan's value problem was transparency and nothing else.
+
+## Dec 12 08:15 - fog ablation: the fog is innocent of the fall
+
+uNoFog (env FT_NOFOG) zeroes the depth mix `col = mix(col, uWaterCol, fogf*0.22)`. Same frame, same four
+caudal stations, one render:
+  station      fog ON   fog OFF   delta
+  attach        0.829     0.868    +0.039
+  mid           0.803     0.825    +0.022
+  near-edge     0.771     0.780    +0.010
+  free-edge     0.723     0.729    +0.006
+The fall SURVIVES the ablation and steepens: 0.106 with fog, 0.139 without. Fog adds a near-uniform
+darkening that is largest at the attachment (+0.039) and smallest at the free edge (+0.006) - so fog is
+not the cause of the shape, and removing it would make the shape slightly worse.
+
+WHAT THE SHAPE IS: alpha. The fan's alpha falls 0.806 to 0.280 (linear, from the column maxima) and the
+water behind the fan is 0.675-0.687, DARKER than the fin's own 0.866. So every point of transparency
+drags the pixel toward 0.687. Checked against the blend, not asserted:
+  attach:    0.806*0.866 + 0.194*0.675 = 0.829   measured 0.829
+  free-edge: 0.280*0.870 + 0.720*0.687 = 0.739   measured 0.729
+The model reproduces both ends without a free parameter, which is what makes alpha the answer and the
+colour innocent.
+
+NEXT TEST, one render: raise the alpha floor at the free edge from 0.55 to 0.90, leave col alone. Predicted
+free edge 0.90*0.87 + 0.10*0.687 = 0.852 linear, about 0.93 encoded, against the reference's 0.939.

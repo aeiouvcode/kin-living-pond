@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
+uniform float uNoFog = 0.0;
 uniform float uScale = 1.0;
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
@@ -147,12 +148,12 @@ void fragment(){
 	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);
 	float topf = smoothstep(-0.9, 0.9, vWP.y);
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
-	col = mix(col, uWaterCol, fogf * 0.22);
+	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
 	if (uDbg > 3.5 && uDbg < 4.5) {
 		// ALPHA DUMP: the fin's own alpha as greyscale, unlit, opaque. 1.0 = fully fin, 0 = pure water.
-		ALBEDO = vec3(alpha);
-		EMISSION = vec3(0.0);
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(alpha);
 		ALPHA = 1.0;
 	} else if (uDbg > 1.5) {
 		ALBEDO = (fin < 0.5) ? vec3(1.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
