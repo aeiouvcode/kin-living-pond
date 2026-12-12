@@ -392,7 +392,7 @@ func _set_mode(i: int):
 				# MIDDLE band - the near clusters sit at the fish line - when the reference's biggest are
 				# at the top. pow(pz, 0.6) offsets part of the perspective fall with distance so the
 				# canopy reads large and the floor reads small, which is the measured reference trend.
-				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.38, 1.40, sby) * pow(pzc, 0.6) * (1.0 if is_flower else 0.62)
+				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 1.15, sby) * (1.0 if is_flower else 0.62)
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
