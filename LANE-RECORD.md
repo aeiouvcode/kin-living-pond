@@ -518,3 +518,26 @@ BACKLIGHT actually moves the pixel - before another transmission variant is wort
 
 Parked behind uFanTrans (default 0) so the branch carries only the verified body fix. The body is
 green; the fan is unmeasured, not wrong.
+
+## Dec 12 08:11 - the fan composite, written down
+
+The fin branch in proc.gdshader, in order:
+  base   = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.64), smoothstep(0.1,0.95,vB))
+  col    = mix(base, mbase, uDark) * (0.90 + 0.14*ray2)          // ray2 = striation brightness
+  [transmission mix, now behind uFanTrans]
+  rim    = smoothstep(0.90,1.0,vB); col += rimTint * rim          // edge term at the very tip
+  alpha  = mix(0.92, ..., smoothstep(0.08,0.95,vB)) * (0.78 + 0.22*ray2)
+  if (vFid < 2.5) alpha *= 1 - smoothstep(thr-0.05, thr, vB)      // striation CUTOUT near the tip
+  emis   = warm * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2)  // rises with vB
+  then, after the branch: col = mix(col, uWaterCol, fogf*0.22); emis += uWaterCol * cf * ...
+
+TWO MECHANISMS IN THAT EXPRESSION EXPLAIN A TIP THAT DOES NOT FOLLOW `col`:
+1. alpha RISES with vB (about 0.72 at the base to 0.92 at the tip). Higher alpha means the fin covers
+   the background more, so a pixel near the tip is a BLEND of fin and background, and the background
+   there is bright water. Changing the fin's colour moves that blend less than it moves the fin.
+2. the striation CUTOUT makes alpha fall again in stripes near the tip, so the tip's measured value is
+   partly background by construction - and the background must be sampled at the same station to know
+   what fraction.
+
+So the 0.08 tip deficit may not be a fin colour at all. That is the hypothesis the four-channel
+enumeration has to test, and the background station is part of it.
