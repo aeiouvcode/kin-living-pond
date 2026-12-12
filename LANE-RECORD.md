@@ -1550,3 +1550,26 @@ frame.
 
 STILL OPEN: the blurred far blossoms read slightly blue-violet (low alpha over the blue water), and the
 crossing shadow is now a lighter desaturated pink but has not been judged at drawn size yet.
+
+## Dec 12 10:29 - the other colour axis, and the chevron judged at drawn size
+
+RED-MINUS-BLUE, the same instrument pointed at the other axis. Ours -16.4 against the reference's -11.0
+(f001) and -7.2 (f006): petals 5 to 9 levels too blue. Blue at the rim came down 0.025, about 6 levels,
+predicting a landing near -10. Measured -13.5, which is inside the reference's range on one frame and 2.5
+outside on the other. Red-minus-green moved -9.8 to -8.5 as a side effect, still short of the reference's
+-13.3/-11.8 but within a few levels.
+
+THE CHEVRON WAS A VALUE PROBLEM, NOT A HUE PROBLEM, AND THE ARITHMETIC SAYS WHY. The lerp ran to 65 per cent
+of the way toward a colour 0.25 below the petal in green, which is a 40-level drop: at drawn size that is a
+mark, not shading. A shadow between two near-white petals is 3 to 8 levels down, so the target went to
+0.92,0.87,0.91 and the lerp is capped at 0.45.
+
+JUDGED AT DRAWN SIZE, which is the rule and which I had been breaking: a 3x NEAREST magnification of an
+UNRESAMPLED crop. The dark triangles are largely gone. What remains are a few short BLUE-GREY dashes at
+crossings, and the shadow colour cannot make blue - it is a warm neutral. So those dashes are almost certainly
+an ALPHA GAP at the seam letting the blue water (or a blue far blossom) through, not a shadow at all. That is
+the next thing to test rather than another shadow tweak.
+
+THE RESAMPLER RULE, now recorded: any colour judgement at magnification must name the resampler, and every
+comparison sheet is NEAREST. Two of this lane's sheets were LANCZOS, which overshoots at high-contrast edges
+and manufactures colour fringes exactly at the petal edges being judged.

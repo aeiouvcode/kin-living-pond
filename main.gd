@@ -268,7 +268,11 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# sat only 7 levels below (water +9, bright pixels +2). Ours was not cyan in absolute
 				# terms, it was NEUTRAL where the reference is warm. Green at the rim drops from 0.97 to
 				# 0.90, about 18 levels, to open that separation.
-				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.90 - 0.33 * pow(1.0 - tt, 5.0), 0.99 - 0.23 * pow(1.0 - tt, 5.0), a)
+				# BLUE (Dec 12 10:29): red-minus-blue over bright pixels is -16.4 for ours against -11.0 and
+				# -7.2 for the reference, so the petals are 5 to 9 levels too blue. Same instrument as the
+				# red-green fix, same shape of change: blue at the rim comes down 0.025, about 6 levels,
+				# which predicts landing near -10 and inside the reference's range.
+				c = Color(1.0 - 0.05 * pow(1.0 - tt, 5.0), 0.90 - 0.33 * pow(1.0 - tt, 5.0), 0.965 - 0.23 * pow(1.0 - tt, 5.0), a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -292,7 +296,11 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# DARK BROWN CHEVRON, i.e. dirt on the flower rather than depth. A shadow between two
 				# near-white petals is a desaturated pink one or two steps down, so the target colour is
 				# lightened and the term is widened to read as shading rather than as a mark.
-				c = c.lerp(Color(0.87, 0.68, 0.76), clampf(shadow / 0.26, 0.0, 1.0) * 0.85 * clampf(a * 2.5, 0.0, 1.0))
+				# SHADOW VALUE (Dec 12 10:29): the colour went the right way and the VALUE did not. The lerp ran
+				# to 65 per cent of the way toward a colour 0.25 below the petal in green - a 40-level drop -
+				# so it read as a dark mark rather than as depth at drawn size. A shadow between two
+				# near-white petals is 3 to 8 levels down: target lightened and the lerp capped at 0.45.
+				c = c.lerp(Color(0.92, 0.87, 0.91), clampf(shadow / 0.26, 0.0, 1.0) * 0.45 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
