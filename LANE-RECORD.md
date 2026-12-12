@@ -1076,3 +1076,36 @@ still 0.0 so the branch build is unchanged until the flip. Public pages untouche
 VIEWER'S WORD FOR THE FAN: "ragged". A stranger's one-sentence description of the whole tank named the free
 edge that this whole morning was spent measuring, and named it as a silhouette defect rather than a
 transparency one - which is what a value fall along the ray looks like from outside.
+
+## Dec 12 08:32 - CAMZ test failed, build restored, and the provenance list for the blind pair
+
+CAMZ IS A `const` AND I BROKE THE BUILD TRYING TO MAKE IT OVERRIDABLE. Changing `const CAMZ := 3.2` to
+`var` gave a GDScript parse error at main.gd:8 and every render after it timed out at 60 s with no image.
+Reverted to `const`, export and render verified (mean 0.746 -> 0.726 baseline, frame present, no parse or
+shader errors). The camera framing test therefore needs a different mechanism: the constant has to be
+changed and re-exported per test, not switched at runtime. Recorded so nobody repeats the 100-second
+timeout.
+
+PARAMETERS THAT CAME FROM THE FOOTAGE, with where each was read:
+1. BODY COLOUR PROFILE - ten dense samples at u = 0.1..1.0 along the body axis, taken at xs = eye + 91u on
+   row y = 1332 of the 3x upscale of reference frame f_005 (/tmp/ref_dense11.npy). Drove the body's pearl
+   tint. Result: behind the gill 0.509 against the reference's 0.515, mid 0.666 against 0.628, peduncle
+   0.670 against 0.695.
+2. BODY WARMTH - R-G = +0.130 measured on the same frame. Ours is +0.108.
+3. FAN BASE-TO-TIP VALUE FALLOFF - 0.044, measured from the reference's own fan stations. Ours was 0.076;
+   with uFanVal at 0.40 it is 0.044.
+4. FAN LEVEL - reference 0.806 base / 0.875 peak / 0.939 tip at three stations on f_005. Ours is within
+   0.04 luma at the same stations.
+5. FISH GEOMETRY - body length L = 118 px, eye at (318, 705), body axis (dy,dx) = (+0.24, -0.97), all read
+   off f_005. These fixed every station and every scale factor in the lane.
+6. BLOSSOM SIZE BY BAND - reference p90 0.085 at the top against 0.033 at the floor, a 2.6x trend. Ours
+   reached 1.55x; the reference's 1.56x after the per-cluster scale was applied.
+7. WATER FLATNESS - reference 0.9 ripple points against our 5, which is why the water is flat and not
+   rippled.
+
+NOT FROM THE FOOTAGE, and it should be said: the fan's radial coordinate topping out at 0.79, the striation
+frequency, and the fog constant are build-side choices that no measurement in the footage constrains.
+
+THE BLIND PAIR, mapping recorded here and nowhere else: pair_A.png = uFanVal 0.40, the amount measured from
+the footage; pair_B.png = uFanVal 0, the previous 0.076 fall. Same frame (seed 7, 15.10 s), same 4x crop,
+nothing else changed.
