@@ -3830,3 +3830,49 @@ WHAT THE WHOLE REGULARITY UNIT BOUGHT, against the build before it: a1 0.001 on 
 a5 held at 0.098 to 0.112 where the reference is 0.058 and 0.051, and width and scallop converging on the
 reference's 0.41 and 0.40 from a build that read 0.63 and 0.22. The field's blossoms no longer read as copies of
 one another, which was the thing the eye named and neither harmonic would have found alone.
+
+## Dec 13 04:20 - THE a5 GAP IS A LOCATION, NOT A DEPTH: ours peaks at the rim, the reference's at 0.7 to 0.9
+
+MEASUREMENT AS ORDERED, before building anything (tools/a5_radial.py). The 5th harmonic of the luma around each
+annulus, divided by that annulus's own mean, so brightness cancels:
+
+  r/R      ours v0    v1      v2      v3    REF b2   REF clean
+  0.20       0.016   0.005   0.003   0.005   0.020   0.018
+  0.30       0.012   0.011   0.015   0.007   0.013   0.009
+  0.40       0.005   0.008   0.009   0.007   0.007   0.004
+  0.50       0.032   0.011   0.013   0.023   0.002   0.004
+  0.60       0.015   0.027   0.025   0.022   0.005   0.035
+  0.70       0.006   0.037   0.031   0.023   0.038   0.102
+  0.80       0.049   0.071   0.065   0.063   0.078   0.113
+  0.90       0.149   0.112   0.113   0.130   0.102   0.064
+  1.00       0.183   0.090   0.115   0.131   0.050   0.060
+
+OURS PEAKS AT THE OUTERMOST ANNULUS, 0.090 to 0.183 at r/R 1.00. BOTH REFERENCE BLOSSOMS PEAK INSIDE, at 0.80 to
+0.90 (0.078 to 0.113), AND FALL AT THE RIM (0.050 and 0.060). In the interior band 0.70 to 0.80 the reference runs
+0.038 to 0.113 and ours 0.006 to 0.071. So the two objects carry their five-fold energy in different places: ours
+in the boundary notch, the reference's in the petal bodies just inside the outline.
+
+NEITHER OF THE TWO HYPOTHESES EXACTLY, and the difference matters. It is not mainly that the reference's seam is
+filled by a neighbouring petal (that would show as low a5 everywhere including the body), and it is not mainly
+whole-interior structure either (the reference's 0.20 to 0.60 band is as quiet as ours, 0.002 to 0.035). It is a
+band at 0.70 to 0.90.
+
+THE CONFOUND THAT LIMITS THE RIM HALF OF THIS, stated before it is used: the reference's petals are translucent and
+fade into the water at the rim, so its outermost annulus is low-contrast by construction - mean luma 0.709 against
+0.85 in the body. Some of its low rim a5 is EDGE SOFTNESS rather than shape, and that bias flatters the conclusion
+"move the energy inward". So the rim difference is recorded and NOT chased, and the argument rests on the interior
+band, where both objects are bright and crisp.
+
+WHICH ALSO MEANS THE NOTCH DEPTH MUST NOT MOVE. Our scallop of 0.41 and the reference's 0.40 are both dominated by
+the 1-fold shift rather than by the notch: the symmetric build read 0.22 with the same notch, and the shift took it
+to 0.41. Two objects with the same scallop and the same a1 do not have different notch depths, so flattening the
+lobes would break a number that currently matches in order to move a number that is confounded.
+
+THE LEVER THAT FOLLOWS: leave the outline alone and add a per-petal BODY modulation - a value gradient inside each
+petal, brightest along its own centre line and darker toward its lateral edges, centred near 0.75 of the radius -
+which puts five-fold content in the band where the reference has it without touching the boundary.
+
+PREDICTED, with the guards named: interior a5 at 0.70 to 0.80 rises from 0.006 to 0.071 into the reference's 0.038
+to 0.113 band; the rim a5 at 1.00 and the outline scallop DO NOT MOVE, because the geometry is untouched; the lobe
+count stays five on every variant; the field's colour on fixed rectangles moves by less than 0.005 per channel. If
+the scallop or the rim a5 moves, the modulation is reaching the boundary and the change is withdrawn.
