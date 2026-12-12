@@ -151,6 +151,10 @@ func _ready():
 	for v in 4:
 		flower_tex.append(_make_flower(true, false, v)); flower_soft.append(_make_flower(true, true, v))
 	petal_tex = _make_flower(false); petal_soft = _make_flower(false, true)
+	# SINGLE-BLOSSOM INSTRUMENT (Dec 12 17:50): the field cannot give an isolated blossom, so dump the BAKED
+	# TEXTURE and measure the silhouette on one object with an unambiguous boundary. Set FT_DUMPFLOWER to a path.
+	if OS.get_environment("FT_DUMPFLOWER") != "":
+		petal_tex.get_image().save_png(OS.get_environment("FT_DUMPFLOWER"))
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
@@ -404,7 +408,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# is light TRANSMITTING through the petal edge, so it is a deeper, more SATURATED version of
 				# the petal's own hue, not a darker grey: same hue (322 deg), saturation raised from 0.13 to
 				# 0.36, and the lerp capped lower so the value drop stays small.
-				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.78 * clampf(a * 2.5, 0.0, 1.0))
+				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 1.00 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				# CENTRE - CORRECTED Dec 12 17:05. The block that stood here claimed, from a per-blossom

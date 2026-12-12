@@ -2811,3 +2811,33 @@ KEPT, with that caveat written down, because Main identified the perimeter as wh
 4x crop shows a lobed outline where it was circular. If the next pass wants a number rather than a look, the
 instrument needs isolated blossoms - which means either a sparser test mode or a synthetic single blossom, not a
 sample of 3 drawn from a cluster.
+
+## Dec 12 17:55 - the single-blossom instrument exists, and it says the scallop is not reaching the silhouette at all
+
+THE INSTRUMENT: FT_DUMPFLOWER=<path> saves the BAKED flower texture, so the silhouette can be measured on ONE
+object with an exact boundary (alpha > 0.5) instead of three blossoms drawn from a cluster. tools/silhouette.py
+measures radius as a function of angle and its 5-fold harmonic, and does the same on a hand-cropped reference
+flower. No clustering, no threshold sensitivity, no sample of three.
+
+| object | size | mean radius | outline 5-fold | 3-fold | 5/3 |
+|---|---|---|---|---|---|
+| OURS, baked texture | 22780 px | 82.9 px | 0.0166 | 0.0216 | 0.77 |
+| REF flower A (f017) | 3422 px | 30.4 px | 0.1527 | 0.1975 | 0.77 |
+| REF flower B (f017) | 6012 px | 40.8 px | 0.1080 | 0.1588 | 0.68 |
+
+TWO THINGS IN THAT TABLE, and they point opposite ways:
+1. THE 5/3 RATIO MATCHES EXACTLY - 0.77 against 0.77 - so the KIND of lobing is right. This is not a different
+   shape, it is the same shape at a tenth of the amplitude.
+2. THE AMPLITUDE IS 9x SHORT: 0.0166 against 0.1527. The reference's silhouette varies by 15 per cent of its
+   radius around the perimeter; ours varies by 1.7 per cent.
+
+AND THE SECOND NUMBER EXPLAINS WHY THE SCALLOP PARAMETER DID NOTHING MEASURABLE: rc is set to give 0.22 of the
+radius at the petal seam, and the silhouette that reaches the alpha channel shows 0.017. A parameter of 0.22
+producing a measured 0.017 means the scallop is being FILLED IN downstream - the neighbour composite that paints
+the seam so the water cannot show through it as a blue slot is very likely filling exactly the notch the cap
+cuts. That is the same shape of defect as every other one tonight: a later term restoring what an earlier term
+removed, and the fix is in the composite, not in the cap.
+
+SEAM CONTRAST RAISED TO 1.00, which recovered the interior amplitude the scallop cost: interior 5-fold 0.0152 ->
+0.0189, back ABOVE the 0.0181 it had before the scallop, with the 5/3 ratio at 1.32 against 1.33. So the trade
+Main identified is now resolved on the interior side, and the silhouette side is blocked on the composite.
