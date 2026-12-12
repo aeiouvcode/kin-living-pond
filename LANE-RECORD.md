@@ -765,3 +765,31 @@ fan; it is the SHAPE that is still unmeasured.
 FIXED BEFORE THE RUN: p90 within a column; coverage filter 0.9 on both images; stations dropped not
 averaged; mask = component meeting both rules above; and if no component meets both, the reference is
 reported UNMEASURABLE at this resolution and no number is produced.
+
+## Dec 12 08:18 - the pre-registered mask FAILED, so the reference is UNMEASURABLE at this resolution
+
+Ran the mask exactly as pre-registered. The result is a failure of the rule, reported as such.
+
+THE BAND DOES NOT SEPARATE THE FAN FROM THE BACKGROUND. With R-B in (-0.10, 0.02), lum in (0.72, 0.98):
+- the band contains 143,560 px, about 21 per cent of the 960x720 frame;
+- the largest component is 57,622 px spanning y 74-359 and x 178-911, i.e. nearly the whole upper frame,
+  and it TOUCHES the body disc - because the background surrounds the fish;
+- so the pre-registered rule (>=1500 px AND within 8 px of the body) is satisfied by the BACKGROUND, not
+  by the fan, and the rule therefore does not discriminate. A number off that mask would be a number about
+  the background.
+
+Second route, also failed: restricting to the part of the fan that lies over the dark moor, where contrast
+is huge, leaves 89 candidate pixels across 200 columns - too few to profile. The fan crosses the moor over
+a small area only.
+
+SO: THE REFERENCE'S FAN SHAPE IS UNMEASURABLE AT 960x720 WITH THIS INSTRUMENT. That was the pre-registered
+acceptable outcome and it is the outcome. What is measured is the LEVEL at five hand-picked points
+(0.82-0.90), which is consistent with the reference's credited 0.806-0.939; the SHAPE stays open.
+
+THREE INSTRUMENTS THAT COULD STILL MEASURE IT, none of them tried yet, in the order I would try them:
+1. A frame where the fan is against the dark moor over a larger area, or against dark water. The video is
+   25 s at 60 fps; the fan's position relative to both backgrounds changes, and this frame may be the
+   worst one for it. One frame search, no new instrument.
+2. A much narrower band from the fan's own five points (R-B between -0.078 and -0.024) PLUS an edge term,
+   since the background shares the band but the fan has a visible boundary against it.
+3. A frame where the pale fish is larger in frame, if the video has one.
