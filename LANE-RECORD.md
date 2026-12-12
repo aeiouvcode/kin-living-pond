@@ -4391,3 +4391,37 @@ f_004's 337 px would make our transition 4.74 px against the reference's 2.26. S
 blurred, and the thing the eye calls hard and pixelated is the staircase plus the absence of internal structure, not
 the edge transition. Blurring the outline further would make it worse. The fin work belongs to the interior: rays,
 translucency, and a body gradient.
+### Dec 13 03:1x - the tail is the defect, two instruments failed their own validity test, and the vertical bands measured
+
+RULE, ADDED TO THE OTHERS: A STATISTIC THAT DOES NOT VARY WITH THE THING IT IS MEASURING IS MEASURING THE INSTRUMENT.
+The tell that caught the broken edge instrument was identical medians across frames of very different sizes.
+
+THE TAIL'S SHAPE, NOT ITS EDGE AND NOT ITS INTERIOR, is where the fish fails. Our tail is a sawtooth: eight or ten
+triangular spikes on deep V notches that cut almost to the peduncle. The reference's is a continuous lobed membrane
+with rounded lobes and shallow scalloped notches. Adding rays and translucency to a spike fan still reads as a spike
+fan, because the silhouette does most of the work before anything inside it is seen. The unit has three parts in
+order: lobe profile (measurable on the outer boundary alone: lobe count, notch depth over lobe length, tip radius of
+curvature), then a membrane that never breaks at the notches, then the interior - rays running along the fin from the
+peduncle outward, translucency, and a body gradient from black to grey.
+
+TWO INSTRUMENTS FAILED THEIR OWN VALIDITY TEST THIS RUN AND NEITHER NUMBER IS REPORTED.
+1. Whole-box translucency ratio - intermediate luma 0.25 to 0.62 against dark mass, in a box around the fish. Ours
+   0.093, reference f_004 0.070. Inverted against the eye, because the box counts the water's own texture and the
+   blossoms' edges as intermediate luma. It is not measuring the fin. WHAT A VALID DEFINITION NEEDS: translucency is
+   the fin's interior luma CO-VARYING with what is behind it, so the measurement is a correlation between the
+   membrane's pixels and the background at the same positions, not a count of intermediate values.
+2. Lobe profile from the mask centroid. On the reference at threshold 0.62 the mask swallowed 221 px of unrelated
+   dark and the radial profile stopped being a tail; on ours one ray returned radius 0, so the profile had a hole.
+   WHAT A VALID DEFINITION NEEDS: the tail's own boundary, thresholded per frame against the local water level, with
+   the body excluded from the radial sweep and the centre placed on the peduncle rather than the body centroid.
+
+A WEAK SIGNAL, REPORTED AS WEAK. Intermediate luma within 14 px outside the dark body, as a share of that ring: ours
+9.79 per cent, reference f_004 12.21, f_001 12.03, f_016 16.32. So the reference carries 1.2 to 1.7 times more, which
+is the right direction and far smaller than the eye's report - because this measure cannot tell a translucent
+membrane from an antialiased edge. It bounds the question; it does not answer it.
+
+THE VERTICAL BANDS ARE REAL AND MEASURED. In our 412x915 field frame, mean luma per column against a median of 0.714:
+  columns 22-36   peak 0.858   15 px wide
+  columns 376-389 peak 0.857   14 px wide
+plus faint ones at 77-85, 116-120 and 123-124 under 0.03 above median. Two 15 px near-white bands running the full
+height read as UI dividers, which is what they look like at 1:1. The reference's tank edges are a soft gradient.
