@@ -4239,3 +4239,47 @@ LOOKED AT. The absolute-band instrument and the notch work are still correct as 
 structure that caught tonight's three reverts is worth keeping, but they are not where the remaining visible error
 is. What the eye can see at play size is the field's composition, the fish, and the water, not a 0.09 against 0.05
 harmonic in the outermost fifteen per cent of a thirty-pixel flower.
+### Dec 13 03:2x - three rules from the play-size gate, the petal-edge fringe, and a pinned variant
+
+RULE 1, NOW STANDING: MEASURE THE REFERENCE'S SPREAD ACROSS ITS OWN FRAMES BEFORE USING ANY SINGLE-FRAME VALUE AS
+A TARGET. Two frames of the same tank, same object, twelve times apart on the yellow-centre criterion (0.073 per
+cent on f_017, 0.006 on f_020). If the spread exceeds the gap being chased, the gap is not a gap. This is the same
+shape as the shared-perimeter rule: a number that varies with something other than the subject has stopped being a
+measurement of the subject. It would have saved the rim a5 night outright.
+
+RULE 2: ANY FRAME USED AS EVIDENCE NAMES THE VARIANT IT PHOTOGRAPHED. The solo gate used to keep the FIRST
+flower-type blossom, which is an arbitrary draw, and the play-size pair landed on one whose centre is deliberately
+neutral. Fixed: `FT_SOLOVAR=<0..3>` pins the variant, the gate prints `variant=` and `pinned=` on every run, and an
+unavailable pin aborts loudly and lists the variants the field actually drew instead of silently substituting.
+
+NO REGRESSION FROM THAT PATCH, checked the way it should be: with the pin unset the frame is BIT-IDENTICAL to the
+pre-patch render, sha256 0956d34e868b01c2... at t 15.10, so the change is inert unless asked for.
+
+PER-VARIANT YELLOW CENTRE, solo gate pinned, same seed, same frame, criterion as above:
+  variant 0   canopy 12%  warm_amt -1.00     1 px   0.000%
+  variant 1   canopy 55%  warm_amt  0.00     1 px   0.000%
+  variant 2   canopy 20%  warm_amt +0.45    87 px   0.023%   rgb 0.88 0.68 0.46
+  variant 3   canopy 13%  warm_amt +1.00    67 px   0.018%   rgb 0.88 0.68 0.46
+  reference f_017 for scale                 508 px   0.073%   rgb 0.84 0.62 0.41
+TWO THINGS THAT CORRECT WHAT I REPORTED FROM THE PAIR. First, the default pick is variant 1, not a cool one: variant
+1 is the neutral 55-per-cent majority and it carries ONE pixel of yellow centre, so the pale centre was the modal
+variant rather than an outlier. Second, warm_amt is NOT monotone in yellow pixels - variant 2 at +0.45 gives 87 px
+and variant 3 at +1.00 gives 67 - so the disk size or a later term dominates, and warm_amt cannot be used as a
+proxy for how yellow a centre reads.
+
+THE CONSEQUENCE IS A COMPOSITION FINDING, not a colour one. Two thirds of the canopy (v0 + v1, 67%) carries no
+yellow centre by the criterion at all, so the field's 260 px must come from warm variants. At roughly 77 px each
+that is about three or four blossoms. The field draws a third of its blossoms warm, so about sixteen should show a
+centre and only three or four do: the rest are small, tilted away from the camera, or occluded, and fail the
+criterion for that reason. So the warm-centre deficit the eye sees in the field is about WHERE AND HOW BIG the warm
+blossoms are, not how warm they are. Next unit belongs there.
+
+THE PETAL-EDGE FRINGE, measured rather than eyeballed. Our petal rim meets the blue water with a cyan-looking line
+at 4x. It is NOT a premultiplied-alpha or colour-bleed halo: the transition from petal to water is monotone, and no
+rim pixel exceeds the water's own colour by more than +0.049 in B-R or +0.080 in G-R, which is a few hundredths of
+a unit rather than the saturated overshoot a bleed would leave. It is the antialias ramp, and it is 2.10 px wide at
+10-90 per cent (median over 416 petal-tip rays, p10 1.70, p90 8.45, blossom outer radius 21-32 px). The reference's
+edge is 2.48x softer than ours on the sharpness metric already recorded (ours 0.2058, reference 0.0831), so the
+same ramp spreads over about 5 px there and reads as a soft rim where ours reads as a crisp cyan line. That is the
+fringe, and softening the bake's rim alpha is the lever - but it does NOT reopen the a5 question, because the
+matched-softening control already showed sharpness is not what causes the rim gap.

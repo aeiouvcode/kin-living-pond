@@ -965,7 +965,7 @@ func _set_mode(i: int):
 						py0 = (0.368 - rb - 0.012) * hh * pzc
 					else:
 						py0 = (0.530 + rb + 0.012) * hh * pzc
-				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "c0": mt.albedo_color, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower,
+				blossoms.append({"n": mi, "mat": mt, "tc": tex_c, "ts": tex_s, "far": far, "soft": far, "a0": mt.albedo_color.a, "c0": mt.albedo_color, "x": px0, "y": py0, "cx": px0, "cy": py0, "z": z, "vx": 0.0, "vy": 0.0, "r": r, "rot": rng.randf() * 6.3, "rv": rng.randf_range(-0.5, 0.5), "ph": rng.randf() * 9.0, "surf": surf, "petal": not is_flower, "var": (fi if is_flower else -1),
 					"t0": rng.randf_range(-tmax, tmax), "t1": rng.randf_range(-tmax, tmax)})
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
@@ -979,10 +979,28 @@ func _set_mode(i: int):
 		# petal-type member: the render showed a tall soft ellipse 16 x 30 px with no lobes at all,
 		# which is one petal, not a blossom. Measuring a silhouette from that is the same mistake the
 		# FT_DUMPFLOWER texture made - the object was never a flower.
+		# PINNED VARIANT (Dec 13 03:2x). The gate used to keep the FIRST flower-type blossom, which is an
+		# arbitrary draw: the play-size pair happened to land on the cool variant and its neutral centre
+		# then read as a field defect. A frame used as evidence must name the variant it photographed, so
+		# FT_SOLOVAR pins it and the print below always states which one was kept.
+		var wantvar: int = -1
+		var vstr: String = OS.get_environment("FT_SOLOVAR")
+		if vstr != "":
+			wantvar = int(vstr)
 		var keep: int = -1
 		for bi in range(blossoms.size()):
-			if not bool(blossoms[bi]["petal"]):
-				keep = bi; break
+			if bool(blossoms[bi]["petal"]): continue
+			if wantvar >= 0 and int(blossoms[bi]["var"]) != wantvar: continue
+			keep = bi; break
+		if keep < 0 and wantvar >= 0:
+			print("SOLOVAR ABORT: no flower-type blossom of variant ", wantvar, " in this field")
+			for bi in range(blossoms.size()):
+				if not bool(blossoms[bi]["petal"]):
+					print("   available variant ", int(blossoms[bi]["var"]))
+			keep = -1
+			for bi in range(blossoms.size()):
+				if not bool(blossoms[bi]["petal"]):
+					keep = bi; break
 		if keep < 0:
 			print("SOLOBLOSSOM ABORT: no flower-type blossom in the field, only petals")
 		else:
@@ -990,7 +1008,7 @@ func _set_mode(i: int):
 				if bi != keep: blossoms[bi]["n"].queue_free()
 			var kb: Dictionary = blossoms[keep]
 			blossoms = [kb]
-			print("SOLOBLOSSOM kept index ", keep, " of ", blossoms.size(), " petal=", kb["petal"])
+			print("SOLOBLOSSOM kept index ", keep, " of ", blossoms.size(), " petal=", kb["petal"], " variant=", kb["var"], " pinned=", wantvar)
 		var b0: Dictionary = blossoms[0]
 		# PLACEMENT THROUGH THE FIELD'S OWN CONVERSION, not guessed world units. The field computes
 		# px0 = fx * hw * pzc + ox, so a blossom asked for at screen-fraction fx, fy is placed by the
