@@ -2613,3 +2613,42 @@ WHAT THE UNIT NEEDS BEFORE IT CAN PRODUCE A TARGET: either registration (estimat
 camera transform, then measure the residual) or a per-frame fish mask on the reference side, which runs into the
 same problem the fin did - the moor is 154 px in f019-f027 but about 92k px in f017, so any mask has to be built
 per frame rather than once.
+
+## Dec 12 16:50 - registration built, both controls pass, and it does NOT rescue the reference comparison
+
+tools/register.py: integer shift search then parabolic sub-pixel refinement, applied to the second frame, then
+residual MAD.
+
+CONTROL 1 - CAMERA MOVES, FISH DOES NOT. Our own frame shifted by a known sub-pixel amount, then registered:
+| true shift | raw MAD | registered MAD | recovered shift |
+|---|---|---|---|
+| (+3.50, -2.25) | 0.0230 | 0.0010 | (-3.50, +2.17) |
+| (0.00, +4.00) | 0.0214 | 0.0001 | (-0.00, -4.00) |
+| (+6.00, +6.00) | 0.0367 | 0.0002 | (-6.00, -6.00) |
+A camera-only shift drives to 0.0001-0.0010 and the recovered shift matches the truth to 0.08 px on the
+sub-pixel axis. Registration separates a camera move from content.
+
+CONTROL 2 - FISH MOVES, CAMERA DOES NOT. Our own consecutive frames: raw MAD 0.0078 -> registered 0.0078 at a
+recovered shift of (+0.05, +0.03). Registration finds no camera motion on a fixed camera and leaves the fish's
+motion untouched. Both controls pass.
+
+APPLIED TO THE REFERENCE, IT BARELY HELPS:
+| pair | raw MAD | registered MAD | shift (dy,dx) | raw >0.05 | reg >0.05 |
+|---|---|---|---|---|---|
+| f013->f014 | 0.1899 | 0.2013 | (+15.97, +23.08) | 0.603 | 0.625 |
+| f014->f015 | 0.2235 | 0.2234 | (+0.11, -0.05) | 0.628 | 0.627 |
+| f015->f016 | 0.3101 | 0.2250 | (+0.26, -175.62) | 0.663 | 0.693 |
+| f016->f017 | 0.1582 | 0.1320 | (+5.65, -19.15) | 0.510 | 0.446 |
+| f017->f018 | 0.3136 | 0.3135 | (+0.07, -0.47) | 0.902 | 0.902 |
+
+The shifts are erratic and one is -175 px, which is not a camera move - it is the registration failing on a pair
+whose content changed too much. And the pairs that register cleanly at ~zero shift (f014->f015, f017->f018) keep
+their FULL residual, 0.2234 and 0.3135. So the reference's residual is NOT camera translation: it is
+independently moving content - drifting blossoms at different depths across the same region - plus possible
+focus and exposure change between frames.
+
+CONCLUSION: the reference's motion figure still cannot be attributed to the fish. Registration was the right
+instrument to build and it was worth building (both controls pass, and it will be needed for any future camera
+work), but it does not solve this unit. The remaining route is a per-frame fish mask on the reference side, and
+the earlier objection stands: the moor is 154 px in f019-f027 and about 92k px in f017, so that is twenty
+hand masks with twenty hand-mask errors.
