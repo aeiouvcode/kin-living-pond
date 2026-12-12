@@ -793,3 +793,21 @@ THREE INSTRUMENTS THAT COULD STILL MEASURE IT, none of them tried yet, in the or
 2. A much narrower band from the fan's own five points (R-B between -0.078 and -0.024) PLUS an edge term,
    since the background shares the band but the fan has a visible boundary against it.
 3. A frame where the pale fish is larger in frame, if the video has one.
+
+## Dec 12 08:19 - frame-search objective PRE-REGISTERED before any frame is examined
+
+CRITERION, fixed now: maximise N(f) = the number of fan-band pixels (R-B in (-0.10, 0.02), lum in
+(0.72, 0.98)) that lie within 3 px of a DARK pixel (lum < 0.30), subject to the pale fish being at least
+as large in frame as in the current frame, measured as the frame's count of pale pixels (lum > 0.85)
+being at least the current frame's count. The dark moor is the only surround in this footage with enough
+contrast to separate the fan from it, so the search is for the frame where the fan lies over the most
+moor - not for a frame that merely looks different.
+
+MINIMUM, fixed now: 40 columns each with at least 10 qualifying pixels. If no frame in the 25 seconds
+meets it, the reference's fan shape is UNANSWERABLE FROM THIS FOOTAGE and that is the finding.
+
+FALLBACK, fixed now: if the search fails, the fish goes to the critic anyway. The body is measured
+(within 0.04 luma at three stations, R-G +0.108 against +0.130), the fan's LEVEL is measured at five
+points (0.82-0.90 against a credited 0.806-0.939), and the SHAPE is what this lane cannot measure. The eye
+can answer a question the instrument cannot, and a critic saying whether the fan reads as a fin or as a
+veil is worth more than another profile attempt.
