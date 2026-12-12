@@ -2652,3 +2652,39 @@ instrument to build and it was worth building (both controls pass, and it will b
 work), but it does not solve this unit. The remaining route is a per-frame fish mask on the reference side, and
 the earlier objection stands: the moor is 154 px in f019-f027 and about 92k px in f017, so that is twenty
 hand masks with twenty hand-mask errors.
+
+## Dec 12 17:00 - FRESH EYES ON THE BUILD: the blossoms had no yellow centre, and a later line was erasing it
+
+Looking at the whole frame against a reference frame at the same vertical size for the first time in hours, the
+largest visible difference was not the fish: the reference's flowers have warm yellow centres and ours did not.
+
+MEASURED, whole frame, threshold R>0.75, G 0.55-0.92, B<0.55, R-B>0.25:
+| frame | yellow px | % of frame | mean RGB |
+|---|---|---|---|
+| REF f012 | 379 | 0.0548% | 0.84 0.59 0.44 |
+| REF f015 | 495 | 0.0716% | 0.85 0.62 0.44 |
+| REF f017 | 508 | 0.0735% | 0.84 0.62 0.41 |
+| OURS before | 1 | 0.0003% | - |
+Frame-normalised target on our 412x915 frame: about 277 px.
+
+THE CAUSE WAS A LATER LINE OVERWRITING AN EARLIER ONE. The stamen spokes, the stamen dots and the centre lerp all
+write c at r < 0.24, and then `if r < 0.11: c = Color(0.96, 0.82, 0.84, a)` replaced the whole pixel with a pale
+pink. Three different lerp strengths (0.45, 0.62, 0.85) therefore rendered IDENTICALLY at 1 yellow px - the same
+signature as the fin's buried striations and the moor's buried albedo: a later term erasing the one under test.
+
+FIX: the centre disk carries a yellow colour on the warm variants and stays neutral on the cool one, so the field
+keeps its white dominance while the warm blossoms get a centre. Widened from r 0.11 to 0.17:
+
+| build | yellow px | % of frame | mean RGB |
+|---|---|---|---|
+| before | 1 | 0.0003% | - |
+| disk 0.11 | 106 | 0.0281% | 0.90 0.70 0.50 |
+| disk 0.17 (kept) | 226 | 0.0600% | 0.87 0.67 0.48 |
+| REF (normalised) | 277 | 0.0735% | 0.84 0.62 0.41 |
+
+82 per cent of the reference's coverage, and about 0.03 too pale per channel, which is the next increment rather
+than a different fix. Visual check at 3x: the flowers now read as blossoms with a stamen centre instead of pale
+pink discs, which is the difference a person sees first at this framing.
+
+ALSO NOTED, NOT ACTED ON: the vertical bright lines at x 30 and x 381 are the tank's side walls. Forcing the
+glass layer to zero (FT_NOGLASS) left them bit-identical, so they are the tank geometry, not a post-layer seam.

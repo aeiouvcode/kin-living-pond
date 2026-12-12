@@ -408,7 +408,15 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				var spoke := absf(sin(th * [7.0, 6.0, 9.0, 8.0][variant]))
 				if r < 0.24:
 					var st := smoothstep(0.24, 0.08, r) * (0.55 + 0.45 * spoke)
-					c = c.lerp(Color(0.96, 0.90, 0.72), st * 0.45)
+					# YELLOW CENTRE RESTORED (Dec 12 16:55). The comment above paled this to (0.96,0.90,0.72) on the
+					# strength of a per-blossom instrument that reported "NO yellow core at all on ten of twelve".
+					# A whole-frame count disagrees: the reference carries 379 to 508 px per frame meeting
+					# R>0.75, G 0.55-0.92, B<0.55, R-B>0.25 - 0.055 to 0.073 per cent of the frame - at mean RGB
+					# (0.84 0.61 0.43), a saturated warm yellow. Ours carried ONE pixel. The eye agrees with the
+					# count: the reference's flowers have visible yellow centres. So the earlier instrument was
+					# sampling something other than the centres it claimed to sample, and its conclusion had been
+					# spent in the code, exactly like the 0.156 dim.
+					c = c.lerp(Color(0.86, 0.58, 0.30), st * 0.85)
 				# STAMEN DOTS: discrete, on a ring at r 0.20, sized to survive mipmapping. The spokes
 				# alone read as a soft glow; the reference has dots you could count.
 				var dotn: float = [7.0, 6.0, 9.0, 8.0][variant]
@@ -418,7 +426,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# twelve that have one, at peak yellowness +29 and +32. Ours was a dot covering 2 per cent.
 				# Widened so the falloff does the work, with the peak left where it already matched.
 				var dot: float = exp(-pow((dth * 0.20) / 0.028, 2.0) - pow((r - 0.20) / 0.055, 2.0))
-				if dot > 0.12: c = c.lerp(Color(0.97, 0.88, 0.62), clampf(dot, 0.0, 1.0) * 0.25)
+				if dot > 0.12: c = c.lerp(Color(0.90, 0.68, 0.42), clampf(dot, 0.0, 1.0) * 0.34)
 				# WARM WASH AT 0.6 OF THE RADIUS (Dec 12 13:40): the reference puts its warmth at 0.47 to
 				# 0.60 of the blossom radius on eleven of twelve blossoms, not at the centre, and only on
 				# some blossoms - its peak yellowness runs -46.5 to +32.5 across twelve. So the wash is
@@ -448,7 +456,14 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# above the measuring threshold and sitting dead centre. The reference's centre is
 				# essentially neutral (its yellowest point is at 0.47-0.60 of the radius on eleven of
 				# twelve blossoms), so the disk goes pale.
-				if r < 0.11: c = Color(0.96, 0.82, 0.84, a)
+				# THE CENTRE DISK WAS OVERWRITING EVERYTHING ABOVE IT (Dec 12 16:58). The stamens, the dots and the
+				# restored yellow lerp all write c at r < 0.24, and then this line replaced the whole pixel with a
+				# pale pink at r < 0.11 - so no yellow centre could survive on any blossom, which is why three
+				# different lerp strengths all rendered identically at 1 yellow px. The warm variants now carry a
+				# yellow disk and the cool variant keeps the neutral one, so the FIELD keeps its white dominance
+				# and the warm blossoms get the centre the reference's flowers have.
+				if r < 0.17:
+					c = Color(0.96, 0.82, 0.84, a) if warm_amt <= 0.0 else Color(0.89, 0.67, 0.42, a)
 				c.r *= 0.93 + 0.07 * (1.0 - r)
 				# TRANSLUCENCY: a petal in water is a thin membrane, not a sticker. The centre stays
 				# solid so the stamens hold; the petal body goes to 0.84 alpha so a dark fish behind
