@@ -2393,3 +2393,29 @@ reference than the striated one, and the ray edges belong at the fan's rim rathe
 That is a decision for Main rather than something to keep tuning, because the two goals now conflict on the
 numbers: matching the interior value leaves no dynamic range for internal striations, and the reference itself
 shows a darker-than-body fin.
+
+## Dec 12 15:30 - STATED LIMIT: the fin/body ratio is unmeasured and unmeasurable from this reference
+
+The claim that the reference's fin is darker than its body (ratio 0.68, against our 1.18) is WITHDRAWN AND
+CANNOT BE RE-ESTABLISHED FROM THIS VIDEO. Two independent reasons, and either alone is enough:
+
+1. The instrument that produced it was wrong: the mask was "interior pixels in the lower 55 per cent of the
+   blob's bounding box", which contains the belly and the peduncle as well as the fan. Cutting the fan's
+   albedo in half and its emission to a third moved the "fin" value by nothing, which is the signature of an
+   instrument not touching its object.
+2. The correct instrument cannot be built for the reference at all. A fin-only mask needs the mesh's own
+   vFid attribute; a video has no equivalent. The reference's moor interior is 154 px, so its fin is roughly
+   40 px, and a hand-drawn mask on a 40-pixel fin carries an error of the same order as the number it would
+   produce.
+
+So: the fin/body ratio is UNMEASURED, and a different reference (a still, or a frame where the moor is large)
+would be needed to measure it. Any future reader who finds "0.68" in an old message should read this entry:
+it was never established.
+
+### The instrument that does work, now in the tree
+tools/finmask.py - builds a fin-only mask from FT_FIDDBG=1 (vFid 1.0 = every fin, 0 = body; it separates fin
+from body but not one fin from another), reduces it to the components touching the fish in question, and
+trims it to pixels that are actually fin in the render under test. Verified by null test on the Dec 12 4.0x
+build: emission cut to a third moves it (mean 0.052 -> 0.048, striation amplitude 0.0044 -> 0.0029), albedo
+halved does not (0.052 -> 0.051), and the second non-move is the established floor finding rather than a mask
+fault. Mask shape check: /downloads/FINMASK_core_overlay.png.
