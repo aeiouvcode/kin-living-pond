@@ -3137,3 +3137,53 @@ TWO RULES ON EVERY NUMBER THIS LANE REPORTS:
 2. STATE WHAT THE MATERIAL CONTAINS THAT COULD MAKE THE METRIC FAIL, and refuse to report if it contains none.
    If the metric cannot see the failure it exists to catch, say so and do not send the number. A refusal is
    better than a clean-looking empty result.
+
+## Dec 12 19:03 - PHOTO-DOMAIN TEST RUN FIRST, AND IT FAILS. THE LOBE FIX IS PREMATURE; THE METRIC IS THE UNIT.
+
+MATERIAL, per the fleet rule. Reference: /downloads/video-c0960ac6.mp4 (sha256 f9afa6daa749bd5d...), frame
+f017 extracted to /tmp/ref/f_017.png (sha256 aacacb4b0f6c9c58...), 960x720, one frame of a 59.94 fps clip.
+Instruments: tools/photo_lobes.py (automatic candidate detection) and tools/photo_lobes_hand.py (hand-verified
+selection). WHAT IN THIS MATERIAL COULD MAKE THE METRIC FAIL, stated before the result: the blossoms are five
+SEPARATE petals joined at a small centre, so their outer boundary may not be a closed lobed curve at all; petals
+are semi-transparent, so a luminance threshold can cut them into pieces; the seams between petals are darker
+than the petals but not background; the frame is compressed with visible grain; the pale fish and the glass
+carry bright spots that are not blossoms; and blossoms at the frame edge are clipped, which manufactures a
+huge 2-fold. All five of those turned out to matter.
+
+AUTOMATIC DETECTION, half-max cut derived per frame (background median 0.680, bright p99.5 0.973, cut 0.827):
+15 candidates, 14 "isolated". Peaks scattered across 2f, 3f, 4f and 5f with no agreement, and the largest 2f
+values (0.561, 0.908) come from edge-clipped shapes. Drawn on the frame and LOOKED AT: at least two candidates
+are not blossoms at all - the pale fish's eye and a bright spot on its body - the cleanest blossom in the frame
+was MISSED entirely, and several are cut by the frame edge.
+
+HAND-VERIFIED SELECTION, five blossoms fully inside the frame, not overlapping another, five petals visible,
+threshold derived per blossom from its own plateau and its own surrounding water:
+  blossom            cut     r   cov |     2f     3f     4f     5f     6f | peak
+  top-centre large 0.783  16.1   37% |  0.395  0.493  0.621  0.147  0.328 | 4f
+  left-middle      0.694  19.9   60% |  0.444  0.457  0.118  0.065  0.183 | 3f
+  left-lower       0.802   6.1   92% |  0.157  0.433  0.296  0.078  0.076 | 3f
+  bottom-left      0.681   4.7   15% |  1.713  1.388  0.992  0.574  0.189 | 2f
+  bottom-centre                            no blob at the derived cut
+  five-lobe agreement: 0 of 4
+
+THE DIAGNOSIS IS IN THE COVERAGE COLUMN. A radial-boundary metric needs a CLOSED silhouette; coverage of 15 to
+92 per cent means the threshold mask breaks the blossom into pieces and most rays never find a boundary at all,
+so the radius collapses toward zero and the normalised amplitudes blow up past 1.0, which no shape can produce.
+OUR render passes because it has a solid alpha disc with lobes cut into its edge - a closed lobed curve. THE
+REFERENCE BLOSSOM DOES NOT HAVE THAT PROPERTY. Its boundary is five separate petal tips over water, with darker
+seams between them that are not background.
+
+CONSEQUENCE, and it is the decision rule you set: the photo fails, so the lobe fix is premature and the metric
+is the unit. The lobe fix would be tuning the renderer to satisfy a metric that cannot see the thing it is
+supposed to see. AND IT PUTS THE 0.110 TARGET IN QUESTION TOO: that figure came from a threshold-selected mask on
+this same photograph, where the boundary is not well defined, so it inherits the same weakness.
+
+WHAT THE PHOTO DOES SETTLE, and it settles it by looking: THE REFERENCE'S BLOSSOMS HAVE FIVE PETALS. At 2x the
+top-centre blossom and the left-middle one each show five rounded petals around a warm centre, plainly. That
+answers the premise question - the field weighting toward five is right - but it is a statement about the
+reference, not yet a measurement our metric can compare against.
+
+NEXT UNIT IS THE METRIC, not the fix: define a shape statistic that works on an object whose boundary is five
+separate tips rather than a closed curve - a petal-count from angular peaks in the inner region, or a fit of
+five radial lobes to the bright mass rather than a walk to the first dark pixel - validate it on the same
+synthetics AND on this photograph, and only then compare.
