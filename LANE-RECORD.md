@@ -87,3 +87,25 @@ geometry inside that same mesh, so _fish_body_bbox returns exactly the whole-fis
 diagnostic prints identical numbers before and after the change (hits 20-37, same box rect). A
 body-only box cannot come from the mesh. It has to be the synthetic body envelope the merge gate
 already uses (position, direction, scale, fins excluded).
+
+## Dec 12 06:44 - the reference does not draw blossoms over the fish at all
+
+Hypothesis tested: occlusion is carried by ADDING a crisp boundary (a front blossom at full
+opacity cutting across the fish) rather than by REMOVING contrast. Test: for every reference frame
+with a fish-sized dark silhouette (5k to 200k px), fill the silhouette's holes and count pale
+pinkish pixels strictly inside it, excluding the white caption by a luminance band (0.45 to 0.88).
+
+34 frames qualify. Pale-pink pixels inside the moor's silhouette: median 4 per frame, worst 515 on
+a 167k-px fish (0.3 per cent), 2152 in total across all 34. That is edge grazing and antialiasing,
+not a blossom lying over the body. A 3x crop of f_002 shows the moor's outline unbroken where a
+blossom cluster reaches it, with the blossoms behind.
+
+So the reference's occlusion cue is the FISH being in front and opaque, with an unbroken edge.
+There is no front-blossom treatment to copy, which is why three fade-based carriers all failed:
+the thing they were imitating does not exist in the reference.
+
+Our build is the other way round: 20 to 37 blossoms per frame are drawn in front of a fish. The fix
+is depth order - the blossom field behind the fish body - not a carrier.
+
+SCOPE: this covers the dark moor only. The pale cream fish cannot be separated from pale pink
+blossoms by luminance, so "no blossom over the pale fish" is NOT established by this test.
