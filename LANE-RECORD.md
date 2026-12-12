@@ -109,3 +109,24 @@ is depth order - the blossom field behind the fish body - not a carrier.
 
 SCOPE: this covers the dark moor only. The pale cream fish cannot be separated from pale pink
 blossoms by luminance, so "no blossom over the pale fish" is NOT established by this test.
+
+## Dec 12 06:46 - the reorder: field behind both fish, deepened tank (WIP, look not settled)
+
+Backdrop -6.0 -> -12.0. Blossom field z -2.65..0.45 -> -11.0..-6.5 by z' = -7.153 + 1.4516 z, so
+the field sits behind the far fish at -5.80 and both fish are genuinely in front of every blossom.
+The fish did not move: their z, scale, lighting and the merge-gate depth stations are untouched.
+Per-blossom radius scaled by (CAMZ - z)/(CAMZ - zold) to hold apparent size, cluster spread scaled
+by the same ratio at cluster depth (without it the clusters collapsed into tight clumps and the
+field read sparse), and the focus cue's lerp moved from (-2.4, 0.3) to (-11.0, -6.5).
+
+Measured at t=15, seed 7, hue mask: p90 0.056 / 0.056 / 0.036 = 1.53x against the reference's
+1.56x, blossom coverage 2.7 per cent. Before the move the same instrument read 0.044 / 0.046 /
+0.032 = 1.38x.
+
+Occlusion is now structural: every blossom is behind both fish, so no carrier is needed and the
+critic's "blossom over the black fish's tail" cannot recur.
+
+OPEN, and it is a look regression: the field now reads finer-grained than before - more small
+specks and fewer mid-size blossoms - because the per-blossom scale factor ranges from 2.4x at the
+near edge of the new range to 3.5x at the far edge. The size distribution needs a re-tune at the
+new depth, and the merge gate has not been re-run since the field moved.

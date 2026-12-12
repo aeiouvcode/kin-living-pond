@@ -2,7 +2,7 @@ extends Node3D
 # KIN goldfish, Godot port. Geometry is the same procedural fish exported from the Three.js build.
 
 const CAMZ := 3.2
-const BACK_Z := -6.0   # the backdrop plane. Every depth in the scene is a fraction of this,
+const BACK_Z := -12.0   # the backdrop plane. Every depth in the scene is a fraction of this,
                        # so deepening the tank is one number, not a search for absolute offsets
 const FOV := 49.0
 # DEPTH STATIONS, derived from the reference, not chosen. At FOV 49 in a 412 px frame the
@@ -352,7 +352,7 @@ func _set_mode(i: int):
 				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
 			cl.append({"fx": fx,
 				"fy": fy,
-				"z": rng.randf_range(-2.3, -0.7),
+				"z": -7.153 + 1.4516 * rng.randf_range(-2.3, -0.7),
 				"s": sw * hw,
 				"n": nm,
 				"front": (ci % 3) == 2,
@@ -362,12 +362,22 @@ func _set_mode(i: int):
 			var c: Dictionary = cl[ci]
 			for k in int(c["n"]):
 				var front: bool = c["front"]
-				var z: float = rng.randf_range(-0.35, 0.45) if front else float(c["z"]) + rng.randf_range(-0.35, 0.35)
+				# THE FIELD LIVES BEHIND BOTH FISH. The reference draws the fish in front of every
+				# blossom, so the field moved from z -2.65..0.45 to -11.0..-6.5 and the backdrop from
+				# -6 to -12; the fish did not move. The jitter is in the OLD units and is mapped with
+				# the same transform so the field's internal depth variation survives.
+				var zold: float = rng.randf_range(-0.35, 0.45) if front else float(c["z"]) + rng.randf_range(-0.35, 0.35)
+				var z: float = -7.153 + 1.4516 * zold
+				# the group's own spread is in world units too, so it scales by the same depth ratio;
+				# without this the clusters collapse into tight clumps at the new depth and the field
+				# reads sparse even though every blossom is the right apparent size
+				var zc_old: float = (float(c["z"]) + 7.153) / 1.4516
+				var rsc0: float = (CAMZ - z) / (CAMZ - zc_old)
 				var is_flower: bool = (k % int(c["petal_every"])) != 0
 				var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
 				# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
 				# tint, so the tank reads as deep rather than as one sheet of decals
-				var near: float = clampf(inverse_lerp(-2.4, 0.3, z), 0.0, 1.0)
+				var near: float = clampf(inverse_lerp(-11.0, -6.5, z), 0.0, 1.0)
 				var fi: int = int(rng.randf() * 3.0)
 				var tex_c: ImageTexture = flower_tex[fi] if is_flower else petal_tex
 				var tex_s: ImageTexture = flower_soft[fi] if is_flower else petal_soft
@@ -404,6 +414,9 @@ func _set_mode(i: int):
 				# and the reference's middle is itself the unstable band.
 				var sby: float = clampf((float(c["fy"]) + 0.85) / 1.7, 0.0, 1.0)
 				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 1.15, sby) * (1.0 if is_flower else 0.62)
+				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
+				# ratio to keep every blossom the size it was before the field moved
+				r *= (CAMZ - z) / (CAMZ - zold)
 				var surf: bool = rng.randf() < 0.02 and is_flower
 				# every blossom used to face the camera square on, which is why they read as one decal
 				# repeated. Each has its own resting orientation on both axes and its own warm/cool tint.
@@ -414,8 +427,8 @@ func _set_mode(i: int):
 				# an elongated group at its own angle: a circular spread of this many blossoms reads as a
 				# vertical column once they start drifting, and the reference's groups lie along a diagonal
 				var ga: float = float(c["ang"])
-				var gx: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"])
-				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * float(c["sq"])
+				var gx: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * rsc0
+				var gy: float = clampf(rng.randfn(0.0, 1.0), -1.6, 1.6) * float(c["s"]) * float(c["sq"]) * rsc0
 				var ox: float = gx * cos(ga) - gy * sin(ga)
 				var oy: float = gx * sin(ga) + gy * cos(ga)
 				var pzc: float = (CAMZ - z) / CAMZ
