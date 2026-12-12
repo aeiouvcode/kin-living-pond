@@ -971,3 +971,28 @@ NOT YET MAPPED: vA is an ANGULAR coordinate, so these four bands are angular sec
 any of them to the critic's "upper / middle / lower / bottom" - which are VERTICAL bands of a rendered
 image. Matching them needs one annotated crop with the vA band boundaries drawn on the fan. Until that
 exists, "band 0.50-0.75 is the veil" is a claim about a sector with no visual identity.
+
+## Dec 12 08:25 - sector diagnostic by RADIUS: every sector fades, none sharpens
+
+First version of this compared each sector's LEFTMOST covered column with its RIGHTMOST. That is a
+horizontal extent, not a radius, and for a fan sweeping diagonally it conflates the angular axis with the
+radial one. It produced two "SHARPENING" verdicts (vA 0.25-0.50 and 0.50-0.75). WITHDRAWN - those were
+comparing different parts of the fan, not an inner radius against an outer one.
+
+Redone on the fin's own along-ray coordinate vB (UV.y), modulation = p90-p10 within the bin:
+  sector       vB 0.10-0.35        vB 0.35-0.60        vB 0.60-0.85
+  vA 0.00-0.25  mod .625 p90 .826   mod .590 p90 .796   mod .574 p90 .755
+  vA 0.25-0.50  mod .630 p90 .814   mod .712 p90 .813   mod .626 p90 .786
+  vA 0.50-0.75  mod .660 p90 .853   mod .595 p90 .825   mod .484 p90 .742
+  vA 0.75-1.00  mod .650 p90 .870   mod .620 p90 .837   mod .548 p90 .808
+
+EVERY SECTOR FADES WITH RADIUS. Not one shows modulation rising toward the free edge, which is the
+signature the critic described as the good lobe. The strongest fade is vA 0.50-0.75 (mod 0.660 -> 0.484,
+p90 0.853 -> 0.742) and it is the best candidate for the veil; the mildest is vA 0.25-0.50.
+
+SO THE FAN HAS ONE DEFECT, NOT FOUR: the ray structure decays along the ray in every sector. A per-sector
+patch would be treating the symptom where the worst sector shows it.
+
+CAVEAT ON THE ALPHA COLUMN: alphaMax reads 1.000 in every cell, because the difference mask over-covers and
+includes body pixels whose alpha is 1. Per-cell alphaMax is therefore not informative and is not used above.
+A per-cell alpha MEDIAN would be, and is not computed yet.
