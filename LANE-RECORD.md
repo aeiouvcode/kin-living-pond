@@ -578,3 +578,34 @@ HARNESS, TWO TRAPS, both cost renders today:
 - FT_SHOTS must be >= 3. At FT_SHOTS=1 the screenshot at 15 s comes back fully black at both 1x and 3x.
 - FT_WARP is in FRAMES (903 = 15.05 s), not seconds. FT_WARP=15 lands at 0.27 s on a black frame.
 - the 3x resolution renders returned black all session at a working FT_SHOTS; 1x renders normally.
+
+## Dec 12 08:15 - CORRECTION: the four stations in the previous entry were not four fan stations
+
+I checked the crop against the geometry instead of trusting the component label. The component spanning
+x 70-187 contains the caudal fan AND the pectoral/dorsal fins. Of my four stations, x 186 and x 138 are
+on the caudal fan; x 100 and x 76 are on other fins over the body. The "free tip saturated alpha" and
+"attached edge is a body blend" findings in the entry above are withdrawn: they describe a pectoral fin.
+
+THE CAUDAL FAN, measured properly (x 125-187, over open water, water behind 0.675-0.687 and constant):
+  station     x   fan px  finLum  water  alphaMax  alphaLin  implied fin colour
+  attach    128    26     0.829   0.675   0.906     0.806        0.866
+  mid       146    85     0.803   0.687   0.823     0.652        0.866
+  near-edge 170    65     0.771   0.679   0.624     0.354        0.938
+  free-edge 182    17     0.723   0.687   0.561     0.280        0.814
+
+WHAT THIS SAYS:
+1. THE FIN'S OWN COLOUR IS ALREADY RIGHT. Solved for the fin behind the blend, it is 0.87 at the
+   attachment and stays 0.87-0.94 along the fan - flat, as designed, chroma moving and value not.
+2. THE FAN'S VALUE FALLS BECAUSE ALPHA FALLS, NOT BECAUSE THE COLOUR DOES. alphaMax runs 0.906 to
+   0.561, so at the free edge 72 per cent of what we measure is water at 0.687 - and that water is
+   DARKER than the fin, so every point of transparency we add drags the pixel down. 0.723 measured
+   against a fin of 0.87 is exactly that dilution.
+3. THE ALPHA DUMP IS CALIBRATED AFTER ALL, and the previous entry's caveat is withdrawn with a reason:
+   the analytic formula gives 0.92 * (0.78..1.0) at the base and 0.55 * (0.78..1.0) at the tip, and the
+   column MAXIMA (0.906 and 0.561) reproduce it. My earlier mismatch came from taking medians across
+   the ray gaps, which mixes transparent gaps into the number. Max within a column, not median.
+4. THE DEFECT IS A DIRECTION, NOT A LEVEL. The shader fades the fan to 45 per cent transparent at the
+   tip; the reference's tip is its BRIGHTEST point at 0.939. Testable prediction for the next run:
+   raise the alpha floor at the free edge from 0.55 to about 0.90 with the colour untouched, and the
+   free edge lands at 0.90*0.87 + 0.10*0.687 = 0.852 linear, about 0.93 encoded, against the
+   reference's 0.939. If it lands there, the fan's value problem was transparency and nothing else.
