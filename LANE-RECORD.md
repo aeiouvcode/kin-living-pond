@@ -237,3 +237,33 @@ albedo 0.69 0.5 0.5 for the pearl) carries it. Reverted so the tree does not car
 NEXT: identify which material actually paints the pale body before writing another ramp. The
 instrument for that is a per-material isolation render (hide one overlay at a time), not another
 colour tweak.
+
+## Dec 12 07:53 - the pale fish is drawn by proc.gdshader, not body.gdshader (my instrument error)
+
+WHY THE RAMP WAS INERT: this lane's fish are built by _make_model_fish (ProcFish.build + proc.gdshader
++ eye.gdshader), NOT by _make_fish (fish.json meshes + body.gdshader + fin.gdshader). Both builders
+exist in main.gd, 20 lines apart. I edited body.gdshader for two rounds and then, to prove the point,
+three separate material overrides - body shader ALBEDO forced red, sm2 albedo magenta, fin colours
+magenta - ALL produced pixel-identical frames while a water.gdshader override changed the frame by
+255. The water test is what proved the export path was fine and the fish materials were simply not
+the ones on screen. That is the fifth inert-change class tonight and the first one where three
+independent probes were needed to find the layer.
+
+MEASURED RAMP NOW IN proc.gdshader, fitted to the reference through a UV probe (an FT_UVDBG frame
+that writes vUV.x into the red channel; the body spans vUV.x 0.355 to 0.62 on screen, so the ramp is
+mapped to that range rather than 0..1, which is why the first two attempts barely varied across the
+body):
+  hp    = smoothstep(0.355, 0.62, vUV.x)
+  rampv = mix(0.373, 0.729, hp)
+  warm  = mix(vec3(1.10, 0.90, 0.86), vec3(1.0), uDark)   // the body measured COOL (B above R) and
+                                                          // ramping the level alone made it grey
+Result at t=15, seed 7, patches on the body axis:
+  head lum 0.449 (reference 0.402), R-B +0.057 (reference +0.064)
+  mid  lum 0.617 (reference 0.600), R-B +0.132 (reference +0.103)
+  rear lum 0.833 (reference 0.677)  <- still too bright; the rear sample sits near the fin base and
+                                       the ramp factor at that vUV is 0.73 against a 0.87 baseline.
+Before this change the same patches read head 0.868, mid 0.784, rear 0.855, i.e. flat.
+
+OPEN: the rear third is still ~0.15 above the reference, and the visual read is a warmer, darker
+fish overall rather than the reference's cream body with a brown head. The numbers at head and mid
+match; the judgement of whether the whole-body darkening is right belongs to the critic, not to me.

@@ -75,6 +75,20 @@ void fragment(){
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		// head cap gets a touch more colour, belly pale
 		vec3 moor = vec3(0.02,0.02,0.035) + h*vec3(0.10,0.09,0.14) + edge*vec3(0.0);
+		// HEAD-TO-BODY RAMP, measured off the reference's pale fish (f_005) along its own axis:
+		// head lum 0.402, cheek 0.505, mid 0.600, rear 0.677, tail-base 0.746, tail 0.781 - a near-2x
+		// monotone ramp with a warm head and a cool tail. Our pale body measured FLAT at 0.873/0.783/
+		// 0.850/0.853, which is why it disappears against pale petals. Both the RAMP and the LEVEL are
+		// applied: the level has to come into the reference's range or the shape is right and the
+		// brightness wrong. vUV.x is 0 at the head and 1 at the tail.
+		float hp = smoothstep(0.355, 0.62, vUV.x);
+		float rampv = mix(0.373, 0.729, hp);
+		vec3 rampt = mix(vec3(0.93, 0.80, 0.80), vec3(1.0), hp);
+		// HUE, not only level. The reference's body is warm - mid rgb 0.685 0.561 0.582, R-B +0.103 -
+		// while ours measured 0.628 0.594 0.639, B above R, i.e. cool grey. Ramping the level without
+		// this made the fish darker and GREYER, which is not the reference's darker and warmer.
+		pearl *= mix(vec3(1.0), vec3(1.10, 0.90, 0.86), 1.0 - uDark);
+		pearl *= mix(vec3(1.0), rampv * rampt, 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
