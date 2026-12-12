@@ -2015,3 +2015,49 @@ contaminated by background inside a disc.
 
 STATE OF THE BUILD: this is the CO1 frame, restored and verified bit-identical (0 changed pixels) after the
 three failed attempts were reverted, so what is committed is what was measured.
+
+## Dec 12 13:51 - clean legibility instruments, re-derived targets, and the three attempts re-run
+
+TWO INSTRUMENTS, both chosen so nothing inside the disc can be mistaken for the blossom.
+
+  A. PETAL-LUMINANCE RANGE. Luminance max-minus-min over petal pixels only: the bright mask (lum > 0.84)
+     inside 0.85 of the blossom radius, eroded one pixel so edge blends cannot contribute, and the stamen
+     EXCLUDED by construction because it is darker than the threshold. Water cannot enter because it is below
+     the threshold, and it is outside the radius anyway.
+  B. BOUNDARY GRADIENT. Median gradient magnitude along the OUTER boundary of the filled bright mask (mask
+     minus one erosion, after filling holes so the darker stamen does not create a fake inner boundary).
+     Reported per blossom and frame-wide.
+
+TARGETS, MEASURED ON THE BEFORE BUILD (SW6, the orange-dot frame) WITH THESE SAME INSTRUMENTS, because a
+target from a different instrument is a number from a different experiment:
+  petal-luminance range  0.065 (median over 6 usable blossoms)
+  boundary gradient      0.0147 per blossom (n=9), 0.0212 frame-wide
+
+CURRENT BUILD (CO1) ON THE SAME INSTRUMENTS:
+  petal-luminance range  0.060 (n=9)      - 8 per cent short of the target
+  boundary gradient      0.0176 (n=10)     - 20 per cent ABOVE the target
+                          0.0211 frame-wide - level with it
+
+So the legibility deficit is not the 6 per cent the contaminated instrument reported on a 0.216 baseline. It is
+8 per cent on one instrument and already met on the other. The old 0.216/0.203 pair was measuring the orange
+dot's dark blue channel and the water inside the disc.
+
+THE THREE ATTEMPTS RE-RUN AGAINST THE CLEAN TARGETS, all rendered and measured:
+  A1 per-petal value offset   petal range 0.042  boundary 0.0168  frame 0.0214   range -35 per cent
+  A2 steeper alpha ramp 40    petal range 0.059  boundary 0.0168  frame 0.0209   nothing
+  A3 deeper seam (0.62)       petal range 0.052  boundary 0.0258  frame 0.0225   boundary +47 per cent
+                                                                                range -13 per cent
+None improves the petal range, and both failures are mechanical rather than mysterious:
+  A1 is MULTIPLICATIVE. Multiplying every petal by a factor below one scales both the maximum and the range,
+     so it cannot widen a range - it can only shrink it. Widening needs an ADDITIVE separation.
+  A3 darkens the seam, and the darker seam pixels then fall below the 0.84 threshold and drop OUT of the petal
+     mask, so the dark end of the range is cut off by the instrument instead of being measured. A3 does raise
+     the boundary gradient by 47 per cent, which is the edge-strength reading and is the one that says
+     "crisper", so A3 is a real candidate if edge strength is the goal and the petal range is the wrong goal.
+
+A DEFINITION SENSITIVITY WORTH KNOWING, because it bears on the sharpness arm: filling the mask's holes before
+taking the boundary changes the frame-wide gradient a lot. Without filling, the arm measured the reference at
+0.0149 and ours at 0.0208 - ours crisper than the reference. With holes filled, the reference reads 0.0233 and
+0.0286 on f006/f007 and ours reads 0.0211 - the reference crisper than ours. Both numbers are correct for
+their own definition. The arm's conclusion that our edges sit at the top of the reference's range therefore
+holds only under the unfilled definition, and it is stated here rather than quietly dropped.
