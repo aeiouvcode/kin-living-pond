@@ -811,3 +811,36 @@ FALLBACK, fixed now: if the search fails, the fish goes to the critic anyway. Th
 points (0.82-0.90 against a credited 0.806-0.939), and the SHAPE is what this lane cannot measure. The eye
 can answer a question the instrument cannot, and a critic saying whether the fan reads as a fin or as a
 veil is worth more than another profile attempt.
+
+## Dec 12 08:19 - the frame search ran against the pre-registered criterion and still cannot measure the shape
+
+50 frames examined. Criterion as committed: fan-band pixels within 3 px of a dark pixel, subject to the
+frame's pale count being at least the baseline 121,574; minimum 40 columns with at least 10 qualifying
+pixels each. Counts for the top frames:
+  f_047  3897 px  110 cols  93,557 pale   (fails the size constraint)
+  f_042  3659 px   78 cols 107,412 pale   (fails the size constraint)
+  f_043  2770 px   56 cols 122,657 pale   (PASSES both)
+Exactly one frame passes: f_043.
+
+AND IT STILL DOES NOT MEASURE THE SHAPE, for a reason the criterion did not exclude: the qualifying pixels
+in f_043 are SCATTERED across the frame - bbox y 2-695, x 87-953 - because the rule counts any band pixel
+near any dark pixel anywhere, and there are dark pixels all over the footage. Applying the coverage filter
+to that set leaves exactly ONE column (x 847, n=10, coverage 1.00, p90 0.925). One column is not a profile.
+
+So the rule was satisfied by a set that is not the object. The count criterion needed a coherence term -
+contiguity to the body, which the earlier mask had and this search dropped - and without it a count of
+scattered pixels passed a test meant for a fin.
+
+CONCLUSION: THE REFERENCE'S FAN SHAPE IS UNANSWERABLE FROM THIS FOOTAGE WITH THE INSTRUMENTS TRIED.
+Three attempts (band+component, fan-over-moor restriction, frame search) and each failed at separation, at
+size, or at coherence. That is a finding about the footage, not a gap in the build.
+
+WHAT IS MEASURED, for the critic handoff:
+- body: within 0.04 luma at three stations; R-G +0.108 against the reference's +0.130.
+- fan level: 0.82-0.90 at five hand-picked points; reference credited 0.806-0.939. Not contradicted.
+- fan shape: UNMEASURED. The lane cannot say whether the fan rises or falls toward its free edge.
+- our own fan: colour flat at 0.866-0.87 where coverage is full; vB tops out at 0.79 so any vB-driven
+  term never completes; fog innocent; the free edge is a rim pixel at 0.44 coverage and cannot be probed.
+
+RECOMMENDATION: the critic pass, as pre-authorised. The eye can answer "does the fan read as a fin or as
+a veil" in one sentence, which is more than this lane can currently measure.
