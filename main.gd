@@ -142,9 +142,10 @@ func _ready():
 	cam = Camera3D.new(); add_child(cam); cam.position = Vector3(0, 0, CAMZ); cam.fov = FOV; cam.current = true
 	var env := WorldEnvironment.new(); var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.03, 0.05)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.8
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
+	if OS.get_environment("FT_NOLIGHT") != "": l.light_energy = 0.0   # TEST B2: the directional light as well
 	_build_water()
 	_load_model()
 	for v in 4:
@@ -524,6 +525,7 @@ func _build_water():
 	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(3.0, 4.52); q.mesh = qm; water_quad = qm
 	water_mat = ShaderMaterial.new(); water_mat.shader = load("res://water.gdshader"); q.material_override = water_mat
 	q.position = Vector3(0, 0, BACK_Z); add_child(q)
+	if OS.get_environment("FT_NOWATER") != "": q.visible = false   # TEST A: hide the water body itself
 
 func _world_dims():
 	hh = CAMZ * tan(deg_to_rad(FOV / 2.0))

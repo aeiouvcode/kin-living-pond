@@ -1,3 +1,8 @@
+// NOT USED. No fish mesh in this build carries this shader. Every fish mesh carries
+// res://proc.gdshader (one surface) plus two res://eye.gdshader meshes - verify with FT_DUMP=1,
+// which prints each MeshInstance3D and its shader path. Three separate edits to this file and to
+// fin.gdshader rendered BIT-IDENTICAL, 0 px changed, on Dec 12 before that was established.
+// Editing here changes nothing. The dark moor's colour lives in proc.gdshader.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform vec3 uTop; uniform vec3 uBelly; uniform vec3 uRim;

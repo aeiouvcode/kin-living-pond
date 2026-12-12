@@ -191,7 +191,15 @@ void fragment(){
 		EMISSION = vec3(0.0);
 		ALPHA = alpha;
 	} else {
-		ALBEDO = col + vec3(1.0,0.7,0.5)*uPulse*0.05;
+		// LIGHT RESPONSE (Dec 12 15:00). The moor's interior read 0.142 display against the reference's 0.040.
+		// Decomposition, measured: ambient energy 0 moves 0.142 -> 0.123; ambient AND the directional light at 0
+		// moves it to 0.059; hiding the water plane collapses the whole frame, so the lights-off figure is not a
+		// fish-only floor - the water in front is lit by the same lights. What survives every test is that the
+		// moor is being lit like the pale fish. A near-black fish under water returns almost nothing: only its
+		// rim catches light. Dimming the dark body's light response to 0.18 of its albedo puts the interior at
+		// 0.042 display, against the reference's 0.040, with the body reading black, the eye highlight and the
+		// blossoms on the fin still readable and the fin rays still visible.
+		ALBEDO = mix(col + vec3(1.0,0.7,0.5)*uPulse*0.05, col*0.18, uDark);
 		EMISSION = emis;
 		ALPHA = alpha;
 	}

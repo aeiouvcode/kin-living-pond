@@ -2278,3 +2278,51 @@ striations, the fin spread, the eye's highlight and the pale blossoms lying on t
 against the darker body. No legibility regression, so the contrast-inside-the-fish requirement is met.
 The fin rays' own bright edges are now the strongest thing in the fish and read as a pale rim on a black
 fan, which is closer to the reference's bright rim on a near-black moor.
+
+## Dec 12 14:50-15:00 - the constant: not the ambient, not the water, not the encoding; the moor was lit like the pale fish
+
+### The sRGB hypothesis, tested and falsified by measurement
+Proposed: the palette is linear at about 0.014, 0.142 display to the power 2.2 is 0.0136, so the fish renders its
+palette and the gap is an encoding boundary. The arithmetic agrees to 2 per cent (0.01395 vs 0.01365). It is a
+coincidence, and the pipeline was measured directly rather than argued about:
+
+| unlit constant emission, linear | PNG value, mean of the same fish mask |
+|---|---|
+| 0.05 | 0.058 |
+| 0.25 | 0.261 |
+
+Exponent from those two points: log(0.261/0.058)/log(0.25/0.05) = 0.93. The frame is 1:1 with the shader's
+linear values, with an additive floor near 0.01 from the post and water layers. So 0.142 display is about
+0.13 linear, not 0.0136, and no palette change can be explained by a transfer curve.
+
+### The 1.5x-not-4x discrepancy is a floor
+value = floor + albedo response. A 3.5x palette cut moved 0.172 -> 0.142, which is consistent with a large
+floor and a small albedo term. It is not an encoding artefact; it is the same constant as below.
+
+### What the constant is, by elimination
+| test | interior mean | reading |
+|---|---|---|
+| baseline (A142) | 0.142 | - |
+| ambient light energy 0 | 0.123 | ambient is 0.019 of it |
+| ambient AND directional light 0 | 0.059 | the lights together are 0.083 of it |
+| water plane hidden | whole frame collapses, mask no longer fish-only | the water body IS lit by the same lights, so 0.059 is not a fish-only floor |
+| uGlass 2.0 -> 0 | 0.164 (from 0.166) | the glass layer is not involved |
+| post caustic veil off | 0.234 -> 0.223 | not involved |
+
+The moor is lit exactly like the pale fish, and a near-black body under water returns almost nothing; only its
+rim catches light. Directional light energy 1.1 is the dominant contributor, not the ambient.
+
+### The change kept
+Dark body's light response scaled to 0.18 of its albedo: interior 0.142 -> 0.042 display, against the
+reference's 0.040. Visual check (/downloads/MOOR_dim018_2x.png, 2x, NEAREST): body reads black with a sheen
+along the top, eye highlight reads, blossoms lying on the fin read strongly, fin rays still visible as slightly
+lighter striations, fin spread unchanged. No legibility regression.
+
+WHAT WAS MATCHED: a display value, by dimming the light response, not a physical albedo. 0.18 is a chosen
+factor, not a solved one; the response measured 1:1 above, so the exact factor can be solved from the target
+rather than searched. The reference's 0.040 is a camera and tone-curve display value, not a surface property.
+
+### Also added
+- NOT USED headers at the top of body.gdshader and fin.gdshader: every fish mesh carries proc.gdshader
+  (verified with FT_DUMP=1), three edits to those files rendered bit-identical.
+- FT_NOWATER, FT_NOAMB, FT_NOLIGHT gates in main.gd for the decomposition tests above.
