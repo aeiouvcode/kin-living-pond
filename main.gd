@@ -147,7 +147,7 @@ func _ready():
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
 	_build_water()
 	_load_model()
-	for v in 3:
+	for v in 4:
 		flower_tex.append(_make_flower(true, false, v)); flower_soft.append(_make_flower(true, true, v))
 	petal_tex = _make_flower(false); petal_soft = _make_flower(false, true)
 	for k in ["moor", "pearl"]:
@@ -212,7 +212,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	# VARIETY: one texture repeated a few hundred times reads as a stamp. Three lobe counts,
 	# three notch depths and three stamen counts, picked per blossom.
-	var lobes: float = [5.0, 4.0, 6.0][variant]
+	var lobes: float = [5.0, 4.0, 6.0, 5.0][variant]
 	var seg := TAU / lobes
 	for y in n:
 		for x in n:
@@ -385,13 +385,13 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# less red and more green, saturation down, and the saturated core SMALLER so the falloff
 				# does the work: spokes to 0.24 of the radius at 0.45 strength, colour rotated from
 				# orange to a pale olive.
-				var spoke := absf(sin(th * [7.0, 6.0, 9.0][variant]))
+				var spoke := absf(sin(th * [7.0, 6.0, 9.0, 8.0][variant]))
 				if r < 0.24:
 					var st := smoothstep(0.24, 0.08, r) * (0.55 + 0.45 * spoke)
 					c = c.lerp(Color(0.96, 0.90, 0.72), st * 0.45)
 				# STAMEN DOTS: discrete, on a ring at r 0.20, sized to survive mipmapping. The spokes
 				# alone read as a soft glow; the reference has dots you could count.
-				var dotn: float = [7.0, 6.0, 9.0][variant]
+				var dotn: float = [7.0, 6.0, 9.0, 8.0][variant]
 				var dth: float = fposmod(th + TAU / (2.0 * dotn), TAU / dotn) - TAU / (2.0 * dotn)
 				# WIDER, SOFTER PATCH (Dec 12 13:38): the reference's yellow, where it appears at all, is a
 				# WASH rather than a dot - 7 and 16 per cent of the half-radius disc on the two blossoms of
@@ -411,9 +411,17 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# cannot see how MANY blossoms carry a trait; that is a field property, and the reference
 				# has it on about two blossoms in twelve. So the variant is now rare (see the variant pick
 				# in the blossom builder) and the wash is paler and less olive.
-				var warm_amt: float = [0.10, 0.45, 1.0][variant]
-				var wash: float = exp(-pow((r - 0.60) / 0.18, 2.0)) * warm_amt
-				c = c.lerp(Color(0.97, 0.89, 0.66), wash * 0.45)
+				# SPREAD WIDENED ON THE NEUTRAL SIDE (Dec 12 13:45): the reference spans -46.5 to +32.5 across
+				# twelve blossoms and ours spanned -9.5 to +22.5, so our distribution is too narrow and the
+				# reference's extreme is COOL, not warm. A fourth variant carries a cool wash, which widens
+				# the low end without putting warmth on any more blossoms and pulls the FIELD back from the
+				# warm edge of the reference's range toward its middle.
+				var warm_amt: float = [-1.0, 0.0, 0.45, 1.0][variant]
+				var wash: float = exp(-pow((r - 0.60) / 0.18, 2.0))
+				if warm_amt < 0.0:
+					c = c.lerp(Color(0.93, 0.94, 1.0), wash * (-warm_amt) * 0.90)
+				else:
+					c = c.lerp(Color(0.97, 0.89, 0.66), wash * warm_amt * 0.45)
 				# CENTRE DISK DESATURATED (Dec 12 13:41): with the dot cut back, the blossom's yellowest
 				# point was still landing at 0.07-0.09 of the radius on two of four blossoms - and the
 				# culprit was this disk, a saturated pink at (0.95,0.66,0.70) whose yellowness is +27,
@@ -614,7 +622,7 @@ func _set_mode(i: int):
 				# blossom and the canopy went yellow-cream. The reference carries it on about two blossoms
 				# in twelve, so the pick is weighted rather than uniform.
 				var fpick: float = rng.randf()
-				var fi: int = 0 if fpick < 0.62 else (1 if fpick < 0.87 else 2)
+				var fi: int = 0 if fpick < 0.12 else (1 if fpick < 0.67 else (2 if fpick < 0.87 else 3))
 				var tex_c: ImageTexture = flower_tex[fi] if is_flower else petal_tex
 				var tex_s: ImageTexture = flower_soft[fi] if is_flower else petal_soft
 				# FAR BLOSSOMS are blurred because distance blurs them, which is a lens cue and is kept.

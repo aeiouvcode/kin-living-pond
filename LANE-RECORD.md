@@ -1979,3 +1979,39 @@ the radius. Reference: -46.5 to +32.5 with the yellowest point at 0.47 to 0.60 o
 is now right and the spread is wider, but NO blossom in this frame crosses the measuring threshold, so the
 area where it appears is 0 against the reference's 7 and 16.4 per cent. More strength on the rare variant
 would fix that and would push the field colour past the reference's warm edge. That is the open trade.
+
+## Dec 12 13:48 - spread widened on the cool side, and the legibility proxy is the wrong instrument
+
+SPREAD, DONE AND IT WORKED. A fourth variant carries a COOL wash at 0.6 of the radius (0.93,0.94,1.0 at 0.90
+strength), picked on 12 per cent of blossoms, with the neutral variant now 55 per cent, faint warm 20 and warm
+13. Twelve blossoms in our frame now span -46.0 to +23.0 against the reference's -46.5 to +32.5, and the
+coolest one sits at 0.58 of the radius, which is where the reference's extreme sits. Field red-minus-blue went
+from -2.7 to -4.3, i.e. from the warm EDGE of the reference's range into it. Cost, stated: red-minus-green
+slipped from +12.5 to +11.8, just below the reference's +12.5 to +13.7, because the cool wash touches 12 per
+cent of the blossoms.
+
+THE LEGIBILITY TARGET WAS NOT MET, AND THREE ATTEMPTS FAILED. Target was the pre-centre-change luminance range,
+0.216 median. Tried, each rendered and measured on eight blossoms:
+  1. PER-PETAL VALUE OFFSET (each petal up to 5.5 per cent darker, so petals differ from each other)
+     range 0.216 -> 0.192, contrast 0.083 -> 0.077, bright pixels 36.7k -> 27.0k. WORSE, and the mechanism is
+     obvious in hindsight: darkening every petal pushes pixels below the brightness threshold instead of
+     separating petals, so it cost both metrics.
+  2. STEEPER PETAL ALPHA RAMP (26 to 40) - range 0.203, contrast 0.087, i.e. nothing measurable.
+  3. DEEPER SEAM VALUE (lerp cap 0.40 to 0.62, same pink) - range 0.199, contrast 0.080, bright pixels 30.9k.
+     Also worse.
+
+WHY ALL THREE FAILED, and this is the finding: the metric is max-minus-min luminance inside a disc of 0.9 of
+the blossom radius. That disc contains WATER between and behind the petals, and the background is the darkest
+thing in it, so the minimum is background, not the blossom. What the 0.216 measured before was largely the
+ORANGE DOT's dark blue channel sitting inside the disc, which is exactly what I told Main was range rather
+than legibility. So the check cannot be passed by any change to the petals, and it cannot distinguish a
+legible blossom from a dark pixel anywhere in the disc. The instrument is unfit, the same way the p90 run
+width was unfit for detail and the brightness-above-local-background mask was unfit for area.
+
+WHAT WOULD BE FIT, for the next pass: luminance range restricted to PETAL pixels (the bright mask eroded
+inward, so background cannot contribute), or the boundary-contrast measure the sharpness arm already settled -
+median gradient magnitude across the petal boundary, which is a per-pixel edge strength and cannot be
+contaminated by background inside a disc.
+
+STATE OF THE BUILD: this is the CO1 frame, restored and verified bit-identical (0 changed pixels) after the
+three failed attempts were reverted, so what is committed is what was measured.
