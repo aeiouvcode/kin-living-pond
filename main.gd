@@ -827,6 +827,19 @@ func _set_mode(i: int):
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
 				# below 0.55 of its width. Below that a pale quad reads as a bright scratch.
+	# SINGLE-BLOSSOM INSTRUMENT (Dec 12 18:10): one blossom, centred, motionless, at its FIELD SIZE, on the
+	# flat water. The boundary is then the alpha edge of one object - nothing to isolate, no cluster to
+	# contaminate, no asset to misread. This is a RENDER path, not a texture dump, because the first attempt
+	# measured petal_tex and discovered it holds one petal rather than a flower.
+	if OS.get_environment("FT_SOLOBLOSSOM") != "" and blossoms.size() > 0:
+		for bi in range(1, blossoms.size()):
+			blossoms[bi]["n"].queue_free()
+		blossoms = blossoms.slice(0, 1)
+		var b0: Dictionary = blossoms[0]
+		b0["x"] = -0.45; b0["y"] = 0.62; b0["cx"] = -0.45; b0["cy"] = 0.62   # clear water, upper left
+		b0["vx"] = 0.0; b0["vy"] = 0.0; b0["rot"] = 0.0; b0["rv"] = 0.0
+		b0["t0"] = 0.0; b0["t1"] = 0.0
+		print("SOLOBLOSSOM r=", b0["r"], " n=", blossoms.size())
 	for b in balls: b["n"].queue_free()
 	balls.clear()
 	for j in m["balls"]:

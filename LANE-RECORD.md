@@ -2884,3 +2884,17 @@ still thin and the honest label is "one measured blossom", not "the reference's 
 OUR SIDE STILL HAS NO VALID SILHOUETTE NUMBER, because the only thing measured so far was a petal. The instrument
 that fixes it is a RENDER-PATH debug mode: one blossom drawn at a known size on a flat background, so the boundary
 is the alpha edge of a single object and there is nothing to isolate.
+
+## Dec 12 18:15 - the solo-blossom RENDER gate works; the blossom comes out edge-on, so the silhouette number is still not obtained
+
+FT_SOLOBLOSSOM=1 suppresses the whole field and keeps exactly one blossom, centred and motionless at its field
+size (the log confirms n=1 and r 0.145 to 0.197). The frame shows the two fish, no field, and one small pink
+ellipse at about x172 y405 - the blossom, rendered nearly EDGE-ON, which is why the brightness mask
+(L>0.80 and R-B > -0.02) found only the pale fish and the measurement came back as the fish's silhouette
+(4773 px, bbox x57-156 y452-557) rather than a blossom's.
+
+So the gate is right and the placement is not: the solo blossom needs to be forced to FACE THE CAMERA before its
+outline means anything. Zeroing rot and the t0/t1 sway did not do it, so the facing comes from another term.
+
+NEXT, precisely: find what orients the blossom quad, force it to face the camera in the solo path, re-render, and
+measure. The instrument is one edit away; the measurement is still NOT MADE and no silhouette conclusion is drawn.
