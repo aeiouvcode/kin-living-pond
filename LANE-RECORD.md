@@ -4031,3 +4031,43 @@ WHAT IT MEANS FOR THE BUILD: our separation is a value term painted at a fixed a
 what a painted groove is. The reference's is positional. Reproducing it is a structural change - petals as separate
 shapes with their own slanted edges - and this measurement says that change is the right CLASS and sizes the effect
 at 7 to 14 degrees rather than guessing at it.
+
+## Dec 13 05:25 - PETAL SHEAR TRIED ON ONE VARIANT AND REVERTED: the drift moves, the sharp test fails
+
+THE EXPERIMENT (variant 1 only, the other three untouched): the petal frame sheared by an angle proportional to
+radius, 19 degrees from the petal base to the rim, which slants every petal edge and moves the painted boundary with
+radius. Predicted drift 6.5 to 7.5 degrees over the measured band; predicted the 0.90 annulus to fall from 0.129
+toward the reference's 0.102 and the 1.00 annulus from 0.090 toward its 0.050 to 0.060.
+
+  variant  drift before   drift after   a1      a5      scallop  groove
+  v0         0.0           0.0 (untouched)  0.034  0.112   0.275   +0.071
+  v1         0.5           3.7            0.125   0.101   0.416   +0.049
+  v2         0.7           0.7 (untouched)  0.113  0.105   0.385   +0.040
+  v3         0.0           0.0 (untouched)  0.080  0.108   0.342   +0.042
+  a5 at 0.90 annulus on v1: 0.129 -> 0.126   (predicted toward 0.102)
+  a5 at 1.00 annulus on v1: 0.090 -> 0.086   (predicted toward 0.050 to 0.060)
+
+THE DRIFT MOVED, BUT BY HALF, AND THE REASON IS MY PREDICTION'S ARITHMETIC RATHER THAN THE MECHANISM'S. Drift is
+measured only over the annuli whose a5 is at least half the maximum, and on this object those are the OUTER ones,
+0.80 to 0.95 of the median radius - a normalised depth range of about 0.16, not the 0.37 I assumed. At 19 degrees of
+shear over 0.16 that is a predicted 3.0 degrees, and it measured 3.7. So the model was right and my predicted number
+was not.
+
+WHICH ALSO MEANS THE SHEAR CANNOT REACH THE REFERENCE'S BAND. 7 to 14 degrees over a 0.16 depth range needs a shear
+of 44 to 88 degrees, more than half a petal sector, which would read as a pinwheel rather than a blossom. A uniform
+shear is therefore not the mechanism behind the reference's drift.
+
+AND THE SHARPER PREDICTION FAILED OUTRIGHT: the rim annuli did not fall. They moved 0.003 and 0.004, toward the
+reference by a twentieth of the distance. So the change does not do the thing that would have made it worth its
+cost, and the "petals as separate shapes" idea has to be implemented as something other than a shear - or it is
+wrong.
+
+REVERTED. The build is back at 8cd4899 and the variant is untouched. The experiment is recorded rather than the
+change kept, because a structural change that fails the prediction that discriminates it should not sit in the build
+on the strength of a number it half met.
+
+WHAT THE TWO FAILED NUMBERS SAY FOR THE NEXT ATTEMPT: the reference's boundary must move faster with radius near
+the rim than a shear can, which points at the petal TIPS flaring or twisting rather than the whole petal rotating,
+and at the drift being a near-rim phenomenon rather than a bulk one. Measuring the reference's drift with finer
+annuli near the rim - 0.85 to 1.00 in 0.03 steps - would say whether it is concentrated there before the next
+structural attempt.
