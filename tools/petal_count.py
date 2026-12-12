@@ -26,6 +26,25 @@ import numpy as np
 
 HARMONICS = (2, 3, 4, 5, 6, 7, 8)
 
+# -----------------------------------------------------------------------------------------------------------
+# OPERATING RANGE, DOCUMENTED IN THE ARTIFACT RATHER THAN DISCOVERED LATER.
+#
+# This counter resolves petals only above a minimum radius, and the minimum is an INFORMATION limit rather than
+# a tuning choice. The arithmetic, for a five-petal blossom of radius r in this footage:
+#     boundary pixels  ~ 2*pi*r        at r = 12 that is ~75
+#     pixels per petal ~ 2*pi*r / 5    at r = 12 that is ~15
+#     petal seam contrast              a few luminance levels, against a water texture whose MEDIAN highpass
+#                                      standard deviation is 0.0005 to 0.0019 depending on the frame
+# At r about 12 the seam contrast and the water texture are the same order, so the petal information is not in
+# the pixels and no estimator recovers it. Measured on the reference: every candidate at r 12 to 17 gives
+# broadband amplitudes 0.02 to 0.30 across 2f to 6f with no harmonic standing out, while the r-40 blossom gives
+# a clean 5f peak at 0.121-0.126. The instrument has never once produced a correct five below r 25 in any frame.
+#
+# So below MIN_RESOLVABLE_R the counter DECLINES and says why. It does not report a lobe count it cannot
+# support, and it does not treat a small blob as noise - a small blob is a blossom it cannot resolve.
+# -----------------------------------------------------------------------------------------------------------
+MIN_RESOLVABLE_R = 25.0
+
 
 def water_cut(L, mult=1.0):
     """'Not water', derived from the background's own statistics rather than from the object under test."""
@@ -102,6 +121,12 @@ def isolation(L, cx, cy, r0, mult=1.0, run_frac=0.40, gap=2.0, rmax_mult=2.2):
 
 
 def score(L, cx, cy, r0, mult=1.0, gap=3.0, resume_frac=0.15, rmax_mult=2.2):
+    if r0 < MIN_RESOLVABLE_R:
+        return {"verdict": "DECLINE", "reason": (
+            f"below the resolvable radius: r {r0:.0f} px is under {MIN_RESOLVABLE_R:.0f}, where a five-petal "
+            f"blossom is only about {2*3.14159*r0/5:.0f} pixels per petal against water texture of the same "
+            f"order - the petal information is not in the pixels, so no count is reported"),
+            "cov": 0.0, "intrusion": 1.0, "amps": {}}
     cut, med, spread = water_cut(L, mult)
     M = (L > cut).astype(np.float32)
     rmax = rmax_mult * r0

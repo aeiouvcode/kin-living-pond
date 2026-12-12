@@ -3399,3 +3399,38 @@ than the water and nothing at all. THE SCALE LIMIT IS NOT AN ESTIMATOR PROBLEM. 
 roughly 75 boundary pixels and five petals, about 15 px per petal, against a water texture of the same order as
 its own seam contrast. THE INFORMATION IS NOT IN THE PIXELS, and no better estimator recovers it. The instrument
 has never once produced a correct five below r 25 in any frame scanned.
+
+## Dec 12 19:15 - operating range written into the artifact, and the yellow-centre cue tried for geometry
+
+OPERATING RANGE IS NOW IN THE CODE, not in a message: tools/petal_count.py carries MIN_RESOLVABLE_R = 25.0 and
+score() DECLINES below it with the arithmetic in the reason string - at r 12 a five-petal blossom is about 15
+pixels per petal against a water texture whose median highpass sd is 0.0005 to 0.0019. Verified:
+  blossom 2 r40   SCORED   lobes 5
+  small r12       DECLINE  "below the resolvable radius ... about 15 pixels per petal ..."
+  small r17       DECLINE  same
+  fish body r25   REJECT   "dominant 2-fold is not a petal count"
+
+GEOMETRY, FIRST CUE: THE YELLOW CENTRE. A colour cue has no radial symmetry to fit, so it cannot be accused of
+tuning the petal count, and it is what a person uses. Criterion already in this lane's record (R > 0.75,
+G 0.55-0.92, B < 0.55, R-B > 0.25), searched within 70 px of the candidate:
+  case             blob centre    yellow centre   px    moved   verdict
+  clean blossom   (202,100)      (210.9, 90.9)   208   12.7    DECLINE (shared perimeter 54%)
+  blossom 2       ( 53,494)      ( 50.6,496.9)    98    3.8    SCORED 5, 5f 0.090, isolated 10%
+  blossom 3       (107,694)      (120.3,697.4)    36   13.8    DECLINE (clipped, 100% shared)
+  fish body       (295,280)      NONE FOUND             -      cannot re-centre - the cue rejects it outright
+  highlight       (676,649)      (667.2,585.1)     9   64.5    DECLINE
+
+WHAT IT GIVES: an INDEPENDENT confirmation of the 12.6 px shift - the centre search that was self-fulfilling
+found (214,104), 12.6 px from the blob centroid, and the yellow centre lands at (210.9, 90.9), 12.7 px from it,
+by a completely different route. That is the corroboration the search could not provide for itself. And it
+rejects the pale fish's body with NO threshold at all: no yellow centre within 70 px, because it is not a flower.
+The cleanest negative filter this lane has.
+
+WHAT IT DOES NOT GIVE: a better petal count. At the yellow centre the clean blossom reads 5f 0.147 against 0.206
+at the blob centroid, and blossom 2 reads 0.090 against 0.121. Both true positives read LOWER at the yellow
+centre, so the cue is a good centre finder and a poor amplitude maximiser - which is what it should be, since it
+is not looking at the petals. The clean blossom is still declined, for the reason Main already identified:
+54 per cent of its perimeter is shared with the pale fish's fin, which no centre estimate changes.
+
+SO GEOMETRY IS HALF SOLVED: the centre now comes from an independent cue and the fish body is rejected without a
+threshold, but the shared-perimeter decline is a separate problem from the centre problem and remains open.
