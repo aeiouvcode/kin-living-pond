@@ -4103,3 +4103,41 @@ ray-based 10-90 per cent transition width reads 25.5 px at R 111 for ours and 3.
 ours is a scalloped outline whose luma falls away gradually from the petal body, so the crossing is measuring the
 SCALLOP rather than the edge blur. The control needs a shape-independent sharpness measure before it means anything,
 and it was not used to reach any conclusion here.
+
+## Dec 13 05:40 - THE RIM GAP IS NOT EDGE SHARPNESS. The softening control eliminates it, and the notch comes back
+
+TWO GUARDS PUT ON THE INSTRUMENT, both from tonight's failures:
+  drift_guarded() REFUSES a drift value above 0.50 shared perimeter, because 9 to 32 per cent shared drifted 1.1
+  degrees while 71 to 84 per cent shared drifted 14.5 - a monotone relationship with the neighbour, not the flower.
+  The reference's fin-shared blossom now returns DECLINED rather than a number.
+  drift_guarded() also requires an ABSOLUTE amplitude floor (0.03) as well as a fraction of the maximum, and returns
+  both with the answer. A relative threshold alone let annuli with a5 0.001 into the 7 degree figure.
+
+EDGE SHARPNESS, the shape-independent measure: maximum radial luma gradient per ray divided by that ray's peak luma,
+median over 72 rays.
+  reference blossom 2   0.0831
+  ours v1               0.2058      OURS IS 2.5 TIMES SHARPER, not softer.
+
+MATCHED-SOFTENING CONTROL, ours blurred until its sharpness matched the reference's, then the rim a5 read the same
+way. Sigma 1.0 px lands at sharpness 0.0909 against the reference's 0.0831:
+  sigma 0.0   sharpness 0.2058   rim a5 0.113 0.125 0.127 0.128 0.112 0.090
+  sigma 1.0   sharpness 0.0909   rim a5 0.112 0.124 0.128 0.127 0.112 0.092
+  sigma 6.0   sharpness 0.0148   rim a5 0.103 0.110 0.113 0.111 0.106 0.099
+SOFTENING OURS TO AND PAST THE REFERENCE'S SHARPNESS DOES NOT REPRODUCE THE REFERENCE'S RIM FALL. The outer annulus
+goes 0.090, 0.092, 0.099 as the blur increases - it RISES. Edge sharpness is eliminated as the explanation.
+
+WHICH BRINGS THE OUTLINE BACK, and it brings back a defect in the argument that protected it. The scallop of 0.41
+against the reference's 0.40 was the reason the notch was not to be touched, and that figure is dominated by the
+1-fold shift rather than by the notch - the symmetric build read 0.22 with the same notch and the shift took it to
+0.41. The 5-fold component of the BOUNDARY, which is the notch's own contribution, is:
+  ours        0.103 to 0.112
+  REFERENCE   0.058 and 0.051
+So our notch is about twice the reference's in the only measure that isolates it, and the scallop comparison that
+protected it was contaminated by a1 in exactly the way the seam metric was contaminated by the body shading. Same
+defect class, third instance tonight.
+
+PREDICTED FOR THE NOTCH CHANGE, not yet built: halving the cap's 5-fold modulation, the 0.33 of radius it falls
+between tip and seam to about 0.17, takes the boundary a5 from 0.10-0.11 to about 0.05-0.06 and the rim a5 from
+0.090-0.128 to about 0.05-0.11, against the reference's 0.050-0.111. Guards: the lobe count must stay five, a1 must
+not move (0.126 on v1, since the shift is a separate term), the groove must not move, and the field colour must stay
+within 0.005 per channel on fixed rectangles.

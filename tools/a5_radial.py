@@ -89,3 +89,59 @@ def phase_drift(rows, frac=0.5):
     ref = ph[0]
     d = (ph - ref + 36.0) % 72.0 - 36.0
     return float(d.max() - d.min()), len(ph)
+
+
+def edge_sharpness(L, cx, cy, R, nang=72, lo=0.5, hi=1.15):
+    """SHAPE-INDEPENDENT EDGE SHARPNESS: the maximum radial luma gradient along each ray, divided by that ray's own
+    peak luma, median across rays.
+
+    WHY NOT A 10-90 PER CENT CROSSING. That reads 25.5 px on ours against 3.9 on the reference, which is nonsense
+    for an edge: ours is a scalloped outline whose luma falls away gradually from the petal body, so the crossing
+    measures the SCALLOP, not the blur. A normalised maximum gradient does not care where along the ray the edge
+    falls or how the outline is shaped - a sharp edge gives a large gradient wherever it sits, a soft edge a small
+    one - which is exactly the property the comparison needs.
+    """
+    th = np.linspace(0, 2 * np.pi, nang, endpoint=False)
+    vals = []
+    from scipy import ndimage as _ndi
+    for t in th:
+        rr = np.arange(lo * R, hi * R, 0.25)
+        ys = cy + rr * np.sin(t); xs = cx + rr * np.cos(t)
+        v = _ndi.map_coordinates(L, np.vstack([ys, xs]), order=1, mode='nearest')
+        peak = float(v[:max(2, int(0.4 * len(v)))].max())
+        if peak <= 0:
+            continue
+        g = np.abs(np.gradient(v, rr))
+        vals.append(float(g.max()) / peak)
+    return float(np.median(vals)) if vals else float('nan')
+
+
+def drift_guarded(L, cx, cy, R, intrusion, frac=0.5, abs_floor=0.03, lo=0.85, hi=1.00, step=0.03):
+    """Drift with the two guards the lane learned the hard way.
+
+    CONTAMINATION: the drift number is meaningless on an object whose boundary is a neighbour's. Measured on the
+    reference's two blossoms, 9 to 32 per cent shared perimeter drifts 1.1 degrees while 71 to 84 per cent shared
+    drifts 14.5 - a monotone relationship with the neighbour, not with the flower. Above 0.50 the instrument
+    refuses, the same majority rule petal_count.py uses for the same reason.
+
+    NEAR-ZERO AMPLITUDE: a relative threshold alone cannot exclude annuli where a5 is 0.001, because the maximum
+    can sit in the same window. The absolute floor is required as well as the fraction of max, and both are
+    returned with the answer so no reader has to guess which was in force.
+    """
+    if intrusion is None or not np.isfinite(intrusion):
+        return {"declined": True, "reason": "shared perimeter unknown: drift is meaningless without it"}
+    if intrusion > 0.50:
+        return {"declined": True, "reason": f"shared perimeter {intrusion*100:.0f}%: this boundary is a neighbour's"}
+    rows = phase_profile(L, cx, cy, R, lo=lo, hi=hi, step=step)
+    amps = [r[1] for r in rows if np.isfinite(r[1])]
+    if not amps:
+        return {"declined": True, "reason": "no finite amplitudes in the band"}
+    thr = max(abs_floor, frac * max(amps))
+    ph = np.array([r[2] for r in rows if np.isfinite(r[1]) and r[1] >= thr])
+    if len(ph) < 2:
+        return {"declined": True, "reason": f"only {len(ph)} annuli above the threshold {thr:.3f}"}
+    ref = ph[0]
+    d = (ph - ref + 36.0) % 72.0 - 36.0
+    return {"declined": False, "drift": float(d.max() - d.min()), "n": int(len(ph)),
+            "threshold": float(thr), "abs_floor": abs_floor, "frac_of_max": frac,
+            "shared_perimeter": float(intrusion)}
