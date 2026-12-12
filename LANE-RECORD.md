@@ -1182,3 +1182,26 @@ DISTRIBUTION difference across the body.
 So the next measurement is a 2-D GRID over the body in both, four or five rows from the back to the belly,
 same statistic, before any term is touched. Until that exists, "the body is too flat" is withdrawn and
 "the body is 0.156 too bright on one line" is a local fact of unknown extent.
+
+## Dec 12 08:37 - the 2-D grid was attempted and is INVALID; the normalisation failed on the reference
+
+Sampled a 5x6 grid in each fish in body coordinates (u along the axis from the eye, w perpendicular
+normalised by half-height), as Main asked. The result is NOT usable and the reason is the normalisation:
+
+- our eye was located at (76,448), body vertical extent 419-477 at u=0.5, half-height 29 px;
+- the reference's perpendicular scan HIT ITS OWN SEARCH BOUND of +/-60 px, which means the 0.42 luma
+  threshold I used included background rather than the body. Its half-height is therefore unknown, and a
+  grid normalised by a wrong half-height samples different anatomy at every row.
+
+The difference map that came out (mean +0.098, range -0.176 to +0.270) is recorded in the run output but is
+NOT a finding: it is a comparison of two grids sampled on non-corresponding points, which is the exact
+failure mode Main warned about when he asked for landmark sampling rather than fractional rows. I used the
+eye as a landmark for u and then estimated half-height by a threshold that does not separate the reference's
+body from its background - so half the normalisation is a landmark and half is a guess.
+
+WHAT IS NEEDED BEFORE THE MAP MEANS ANYTHING: a silhouette mask for each body, from which the half-height at
+each u is measured rather than assumed. For ours the fin-hide difference gives the fins but not the body
+outline; for the reference nothing separates a pale body from a pale background by luma, which is the same
+wall the fan hit. A vertical profile of chroma (R-B) through the body would do it in both, since the body's
+R-B sits near -0.02 while the water is near -0.21 - that is the one separation this lane has already
+measured and can reuse.
