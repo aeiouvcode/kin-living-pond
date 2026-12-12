@@ -2742,3 +2742,42 @@ night: the mask is (L>0.80 and R-B > -0.02), and our blossoms are pinker and bri
 the same threshold can select a different fraction of each. 24152 against 3782 px is a 6.4x difference that I do
 NOT yet believe; it needs a mask validated on both sides (a control: a region known to be blossom in each) before
 any density conclusion is drawn from it.
+
+## Dec 12 17:30 - petal lobes: the shape existed in the baker and was not surviving to the screen
+
+Main's read of the matched-scale sheet: our blossoms are smooth radial blobs with no lobe boundary, the
+reference's are individual flowers with visible petals and notches. That is a MISSING SHAPE, not a softness.
+
+MASK CONTROL FIRST, as ordered. A region certainly blossom = the top 2 per cent brightest pixels of the frame;
+what fraction the mask threshold (L>0.80 and R-B > -0.02) selects from it:
+| frame | known-blossom px | threshold selects |
+|---|---|---|
+| OURS native | 7540 | 72.7% |
+| REF f017 native | 13856 | 54.3% |
+| REF f017 at matched scale | 1740 | 54.6% |
+| REF f012 native | 13841 | 41.4% |
+So the threshold is NOT comparable across the two renderings: it takes 73 per cent of a certain-blossom region in
+ours and 54 per cent in the reference's. The 24152-against-3782 coverage figure was indeed a statement about the
+threshold and no density conclusion is drawn from it.
+
+LOBE MEASUREMENT. For each blossom centre, the angular luminance profile at 0.55-0.95 of the blossom radius, then
+the amplitude of its 5-fold harmonic (petals) against its 3-fold (non-petal structure). A five-petalled flower
+puts its energy in the 5-fold; an isotropic disc splits it evenly.
+| build | 5-fold | 3-fold | 5/3 |
+|---|---|---|---|
+| OURS, seam contrast 0.40 | 0.0110 | 0.0122 | 0.90 |
+| OURS, seam 0.78 | 0.0181 | 0.0136 | 1.33 |
+| OURS, seam 0.78, colour cooled | 0.0132 | 0.0118 | 1.12 |
+| REF f017 at matched scale | 0.0261 | 0.0271 | 0.96 |
+
+Ours at 0.90 on the 5/3 ratio is what an isotropic disc looks like: the petal symmetry is not in the picture even
+though the outline code builds five petals. Raising the seam contrast took the 5-fold amplitude from 0.0110 to
+0.0181, 69 per cent of the reference's, and the 5/3 ratio to 1.33 - the five-fold now dominates, which is the
+signature that was missing.
+
+COOLING THE SEAM COLOUR WAS A NET LOSS AND IS REVERTED: it cut the lobe amplitude from 0.0181 to 0.0132, because
+the structure comes from the seam's LUMINANCE, not its hue. The pink seam costs 0.006 on R-G (+0.054 against the
+reference's +0.048) and buys 65 per cent more petal structure, so pink stays.
+
+STILL SHORT: 0.0181 against 0.0261 is 69 per cent. The remaining lever is the notch depth in the petal outline
+rather than the seam, which is the next increment.

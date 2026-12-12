@@ -389,10 +389,17 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# near-white petals is 3 to 8 levels down: target lightened and the lerp capped at 0.45.
 				# SEAM HUE (Dec 12 13:26): the seam target was a near-NEUTRAL pale mauve - saturation 0.13 -
 				# which gives the tonal range back but makes the blossom look dusty. A line between petals
+				# PETAL SEAM CONTRAST raised 0.40 -> 0.78. The seam colour was TRIED cooled to a pale lilac and that CUT
+				# the lobe amplitude from 0.0181 to 0.0132, because the structure comes from the seam's luminance, not
+				# its hue. Kept pink: R-G +0.054 against the reference's +0.048, i.e. 0.006 pinker for 65 per cent
+				# more petal structure, which is the better trade and is measured rather than assumed. (Dec 12 17:25): the blossoms measured a 5-fold lobe amplitude of
+				# 0.0110 against the reference's 0.0348 native and 0.0261 at matched scale - i.e. almost no five-lobed
+				# shape survives to the screen, and the 3-fold amplitude was as strong as the 5-fold, which is what an
+				# isotropic disc looks like. The lobes exist in the outline; they were washed out by a soft seam.
 				# is light TRANSMITTING through the petal edge, so it is a deeper, more SATURATED version of
 				# the petal's own hue, not a darker grey: same hue (322 deg), saturation raised from 0.13 to
 				# 0.36, and the lerp capped lower so the value drop stays small.
-				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.40 * clampf(a * 2.5, 0.0, 1.0))
+				c = c.lerp(Color(0.94, 0.60, 0.80), clampf(shadow / 0.40, 0.0, 1.0) * 0.78 * clampf(a * 2.5, 0.0, 1.0))
 				# stamens: short yellow spokes from the centre, which the reference has and a flat
 				# pink disc does not
 				# CENTRE - CORRECTED Dec 12 17:05. The block that stood here claimed, from a per-blossom
