@@ -3434,3 +3434,40 @@ is not looking at the petals. The clean blossom is still declined, for the reaso
 
 SO GEOMETRY IS HALF SOLVED: the centre now comes from an independent cue and the fish body is rejected without a
 threshold, but the shared-perimeter decline is a separate problem from the centre problem and remains open.
+
+## Dec 12 19:16 - perimeter shape: a second, depth-invariant measure that AGREES with the isolation rule
+
+The clean blossom is declined because 54 per cent of its perimeter is shared with the pale fish's fin, and no
+centre estimate changes that. A shared boundary has a SHAPE signature, so the measurable is how much of the
+outline is a straight line - and unlike radius, that survives being far away.
+
+FIRST ATTEMPT FAILED AND IS RECORDED: ordering the boundary into a closed contour by a nearest-neighbour walk
+and circle-fitting along it returned "no closed contour could be ordered" on every case, because the boundary is
+a thick 8-connected band rather than a single pixel chain, so the walk dead-ends. A real limitation, not tuning.
+
+WORKING MEASURE - BOUNDARY ORIENTATION CONCENTRATION, which needs no contour ordering. Take the boundary band,
+compute the gradient orientation of a slightly smoothed mask at each boundary pixel, histogram into 36 bins over
+0..pi, and divide the peak bin's share by the share a flat histogram would give (1/36). A circle puts its
+boundary normals in every direction equally and reads near 1.0; a shape with a long straight edge concentrates
+into one bin and reads much higher. DEPTH-INVARIANT: shrinking an object does not change its orientations.
+
+  case                                px   boundary   peak share   concentration
+  clean blossom (fin-shared)      102747       8457        22.9%            8.25
+  blossom 2 (isolated)              6682        670         6.4%            2.31
+  fish body                       102747       8457        22.9%            8.25
+  highlight                        15467        779        21.3%            7.67
+  blossom 3 (clipped)               3519        337        17.8%            6.41
+
+THE ISOLATED BLOSSOM READS 2.31 AND EVERYTHING SHARING A LONG BOUNDARY READS 6.4 TO 8.3 - a factor of 3.6
+between the classes - and the clean blossom sits WITH THE FISH BODY because at this cut they are ONE CONNECTED
+COMPONENT of 102747 px. So the measure is about the component, not the object, and it CONFIRMS the isolation
+decision by a completely different route: orientation concentration says the clean blossom's outline contains a
+line, and the ray-resume rule said 54 per cent of its perimeter is shared. Two independent measures, one
+geometric and one topological, agreeing on the same classification.
+
+WHICH MEANS THE CLEAN BLOSSOM IS GENUINELY UNSCOREABLE IN THIS FRAME rather than unscoreable by my rule - it is
+part of the same bright mass as the fish. That is worth more than unlocking it would have been, because it
+settles whether the decline was an artefact of the instrument.
+
+STILL OPEN: the measure classifies a COMPONENT, not a way to separate a blossom from the fish it touches. That
+needs the blossom's own extent inside the merged component - a segmentation problem, not a shape statistic.
