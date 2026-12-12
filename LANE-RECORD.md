@@ -3471,3 +3471,32 @@ settles whether the decline was an artefact of the instrument.
 
 STILL OPEN: the measure classifies a COMPONENT, not a way to separate a blossom from the fish it touches. That
 needs the blossom's own extent inside the merged component - a segmentation problem, not a shape statistic.
+
+## Dec 12 19:17 - CLOSING THE UNIT: what the petal counter now is, in one place
+
+THE UNIT IS CLOSED HERE. Segmentation (a seeded region grown from the verified yellow centre, bounded by the
+gradient ridge rather than a global level) is the next algorithm class and is recorded rather than started.
+
+WHAT THE INSTRUMENT IS:
+  tools/petal_count.py    petal count by angular harmonics of the boundary, with the water-derived cut, an
+                          asserted shared-perimeter rule, a minimum-petal-count domain guard, and an OPERATING
+                          RANGE of r >= 25 written into the code with its arithmetic.
+  tools/perimeter_shape.py boundary orientation concentration - depth-invariant, no contour ordering, no size
+                          threshold. THE THRESHOLD IS UNDESIGNED: five cases is a demonstration, not a
+                          calibration, and the docstring says so.
+  tools/yellow_centre.py  a colour cue that finds a blossom's centre without looking at its petals, and rejects
+                          the pale fish's body with no threshold at all.
+  tools/grain.py          highpass sd chosen over blockiness and plain sd by three tests; median-water
+                          denominator, because the minimum-water denominator gave ratios of 3.8 million.
+  tools/lobe_fit.py       FAILED ATTEMPT, kept: below the noise floor, so it never measured anything.
+  tools/scan_frame.py     frame scan that reports why each candidate was declined.
+  tools/photo_lobes*.py   the original boundary metric and its hand-verified selection, kept with the failure.
+
+WHAT IT CLAIMS, in its own words: finds five petals on one isolated blossom above r 25; declines the confounded
+cases; declines below r 25 with the arithmetic in the reason string; no size gate is available because apparent
+radius is a depth cue in a receding canopy; the frame's best blossom is unscoreable because it is part of the
+same bright mass as the fish, confirmed by three independent measures; the scale limit is an information limit,
+not an estimator problem. NOT a petal counter for the whole tank.
+
+REFERENCE PETAL COUNT: FIVE, by count of six countable blossoms in f017, with no four-petal blossom anywhere.
+That is the gate value, measured rather than assumed.

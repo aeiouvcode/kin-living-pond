@@ -14,6 +14,18 @@ shape; the object's size cancels out of the ratio.
 WHAT WOULD MAKE IT FAIL: a lobed petal tip looks locally straight at coarse sampling; the fan's outer rim is
 curved so a curved fin edge would read as non-straight; a very small object has too few contour points for a
 stable circle fit; and an object whose boundary is mostly occluded may have no closed contour at all.
+
+THE THRESHOLD IS UNDESIGNED AND THIS IS A DEMONSTRATION, NOT A CALIBRATION. Measured on five cases: an isolated
+blossom reads 2.31, and every component sharing a long boundary reads 6.41 to 8.25 (a clipped blossom, the
+specular highlight, and the fin-merged mass). That shows the statistic separates THESE FIVE. It does not put the
+cut between them anywhere in particular, and no cut should be used as a filter until the measure has been run
+over many more cases. Stated here so a later reader does not treat 4 or 5 as a validated boundary.
+
+SEGMENTATION IS WHAT IS STILL MISSING, and the seed already exists: the yellow-centre cue found a verified
+interior point at (210.9, 90.9), independently confirmed to 12.7 px against a 12.6 px estimate. The component is
+merged because a GLOBAL threshold cannot separate a blossom from the fish it touches. A seeded region grown from
+that point and bounded by the GRADIENT RIDGE rather than by a global level is a different algorithm class from
+everything tried here, and it uses the one cue this lane has actually validated.
 """
 import numpy as np
 from scipy import ndimage as ndi
