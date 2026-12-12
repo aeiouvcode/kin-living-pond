@@ -133,7 +133,13 @@ void fragment(){
 		// own. That combination is the "navy fish with lighter blue highlights". Both come down; the pale
 		// fish is untouched because every term is gated on uDark.
 		vec3 mbase = mix(vec3(0.008,0.008,0.014), vec3(0.020,0.018,0.032), smoothstep(0.1, 0.95, vB));
-		col = mix(base, mbase, uDark) * (0.90 + 0.14*ray2);
+		// RAY EDGES SURVIVE THE DIMMING (Dec 12 15:10). Dimming the dark body's light response matched the
+		// reference's interior value (0.042 against 0.044) but the fin's ray lines lost ABSOLUTE contrast: the
+		// striation amplitude at native scale fell with the mean, so at the size the fish is actually seen the
+		// fan read as a solid black mass. Relative contrast rose, absolute contrast fell, and the eye reads
+		// absolute. The modulation is therefore split from the level: the dark fin keeps its mean and gains a
+		// 3.2x wider ray-vs-gap range, which is the same mean-preserving trick as a contrast stretch.
+		col = mix(base * (0.90 + 0.14*ray2), mbase * (0.60 + 0.96*ray2), uDark);
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
 		// picks up the water's colour and loses little brightness. So mix toward the water colour with
@@ -157,7 +163,14 @@ void fragment(){
 		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark);
 		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-		emis = mix(vec3(1.0,0.80,0.68), vec3(0.13,0.10,0.22), uDark) * mix((0.05 + 0.18*vB + 0.2*fres), (0.015 + 0.05*vB + 0.07*fres), uDark) * (0.6 + 0.8*ray2);
+		// RAY EDGES MUST BE EMITTED, NOT ALBEDO-MODULATED (Dec 12 15:15). Widening the dark fin's ray modulation
+		// in albedo changed the render by nothing at all - identical to four decimal places - because at a 0.042
+		// body the fin's own albedo signal is about 0.003 while the post and water layers add a floor near 0.04.
+		// The striations were not dimmed, they were buried. Anything that has to survive at this value has to be
+		// EMITTED, which bypasses the lighting that the dimming removed. Pale fish untouched: the dark arm is
+		// its own term.
+		emis = mix(vec3(1.0,0.80,0.68) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2),
+		           vec3(0.10,0.09,0.14) * (0.020 + 0.16*vB) * (0.25 + 1.6*ray2), uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin

@@ -2326,3 +2326,44 @@ rather than searched. The reference's 0.040 is a camera and tone-curve display v
 - NOT USED headers at the top of body.gdshader and fin.gdshader: every fish mesh carries proc.gdshader
   (verified with FT_DUMP=1), three edits to those files rendered bit-identical.
 - FT_NOWATER, FT_NOAMB, FT_NOLIGHT gates in main.gd for the decomposition tests above.
+
+## Dec 12 15:05-15:20 - internal structure, and the reason the ray lines vanished
+
+Main's read of the frame was right and the mean could not see it. Measured on the same mask, same frame:
+
+| frame | n | mean | sd | p10-p90 | local 5x5 sd, median | resid after 9x9 blur |
+|---|---|---|---|---|---|---|
+| original 0.233 | 7943 | 0.235 | 0.056 | 0.154-0.299 | 0.0086 | 0.0074 |
+| dimmed 0.142 | 8478 | 0.141 | 0.027 | 0.104-0.170 | 0.0034 | 0.0019 |
+| dimmed 0.042 | 8565 | 0.043 | 0.026 | 0.009-0.075 | 0.0030 | 0.0019 |
+| rays emitted 0.044 | 8562 | 0.044 | 0.027 | 0.009-0.075 | 0.0038 | 0.0031 |
+| REF f027 | 154 | 0.044 | 0.027 | 0.015-0.078 | 0.0136 | 0.0312 |
+
+Definition: mask = largest region at lum<0.45, opened 3x3, eroded 4 px; local 5x5 sd = per-pixel standard
+deviation in a 5x5 window restricted to the mask, median over the mask. It measures ray-vs-gap amplitude
+without assuming a ray direction.
+
+### The reference cannot supply a target for this at our scale
+The reference's moor interior is 121 to 154 px in every frame it appears in (f010-f027). In frames f040-f049
+the largest dark region is 400k to 500k px, but that is the near-black background, not the fish. So the
+reference's fin is always about 7x smaller in linear size than ours, and a 5x5 window measures different
+spatial frequencies on it. Its 0.0136 is not a target for our 0.0086 to 0.0030, and its resid-after-9x9 of
+0.0312 is larger than its own mean because a 9x9 blur is a large fraction of a 154-px object.
+
+Matched-scale check, ours downsampled so the interior has the reference's area: ours reads 0.0103 (0.142 build)
+and 0.0119 (0.042 build) against the reference's 0.0136. At the size the reference's fish is actually seen,
+our fin structure is close to it. At OUR size it is not, and our size is the one the user looks at.
+
+### Two attempts at the ray edges, one of them informative by failing
+1. WIDENING THE RAY MODULATION IN ALBEDO CHANGED NOTHING AT ALL, identical to four decimal places. Not a
+   subtle null: the dark fin's own albedo signal is about 0.003 at this body value while the post and water
+   layers add a floor near 0.04, so the striations were never dimmed, they were BURIED. Anything that has to
+   survive at 0.042 has to be emitted, because emission bypasses the lighting the dimming removed.
+2. EMITTING THE RAY EDGES: mean held at 0.044 against the reference's 0.044, local 5x5 sd 0.0030 -> 0.0038
+   (+27 per cent), residual 0.0019 -> 0.0031 (+63 per cent). The upper fan now shows radiating lines; the
+   lower two-thirds still reads as a solid black mass. Partial, honest, and visible in
+   /downloads/MOOR_rays_emitted_2x.png.
+
+The remaining lever is the emission amplitude, and the constraint is that the mean must stay at 0.044 while
+the ray peak rises. Ours currently peaks around 0.055 on the rays; matching the original's 0.0086 absolute
+striation amplitude needs roughly 2.3x more emission range with the body level pulled down to compensate.
