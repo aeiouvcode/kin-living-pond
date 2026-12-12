@@ -4141,3 +4141,35 @@ between tip and seam to about 0.17, takes the boundary a5 from 0.10-0.11 to abou
 0.090-0.128 to about 0.05-0.11, against the reference's 0.050-0.111. Guards: the lobe count must stay five, a1 must
 not move (0.126 on v1, since the shift is a separate term), the groove must not move, and the field colour must stay
 within 0.005 per channel on fixed rectangles.
+
+## Dec 13 05:50 - NOTCH HALVED, PREDICTION FAILED, REVERTED: the notch moves the object's own median radius
+
+THE CHANGE TESTED: the cap's 5-fold modulation 0.34 to 0.17 of the radius, one constant, all four variants. Main's
+tightened prediction, written before the build: band one unchanged at 0.107 to 0.115, monotone decreasing after it,
+band six at 0.050 plus or minus 0.008, and no band above its predecessor. Fail if band one moves, or if the profile
+comes out flat.
+
+  v1 rim a5   before  0.113 0.125 0.127 0.128 0.112 0.090
+              after   0.080 0.088 0.090 0.078 0.056 0.055
+  v0 after            0.028 0.045 0.081 0.136 0.173 0.111
+  v2 after            0.078 0.089 0.095 0.070 0.065 0.067
+  v3 after            0.050 0.062 0.095 0.114 0.077 0.090
+
+IT FAILED ON BOTH DISCRIMINATORS. Band one MOVED on every variant, 0.113 to 0.080 on v1, and no variant's profile is
+monotone decreasing. Band six did land at 0.055, inside the predicted 0.050 plus or minus 0.008, and the boundary a5
+fell to 0.051 to 0.053 as predicted - the two predictions that were about LEVEL passed and the two that were about
+SHAPE failed, which is exactly why Main insisted the shape be the target.
+
+WHY BAND ONE MOVED, and it is the same trap as the body band in the other direction: the measured bands are
+fractions of the object's own MEDIAN RADIUS, and a shallower notch raises the seam radius, which raises the median,
+which re-maps every band onto a different part of the same shape. So a change local to the notch is not local in the
+measurement, because the measurement's own origin is a property of the object. Any notch change moves the ruler.
+
+GUARDS: lobe count still five on all four (5f 0.056 to 0.058, weaker but still dominant), a1 0.033/0.118/0.108/0.076
+against 0.034/0.126/0.113/0.080 so it moved by up to 0.008 - small, and it should not have moved at all since the
+shift is a separate term, which is a second sign that the re-normalisation is reaching further than the notch.
+
+REVERTED to fe9021b. The rim a5 gap stays open, and the honest statement is now: it cannot be closed by the notch
+alone because the notch moves the ruler, and it is not edge sharpness because the softening control moved the outer
+annulus the wrong way. What is left is a change that alters the shape's five-fold profile WITHOUT moving the median
+radius, and I do not have one of those.
