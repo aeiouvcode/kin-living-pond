@@ -3187,3 +3187,51 @@ NEXT UNIT IS THE METRIC, not the fix: define a shape statistic that works on an 
 separate tips rather than a closed curve - a petal-count from angular peaks in the inner region, or a fit of
 five radial lobes to the bright mass rather than a walk to the first dark pixel - validate it on the same
 synthetics AND on this photograph, and only then compare.
+
+## Dec 12 19:05 - petal count is FIVE, by count not by example; and the water-derived cut fixes coverage
+
+PETAL COUNT, every blossom in f017 that is fully inside the frame and has resolvable petals, at 3x and on a
+contact sheet of all 17 candidates (REF_blossom_contact_sheet.png, REF_topleft_3x.png, REF_bottom_3x.png):
+  candidate 1  at 1x (202,100) 120x106  FIVE petals, yellow centre with stamens - unambiguous
+  candidate 10 at 1x ( 53,494)  86x87   FIVE
+  candidate 13 at 1x (228,688)  52x83   FIVE (clipped at the frame edge)
+  candidate  8 at 1x ( 19,390)  58x76   FIVE (clipped)
+  candidate  3 at 1x ( 49,207) 160x120  FIVE on the visible blossom (frame carries two, one clipped)
+  candidate  6 at 1x (247,293)  51x52   FIVE
+  Not countable: 0, 2, 4, 5, 7, 9, 14, 15 (oblique, edge-on, out of focus or merged), 12 (21x29 fragment),
+  16 (the specular highlight - not a blossom at all), 11 (clipped with merged petals).
+SIX of six countable blossoms are five-petal. NO four-petal blossom appears anywhere in the frame. So five is
+a count and the gate is five.
+
+GROUND TRUTH FOR ACCEPTANCE, established by looking, drawn side by side in REF_ground_truth_3cases.png:
+  TRUE POSITIVE   the clean blossom at 1x (202,100) r 53
+  FALSE POSITIVE  the specular highlight at 1x (676,649) r 22 - a smooth radial glow, no petal tips, no centre
+  FALSE POSITIVE  the pale fish's body at 1x (295,280) - a smooth pale surface
+  DECLINE         any fragment touching the frame edge, rather than manufacturing a harmonic from it
+
+THE PRINCIPLED CUT IS WATER-DERIVED, and it is derived rather than chosen: "what is not water" is the frame's
+own water median plus a multiple of the water's own 20-80 percentile spread (median 0.680, spread 0.004). At any
+multiple from 0.5 to 2.0 the boundary walk's coverage goes from 15-92 per cent to 100 PER CENT on every case,
+which is the defect that killed the first attempt. The answer is stable across that whole range, which is what
+"derived" has to mean: the result does not depend on where inside the range you sit.
+
+  case            5f amplitude at cut = median + 0.5/1.0/1.5/2.0 x spread
+  highlight       0.000 / 0.000 / 0.000 / 0.000   PERFECT REJECTION at every harmonic
+  fish body       0.010 / 0.007 / 0.008 / 0.010   low at 5f, and 2f only 0.07-0.09
+  blossom 2       0.122 / 0.120 / 0.124 / 0.124   PEAK AT 5f - correct
+  blossom 3       0.114 / 0.131 / 0.133 / 0.129   but 3f is higher, 0.144-0.155 - wrong peak
+  clean blossom   0.236 / 0.191 / 0.191 / 0.190   but 2f is 0.43-0.51 and dominates - wrong peak
+
+WHY THE CLEAN BLOSSOM'S 2f DOMINATES, and it is a real confound rather than a threshold problem: it sits directly
+against the pale fish's bright fin. Rays walking right leave the blossom and continue along the fin, so the
+radius is large on that side and small elsewhere - a 2-fold, from the neighbour, not from the blossom. THE
+"CLEANEST" BLOSSOM IN THE FRAME IS NOT ISOLATED. The boundary metric therefore needs an isolation condition
+before it can be applied to a photograph at all: it is valid only where the object's own edge is the first dark
+thing in every direction.
+
+WHAT IS ESTABLISHED AND WHAT IS NOT: the water-derived cut is right and fixes coverage; the highlight is rejected
+outright, which the old metric could not do; five petals is a count. NOT YET established: a petal count that is
+correct on every blossom. 1 of 3 blossoms peaks at 5f, one has 5f as second-strongest, and the third is
+confounded by a neighbour. The lobe fit in tools/lobe_fit.py (angular harmonics of the bright MASS rather than
+of the boundary) was tried first and FAILED the acceptance test - it read the clean blossom as 4 lobes and the
+fish body as 2 - so it is kept in the repo as a failed attempt, not as the instrument.
