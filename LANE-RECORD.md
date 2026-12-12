@@ -209,3 +209,31 @@ change as well would push the ratio under the reference and change two constants
 Top and floor now match the reference exactly; the middle is 0.046 against 0.032, which is the
 known residual: the reference's middle band is its unstable one, and the depth term that would move
 it was eliminated with numbers earlier today.
+
+## Dec 12 07:48 - pale fish head gradient: measured, implemented, INERT (reverted)
+
+REFERENCE RAMP, measured along the pale fish's own axis in f_005 (patches at +0, -26, -50, -74,
+-96, -118 px from the eye, r=14):
+  head       rgb 0.447 0.383 0.383  lum 0.402
+  cheek      rgb 0.598 0.467 0.459  lum 0.505
+  mid-body   rgb 0.685 0.561 0.582  lum 0.600
+  rear-body  rgb 0.727 0.646 0.709  lum 0.677
+  tail-base  rgb 0.751 0.726 0.840  lum 0.746
+  tail       rgb 0.826 0.738 0.883  lum 0.781
+So a near-2x value ramp, warm brown head to cool lavender-white tail, monotone along the body.
+
+OUR PALE FISH IS FLAT: head 0.873, mid 0.783, rear 0.850, tail 0.853 - no ramp, and not even
+monotone. That is why it disappears against pale petals and why the reference's head reads clearly
+against them in the crop.
+
+IMPLEMENTED AND REVERTED: a ramp in body.gdshader, base *= mix(vec3(1.0), ramp*rampTint, uPearl)
+with ramp = mix(1.0, 0.52, pow(smoothstep(-0.20, 0.95, vL.x), 1.2)) and a warm tint toward
+vec3(0.94,0.80,0.80) at the head. The rendered frame at t=15 was BIT IDENTICAL to the frame before
+the change (md5 b2b57c28 both), and the body-axis luminance profile x=80..190 px was identical to
+two decimal places. So the body shader's base is not what paints the pale body's visible colour -
+something downstream (the scale-texture overlay mesh, or the else-branch StandardMaterial3D with
+albedo 0.69 0.5 0.5 for the pearl) carries it. Reverted so the tree does not carry a dead edit.
+
+NEXT: identify which material actually paints the pale body before writing another ramp. The
+instrument for that is a per-material isolation render (hide one overlay at a time), not another
+colour tweak.
