@@ -89,13 +89,17 @@ void fragment(){
 		if(uGlass>0.5){
 			float ex = min(uv.x,1.-uv.x);
 			float ref = 0.40 + 0.60*sin(uv.y*2.3 + 1.2);
-			// a CRISP glass edge with a highlight at the tank wall, rather than the soft wide band that
-			// read as a rendering artefact. The reference has a hard bright line where the glass meets
-			// the water, so this is the anchor rather than the smudge.
-			col += smoothstep(0.005,0.0,abs(ex-0.075))*0.17*ref*uGlass;
-			col += smoothstep(0.030,0.004,abs(ex-0.075))*0.045*ref*uGlass;
-			col += smoothstep(0.045,0.0,abs(ex-0.040))*0.022;
-			col *= 1.0-0.05*smoothstep(0.075,0.0,ex)*(uGlass-0.5);
+			// SOFT GLASS GRADIENT (Dec 13 03:2x). The previous term put a CRISP line at ex 0.075 with a
+			// 0.045 glow around it and a second band at ex 0.040. Measured on the 412 px frame that is two
+			// bands 14 and 15 px wide at luma 0.858 against a median of 0.714, running the full height - the
+			// hardest lines in the frame, and the reference has none: its wall is a soft gradient with a
+			// slight refraction offset, brightest AT the wall and falling away inward.
+			// PREDICTION, stated before the render: the column-luma profile becomes MONOTONE toward each
+			// edge with NO interior local maximum, the excess over the median in columns 22-36 and 376-389
+			// falls below 0.02, and the peak moves to the outermost columns. If a mid-water peak survives,
+			// another term is drawing it and this is not the whole cause.
+			col += smoothstep(0.075, 0.0, ex) * 0.055 * ref * uGlass;
+			col += smoothstep(0.016, 0.0, ex) * 0.030 * ref * uGlass;
 		}
 	}
 	{

@@ -4425,3 +4425,32 @@ THE VERTICAL BANDS ARE REAL AND MEASURED. In our 412x915 field frame, mean luma 
   columns 376-389 peak 0.857   14 px wide
 plus faint ones at 77-85, 116-120 and 123-124 under 0.03 above median. Two 15 px near-white bands running the full
 height read as UI dividers, which is what they look like at 1:1. The reference's tank edges are a soft gradient.
+### Dec 13 03:2x - the vertical bands fixed, prediction stated before the render and met
+
+CAUSE FOUND IN post.gdshader. The glass term drew a crisp line at ex 0.075 of the UV width (0.075 x 412 = 31 px,
+which is the measured band centre at column 29) with a 0.045 glow around it, plus a second band at ex 0.040, plus a
+sine along the height. That is the two 14 and 15 px bands at luma 0.858 against a 0.714 median, and it is a
+mid-water peak rather than a wall: brightness rose to a maximum 31 px in from the edge and fell away again.
+
+PREDICTION STATED BEFORE THE RENDER: the column-luma profile becomes monotone toward each edge with no interior local
+maximum, the excess over the median in columns 22-36 and 376-389 falls below 0.02, and the peak moves to the
+outermost columns. If a mid-water peak survived, another term would be drawing it.
+
+RESULT, same seed, same frame, column means:
+  before  cols 20-45 max 0.858 (+0.144 over median)   cols 367-392 max 0.857 (+0.144)   cols 0-10 mean 0.693 (-0.010)
+  after   cols 20-45 max 0.721 (+0.008)               cols 367-392 max 0.724 (+0.011)   cols 0-10 mean 0.746 (+0.032)
+                                                                                        cols 402-412 mean 0.760 (+0.047)
+Both bands are gone, brightness now rises toward each wall and peaks at the outermost columns, and every interior
+column segment between 45 and 367 is unchanged to three decimals - the control that says this term was the only
+thing drawing them. The seven interior local maxima at columns 66-126 are the pale fish and are untouched.
+LOOKED AT IT: the two hard dividers are absent at 1:1 and the tank reads as a soft-edged wall.
+
+THE SAME PREDICTION STRUCTURE APPLIES TO THE TAIL, which is the next unit: lobe count, notch depth over lobe length
+and tip radius of curvature on the tail's own boundary, thresholded per frame against local water, body excluded from
+the radial sweep, centre on the peduncle. Then a membrane that never breaks at the notches. Then rays along the fin,
+translucency, and the body gradient.
+TRANSLUCENCY, BY THE DIFFERENTIAL DEFINITION, needs no new render on the reference side: measure the same fin region
+across two frames whose backgrounds differ (f_004 and f_016) and ask whether the fin's luma changes with what is
+behind it. The background's texture cancels because it differs between the frames while the fin does not, and an
+antialiased edge cannot fake it because an edge does not move when the background moves. On our side it is one
+render with a blossom moved behind the fin.
