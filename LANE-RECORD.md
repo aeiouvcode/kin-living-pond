@@ -1828,3 +1828,14 @@ cannot produce a clean negative either - so there is no target with provenance, 
 add a cue the thing we are matching may not use. THE DEPTH IN THE REFERENCE READS FROM SIZE AND OCCLUSION,
 which the build already has, and the two-layer field with a 7 per cent blur difference is enough for that. Arm
 closed unless a better reference instrument turns up.
+
+## Dec 12 13:18 - reopening condition for the depth-of-field arm, recorded as asked
+
+REOPENING CONDITION: A REFERENCE INSTRUMENT THAT SEGMENTS INDIVIDUAL BLOSSOMS. Not "try harder" - the specific
+thing that has to exist, because MERGING is what defeats every area-based mask on this reference. The blossoms
+touch and overlap, so any threshold mask returns merged masses whose interior petal edges are missing, and a
+per-blossom size (the only depth proxy the reference offers) cannot be recovered from it. Everything else about
+the arm is ready: the frames, the per-blossom p90 statistic, the dump that gives our own geometry, and the
+per-frame reporting. Only the reference segmentation is missing.
+
+Until then the arm stays closed and the build keeps the depth it has, which reads from size and occlusion.
