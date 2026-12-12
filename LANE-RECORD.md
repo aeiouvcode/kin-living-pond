@@ -2151,3 +2151,47 @@ DENSITY RE-MEASURED IN THE SAME PASS, because the order was that the colour fix 
 BOTTOM BAND RECORDED AS SHORT, not chased: 8.4 to 8.8 per cent against the 11 that a doubling asked for, and
 it drifts with the mask threshold as the petals warm. The mechanism that would close it is the closer gap
 groups, which are half-built.
+
+## Dec 12 14:22 - the depth cue was present and SATURATED, because z was transformed twice
+
+MAIN'S READING: the field is flat - a blossom at the top of the frame and one at the bottom are the same
+brightness and the same edge softness, where in the footage the far ones are dimmer and softer because there
+is water between the camera and them.
+
+FOUND A WIRING BUG BEFORE TOUCHING ANY PARAMETER. The cluster depth c["z"] is stored ALREADY IN WORLD UNITS,
+mapped once when the cluster is built (-10.5 to -8.2), and the per-blossom line mapped it a SECOND time:
+z = -7.153 + 1.4516 * c["z"], which lands at -22 to -19. The depth cue is calibrated for -11 to -6.5, so
+`near` evaluated to 0 for almost every blossom in the field: the cue was present, saturated at its far end, and
+that is why the tank reads flat. A dump instrument was added (FT_BDUMP prints every blossom's depth, screen
+centre, screen radius and alpha) to see it: z spanned -21.92 to -6.51 with the 33rd and 67th percentiles at
+-20.58 and -19.17, i.e. two thirds of the field within 1.4 units of depth and all of it past the cue's range.
+
+FIX, and the trap in it. Using the stored z directly puts the field at -10.18 to -6.15, where the cue has a real
+gradient. But the quad size was compensating for the wrong depth through rsc0, so the first attempt shrank the
+field by 2.5x - screen radius median 11.1 to 4.3, bright coverage 15.9 to 4.6 per cent. The apparent size the
+old build actually had is 0.184 of nominal (rsc0 4.54 at a camera distance of 24.7), so the quad now scales
+with 0.235 x (CAMZ - z), which puts the screen radius median back at exactly 11.1.
+
+CUE DEEPENED: far albedo 0.86/0.88/1.0 with alpha 0.72 (was 0.92/0.94/1.0 at 0.85), and the blurred texture
+starts at 0.45 of the depth range instead of 0.35.
+
+WHAT MOVED, and what I will not claim:
+  top band largest mass  44.8 -> 37.3 / 36.2 / 36.2 per cent   (density work intact, target still met)
+  bright coverage        15.9 -> 17.2 per cent
+  bottom band            8.4 -> 9.0 / 8.8 / 9.1 per cent
+  field colour           R-G +12.7 / +13.1 / +13.3 inside the reference's +12.5..13.7; R-B -5.0 / -3.7 / -3.4,
+                         the last of which is 0.2 outside the range's warm edge
+  EDGE SOFTNESS, the clean instrument: far third 0.0039 median ring gradient against near third 0.0055, a
+                         ratio of 1.41 - the far field is measurably softer and that number is stable between
+                         the cue-off control and the cue-on build, so it measures the texture, not the cue.
+  BRIGHTNESS, NOT CLAIMED: the near/far luminance ratio reads 0.95 with the cue on and 0.97 with the cue
+                         SWITCHED OFF ENTIRELY, so that instrument is confounded - the discs overlap
+                         neighbouring blossoms and the near group is intrinsically darker in the disc
+                         measure. A paired same-blossom comparison fails the same way (near group moved 4.0
+                         per cent between control and cue-on, which it should not have moved at all).
+BY EYE the pair is still fairly flat. So the honest state is: the wiring bug is fixed and the softness cue is
+real and measured, and the brightness cue is too weak to demonstrate with any instrument I have built.
+
+NEXT INSTRUMENT, if the brightness falloff is to be held to a number: restrict the measurement to ISOLATED
+blossoms - no neighbour centre within 1.5 radii - so a disc cannot contain another blossom's pixels. That is
+the only clean way to compare near against far on brightness.

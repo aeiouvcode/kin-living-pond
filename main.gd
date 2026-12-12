@@ -340,7 +340,7 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# the petal body, not into more blossoms, because blossoms are the knob that re-bridges the
 				# canopy. Green at the rim comes down 0.015, about 4 levels, which predicts +12.5 rendered.
 				# Blue is untouched, so red-minus-blue stays where it was settled.
-				c = Color(1.0, 0.902 - 0.055 * pink, 0.955 - 0.005 * pink, a)
+				c = Color(1.0, 0.915 - 0.055 * pink, 0.955 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was
@@ -645,13 +645,23 @@ func _set_mode(i: int):
 				# blossom, so the field moved from z -2.65..0.45 to -11.0..-6.5 and the backdrop from
 				# -6 to -12; the fish did not move. The jitter is in the OLD units and is mapped with
 				# the same transform so the field's internal depth variation survives.
-				var zold: float = rng.randf_range(-0.35, 0.45) if front else float(c["z"]) + rng.randf_range(-0.35, 0.35)
-				var z: float = -7.153 + 1.4516 * zold
+				# DOUBLE TRANSFORM FOUND (Dec 12 14:15): c["z"] is ALREADY in world units - it was mapped
+				# when the cluster was built - and this line mapped it a second time, so the whole field
+				# landed at z -22 to -19 while the depth cue is calibrated for -11 to -6.5. Every blossom
+				# therefore evaluated near = 0: the cue was present and saturated, the far alpha and the
+				# blurred texture applied to almost the whole field, and that is why it reads flat. The
+				# stored z is used directly now, and the group's size compensation is taken against the
+				# cluster's own depth, which leaves apparent size unchanged.
+				var zold: float = rng.randf_range(-0.35, 0.35)
+				var z: float = (-6.5 + zold) if front else float(c["z"]) + zold
 				# the group's own spread is in world units too, so it scales by the same depth ratio;
 				# without this the clusters collapse into tight clumps at the new depth and the field
 				# reads sparse even though every blossom is the right apparent size
-				var zc_old: float = (float(c["z"]) + 7.153) / 1.4516
-				var rsc0: float = (CAMZ - z) / (CAMZ - zc_old)
+				# APPARENT SIZE HELD AT THE PREVIOUS BUILD'S, derived rather than guessed: the old build's
+				# rsc0 was (CAMZ - z_old)/(CAMZ - zc_old) with z_old about -21.5 and zc_old about -2.24,
+				# i.e. 4.54, at a camera distance of 24.7, so its apparent radius was 0.184 of nominal.
+				# Reproducing that against the CORRECTED z means scaling the quad with the distance.
+				var rsc0: float = 0.235 * (CAMZ - z)
 				var is_flower: bool = (k % int(c["petal_every"])) != 0
 				var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); mi.mesh = qm
 				# focus cue by depth: the far blossoms use the blurred texture and a cooler, fainter
@@ -667,7 +677,7 @@ func _set_mode(i: int):
 				# FAR BLOSSOMS are blurred because distance blurs them, which is a lens cue and is kept.
 				# The NEAR field is not blurred by distance: the occlusion cue belongs to a blossom that
 				# is actually in front of a fish, and it is switched per frame in _update_blossoms.
-				var far: bool = near < 0.35
+				var far: bool = near < 0.45
 				var tex: ImageTexture = tex_s if far else tex_c
 				var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = tex
 				# HUE, not count. Measured with a no-blossom control render, the build's blossoms came out at
@@ -675,7 +685,12 @@ func _set_mode(i: int):
 				# more of the frame than the reference's do. The reference's blossoms measure 0.85,0.68,0.67,
 				# i.e. warm by +0.175 against a lavender water. The albedo below is scaled per channel from
 				# that measurement, and the far alpha floor is up because 0.42 let the water through.
-				mt.albedo_color = Color(lerpf(0.92, 1.0, near), lerpf(0.94, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.85, 0.97, near))
+				# DEPTH CUE DEEPENED (Dec 12 14:19): the cue existed but was too shallow to see - measured on the
+				# blossoms' own pixels, near and far read 0.843 and 0.853 luminance, i.e. a ratio of 0.99, because
+				# the far alpha floor of 0.85 over water only moved the composite by about two per cent. Far is now
+				# dimmer in albedo AND more transparent, which is what water between the camera and the blossom
+				# actually does, and the soft texture starts at 0.45 of the depth range instead of 0.35.
+				mt.albedo_color = Color(lerpf(0.86, 1.0, near), lerpf(0.88, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.72, 0.97, near))
 				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 				mi.material_override = mt; add_child(mi)
 				if OS.get_environment("FT_NOBLOSSOM") != "": mi.visible = false
@@ -1037,6 +1052,7 @@ func _process(dt: float):
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
 		_dumped = true
 		_dump_tree(self, 0)
+
 	if ft_warp > 0:
 		var wn: int = ft_warp
 		ft_warp = 0
@@ -1051,6 +1067,10 @@ func _process(dt: float):
 			_update_pellets(1.0 / 60.0); _update_blossoms(1.0 / 60.0); _update_balls(1.0 / 60.0)
 			if ft_lf != null: _ft_row()
 		if ft_lf != null: ft_lf.close()
+		# dumped AFTER the warp, so the layout is the one being measured
+		if OS.get_environment("FT_BDUMP") != "" and not _bdumped:
+			_bdumped = true
+			_bdump()
 	t += dt
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
@@ -1655,6 +1675,23 @@ func _ft_sep():
 			if absf(q.pos.x + sgn * need) < bb.x: q.pos.x += sgn * need
 
 var _dumped := false
+
+var _bdumped := false
+# DEPTH CUE INSTRUMENT (Dec 12 14:14): dumps every blossom's depth, its screen centre and its screen
+# radius, so the near and far thirds of the field can be measured on the real depth coordinate rather
+# than on a size proxy, which would move with the viewport.
+func _bdump() -> void:
+	if OS.get_environment("FT_BDUMP") == "": return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null: return
+	for b in blossoms:
+		var nd: MeshInstance3D = b["n"]
+		if nd == null or not nd.visible: continue
+		var p0: Vector3 = nd.global_position
+		var p1: Vector3 = p0 + cam.global_transform.basis.x * float(b["r"])
+		var s0 := cam.unproject_position(p0)
+		var s1 := cam.unproject_position(p1)
+		print("BD %.4f %.1f %.1f %.1f %.3f" % [float(b["z"]), s0.x, s0.y, s0.distance_to(s1), float(b["mat"].albedo_color.a)])
 
 func _dump_tree(n: Node, depth: int) -> void:
 	var pad := "  ".repeat(depth)
