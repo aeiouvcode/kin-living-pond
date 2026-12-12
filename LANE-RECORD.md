@@ -1205,3 +1205,34 @@ outline; for the reference nothing separates a pale body from a pale background 
 wall the fan hit. A vertical profile of chroma (R-B) through the body would do it in both, since the body's
 R-B sits near -0.02 while the water is near -0.21 - that is the one separation this lane has already
 measured and can reuse.
+
+## Dec 12 10:03 - blossom bands re-measured at HEAD, and the 2.6x target is an artifact
+
+The unit Main asked for was written against fbf89c7, but the branch is well past it: the depth term was
+ELIMINATED with numbers (commits 8fdc28b, ad86e6d: "size depth term eliminated with numbers"), the band term
+was re-tuned to FIELD_SCALE 1.13 (63e947c), and the occlusion cue moved from a depth-plane rule to a
+per-frame screen-space OVERLAP gate in _update_blossoms. So there is no depth term in the current build to
+ablate, and the "two arms" are historical rather than runnable.
+
+AND THE 2.6x TARGET IS A MEASUREMENT ARTIFACT, documented in main.gd's own blossom block: the pale fish's
+BODY counted as a blossom in the reference mask (a 0.26-wide warm run at y=440), which produced the 2.6x
+figure. With the fish excluded the reference is 0.042 / 0.032 / 0.027 = 1.56x. A build cannot be measured
+against 2.6x without reproducing that artifact.
+
+RE-MEASURED AT HEAD with a rebuilt instrument (tools/blossom_bands.py, committed so this is reproducible;
+the old script lived in /tmp and did not survive):
+  seed  7:  0.039 / 0.041 / 0.027
+  seed 11:  0.036 / 0.124 / 0.020    <- middle band is a merged-run outlier
+  seed 23:  0.029 / 0.039 / 0.029
+  median :  0.036 / 0.041 / 0.027    top/floor 1.33x
+  record :  0.041 / 0.046 / 0.027    top/floor 1.55x  (63e947c, same method)
+  reference: 0.042 / 0.032 / 0.027   top/floor 1.56x
+Top and floor match the reference within noise in both the record and this run. The MIDDLE band is the only
+one that differs, and it is the band where adjacent blossoms merge into single runs - the 0.124 at seed 11
+shows the merge can be large, so the middle band's number is the least trustworthy of the three, in both
+images.
+
+OCCLUSION SOFTNESS, LOOKED AT rather than measured: the blossom sitting over the moor's dark tail has
+diffuse petal edges and a bright halo bleeding into the dark; blossoms over open water nearby have a
+defined rim. So it reads softer, with the caveat that a dark surround also changes how an edge reads, so
+the strongest supportable claim is "diffuse petals and a halo", not "measurably blurred".
