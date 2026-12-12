@@ -102,6 +102,9 @@ void fragment(){
 			float detail = clamp(dot(pearl, vec3(0.299, 0.587, 0.114)) / 0.90, 0.60, 1.25);
 			pearl = mix(pearl, grad * detail, 1.0 - uDark);
 		}
+		// BODY LEVEL AND WARMTH, from the station table: ours 0.862 0.813 0.832 against the reference's
+		// 0.717 0.587 0.601 at mid-body - uniformly 0.15 too bright and R-G +0.049 against +0.130.
+		pearl *= mix(vec3(1.0), vec3(0.83, 0.72, 0.72), 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
@@ -117,6 +120,11 @@ void fragment(){
 		vec3 base = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.64), smoothstep(0.1, 0.95, vB));
 		vec3 mbase = mix(vec3(0.04,0.04,0.08), vec3(0.20,0.17,0.32), smoothstep(0.1, 0.95, vB));
 		col = mix(base, mbase, uDark) * (0.90 + 0.14*ray2);
+		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
+		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
+		// picks up the water's colour and loses little brightness. So mix toward the water colour with
+		// vB instead of darkening with it.
+		col = mix(col, uWaterCol * 1.45, 0.75 * smoothstep(0.10, 1.0, vB) * (1.0 - uDark));
 		float rim = smoothstep(0.90, 1.0, vB);
 		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
 		alpha = mix(0.92, mix(0.55, 0.78, uDark), smoothstep(0.08, 0.95, vB)) * (0.78 + 0.22*ray2);

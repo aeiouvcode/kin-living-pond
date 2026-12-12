@@ -468,3 +468,22 @@ Luma is close at mid and tip. THE GAP ON THE TAIL IS HUE, NOT VALUE: the referen
 blue-lavender away from the base (R-B -0.196 at the tip) while ours only reaches -0.113. That is the
 fin picking up less of the water colour than the reference's does - a transmission/alpha term, not a
 gradient.
+
+## Dec 12 08:08 - body level and warmth landed; the "tail" stations were sampling the body
+
+BODY, the four numbers from the table (level down, warmth up) as one multiply, vec3(0.83,0.72,0.72)
+on the pearl, reference against ours:
+  behind gill  ref 0.607 0.479 0.455 / 0.515   ours 0.583 0.479 0.469 / 0.509   (was 0.663 0.600 0.584)
+  mid-body     ref 0.717 0.587 0.601 / 0.628   ours 0.739 0.631 0.659 / 0.666   (was 0.862 0.813 0.832)
+  peduncle     ref 0.734 0.666 0.744 / 0.695   ours 0.742 0.634 0.664 / 0.670   (was 0.869 0.823 0.845)
+Body luma is now within 0.04 at all three stations and R-G at mid-body is +0.108 against +0.130.
+
+MY "TAIL" TABLE WAS WRONG. The fan stations were placed at +30/+46/+64 px from the eye on a 118 px
+reference body scaled to a 30 px body on ours - so all three landed INSIDE the body, and the "fan"
+numbers were body numbers. That is why the fan transmission term changed nothing measurable: I was
+measuring somewhere else. The correct fan extent at 1x, measured on the row through it, is x 119 to
+185 with the peak at 149-161.
+
+So the fan term (mix toward uWaterCol * 1.45 at 0.75 strength) is UNVERIFIED - it may help, hurt or
+do nothing, and the current table cannot say. Next run: place the fan stations on the fan, then
+report the same six stations.
