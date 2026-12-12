@@ -4173,3 +4173,39 @@ REVERTED to fe9021b. The rim a5 gap stays open, and the honest statement is now:
 alone because the notch moves the ruler, and it is not edge sharpness because the softening control moved the outer
 annulus the wrong way. What is left is a change that alters the shape's five-fold profile WITHOUT moving the median
 radius, and I do not have one of those.
+
+## Dec 13 06:00 - TWO LESSONS FROM TONIGHT, AND THE SPEC OF THE NEXT RUN
+
+LESSON ONE. A METRIC THAT MIXES THE HARMONIC UNDER TEST WITH A LOWER HARMONIC WILL PASS A DEFECT AND PROTECT IT.
+The scallop of 0.41 against the reference's 0.40 held the notch constant for a day; the symmetric build reads 0.22
+with the same notch and the a1 shift took it to 0.41, so the agreement was the shift agreeing with itself. Third
+instance tonight, after the seam metric summing a groove with a body shading and the bright mask whose membership
+moved with the value under test.
+
+LESSON TWO. A METRIC WHOSE ORIGIN IS A PROPERTY OF THE OBJECT UNDER TEST MOVES WHEN THE OBJECT CHANGES. The a5 bands
+are fractions of the object's own median radius, so halving the notch raised the seam radius, raised the median and
+re-mapped every band onto a different part of the same shape. A change local to the notch is not local in the
+measurement. The tell was a1 moving 0.008 on a term that is a separate parameter and has no business changing.
+
+ALSO: A COUNT GUARD THAT SURVIVES WHILE THE AMPLITUDE HALVES IS HOLLOW. The notch halving left the lobe count at five
+on every variant while the 5f amplitude fell from 0.118 to 0.056. "Still five lobes" would have passed a build whose
+lobes had effectively gone. Every future guard on a harmonic carries its amplitude, not just its order.
+
+THE NEXT RUN, specified so it starts from here rather than from the top:
+1. ABSOLUTE-BAND INSTRUMENT. Take the reference's outer radius as the fixed frame R, and measure a5 in bands at fixed
+   fractions of R, the same physical radii for both objects. Scale ours once to the reference's R and hold it for
+   every arm of the comparison. Band one is then the same place before and after a shape change, and a notch cannot
+   move the ruler.
+2. VALIDATE IT ON THE KNOWN CASE: re-measure the notch-halved bake on absolute bands and confirm band one returns to
+   where it was and a1 returns to 0.126. If a1 does not return, the change really is reaching the radial shift.
+3. THEN THE NOTCH AGAIN, with the prediction unchanged in shape: band one unchanged within the ruler drift, monotone
+   decreasing after it, band six at 0.050 plus or minus 0.008, lobe amplitude guarded as well as lobe count.
+
+WHERE THE BLOSSOM STANDS, measured, all of it against the reference's two blossoms:
+  petal count        5 on every variant
+  a1                 0.034 to 0.126 against 0.132 and 0.039
+  interior a5        0.70 and 0.80 annuli inside the reference's band
+  groove             0.037 to 0.071 against 0.035 and 0.086, inside its spread
+  edge sharpness     0.2058 against 0.0831, ours sharper, and the softening control eliminates sharpness as the
+                     cause of the rim gap
+  rim a5             ours 0.090 to 0.128 against 0.050 to 0.111, OPEN, and the only gap left
