@@ -2920,3 +2920,49 @@ asserts its own preconditions cannot silently measure the wrong object.
 NEXT, precisely: place the solo blossom using the SAME screen-fraction coordinates the field uses (fx, fy in the
 cluster data, converted by px0 = fx*hw*pzc) rather than guessed world units, and read the placement back from the
 render log so the assertion has a real expected centroid. The measurement is still NOT MADE.
+
+## Dec 12 18:55 - THE SOLO BLOSSOM FINALLY MEASURED, AND THE NUMBER IS ABOUT A THIRD OF THE REFERENCE'S
+
+TWO BUGS, both found by looking rather than by reading:
+1. The -PI/2 pitch made the petal INVISIBLE BY CONSTRUCTION. The petal fade is
+   alpha = a0 * smoothstep(0.32, 0.58, nz), nz the z component of the quad normal, and rotation about X by
+   theta sends (0,0,1) to (0, -sin theta, cos theta), so nz = |cos theta|. At t0 = +-PI/2, nz = 0, alpha = 0.
+   t0 = 0 is the facing angle. Three runs found only the fish because the blossom was not drawn at all.
+2. blossoms[0] WAS A PETAL, NOT A FLOWER. The field builds both and index 0 was a petal-type member: the
+   render showed a tall soft 16 x 30 px ellipse with no lobes. The gate now searches for the first member with
+   petal == false. This is the FT_DUMPFLOWER mistake repeating one layer up, and the render is what caught it.
+
+PLACEMENT now goes through the field's own conversion (px0 = fx*hw*pzc with ox = 0), fx = -0.30, fy = 0.72, and
+the renderer prints its own unproject: SOLOEXPECT screen=(189.0, 167.9) viewport=(540,1199) radius_px=29.3,
+which is (144.2, 128.1) r 22.4 px in the 412x915 frame. The assertion then accepted a blob whose centroid sat
+1 px from that, at five thresholds.
+
+THE ASSERTION REJECTED TWO MORE WRONG OBJECTS before accepting the right one: the pale fish's head, and the
+water surface's bright highlight line (938 px at (135,76), 52 px away). A "largest blob" rule picks the surface
+highlight; a nearest-to-placement rule plus the distance test picks the blossom. That is the difference the
+assertion makes.
+
+OUR SILHOUETTE, 5-fold amplitude of the radial boundary, four accepted mask definitions:
+  L>0.72  0.0382 (1070 px, r 9.8-23.8 mean 17.4)
+  L>0.73  0.0266 (1014 px)
+  L>0.74  0.0275 (970 px, r 8.6-23.2 mean 16.6)
+  L>0.75  0.0223 (928 px)
+  L>0.76  0.1071 - EXCLUDED, and it is the tell: at that cut the mask opens a hole at the centre (r min drops
+          3.2) and the amplitude triples. That is the flower's centre, not its petals.
+REFERENCE, same procedure on the same clean crop (f017 x150-250 y40-140): 5-fold 0.1096, 3-fold 0.1175,
+5/3 0.93 - reproducing the recorded 0.1080 to within 0.002, so the instrument agrees with itself across the
+reference.
+
+SO THE SCALLOP DOES NOT LAND NEAR 0.108. Ours is 0.022 to 0.038 against the reference's 0.110, about a third,
+and the earlier "0.22, in, unverified" figure is NOT supported by this instrument on this object. Reported as a
+range rather than a point because the mask cut moves it 1.7x on our side; a single number would be a threshold
+choice wearing a measurement's clothes.
+
+WHY, AND IT IS VISIBLE: our flower is a pale disc with four saturated magenta wedges INSIDE it and a nearly
+round outline. The petals are interior colour, not edge features, so the boundary the metric follows is round.
+The reference's blossom is a soft white flower whose structure reaches its own outline, with a yellow centre.
+Comparison sheet: /downloads/SILHOUETTE_ours_vs_ref_1to1.png, both sides cut at 2.7 x their own measured mean
+radius and shown NEAREST at 420 px, so neither side is scaled against the other.
+
+NEXT if the scallop is wanted: the petal mask must reach the quad's edge so the ALPHA boundary is lobed, and the
+wedges need to lose their saturation and gain tonal grading. That is a texture change, not a shader constant.

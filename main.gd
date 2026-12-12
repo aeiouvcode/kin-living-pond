@@ -131,6 +131,8 @@ var ft_sep: float = 0.0
 var ft_dir: String = ""
 var ft_shots: Array = []
 var ft_fr: int = 0
+var solo_dbg := false
+var solo_printed := false
 var hh := 1.1647
 var hw := 0.65
 var UU := 1.3
@@ -832,15 +834,40 @@ func _set_mode(i: int):
 	# contaminate, no asset to misread. This is a RENDER path, not a texture dump, because the first attempt
 	# measured petal_tex and discovered it holds one petal rather than a flower.
 	if OS.get_environment("FT_SOLOBLOSSOM") != "" and blossoms.size() > 0:
-		for bi in range(1, blossoms.size()):
-			blossoms[bi]["n"].queue_free()
-		blossoms = blossoms.slice(0, 1)
+		# IT MUST BE A FLOWER, NOT A PETAL. The field builds both, and blossoms[0] turned out to be a
+		# petal-type member: the render showed a tall soft ellipse 16 x 30 px with no lobes at all,
+		# which is one petal, not a blossom. Measuring a silhouette from that is the same mistake the
+		# FT_DUMPFLOWER texture made - the object was never a flower.
+		var keep: int = -1
+		for bi in range(blossoms.size()):
+			if not bool(blossoms[bi]["petal"]):
+				keep = bi; break
+		if keep < 0:
+			print("SOLOBLOSSOM ABORT: no flower-type blossom in the field, only petals")
+		else:
+			for bi in range(blossoms.size()):
+				if bi != keep: blossoms[bi]["n"].queue_free()
+			var kb: Dictionary = blossoms[keep]
+			blossoms = [kb]
+			print("SOLOBLOSSOM kept index ", keep, " of ", blossoms.size(), " petal=", kb["petal"])
 		var b0: Dictionary = blossoms[0]
-		b0["x"] = -0.45; b0["y"] = 0.62; b0["cx"] = -0.45; b0["cy"] = 0.62   # clear water, upper left
+		# PLACEMENT THROUGH THE FIELD'S OWN CONVERSION, not guessed world units. The field computes
+		# px0 = fx * hw * pzc + ox, so a blossom asked for at screen-fraction fx, fy is placed by the
+		# same expression with ox = oy = 0. There is then no second conversion to disagree with it.
+		var sfx: float = -0.30
+		var sfy: float = 0.72
+		var spz: float = (CAMZ - float(b0["z"])) / CAMZ
+		b0["x"] = sfx * hw * spz; b0["y"] = sfy * hh * spz
+		b0["cx"] = b0["x"]; b0["cy"] = b0["y"]
 		b0["vx"] = 0.0; b0["vy"] = 0.0; b0["rot"] = 0.0; b0["rv"] = 0.0
-		b0["t0"] = -1.5708; b0["t1"] = 0.0   # PITCH TO FACE THE CAMERA: the quad is horizontal at t0=0, so
-		# with the camera looking horizontally it renders edge-on as a thin ellipse. -PI/2 stands it up.
-		print("SOLOBLOSSOM r=", b0["r"], " n=", blossoms.size())
+		# FACING DERIVED FROM THE ORIENTATION-BEARING TERM. The petal fade sets
+		# alpha = a0 * smoothstep(0.32, 0.58, nz), nz the z component of the quad normal, so a tilt
+		# that drives nz to zero makes the petal invisible however bright it is. Rotation about X by
+		# theta sends the normal (0,0,1) to (0, -sin theta, cos theta), so nz = |cos theta|: t0 = 0
+		# gives nz = 1 and t0 = +-PI/2 gives nz = 0. The -PI/2 pitch was invisible by construction.
+		b0["t0"] = 0.0; b0["t1"] = 0.0
+		solo_dbg = true
+		print("SOLOBLOSSOM fx=", sfx, " fy=", sfy, " world=(", b0["x"], ", ", b0["y"], ") r=", b0["r"], " n=", blossoms.size())
 	for b in balls: b["n"].queue_free()
 	balls.clear()
 	for j in m["balls"]:
@@ -1291,6 +1318,12 @@ func _update_blossoms(dt: float):
 		(n.mesh as QuadMesh).size = Vector2(b["r"] * 2.0, b["r"] * 2.0)
 		n.position = Vector3(b["x"], b["y"], b["z"])
 		n.rotation = Vector3(b["t0"] + sin(t * 0.4 + b["ph"]) * 0.20, b["t1"] + sin(t * 0.3 + b["ph"] * 3.0) * 0.20, b["rot"])
+		if solo_dbg and not solo_printed:
+			solo_printed = true
+			var sp: Vector2 = cam.unproject_position(n.global_position)
+			var vsp: Vector2 = get_viewport().get_visible_rect().size
+			var pxr: float = float(b["r"]) * vsp.y / (2.0 * hh * ((CAMZ - float(b["z"])) / CAMZ))
+			print("SOLOEXPECT screen=(", sp.x, ", ", sp.y, ") viewport=", vsp, " radius_px=", pxr)
 		# A PETAL SEEN EDGE-ON IS A SCRATCH. The two tilt angles can put the quad within ten degrees
 		# of the camera axis, and a pale unshaded texture compressed to a tenth of its width reads as
 		# a bright line rather than a petal. Fade by the apparent width itself - |n.z| is the cosine
