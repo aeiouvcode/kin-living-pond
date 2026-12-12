@@ -334,7 +334,13 @@ func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 				# coverage over blue-grey water, which pulls every rendered petal toward the water's cast.
 				# Solving the blend for the reference's rendered value gives a shader colour of roughly
 				# 255,236,242 - a distinctly PINK white. That is what the reference's petal body actually is.
-				c = Color(1.0, 0.925 - 0.055 * pink, 0.955 - 0.005 * pink, a)
+				# WARMTH RESTORED (Dec 12 14:10): the density change removed blossoms, and with them the pink
+				# that was holding the field at red-minus-green +11.0; it came out at +10.0, which is 2.5
+				# BELOW the reference's floor of +12.5 rather than inside its range. The warmth goes back into
+				# the petal body, not into more blossoms, because blossoms are the knob that re-bridges the
+				# canopy. Green at the rim comes down 0.015, about 4 levels, which predicts +12.5 rendered.
+				# Blue is untouched, so red-minus-blue stays where it was settled.
+				c = Color(1.0, 0.902 - 0.055 * pink, 0.955 - 0.005 * pink, a)
 				var vein := exp(-pow(rel / 0.05, 2.0)) * smoothstep(0.7, 0.1, r) * 0.18
 				c.g -= vein; c.b -= vein * 0.6
 				# PETAL SEPARATION (Dec 12 10:06): a shadow line between petals. The old 0.18 vein was

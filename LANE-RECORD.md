@@ -2131,3 +2131,23 @@ tappable rather than as decoration. Measured on the render (design-to-screen fac
   glyph disc    22 -> 26.7 design px, ring out to 44 design px
   pitch         59.6 -> 72.1 design px, measured at 55.0 screen px between dot centres
 Both axes now clear the 44 px guidance, and the wrong-target risk is a 6 px gap rather than a 3 px one.
+
+## Dec 12 14:11 - warmth put back in the petal body, not by adding blossoms
+
+THE DRIFT: the density change removed blossoms and with them the pink that held the field, so red-minus-green
+came out at +10.0 - 2.5 BELOW the reference's floor of +12.5 rather than inside its range. Red-minus-blue at
+-6.8 was still inside -3.6 to -9.9, so it was the warmth that had gone, not the blue.
+
+THE FIX, deliberately in the petal body rather than in more blossoms, because blossoms are the knob that
+re-bridges the canopy. Green at the rim down 0.023 in two steps, blue untouched.
+  step 1 (-0.015): R-G +12.0 +12.4 +12.3 - at or just under the floor
+  step 2 (-0.023): R-G +13.1 +13.5 +13.4 - INSIDE the reference's +12.5 to +13.7 at all three sampled times
+                   R-B -6.2 -5.0 -5.0     - inside -3.6 to -9.9
+
+DENSITY RE-MEASURED IN THE SAME PASS, because the order was that the colour fix must not quietly undo it:
+  top band largest mass 44.8 / 38.7 / 43.1 per cent - still under the 50 target, unchanged by the colour work
+  top coverage 13.8 / 13.2 / 14.1, middle 25.4 / 25.0 / 25.1, bottom 8.4 / 8.2 / 8.4
+
+BOTTOM BAND RECORDED AS SHORT, not chased: 8.4 to 8.8 per cent against the 11 that a doubling asked for, and
+it drifts with the mask threshold as the petals warm. The mechanism that would close it is the closer gap
+groups, which are half-built.
