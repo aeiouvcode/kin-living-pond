@@ -2841,3 +2841,28 @@ removed, and the fix is in the composite, not in the cap.
 SEAM CONTRAST RAISED TO 1.00, which recovered the interior amplitude the scallop cost: interior 5-fold 0.0152 ->
 0.0189, back ABOVE the 0.0181 it had before the scallop, with the 5/3 ratio at 1.32 against 1.33. So the trade
 Main identified is now resolved on the interior side, and the silhouette side is blocked on the composite.
+
+## Dec 12 18:00 - WITHDRAWN: the "single blossom" texture is ONE PETAL, and the silhouette numbers from it are invalid
+
+I dumped petal_tex with FT_DUMPFLOWER and measured its alpha silhouette, then reported an outline 5-fold of 0.0166
+against the reference's 0.1527 and said "the 5/3 ratio matches exactly, so the KIND of lobing is right". THEN I
+LOOKED AT THE DUMPED IMAGE. It is a single almond-shaped PETAL on a transparent background - 241 x 127 px in a
+256 x 256 canvas, aspect 1.9:1. The variable is called petal_tex because it is a petal. The flower is composited
+from many petals at render time; there is no baked flower to measure.
+
+So every number in that table describing "OURS" is a measurement of a petal's outline, and:
+- the outline 5-fold of 0.0166 is what a single petal measures, which is near zero because a petal has no
+  five-fold symmetry by construction;
+- the 5/3 ratio "match" at 0.77 was a coincidence between a petal's proportions and a flower's;
+- the "9x under-lobed" conclusion is WITHDRAWN in full.
+
+THE FRAME-BASED MEASUREMENTS ARE UNAFFECTED and remain valid, because they measure rendered blossoms: interior
+five-fold 0.0189 with the seam at 1.00, 5/3 1.32, and the scallop at 0.22.
+
+WHAT THE SINGLE-BLOSSOM INSTRUMENT HAS TO BE: a debug mode that draws ONE blossom at a known size on a flat
+background - not a texture dump. That is a render path in main.gd, not a measurement of an asset, and it is the
+only way to get the unambiguous boundary the instrument was built for.
+
+THE LESSON, and it is the sharpest of the night: I trusted a variable's name to tell me what it contained, and a
+variable called petal_tex held a petal. The check that caught it took one look at the dumped image, and I should
+have looked before reporting any number derived from it.
