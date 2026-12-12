@@ -1268,3 +1268,29 @@ OCCLUSION COMPARISON, CONFOUND NOT RESOLVED: I could not find a matched-size pai
 component in this frame sits over a dark surround in my mask, so the "over the tail" blossom I compared by
 eye is not isolated by the mask. The claim therefore stays "diffuse petals and a halo, size not controlled",
 which is the weaker of the two claims and should be quoted that way.
+
+## Dec 12 10:05 - SCALE ARM, looked at first: bigger blossoms, and the flatness is now obvious
+
+CHANGE: band lerp lerpf(0.40, 1.15, sby) -> lerpf(0.40, 2.10, pow(sby, 1.6)).
+
+WHAT I SAW BEFORE MEASURING ANYTHING (side by side with the reference's middle band at the same frame
+width): the blossoms are bigger and closer to the reference's size, and the change has made the FLATNESS
+MORE OBVIOUS, not less. Ours are now big flat pink rings with a simple centre. The reference's have petals
+separated by shadow lines, a stamen cluster with countable dots and a white-to-pink gradient. Doubling a
+flat sprite gave a big flat sprite, exactly as Main predicted. Two further differences the scale change did
+nothing about: the reference's blossoms are far DENSER (they overlap and fill the frame where ours leaves
+empty water), and they sit at many angles with several cut by the frame edge, while ours all face the
+viewer upright and sit complete inside the frame.
+
+NUMBERS AFTER (component bbox p90 per band, three seeds, before -> after):
+  seed  7: 0.044->0.067   0.053->0.032   0.031->0.036
+  seed 11: 0.037->0.065   0.044->0.079   0.032->0.030
+  seed 23: 0.035->0.041   0.031->0.035   0.034->0.041
+  median : 0.037->0.065   0.044->0.035   0.032->0.036   (reference 0.081 / 0.065 / 0.030)
+The TOP moved the right way and by most of the gap (0.037 -> 0.065 against 0.081). The middle and floor
+moved within the instrument's own scatter, which is large because touching blossoms merge - seed 11's middle
+went to 0.079 and seed 23's stayed at 0.035 in the same build. So the middle number cannot be read as a
+regression; the look says the middle clusters got bigger, and the look is what I trust here.
+
+VERDICT: keep the scale change - it closes most of the top-band gap and is neutral elsewhere - and go to
+DETAIL next, which the look says is now the binding difference rather than size.

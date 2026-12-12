@@ -417,7 +417,11 @@ func _set_mode(i: int):
 				# is eliminated rather than re-tuned. Top and floor match within noise; the middle differs
 				# and the reference's middle is itself the unstable band.
 				var sby: float = clampf((float(c["fy"]) + 0.85) / 1.7, 0.0, 1.0)
-				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 1.15, sby) * (1.0 if is_flower else 0.62)
+				# SCALE ARM (Dec 12 10:05): the run-width instrument fragmented detailed blossoms and read
+				# them as SMALL, so the band lerp's upper end was tuned against a broken statistic. Component
+				# widths say the reference is 0.081 at the top, 0.065 middle, 0.030 floor against ours
+				# 0.044 / 0.053 / 0.031 - so the canopy is 1.8x too small. Convex lerp to hit all three.
+				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)
 				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
 				# ratio to keep every blossom the size it was before the field moved
 				# PER CLUSTER, not per blossom. Reading the factor from the blossom's own z stretched
