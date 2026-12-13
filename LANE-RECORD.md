@@ -6012,3 +6012,37 @@ RANKED BY COST TO THE IMPRESSION, not by ease of measurement:
   6 THE PALE FISH (judged).
   7 THE TANK (judged).
 THE NEXT THREE UNITS I WOULD RUN, in that order: fish share of the frame; body proportion; the surface.
+
+### Dec 13 12:4x - UNIT A: SCALE AND PROPORTION, PREDICTION STATED BEFORE THE RENDER
+
+THE TWO TARGETS, one unit as instructed: fish share of the frame 0.0355 -> 0.0753, body length over height 1.80 -> 1.28.
+THE LEVERS: FT_SIZE multiplies the fish's scale by 1.456, because the area share moves as the square of the linear scale
+(1.456^2 = 2.12, and 0.0355 x 2.12 = 0.0753). FT_DEPTH multiplies the body's half-height hh(), which both fin anchors
+(top_y, bot_y) read, so the dorsal and anal fins follow the deeper body; the caudal base's own spread scales with it so the
+fan stays attached to the tail it was fitted to.
+PREDICTION, before the frames exist:
+  1 fish share of the frame lands at 0.075 +/- 0.005
+  2 body length over height lands at 1.28 +/- 0.05 by construction
+  3 the waist over body ratio stays near 0.49, because the caudal base scales with the body depth - if it moves a lot, the
+     fan and the body are no longer fitted to each other
+  4 the rim stays near 3.5 per cent of body width, since both scale together
+  5 the crop is the judge of bulbous: a body deepened by 40 per cent may read as a balloon rather than as a compact fish,
+     and if it does, the depth is the wrong lever and the length was the right one
+RESULT OF UNIT A, and one measure that could not be taken:
+  FISH SHARE OF THE FRAME   0.0355 -> 0.0723 against the reference's 0.0753. Measured the same way before and after (mask
+    area over frame area), so it is a clean ratio of ratios. Within 4 per cent of the target.
+  BODY PROPORTION           1.80 -> NOT MEASURED IN THE SAME UNITS, and this is the honest result: the 1.80 and the
+    reference's 1.28 both came from the waist-plane split of the full mask, and that split STOPS WORKING once the fish
+    grows - the medial path no longer runs body to fan, the "body widest" anchor moves into the fan, and the waist comes
+    back as a 2 px strand (waist/body 0.018 against 0.542 before). Two substitute measures were tried and both are
+    different quantities: the body's own material code gives 2.62 before and 1.06 after, and a column-based waist gives
+    1.21 and 0.82 - neither is comparable with the reference's 1.28, because the reference has no material codes and its
+    column profile has the same thin-tip failure. So the proportion target is JUDGED, not measured, and the instrument
+    that produced the target needs fixing before it can say whether we hit it.
+  WHAT WAS TRIED: depth 1.406 with scale 1.456 overshot both - share 0.0869, and the crop reads as a BALLOON, a round
+    puffer rather than a moor. Exactly the failure the prediction named. Depth 1.18 with scale 1.38 reads as a proper deep
+    body in the crop and lands the share at 0.0723.
+  TAKEN: scale 1.38, depth 1.18. The crop is the authority on the proportion, and it says the body is now deep and
+    compact rather than long and shallow, without the balloon.
+  THE GUARD IS RE-BASELINED AGAIN: 773a146b11c72935f4c69f588eab6dfd to 13eda2440560fef9fd0078eb31f80b16, named in
+    tools/check.sh's header with the reason, FT_SIZE=1 and FT_DEPTH=1 reproducing the previous frame.

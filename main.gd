@@ -745,6 +745,10 @@ func _set_mode(i: int):
 		var f: Fish = fishes[k]
 		f.on = m["fish"].has(k); f.node.visible = f.on
 		f.sc = m["fs"] / 0.15 * FISH_SCALE
+		# THE FISH'S SHARE OF THE FRAME (Dec 13 12:4x). Measured, the reference's fish occupy 0.0753 of its frame's area and
+		# ours 0.0355 - half. FT_SIZE multiplies the scale; the area share moves as its square.
+		var szf := float(OS.get_environment("FT_SIZE"))
+		f.sc *= szf if szf > 0.0 else 1.38
 		for mt in f.mats: mt.set_shader_parameter("uShim", m["shim"])
 		if f.on:
 			var b := _bounds(0.0)

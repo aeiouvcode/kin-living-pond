@@ -1,6 +1,12 @@
 class_name ProcFish
 extends RefCounted
 
+# THE BODY'S DEPTH (Dec 13 12:4x). Measured on the body side of the waist plane, our body's length over height is 1.80
+# against the reference's 1.28 - ours is 40 per cent too long for its depth. hh() is the body's half-height and both fin
+# anchors (top_y, bot_y) read it, so one factor deepens the body and carries the dorsal and anal fins with it. The caudal
+# base's own spread scales by the same factor so the fan stays attached to the tail it was fitted to.
+static var DEPTH := 1.18   # the shipped body depth, taken in unit A; FT_DEPTH=1.0 restores the old body
+
 static func rprof(u: float) -> float:
 	var base := 1.0
 	if u < 0.40:
@@ -16,7 +22,7 @@ static func yc(u: float) -> float:
 	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
 
 static func hh(u: float) -> float:
-	return 0.19 * rprof(u)
+	return 0.19 * rprof(u) * DEPTH
 
 static func ww(u: float) -> float:
 	return 0.125 * rprof(u)
@@ -140,6 +146,8 @@ static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:
 	return base_index + verts.size()
 
 static func build() -> ArrayMesh:
+	var dk := float(OS.get_environment("FT_DEPTH"))
+	if dk > 0.0: DEPTH = dk
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nu := 56; var nv := 36
@@ -160,7 +168,7 @@ static func build() -> ArrayMesh:
 		# PREDICTION, stated before the render: waist over body width 0.30-0.50, fan over waist 1.8-2.8, both controls still
 		# passing, and the crop shows the fan growing out of the body with no stalk. If it reads as a neck, the fix is the
 		# taper rather than the width.
-		var bf := func(a: float) -> Vector3: return Vector3(0.02, lerpf(0.10, -0.09, a), z0 * 0.4)
+		var bf := func(a: float) -> Vector3: return Vector3(0.02, lerpf(0.10, -0.09, a) * DEPTH, z0 * 0.4)
 		# THE SHOULDER (Dec 13 09:4x). Both instruments are now clean and they say our fan is 13 per cent WIDER than the
 		# reference's while the reference still reads as the more angular of the two. So the difference is not width, and
 		# widening further goes the wrong way. What differs is WHERE the breadth sits along the base: our length profile
