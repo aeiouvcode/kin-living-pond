@@ -21,6 +21,17 @@
 > so a bodyRange target would be a number fitted to a moment; it is judged plausible-or-not instead. Its body COLOUR ramp holds
 > its sign across orientation (R-B falls back-to-belly by 0.071 and 0.247), so that one can be a target - as a RANGE, because its
 > magnitude moves from 0.07 to 0.25 depending on the frame.
+>
+> SUPERSEDED IN PART, Dec 14: the COLOUR half of the rule above is WITHDRAWN. With the rejection band and the silhouette check in
+> place the sign is mixed among the 18 accepted frames (6 informative-positive, 7 informative-negative, 5 uninformative), and among
+> the LEVEL subset it is 2 positive, 2 negative, 1 uninformative, so the reference's body colour does not hold a sign across
+> orientation and its ramp is not a target. The LUMINANCE half stands.
+
+> **LANE RULE, the fourth, from Main on Dec 14:** every tally of a sign reports THREE numbers - informative-positive,
+> informative-negative and uninformative - and a frame counts as informative only when its own measured value exceeds its own
+> placement floor. A frame inside its own floor is not evidence for the other side, and a two-number tally lets a reader add it
+> there. The corollary is that a floor has to be measured before any count of a sign is quoted: a count without a floor is not a
+> measurement.
 
 
 The tank has no restoring force. Three separate changes of a few percent each swung the
@@ -8486,3 +8497,40 @@ built from it.
 
 Files: /tmp/noisefloor.py and /tmp/distprec.py, sharing /tmp/refmask.py for the locator and station code so the two instruments cannot
 drift apart. Full tables at /tmp/noisefloor.txt.
+
+### THE THREE-NUMBER TALLY, AND TWO NUMBERS I HAD ALREADY SENT THAT IT CORRECTS (Dec 14 03:0x)
+
+Main's convention, now the fourth lane rule: a frame counts only when its own |dR-B| exceeds its own placement floor, and the tally
+reports informative-positive, informative-negative and uninformative as three numbers. Applied with each frame's own floor, measured
+on the same eight placements the noise floor used. The frame set is the 18 the gate accepts, and the reconstruction is verified rather
+than assumed: it reproduces the recorded classification exactly, LEVEL (<=30 deg of horizontal) being f_003, f_006, f_014, f_025,
+f_050 and STEEP (>60 deg) being f_007, f_008, f_009, f_016, f_027, f_038, f_045.
+
+  ALL 18 accepted     informative-positive 6   informative-negative 7   uninformative 5
+                        +: f_006, f_007, f_020, f_024, f_025, f_038
+                        -: f_003, f_005, f_009, f_014, f_016, f_018, f_044
+                        u: f_008, f_011, f_027, f_045, f_050
+  LEVEL  (n=5)        informative-positive 2   informative-negative 2   uninformative 1
+                        +: f_006, f_025      -: f_003, f_014      u: f_050
+  STEEP  (n=7)        informative-positive 2   informative-negative 2   uninformative 3
+                        +: f_007, f_038      -: f_009, f_016      u: f_008, f_027, f_045
+  MID 30..60 (n=6)    informative-positive 2   informative-negative 3   uninformative 1
+                        +: f_020, f_024      -: f_005, f_018, f_044      u: f_011
+
+  ALL 29 band-pass    informative-positive 10  informative-negative 12  uninformative 7
+                        u: f_008, f_011, f_026, f_027, f_045, f_048, f_050
+
+TWO CORRECTIONS TO NUMBERS I HAD ALREADY REPORTED, made the same night the convention arrived:
+
+  "dR-B positive in 12 of the 29 band-pass frames" becomes 10 positive, 12 negative, 7 uninformative. f_026 (+0.088 against a 0.102
+  floor) and f_027 (+0.017 against 0.022) are inside their own floors, so they are not positive and are not negative either.
+  "the level subset is 2 of 5 positive" becomes 2 positive, 2 negative, 1 uninformative: f_050 (-0.023) sits inside its own 0.036
+  floor. The shape is unchanged, so the withdrawal of the colour direction stands on a three-number tally as well as on a two-number
+  one, and it is the better version of the same finding.
+
+WHAT THE THREE-NUMBER VERSION ADDS, and it is the cleanest statement of the null the lane has had: among the 18 accepted frames only
+13 can carry a sign at all, and they split 6 positive against 7 negative. That is a coin flip on the frames capable of answering, not
+a weak trend, and it is the number to quote from now on rather than any count that includes the five silent frames.
+
+Files: /tmp/tally18.py (the accepted set, the verified classification and the three-number tallies) and /tmp/tally.py (the same
+convention over the 29-frame band-pass set), both on /tmp/refmask.py.
