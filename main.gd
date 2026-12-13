@@ -150,6 +150,15 @@ func _ready():
 	cam = Camera3D.new(); add_child(cam); cam.position = Vector3(0, 0, CAMZ); cam.fov = FOV; cam.current = true
 	var env := WorldEnvironment.new(); var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.03, 0.05)
+	# BACKDROP TEST (Dec 13 07:2x). A translucent fin composites over whatever is behind it, so a rib/gap luma ratio
+	# measured against one backdrop cannot tell a material with no contrast from a material whose contrast the
+	# backdrop is compressing toward parity. Two known backdrops solve that: with the fin's own colour C unchanged and
+	# backdrop B, display = alpha*C + (1-alpha)*B, so the DIFFERENCE between a white and a black backdrop is exactly
+	# (1-alpha) - the fin's transparency, per pixel - and the black-backdrop frame is alpha*C, the fin's own
+	# contribution. Run with FT_NOWATER and FT_NOBLOSSOM so nothing but the fin sits between it and the backdrop.
+	var fbg: String = OS.get_environment("FT_BG")
+	if fbg == "black": e.background_color = Color(0.0, 0.0, 0.0)
+	elif fbg == "white": e.background_color = Color(1.0, 1.0, 1.0)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)

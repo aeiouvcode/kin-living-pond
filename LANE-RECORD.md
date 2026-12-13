@@ -4963,3 +4963,38 @@ could fall either way; the caudal has 14102 px and 40 per cent rib, so that is a
 effect, but it is not zero. The dorsal's outer band has 161 px, the smallest denominator in this entry. The luma is a
 composite over the water backdrop, so a ratio near 1.00 says the two populations are equally bright AGAINST THIS
 BACKDROP and not that they are equal in the material.
+
+### Dec 13 07:2x - the caudal's ribs are there and the backdrop is hiding them: 14 per cent of material contrast, 2 per cent in the composite
+
+THE COMPOSITE QUESTION, ASKED PROPERLY. Every ratio before this was measured against the water, and a translucent fin
+over a bright backdrop compresses any material contrast toward parity. So the same frame was rendered twice, water and
+blossoms hidden, once against black and once against white (FT_BG, main.gd). With the fin's own colour C unchanged and
+backdrop B, display = alpha*C + (1-alpha)*B, so:
+  BLACK frame  = alpha*C     the fin's OWN contribution, the material's contrast
+  WHITE frame  = the composite as the scene sees it
+  WHITE - BLACK = (1-alpha)  the fin's transparency, per pixel
+CONTROL: an opaque surface must not move between the two. The fish BODY (fid < 0.2) reads 0.0112 luma against black and
+0.0112 against white, identical, so the two renders differ only in what is behind the fins.
+
+  fin     fish   BLACK (alpha*C) rib/gap   WHITE composite   (1-alpha) rib/gap   alpha rib/gap
+  caudal  both   1.141   (0.2158/0.1891)      1.018              0.935            0.738/0.719
+  caudal  pale   1.041                        1.051              1.068            0.654/0.676
+  caudal  moor   1.234                        0.878              0.844            0.779/0.738
+  dorsal  both   1.349   (0.2214/0.1640)      1.024              0.695            0.887/0.837
+  dorsal  pale   1.363                        1.064              0.670            0.740/0.611
+  dorsal  moor   1.322                        0.819              0.788            0.953/0.941
+
+THE CAUDAL DOES HAVE RIB CONTRAST: 14 per cent in its own contribution, and 23 per cent on the moor. The 1.02 that four
+commits of measurement produced was the composite, not the material. That is why three commits of rib work moved
+nothing: they were adding light to a pattern that was already there and being averaged away by transparency.
+AND THE SIGN CAN FLIP: the moor's caudal is 1.234 against black and 0.878 against white. A bright enough backdrop does
+not merely compress the contrast, it inverts it, which is exactly what a translucent dark fin over pale water does.
+THE LEVER IS OPACITY. The caudal's alpha is 0.74 on the ribs and 0.72 in the gaps, and the dorsal's is 0.887 against
+0.837 - the ribs are already MORE opaque than the gaps, by a real margin, and that margin is the only part of the
+pattern that survives the composite. Any further rib work that raises emission is pushing on the side the backdrop
+discards. The next change should be to the caudal's opacity, and it should be measured with these three numbers, not
+with a composite ratio.
+WHAT THIS TEST DOES NOT SAY: it isolates the fin over a uniform backdrop. In the real frame the backdrop behind the fin
+is the water, whose brightness sits much closer to the white case than the black one, which is why the real-frame ratio
+is 1.02 and not 1.14. It also does not say the fin should be opaque - only that opacity, not emission, is what the
+rib/gap difference is currently passing through.
