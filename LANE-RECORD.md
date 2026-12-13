@@ -7506,3 +7506,21 @@ when the frame counter reaches it - and a capture at frame 360 lands at t = 27.6
 timestamp costs about 50 seconds of render and a three-timestamp check needs three separate render windows. One timestamp exists; two
 more are the next run's first job, before any further change to the station.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 02:1x - THE STATION WAS OVERWRITTEN BY THE SWIM PATH, exactly as Main predicted. And FT_SHOTS takes a list but captures once.
+
+WHAT WAS TRIED: both stations set rather than only the pale one, because separation is the composition - moor at Vector3(-0.45,-0.50,NEAR_Z)
+in the lower left, pale at Vector3(0.32,0.58,NEAR_Z+1.05) in the upper third and 1.45x.
+RESULT AT t = 23.67, /downloads/look/separation_t23.png: the pale fish is STILL BEHIND THE MOOR. Its cream fan shows to the right of
+the moor and a bright cream mass sits at the moor's upper right, and the moor's dark component is 16,115 px at x96-301 y398-552, i.e.
+still centre-frame. The stations did not hold.
+THE CAUSE IS THE ONE MAIN NAMED BEFORE THE CHANGE WAS MADE: f.pos is an INITIAL position, and _step() moves every fish along its own
+path each frame, so by t=23.67 both fish have swum to wherever the path takes them. Setting a station without teaching the path about
+it produces a frame that looks right only if you happen to capture early. This is the "verify over time, not in one frame" caution
+landing exactly where it was aimed, and the one-frame version would have looked like a success.
+WHAT IT NEEDS: the path itself - a per-fish orbit centre and radius in _step - rather than a starting position. That is a different
+and larger change than the one attempted.
+FT_SHOTS ANSWERED: the handler splits the variable on commas and appends each entry as a frame number, so it ACCEPTS a list. In
+practice a run with two well-separated entries, 120 and 300, produced exactly ONE capture, at t = 23.67. So the list is parsed and
+does not produce multiple captures, and the three-timestamp check costs one render window per timestamp - about fifty seconds each.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
