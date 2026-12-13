@@ -7,11 +7,19 @@ extends RefCounted
 # base's own spread scales by the same factor so the fan stays attached to the tail it was fitted to.
 static var DEPTH := 1.18   # the shipped body depth, taken in unit A; FT_DEPTH=1.0 restores the old body
 
+# THE HEAD IS A BALL, THE REFERENCE'S IS A WEDGE (Dec 13 16:0x). Head depth at the eye's station measured in eye
+# diameters, both extents on the same head in the same image: reference 60/45 = 1.33, ours 56/25 = 2.24, so our head is
+# 1.7 times too deep there. The taper below runs over the first 0.40 of the body with exponents 1.9 and 0.58; at the eye's
+# station (u = 0.117) it leaves rprof 0.655 of full depth. FT_HEADA and FT_HEADP move the taper's length and its shape so
+# the wedge can be tested without touching the shipped profile, which keeps the defaults.
+static var HEAD_A := 0.40
+static var HEAD_P := 1.9
+
 static func rprof(u: float) -> float:
 	var base := 1.0
-	if u < 0.40:
-		var q := 1.0 - u / 0.40
-		base = pow(maxf(1.0 - pow(q, 1.9), 0.0), 0.58)
+	if u < HEAD_A:
+		var q := 1.0 - u / HEAD_A
+		base = pow(maxf(1.0 - pow(q, HEAD_P), 0.0), 0.58)
 	var t2 := smoothstep(0.46, 1.0, u)
 	return base * (1.0 - 0.80 * pow(t2, 1.1))
 

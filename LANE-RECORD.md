@@ -6460,3 +6460,21 @@ reference's 0.75, so the ramp move must report head/length AND eye/head together
 that actually results.
 THE STATION IS ITS OWN DEFECT and shrinking the head will not fix it: ours sits 0.056 of length from the tip against the
 reference's 0.024, 2.3 times further back. It gets its own move after the head's size.
+
+### Dec 13 16:1x - THE HEAD'S DEPTH PROFILE, STATION BY STATION. Both defects are real and they are not the same defect.
+
+THE EYE-DIAMETER UNIT IS CONTAMINATED, as Main said: the eye is a defect under repair, so head-depth-in-eye-diameters falls
+when the eye grows and the number would be about the eye. Replaced with a unit that uses the eye's POSITION but not its size:
+the head's depth sampled against distance from the snout tip, as fractions of body length, on both fish.
+  station   0.02   0.04   0.06   0.08   0.10   0.14   (depth / body length)
+  REFERENCE 0.101  0.119  0.129  0.148  0.167  0.213
+  OURS      0.100  0.130  0.208  0.253  0.451  0.496
+WHAT IT SAYS: at the very tip the two heads agree, 0.101 against 0.100. Ours then deepens 1.1x by 0.04, 1.6x by 0.06, 1.7x
+by 0.08, 2.7x by 0.10 and 2.3x by 0.14. OUR HEAD'S PROFILE RISES FAR TOO FAST BEHIND THE SNOUT - it is a ball where the
+reference is a wedge - and the divergence starts within the first 5 per cent of the body's length.
+AND THE STATION IS SEPARATE: our eye sits 0.066 of body length from the tip, the reference's 0.017, so ours is 3.9 times
+further back. Shrinking the head will not move it.
+BOTH ARE REAL, THEY ARE DIFFERENT, AND THE ORDER MATTERS: the profile is the head's shape and the station is the eye's
+placement. Neither substitutes for the other.
+A TESTING SEAM, NOT A CHANGE: ProcFish.HEAD_A and HEAD_P now hold the front taper's length and exponent (0.40 and 1.9, the
+shipped values) so a wedge can be tested from FT_HEADA / FT_HEADP without touching the shipped profile. Guard still matches.
