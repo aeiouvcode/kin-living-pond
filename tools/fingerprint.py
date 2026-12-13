@@ -18,7 +18,22 @@ Definitions, fixed, and they must not be redefined to make a result pass:
           reporting ring 0.98 against the iris's 0.42. A frame where no such blob exists reports NOT FOUND rather than
           a false one.
   eyePupil the 5th percentile luminance inside that blob.
+  eyeRad   the blob's radius in pixels, reported so the scale of the measurement is visible rather than assumed. Our eye's
+           blob runs 3.6..4.7 px, and the reference's CLEAN frames have pupils at 10.0 and 10.1 px, so any comparison
+           between the two is a comparison across magnifications and must say so.
 The eye fields exist because front, bodyMed and bodyPx would all report a clean result while the eye changed hue.
+
+TWO EYE GEOMETRIES, AND THEY ARE NOT INTERCHANGEABLE - the first version of this note put one size floor on both and made
+our own field unmeasurable, which is the defect this lane keeps finding, an instrument broken by a rule aimed at something else.
+  OURS (eyeIris/eyePupil above): the ring is sampled INSIDE the amber blob, at 0.6..0.9 of that blob's own radius, so it never
+      reaches the surrounding face and has no size floor. Our blob runs 3.3..4.7 px.
+  THE REFERENCE'S (tools/ ref_eyes method, hand seed plus local search): the annulus sits OUTSIDE the pupil, at 1.05..1.30 of the
+      PUPIL radius, and needs a pupil radius of at least 9 px. Below that the annulus is about 2 px wide and takes in the face,
+      which is how f_036 came out warm at +0.078 with a real blue-grey ring in the same crop. Below the floor the reference
+      method reports NOT MEASURABLE with the radius stated, never a colour, because a future run that measures a 6 px eye will
+      get a warm ring and, unless the instrument refuses, someone will record it as a finding about the fish.
+Because the geometries differ, the two figures are NOT comparable numerically. Only the DIRECTION is comparable: the sign of
+R-B. That is what the acceptance rests on, and it is why the acceptance is dominance and not a magnitude.
 
 Tolerances: front +-3 px, bodyMed +-0.020, bodyPx +-4 per cent, eyeIris +-0.05 per channel, eyePupil +-0.04.
 A change outside a tolerance is a change to that property and has to be explained in LANE-RECORD, not absorbed.
@@ -34,6 +49,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 TOL = {'front': 3, 'bodyMed': 0.020, 'bodyPx': 0.04, 'eyeIris': 0.05, 'eyePupil': 0.04}
+MIN_PUPIL_RADIUS_PX = 9.0   # the REFERENCE annulus method's floor only; our own field has none - see the header
 
 
 def measure(path):
@@ -49,6 +65,7 @@ def measure(path):
     amber = (R > 0.45) & ((R - Bl) > 0.22) & ((R - G) > 0.12)
     iris = None
     pupil = None
+    radius = None
     lab, n = ndi.label(amber)
     if n:
         sizes = ndi.sum(amber, lab, range(1, n + 1))
@@ -70,17 +87,22 @@ def measure(path):
                 continue
             iris = col
             pupil = float(np.percentile(L[blob], 5))
+            radius = float(rad)
             break
-    return front, body_med, body_px, iris, pupil
+    return front, body_med, body_px, iris, pupil, radius
 
 
 def main(d):
-    print('%-10s %6s %9s %8s %-22s %8s' % ('frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil'))
+    print('%-10s %6s %9s %8s %-22s %8s %5s' % ('frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad'))
     for f in sorted(glob.glob(os.path.join(d, '*.png'))):
-        fr, bm, bp, ir, pu = measure(f)
-        irs = 'NOT FOUND' if ir is None else '%.3f %.3f %.3f' % tuple(ir)
-        pus = 'NOT FOUND' if pu is None else '%.4f' % pu
-        print('%-10s %6d %9.4f %8d %-22s %8s' % (os.path.basename(f)[:-4], fr, bm, bp, irs, pus))
+        fr, bm, bp, ir, pu, rad = measure(f)
+        if ir is None:
+            irs, pus, rds = 'NOT FOUND', 'NOT FOUND', '-'
+        else:
+            irs = '%.3f %.3f %.3f' % tuple(ir)
+            pus = '%.4f' % pu
+            rds = '%.1f' % rad
+        print('%-10s %6d %9.4f %8d %-22s %8s %5s' % (os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds))
 
 
 if __name__ == '__main__':

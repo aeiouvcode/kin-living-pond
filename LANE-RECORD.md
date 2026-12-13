@@ -1,5 +1,11 @@
 # Lane notes - composition diagnosis (2026-12-11)
 
+> **LANE RULE, at the top because it outranks everything below it:** a number measured from one frame or one session is a
+> measurement of that frame or that session. State the count and the spread, or state nothing. Two lanes arrived at this
+> independently on 2026-12-13 from different instruments, which is the best evidence a rule can have. Its corollary, learned
+> the same afternoon: when the spread is wider than the effect, the target is a DIRECTION, not a magnitude - a magnitude
+> fitted to one frame is the same defect as a colour fitted by eye.
+
 
 The tank has no restoring force. Three separate changes of a few percent each swung the
 frame result across its whole range: a 28 px change to the escape guard moved the pair's
@@ -7702,3 +7708,24 @@ from the face by fixed radial bands when the eye is small or angled. Either rest
 means the base grows slowly, at the frames where the fish is close), or fit the ring as a shape rather than a band - a thin
 annulus whose radius follows the pupil's own edge, weighted by how far each pixel is from the face's colour. The first is
 honest and slow; the second is a project.
+
+### THE SIZE FLOOR WAS ENFORCED IN THE WRONG PLACE AND BROKE THE INSTRUMENT (Dec 13 15:3x)
+
+Main asked for the eye's size floor to be enforced by the detector rather than remembered by the operator. Done - and the first
+version of it made our OWN eye field unmeasurable, which is this lane's signature defect wearing a different coat: a rule aimed
+at one measurement applied to a different measurement that happens to share a name.
+
+THE TWO GEOMETRIES ARE NOT INTERCHANGEABLE.
+  OURS: the ring is sampled INSIDE the amber blob at 0.6..0.9 of that blob's own radius. It never reaches the surrounding face,
+        so it has no size floor. Our blob runs 3.3..4.7 px.
+  THE REFERENCE'S: the annulus sits OUTSIDE the pupil at 1.05..1.30 of the PUPIL radius, and needs a pupil radius of at least
+        9 px or the annulus is 2 px wide and takes in the face - which is how f_036 came out warm at +0.078 with a real
+        blue-grey ring in the same crop.
+
+Enforcing a 9 px floor on our field returned NOT MEASURABLE on all six timestamps, which would have destroyed the only
+instrument that can see our eye change at all. Reverted; the floor now lives in the header, scoped to the reference method, and
+eyeRad is printed in every row so the scale of the measurement is visible instead of assumed.
+
+CONSEQUENCE FOR THE ACCEPTANCE, stated because it is the whole basis of it: because the geometries differ, our eyeIris and the
+reference's annulus figure are NOT comparable numerically. Only the SIGN of R-B is comparable. That is why the acceptance is
+dominance and not a magnitude, and the misplaced floor is the reason to say so out loud rather than leave it implied.
