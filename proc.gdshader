@@ -21,6 +21,7 @@ uniform float uNoNorm = 0.0;
 uniform float uSeamShift = 0.0;
 uniform float uNoTex = 0.0;
 uniform float uNoGrad = 0.0;
+uniform float uNoCaust = 0.0;   // zeroes the caustic contribution alone, leaving the rest of the water term intact
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
@@ -438,6 +439,7 @@ void fragment(){
 		if (uHideFins > 0.5) { alpha = 0.0; }          // BODY ALONE: the whole fin sheet drops out of the real material
 	}
 	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);
+	if (uNoCaust > 0.5) cf = 0.0;   // CAUSTIC PROBE: a world-space pattern with nodal lines is the last term that can crease a smooth surface
 	float topf = smoothstep(-0.9, 0.9, vWP.y);
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
 	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix

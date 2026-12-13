@@ -1264,6 +1264,7 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
 	sm.set_shader_parameter("uNoTex", 1.0 if OS.get_environment("FT_NOTEX") != "" else 0.0)
 	sm.set_shader_parameter("uNoGrad", 1.0 if OS.get_environment("FT_NOGRAD") != "" else 0.0)
+	sm.set_shader_parameter("uNoCaust", 1.0 if OS.get_environment("FT_NOCAUST") != "" else 0.0)
 	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)

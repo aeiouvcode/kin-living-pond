@@ -7960,3 +7960,38 @@ UV seam. The terms still unprobed are the caustic emission (emis += uWaterCol * 
 over the surface without depending on the normal or the light) and the alpha/compositing path. The caustic is the next probe and it
 is the only remaining term with the right properties.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 05:5x - THE BAND IS PARKED. THE CAUSTIC WAS THE LAST CANDIDATE AND IT IS NOT IT.
+
+THE CAUSTIC PROBE, hash-gated: zeroing the caustic contribution alone gives sha256 8c4b1d9e32f5 against the body-alone baseline
+201569917c94, so it was a real test - the frame changes a lot, the big bright patch on the left goes - and the band survives it
+unchanged. The one term left with the right properties is excluded.
+THE BAND IS NOW PARKED, as ordered, with the full record. Twelve probes, each with a hash that proves it acted, except the two that
+did not and are withdrawn:
+  specular off          59ec06fc45cc   band survives
+  scale normal map off  a16fe2e50734   band survives
+  no texture            04b3779b7672   band survives
+  no vLoc gradients     2b2cf672daf8   band survives
+  no light              dd4042e67eee   band survives
+  cross-section 1.0     890679ec2006   band survives
+  HEAD_A 0.25 (wired)   9fff3579f819   band MOVES with the taper station
+  no fog                05e52f1c9f7e   band survives
+  no wash               b9b23fa11797   band survives
+  caustic zeroed        8c4b1d9e32f5   band survives
+  wireframe             31eb0aa05e65   BYTE IDENTICAL to baseline - WITHDRAWN, tested nothing
+  shadows off           31eb0aa05e65   BYTE IDENTICAL to baseline - WITHDRAWN, tested nothing
+WHAT IS ESTABLISHED: it is on the body's own surface (fins hidden in the real material, band remains); it is not a fold (per-vertex
+normal continuity is 8.2 and 8.4 deg across the junction against 29.5 at the snout); it is not the light, the texture, the normal
+map, the specular, the fog, the wash or the caustic; and it MOVES with HEAD_A, which is the one thread left, because a thing that
+follows the taper's station is a thing that depends on where the taper ends. Unexplained, recorded, parked.
+
+THE SNOUT, STARTED AND NOT DONE, with a number rather than an impression. The mouth is now a PINCH of the profile just behind the
+tip rather than a dip in the centre line, and measured against the same build with the mouth off, at six timestamps:
+  22.42 front x 364 -> 363 (-1 px)   22.83 363 -> 363 (0)   23.17 362 -> 362 (0)
+  23.50 361 -> 361 (0)               23.83 361 -> 360 (-1)  24.17 359 -> 359 (0)
+So the mouth changes the silhouette's front extent by at most one pixel. It is not a silhouette feature at this size, and Main's
+acceptance test for the snout - the front x-extent changing against the blunt wall - is NOT met. A snout that reads needs the
+body's front to extend FORWARD of where it now ends, which is a change to body_x and not to the profile behind it. That is the next
+change and it is not made here.
+THE WATERLINE DEFECT IS NOT STARTED.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.

@@ -68,6 +68,11 @@ static func rprof(u: float) -> float:
 		else:
 			var q := 1.0 - u / HEAD_A
 			base = pow(maxf(1.0 - pow(q, HEAD_P), 0.0), 0.58)
+	# THE MOUTH IS AN INDENTATION IN THE PROFILE, NOT A DIP IN THE CENTRE LINE (Dec 14 05:5x). Moving yc down bulged the whole
+	# section downwards; a mouth is a pinch of the section just behind the tip, so MOUTH narrows rprof over a narrow band of u.
+	if MOUTH > 0.0:
+		var dm := (u - 0.055) / 0.045
+		base *= 1.0 - MOUTH * 0.55 * exp(-dm * dm)
 	var t2 := smoothstep(0.46, 1.0, u)
 	return base * (1.0 - 0.80 * pow(t2, 1.1))
 
@@ -75,11 +80,7 @@ static func body_x(u: float) -> float:
 	return -0.48 + 0.64 * u
 
 static func yc(u: float) -> float:
-	var m := 0.0
-	if MOUTH > 0.0:
-		var d := (u - 0.055) / 0.055
-		m = MOUTH * 0.045 * exp(-d * d)
-	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u) - m
+	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
 
 static func hh(u: float) -> float:
 	return 0.19 * rprof(u) * DEPTH * (1.0 - HEAD_K * head_bell(u))
