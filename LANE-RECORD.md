@@ -4654,3 +4654,33 @@ against the reference's 0.58 to 0.75, so the membrane is dimmer than it should b
 continuous rather than two clean modes because the four layered fan sheets composite through each other. The rays
 also run at about 11 cycles around the fan and are regular, where the reference's are finer and irregular; at 1:1 the
 regularity is the thing most likely to read as artificial.
+### Dec 13 07:1x - ray period broken, rays branch, rim scalloped per ray, and a regression of my own found and scoped out
+
+A REGRESSION I INTRODUCED, FOUND BEFORE IT SHIPPED. The transmission term added in the previous entry was gated on
+uDark alone, so it applied to EVERY fin. The pelvic and pectoral fins are thin enough that a gap alpha of 0.2 is
+see-through, and they turned into combs of separated teeth - which is one of the three combs reported from the frames.
+Scoped to vFid < 1.5, the caudal fan, which is the only fin the transmission was measured on. Both new terms carry it.
+
+THREE CHANGES, all in proc.gdshader:
+1. PERIOD BROKEN. The ray phase gains a low-frequency warp, 0.22*rf*(0.6*sin(2*vA) + 0.4*sin(4.7*vA)), whose slope
+   varies the local period around the fan so no two gaps are equal.
+2. RAYS BRANCH. A second component at double the frequency fades in past vB 0.60, so past two thirds of the way out a
+   ray becomes two - the feature of a betta's fin this build had none of.
+3. RIM SCALLOPED AT THE RAY PERIOD. The rim cut's threshold now dips on (1-ray2), one shallow dip in the membrane
+   between each pair of rays, instead of the 4.5-cycle wave that read as a smooth arc.
+
+WHAT I COULD NOT MEASURE, and it is the honest core of this entry. Two instruments were built to test whether the
+period was actually broken and NEITHER DISCRIMINATES:
+  - ray spacing along an arc: 6 rays in both frames, gap CV 0.297 before and 0.417 after, on FIVE gaps - too few
+    samples to carry a claim.
+  - autocorrelation of the arc profile: peak at lag 8 samples, the smoothing scale of 1.38 degrees, at 0.969 in BOTH
+    frames. It is measuring the smoothing, not the rays.
+  - and the arcs were crossing fan AND water (max luma 0.88 on an arc through the fan), which is why the profile is
+    dominated by the fan's boundary rather than its rays. Restricting to the contiguous run inside the fan found 7
+    rays before and only 3 after, so the instrument declines on the new frame.
+So the before-frame's gaps were ALREADY irregular, 3.7 to 12.5 degrees, because the old ray already carried two
+frequency-modulation terms. The regularity in the frames is a visual impression of uniform THICKNESS AND CONTRAST,
+which none of these statistics captures. The claim that the period is broken therefore rests on the code and the 4x
+crop, not on a number, and is recorded that way.
+WHAT A VALID MEASURE WOULD NEED: the ray contrast sampled perpendicular to each ray, inside the fan only with the
+fan's own mask defining the domain, and a statistic on ray WIDTH and DEPTH rather than on gap positions.

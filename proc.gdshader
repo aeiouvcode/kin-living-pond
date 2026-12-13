@@ -130,7 +130,17 @@ void fragment(){
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
 		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
 	} else {
-		float rf = (vFid < 1.5) ? 70.0 : 36.0; float ray = 0.5 + 0.5*sin(vA*rf + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
+		// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x). A constant interval is what makes a fin read as a
+		// manufactured comb: fifteen spokes of identical thickness at identical spacing. Two changes. The phase
+		// gains a low-frequency warp whose slope varies the LOCAL period by roughly -30 to +80 per cent around
+		// the fan, so no two gaps are equal. And past two thirds of the way out a second component at double the
+		// frequency fades in, which reads as rays bifurcating toward the tip - the one feature of a betta's fin
+		// this build had none of.
+		float rf = (vFid < 1.5) ? 70.0 : 36.0;
+		float warp = 0.22*rf*(0.6*sin(vA*2.0 + vFid*1.7) + 0.4*sin(vA*4.7 + vFid*2.9));
+		float rayA = 0.5 + 0.5*sin(vA*rf + warp + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
+		float rayB = 0.5 + 0.5*sin(vA*rf*2.0 + warp*2.0 + 1.9*sin(vA*13.0 + vFid) + vFid*1.3);
+		float ray = mix(rayA, 0.55*rayA + 0.45*rayB, smoothstep(0.60, 1.0, vB));
 		float ray2 = smoothstep(0.35, 0.9, ray);
 		vec3 tipc = mix(vec3(1.0, 0.76, 0.64), vec3(1.0, 0.93, 0.80), clamp(uFanVal, 0.0, 1.0));   // one constant: 0 = old value fall, 1 = value held
 		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, smoothstep(0.1, 0.95, vB));
@@ -185,7 +195,11 @@ void fragment(){
 		// at 0.58-0.75. Raised to 0.80 and started at vB 0.15 so the gaps reach the water's own brightness. If the
 		// share does not pass 20 per cent now, the ray2 term is not separating the materials and the mechanism is
 		// wrong rather than the amount.
-		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB));
+		// SCOPED TO THE CAUDAL FAN (Dec 13 07:1x). The first version applied this to every fin, and the pelvic and
+		// pectoral fins turned into combs of separated teeth because their geometry is thin enough that a gap
+		// alpha of 0.2 is see-through. That was a regression introduced by this term and it is fixed by scoping it
+		// to vFid < 1.5, the caudal fan, which is the only fin the transmission measurement was taken on.
+		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB) * step(vFid, 1.5));
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's
@@ -203,7 +217,7 @@ void fragment(){
 		// PREDICTION, stated before the render: perimeter/hull stays below 1.80, the rim's 10-90 width falls back
 		// below the 1.83 px it started at, its share of fish width falls below 1.41 per cent, and the 4x crop
 		// shows distinct shallow scallops rather than a blur.
-		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.99 - 0.045*(0.5+0.5*sin(vA*((vFid<1.5)?28.0:22.0) + vFid*2.0)) - 0.02*sin(vA*11.0); alpha *= 1.0 - smoothstep(thr-0.025, thr, vB); }
+		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.99 - 0.050*(1.0 - ray2) - 0.02*sin(vA*11.0); alpha *= 1.0 - smoothstep(thr-0.025, thr, vB); }
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		// RAY EDGES MUST BE EMITTED, NOT ALBEDO-MODULATED (Dec 12 15:15). Widening the dark fin's ray modulation
 		// in albedo changed the render by nothing at all - identical to four decimal places - because at a 0.042
@@ -218,7 +232,7 @@ void fragment(){
 		// sits at 0.58 to 0.75 luma, brighter than a 0.44 transmission of 0.70 water could ever be. A thin fin
 		// scatters light as well as passing it, so the membrane needs its own brightness in the gaps between the
 		// rays, and the rays stay dark. Both terms are gated on (1-ray2) so the two materials stay separate.
-		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * 0.55, uDark);
+		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * 0.55 * step(vFid, 1.5), uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
