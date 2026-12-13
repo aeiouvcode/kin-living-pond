@@ -38,9 +38,12 @@ void fragment(){
 	// THE EYE HAS TO READ AGAINST A NEAR-BLACK HEAD (Dec 13 14:0x). A dark eye on a black head has nothing to read against,
 	// so the catchlight was the only contrast and a catchlight alone is a speck. This lifts the sclera and the iris on the
 	// dark fish so the eye is legible as a SHAPE - a bright ring around a dark pupil - rather than as a highlight.
+	// A BRIGHT ANNULUS, NOT A BRIGHT CENTRE (Dec 13 14:2x). The reference's eye measured on f_030 is a pale gold RING about
+	// 13 per cent of its diameter thick around a DARK interior, with a small dark pupil - the ring is what reads, not the
+	// centre and not the catchlight. The first version of this term brightened the centre (small ang) and drew a pale blob.
 	if (uEyeVal > 0.5) {
-		float ring = 1.0 - smoothstep(0.55, 0.95, ang);
-		col = mix(col, mix(vec3(0.30,0.26,0.20), iris*1.5, 1.0 - smoothstep(0.55, 0.75, ang)), ring * uDark);
+		float ring = smoothstep(0.38, 0.62, ang) * (1.0 - smoothstep(0.86, 0.97, ang));
+		col = mix(col, vec3(0.52,0.42,0.28), ring * uDark);
 	}
 	// emissive rim and wet catchlights that stay in view space
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);

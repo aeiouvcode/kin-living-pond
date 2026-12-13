@@ -6250,3 +6250,22 @@ THE REFERENCE'S EYE SIZE RELATIVE TO ITS HEAD: UNMEASURED. Three crops at 4x aro
 contain a readable eye - the head is a near-black mass and the eye does not separate from it at this resolution. I am not
 putting a number in this field to fill it. Until it is measured, the eye's target size has no reference figure and any
 eye change is judged on the crop alone.
+
+### Dec 13 14:2x - THE REFERENCE'S EYE, MEASURED, and it inverts the hypothesis
+
+FOUND ON A DIFFERENT FRAME: f_004's moor has its eye turned away, which is why three crops found nothing. f_030 has the moor
+side-on with the eye fully visible. /downloads/look/ref_eye_f030_4x.png.
+WHAT IT IS: a pale gold ANNULUS about 13 per cent of the eye's diameter thick, around a DARK interior, with a smaller dark
+pupil inside that. The ring is what reads - not the centre, and not a catchlight.
+ITS SIZE: outer diameter about 45 px on a head whose dark extent at the eye's column is 72 px tall. THE EYE IS 62 PER CENT OF
+THE HEAD'S HEIGHT. Ours is 17 to 26 per cent by the cap arithmetic, so ours is 2.4 to 3.6 times too small.
+SO THE HYPOTHESIS THAT THE REFERENCE'S EYE IS NEARLY INVISIBLE IS WRONG: it is the most prominent feature on that head. Our
+speck is not too bright - it is too SMALL and the wrong STRUCTURE, a catchlight where the reference has a ring.
+THE SIZE THAT FOLLOWS FROM THE ARITHMETIC: a cap of radius 0.09 model units needs a sphere of r = sqrt(0.09^2 + 0.019^2) =
+0.092, i.e. three times the current 0.031. FT_EYE=3.0 is that, and the crop shows the eye finally reading at a plausible size.
+WHAT IS STILL WRONG: the value structure. My first annulus term brightened the CENTRE (small ang) and drew a pale blob; it is
+now a bright annulus around a dark centre, which is the right structure, but at the size k=3.0 draws the eye sits at the TOP
+of the visible head rather than on its side - and that is the POSE, not the placement: at this fixed frame the fish is rolled,
+so its side faces up-screen. Which means the eye's position cannot be judged on this pose either, the same way nothing about
+the fan could be judged across poses before FT_EXTFIX.
+NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
