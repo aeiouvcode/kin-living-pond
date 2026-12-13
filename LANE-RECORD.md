@@ -5432,3 +5432,24 @@ The two-axis version - waist on the body's axis, fan extent on the fan's axis, t
 too much for one unit, but the skeleton is the version where the bend is in the data rather than in a joint a person has
 to get right.
 UNTIL THAT EXISTS: the object stays at the state the crop approved. No geometry change, no shape number acted on.
+
+### Dec 13 08:6x - the peduncle instrument is built, one control passes, and it declines on the fish rather than reporting
+
+WHAT EXISTS NOW: tools/peduncle.py. The mask's distance transform gives the inscribed radius, so a fish's width at a point is
+twice that radius; a weighted shortest path from the body's widest point to the fan's tip, with the cost of crossing a
+pixel set to 1/(radius + 0.5), follows the ridge of that transform - the animal's own spine - through the bend. Along
+that path it reports the body's widest, the waist between the body's widest and the fan's widest, and the fan's widest.
+CONTROL 2, THE DEGENERATE CASE, PASSES: a synthetic 60 px constant-width bar goes through the same code and reads
+"waist/body 1.000 -> NO WAIST". So the instrument does not invent a waist where there is none.
+CONTROL 1, THE CROSS-SECTION MUST FIT IN THE FRAME, FIRED FOR REAL: on a mask that turned out to span the whole frame it
+refused with "a width of 662.9 px cannot fit in a 412x915 frame" instead of reporting a number. That is the exact failure
+that produced 0.595 against 0.597 last time, and it is now caught rather than reported.
+IT DECLINES ON BOTH FISH, and that is the honest state: "no connected path from the widest point to the tip". Diagnosed
+as far as it goes - the mask for our render is not one animal. With the water plane in front the moor fragments into 28
+components whose largest is 2843 px; with the water and blossoms hidden it is still 14 components of the same size, so
+the fid dump's own body is not landing in the mask and that is not yet explained. The reference mask is clean by
+comparison: 6 components, the largest 52097 px.
+WHAT THE NEXT UNIT NEEDS FIRST: a fish mask that is one connected component. The fid dump was assumed to paint the body
+white and the fins their codes, which would make the mask exact; something about that assumption is wrong and it should
+be checked by dumping the mask itself as an image and looking at it, rather than by reasoning about the code.
+NO NUMBER FROM THIS UNIT IS USED. No geometry changed. The object stays where the crop approved it.
