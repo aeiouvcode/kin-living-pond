@@ -8534,3 +8534,19 @@ a weak trend, and it is the number to quote from now on rather than any count th
 
 Files: /tmp/tally18.py (the accepted set, the verified classification and the three-number tallies) and /tmp/tally.py (the same
 convention over the 29-frame band-pass set), both on /tmp/refmask.py.
+
+### THE CANONICAL STATEMENT OF THE COLOUR RESULT (Dec 14 03:0x, Main's wording)
+
+Three different claims read as the same null in a summary and only one of them is supported:
+
+  "the direction is wrong"            NOT supported. 13 informative frames, 6 positive against 7 negative, does not establish that
+                                      the true ramp runs the other way.
+  "the instrument cannot see it"      NOT supported. The placement floor is 0.019 median against a 0.394 between-frame spread, so the
+                                      instrument resolves this quantity easily.
+  "there is no consistent direction"  SUPPORTED, and this is the one to quote. On the 13 frames that can carry a sign the split is 6
+                                      against 7, which cannot tell a consistent ramp from none.
+
+The correct sentence for any later document or report: the reference's dorsal-minus-ventral body colour shows no consistent direction
+at this instrument's resolution - the corpus cannot distinguish a consistent ramp from none - with the measurement able to resolve
+differences far smaller than the between-frame variation it found. Not "the fish disagrees", which claims a direction of its own, and
+not "unmeasurable", which claims a failure of the instrument.
