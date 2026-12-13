@@ -7467,3 +7467,23 @@ honest options are (a) match the subject's share of the frame AREA rather than i
 the footage, or (c) keep portrait and match the reference's look rather than its composition. That is a product decision and it
 changes every downstream judgement, so it should be answered before any framing work is done.
 NOTHING CHANGED. Guard 07254da9, tree clean.
+
+### Dec 14 01:4x - THE FIVE DOTS ANSWERED, AND THE PALE FISH MEASURED: IT IS ENABLED BUT EFFECTIVELY ABSENT.
+
+1. THE FIVE DOTS ARE A CONTROL, not leftovers. main.gd:255 builds one Button per scene mode, connects each to _set_mode(i) and adds
+them to a container: they are the mode switcher the user taps to move between scenes. They stay, and the composition work has to
+account for where they sit rather than remove them.
+2. THE PALE FISH IS IN MODE 0's LIST - fish [0, 1] - and it is still effectively absent. Measured with fish identity from the ray
+dump's green channel over the whole frame:
+  pale fish total in frame   5,640 px in three pieces
+    the largest piece        4,448 px at x42-135 y381-504, which is the caudal fan at the frame's LEFT EDGE
+    a second piece             707 px at x279-309 y448-478
+  moor in the same frame    28,414 px
+So the pale fish occupies 17 per cent of the fish pixels in the frame and what shows of it is a fan at the edge, mostly behind the
+moor. The brief asks for "a pale cream fish, large and close, soft milky fins"; the fish exists and swims, and as a SUBJECT it is not
+in the picture. That is placement and scale, not absence.
+3. WHAT IT WOULD TAKE, named rather than half-done: the mode's "fs" is a single scale shared by every fish (main.gd:765,
+f.sc = m["fs"]/0.15*FISH_SCALE), so there is no per-fish size, and the swim path sets position every frame, so a station has to be
+given per fish rather than set once. The change is a per-fish scale and a per-fish depth station for the pale fish, then a look at
+the result. Not started, because a scene change that has not been rendered is not a change.
+NOTHING CHANGED. Guard 07254da9, tree clean.
