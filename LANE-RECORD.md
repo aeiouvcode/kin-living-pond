@@ -7245,3 +7245,33 @@ FIRST ITEM TO FIX, and nothing else: the ray structure - fewer, thicker, higher-
 striations. That is a design judgement from looking at the two pictures, not a measurement claim, and it does not need to pretend
 to be one.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 00:0x - THE RAY TEXTURE UNIT, AND AN ACCEPTANCE TEST THAT DOES NOT SEE IT.
+
+WHAT WAS BUILT, in the scratch shader only: the moor's caudal ray frequency 45 -> 190 (7 folds -> 30 around the fan) and the ray
+modulation narrowed from 0.60..1.56 to 0.88..1.08, so the striations are many and low-contrast instead of few and hard. Both in one
+change, because Main's caution was explicit: no grain on top of spokes.
+THE PICTURE SAYS IT WORKS. /downloads/look/fan_ref_ship_variant.png, reference | shipped | variant at matched scale. The shipped
+fan is eight to ten thick spokes with deep dark wedges and a scalloped edge. The variant is a fine dense grain over a soft sheet,
+which is what the reference is. Visually the variant is the closest this lane has come to the reference's fan texture.
+THE ACCEPTANCE TEST DOES NOT SEE IT, and that is the finding to report before anything else.
+  horizontal scanline, the specified instrument, inside the fan:
+    REFERENCE  y=460 x165-290  peaks 10  (p90-p10)/mean 0.53
+    REFERENCE  y=475           peaks 12  (p90-p10)/mean 0.19
+    REFERENCE  y=490           peaks 15  (p90-p10)/mean 0.26
+    OURS ship  y=460 x115-195  peaks  4  (p90-p10)/mean 0.75
+    OURS ship  y=475           peaks  3  (p90-p10)/mean 1.04
+    OURS var   y=460           peaks  5  (p90-p10)/mean 0.70
+    OURS var   y=475           peaks  3  (p90-p10)/mean 1.13
+  A 4x change in striation frequency moved the peak count by ONE. The scanline crosses radial striations at a shallow angle in that
+  region, so it counts the fan's lobe-scale structure rather than the grain.
+  an ARC at fixed radius from the fan's apex, which crosses radial striations perpendicularly:
+    OURS ship  r=45 peaks 13 ; r=60 peaks 20
+    OURS var   r=45 peaks 14 ; r=60 peaks 21
+  Also unchanged, because the arc crosses the fan's edge and the pearl's bright fan, which dominate the contrast number.
+SO THE INSTRUMENT FAILS TO DISCRIMINATE A CHANGE THE EYE CANNOT MISS. Its contrast figure, 1.5 to 1.9 against the reference's 0.5 to
+0.6, is not the fan's interior contrast either - it is contaminated by the edge and by the pearl.
+NOT SHIPPED, because the acceptance test as specified does not pass it and passing it by changing the test after seeing the result
+is the defect this lane has spent the night finding. What is needed is the same instrument constrained to a window that is provably
+inside the dark fan on both sides, which is a mask problem again and should be built before the next texture change.
+GUARD 07254da9, tree clean, the variant lives in the scratch build only.
