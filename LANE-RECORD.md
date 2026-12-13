@@ -8138,3 +8138,34 @@ Three frames agreeing is a better three than yesterday's three, and it is still 
 WHAT THE DIRECTION NOW IS, provisionally: the dorsal side is the WARMER one, about +0.33 in R-B against the ventral side, and the
 dorsal side is slightly DARKER, bodyRange about -0.02 to -0.23. That is a dorsal-to-ventral albedo ramp with a warm dark back and a
 pale belly, which is what a Ryukin is and what Main predicted from the footage.
+
+### VALIDATING THE OPENING RATHER THAN SWEEPING IT: THICKNESS AND COMPONENTS (Dec 13 20:5x)
+
+Main's test: fins are thin and the body is thick, so print the blob's THICKNESS along its long axis before and after the opening. What
+disappears is where the thickness was below the radius. Two prints per frame, plus a component count, and they settle it.
+
+THICKNESS PROFILES, ten bins along the long axis, opening radius 9 at threshold 0.68 (px of thickness):
+  f_020  pre  147 217 225 295 294 239 155 118  98  79   lost 0.9% total, losses at the thin ends (bins 7-9)
+  f_024  pre   86  96 157 165 197 182  57  74  81  62   lost 0.7% total, 22 px lost in bin 9
+  f_013  pre   86 135 167 213 241 179 197 201 162 170   lost 5.9% total, 31 px lost in bin 2
+The wide middle bins - 4, 5, 6, where the body is thickest - are preserved within a few px in all three frames. So the opening is
+not eating flank. That is the answer to the question the sweep could not give.
+
+THE THRESHOLD, TESTED THE SAME WAY (0.62 against 0.68, no morphology): 8.1 per cent lost in f_020 with the losses in bins 7-9, 13.5
+per cent in f_024 with 81 and 39 px lost in bins 7 and 8, 8.6 per cent in f_013 with 23 px in bin 4. The threshold removes the thin
+caudal end, which is what it was for.
+
+AND THE COMPONENT COUNT EXPLAINS THE AREA DROP THAT WORRIED ME:
+  f_020  1 component -> 2,  largest 45,854 -> 45,139  (-1.6%),  total -0.9%
+  f_024  14 -> 5,          largest 25,087 -> 24,909  (-0.7%),  total -5.0%
+  f_013  20 -> 17,         largest 24,803 -> 18,230  (-26.5%), total -7.1%
+So the third of the blob I reported as lost in f_013 is NOT the opening removing a third of the fish: the total fell 7.1 per cent and
+the largest component fell 26.5 per cent, which means the opening DISCONNECTED a ~6,600 px piece from the body in that frame. For
+f_020 and f_024 the opening is gentle on the body, 1.6 and 0.7 per cent.
+
+THE VERDICT, stated plainly: the opening is validated on f_020 and f_024 and it is NOT validated on f_013, where it cuts a large piece
+away and where the numbers moved most. So f_013's agreement at open9 is at least partly an artefact of the cut, exactly as the earlier
+caveat suspected, and the frame that disagreed is the frame the instrument damages.
+
+NEXT, in order: keep the opening at a radius that leaves the body intact on the frames where it can be checked (9 is fine on two of
+three), and either fix or drop f_013. Then spend the ten to twenty frames on a setting that has been validated rather than swept.
