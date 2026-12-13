@@ -76,8 +76,15 @@ static func rprof(u: float) -> float:
 	var t2 := smoothstep(0.46, 1.0, u)
 	return base * (1.0 - 0.80 * pow(t2, 1.1))
 
+# A SNOUT IS A PROJECTION, NOT A THINNER HEAD (Dec 14 06:0x). The taper can only make the head thinner - it cannot make it longer -
+# so the mouth's pinch moved the silhouette's front by at most one pixel in six measurements. SNOUT pushes the body's front rings
+# FORWARD of where the body ends, tapering back to the untouched body by u = 0.30, which is a projection rather than a profile.
+# PREDICTION, before the render: 0.06 mesh units is 0.098 world at this scale, about 14 px, so the front extent should go from
+# 364/363/362/361/361/359 to roughly 378/377/376/375/375/373.
+static var SNOUT := 0.0
+
 static func body_x(u: float) -> float:
-	return -0.48 + 0.64 * u
+	return -0.48 + 0.64 * u - SNOUT * (1.0 - smoothstep(0.0, 0.30, u))
 
 static func yc(u: float) -> float:
 	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
@@ -233,6 +240,8 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	if ha != "": HEAD_A = float(ha)
 	var hp := OS.get_environment("FT_HEADP")
 	if hp != "": HEAD_P = float(hp)
+	var sn := OS.get_environment("FT_SNOUT")
+	if sn != "": SNOUT = float(sn)
 	var bw := OS.get_environment("FT_BLENDW")
 	if bw != "": BLEND_W = float(bw)
 	var bx := OS.get_environment("FT_BEXP")

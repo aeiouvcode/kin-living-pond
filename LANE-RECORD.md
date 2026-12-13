@@ -7995,3 +7995,27 @@ body's front to extend FORWARD of where it now ends, which is a change to body_x
 change and it is not made here.
 THE WATERLINE DEFECT IS NOT STARTED.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 06:0x - THE SNOUT IS A PROJECTION AND IT MEASURES +21 PX. THE MOUTH LINE IS PRESENT AT FIVE PER CENT, WHICH IS NOT A LINE.
+
+FORWARD PROJECTION, measured against the baseline Main set, six timestamps:
+  baseline front x   364  363  362  361  361  359
+  with SNOUT 0.14    385  384  383  383  383  382
+  change             +21  +21  +21  +22  +22  +23 px
+The prediction written before the render was +14 px for SNOUT 0.06; 0.14 is not a linear multiple because the projection tapers back
+to the untouched body by u = 0.30, so a third of the offset is spent inside the taper. The front extent changes by 21 to 23 px on a
+body about 240 px long, which is 9 per cent of its length and is the first change in this unit that moves the silhouette's front.
+THE MOUTH LINE, measured as Main asked - the minimum luminance in a 16 px window at the mouth's station against the body's own median:
+  mouth off  0.698  0.681  0.700  0.699  0.719  0.696
+  mouth 0.8  0.655  0.642  0.654  0.654  0.675  0.662
+  body median about 0.80, so the dip is 0.03 to 0.04, about five per cent
+So the pinch does darken the mouth's station consistently at all six, and it is nowhere near a jaw line. The 5x crop shows what it
+actually did: a step in the silhouette's LOWER edge rather than a line across the face. Main predicted this - a smooth dent will not
+read - and the fix is a crease or an inward step, not a deeper dent.
+THE BAND, ASKED FOR AS A FREE OBSERVATION: it is still there, and it MOVED WITH THE SNOUT. Its fitted line goes from
+x = -0.446y + 488.0 before the projection to x = -0.449y + 508.6 after - the same slope, an intercept 20.6 px further along, which is
+the snout's own +21 px. A second, independent change that moves the band by exactly the amount it moves the head's front. The band is
+anchored to the front of the head, which is the second confirmation of the HEAD_A dependency and narrows it from "somewhere near the
+taper" to "anchored to the head's front edge".
+THE WATERLINE DEFECT IS NOT STARTED.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
