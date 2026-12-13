@@ -197,6 +197,14 @@ func _ready():
 		f.quat = _basis_for(f.dir).get_rotation_quaternion()
 		if k == "pearl2" and OS.get_environment("FT_HIDEFISH2") != "":
 			f.node.visible = false
+		# PEARL2 PLACED, STILL DORMANT (Dec 13 19:2x). It was built at the world origin at unit scale and switched off by the
+		# mode's fish list, so any mode that ever includes its key would have put a 3.4x fish in the middle of the tank. It is
+		# given the same scale as the two placed fish and a position a third fish would plausibly swim at, and left out of the
+		# mode's list so nothing changes visually. Deleting it was the alternative and it touches four index-addressed
+		# structures; placing it touches one line.
+		if k == "pearl2":
+			f.node.scale = Vector3(0.297344, 0.297344, 0.297344)
+			f.node.position = Vector3(0.85, -0.12, -8.6)
 		f.pers = rng.randf_range(0.8, 1.25); f.chain.resize(14)
 		fishes.append(f)
 	for i in 70:

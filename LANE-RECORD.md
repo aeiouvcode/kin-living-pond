@@ -6804,3 +6804,16 @@ the two eye meshes parented under it; f.mats and f.eyes, which hold per-fish mat
 which names it by key. Skipping it in the build loop is exactly what produced the blue body with floating eyes earlier tonight,
 because the remaining entries then shift into indices other code addresses.
 NOT REMOVED AND NOT PLACED, per Main's order.
+
+### Dec 13 19:2x - PEARL2 PLACED, STILL DORMANT. Zero pixels moved.
+
+CHANGE: pearl2's node now carries scale (0.297344, 0.297344, 0.297344) - the same as the two placed fish - and position
+(0.85, -0.12, -8.6), a spot a third fish would plausibly swim at, well behind the moor at z -2.9 and the pearl at z -5.8. Its
+key stays out of the mode's fish list, so it remains dormant.
+THE CHECK MAIN SET, AND IT PASSES: the rendered frame is PIXEL-IDENTICAL to the build before the change - 0 differing pixels -
+because a dormant fish still contributes nothing. And the transform print now reads origin (0.85,-0.12,-8.6), scale 0.297344,
+ndc (0.351, 0.022), against the identity transform and unit scale it carried before.
+GUARD STILL MATCHES 07254da9. Nothing deployed.
+WHY PLACED RATHER THAN DELETED: deletion touches four index-addressed structures - the fishes array entry, the pivot child with
+its two eye meshes, f.mats and f.eyes, and the mode's fish list - and this lane has already been bitten once tonight by a
+positional operation on that population. Placing it touches one line and removes the trap.
