@@ -7983,3 +7983,43 @@ three frames will give.
 WHAT THIS MEANS FOR THE COLOUR UNIT, and it is a different job than "give the body more range": our fish is lit and ramped as a
 top-lit object, and the reference's reads as a body whose bright end is the belly. Reversing that is a change to the ramp's
 direction and probably to which end carries the warm stop - not a tint and not a contrast increase.
+
+### THE DISCRIMINATING TEST: THE COLOUR RAMP HOLDS ACROSS ORIENTATION, THE LUMINANCE GRADIENT DOES NOT (Dec 13 20:5x)
+
+Main set the test as a discrimination rather than a confirmation: if the pale belly is the fish's COLOURATION the sign holds however
+the fish is turned, and if it is a LIGHT the sign inverts with the fish's roll. Two hand placements, verified at 5x, on two
+differently oriented fish.
+
+  f_020  station x=460, dorsal ridge y=190, belly y=338, h 147. Fish head up-right, banked.
+         0.15  luma 0.573  R-B +0.212  R-G +0.173
+         0.50  luma 0.699  R-B +0.192  R-G +0.161
+         0.85  luma 0.815  R-B +0.141  R-G +0.114
+         bodyRange = -0.243      R-B change, back to belly = -0.071
+  f_024  station x=510, dorsal ridge y=265, belly y=409, h 144. Fish side-on, head lower-left, nearly level.
+         0.15  luma 0.788  R-B +0.357  R-G +0.239
+         0.50  luma 0.544  R-B +0.259  R-G +0.165
+         0.85  luma 0.601  R-B +0.110  R-G +0.118
+         bodyRange = +0.187      R-B change, back to belly = -0.247
+  f_004  REJECTED for this purpose: a flower occludes the flank, so no station can be placed on the body there. Recorded as a
+         rejection rather than skipped.
+
+THE TWO AXES DISAGREE, AND THAT IS THE ANSWER.
+  COLOUR IS CONSISTENT: in both frames the back is the most orange point and the belly the palest, R-B falling by 0.071 and 0.247.
+  The magnitude differs, the SIGN does not, across two quite different orientations. That is the fish's colouration, and it supports
+  Main's hypothesis that the dorsal-to-ventral colour ramp is an albedo property.
+  LUMINANCE IS NOT CONSISTENT: bodyRange is -0.243 in one frame and +0.187 in the other. It flips with the fish's orientation, which
+  is the signature of light rather than colour.
+
+SO THE UNIT SPLITS IN TWO, and the split is measured rather than argued:
+  1. A dorsal-to-ventral ALBEDO ramp on the body: saturated orange at the dorsal ridge falling to near-white at the belly, driven by
+     the same station coordinate the fingerprint samples. This is the fix Main identified and the colour axis supports it.
+  2. The luminance gradient is a LIGHTING property and must NOT be matched to a single frame's figure - it varies frame to frame in
+     the footage itself. Our +0.190..+0.344 is not wrong for being the other sign; it is a different light on a different day. What
+     can be matched is the colour ramp, and the luminance should be judged as plausible-or-not rather than as a number to hit.
+
+THE SIZE OF THE COLOUR RAMP, to be built from: R-B runs +0.21 to +0.36 at the dorsal station and +0.11 to +0.14 at the belly, so the
+ramp spans roughly 0.07 to 0.25 in R-B depending on the frame - a range, not a number, and the target will be stated as a range.
+
+ONE MORE THING THE 5x CROP SETTLES: the reference's flank at this magnification has fine, irregular, low-contrast scales, rows of
+them, nothing like a lattice. That is an independent confirmation that the scale unit's break-2 default was right and break 3
+(which removed the surface almost to the no-texture floor) would have been too far.
