@@ -8901,3 +8901,19 @@ part of that variation that survives because the fin and the water behind it are
 NEXT LEVER, and it is the last one in the chain: the alpha's ray term, mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark) for the pale
 fish, which can be mean-preserved the same way (0.868 + k*0.22*(ray2-0.40)). Target unchanged: the pale caudal's 0.058 to 0.085 down
 toward the reference's 0.014 to 0.018, with the fin mean held near 0.888.
+
+### TWO REQUIREMENTS ON THE ALPHA REWRITE BEFORE IT IS MEASURED (Dec 14 05:2x, from Main, free and both binding)
+
+1. k = 1 IS AN IDENTITY, so prove it: build the rewrite with FT_ALPHAMOD=1 and require the render to match the current baseline
+   (bf3f31cb8942) BIT-EXACT before measuring any other k. If it does not match, the rewrite is not equivalent and every comparison
+   after it is confounded. One render, and it is the difference between a clean lever and an experiment measuring its own arithmetic.
+2. 0.40 IS AN ASSUMPTION ABOUT THE MEAN OF ray2, NOT A MEASURED VALUE. If the true mean is m, the rewrite at k shifts the fish's
+   brightness by 0.22*k*(0.40 - m) as well as changing its response, and the result would be read as an alpha effect when part of it is
+   exposure. So MEASURE the mean of ray2 over the five windows first, print it, and either put the measured value in the rewrite or state
+   the confound's size in the report. The number is worth having either way: it is the size of the confound, and if it is small the
+   assumption does not matter.
+
+The same two checks apply to the uRayMod albedo knob already in the tree: its k = 1 was verified bit-exact (bf3f31cb8942), but its 0.40
+has not been measured, so the 0.25 comparison above carries an exposure component of 0.14*(1-0.25)*(0.40 - m) that has not been
+quantified. It is small (the fin mean moved 0.888 to 0.887, which bounds it at 0.001 in the frame) but it is not zero and it is not
+stated in that entry. Recorded rather than left for someone to find.
