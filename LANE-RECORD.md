@@ -6246,3 +6246,7 @@ whose centre sits at z = 0.100 while the body's half-width at that station is ab
 sqrt(r^2 - (0.100-0.081)^2): 0.0245 at r 0.031, 0.0375 at r 0.042. So the eye is drawn at 0.049 to 0.075 across on a head
 about 0.29 tall - 17 to 26 per cent - and most of the sphere is inside the skull. The lever is r and the distance the centre
 stands outside the surface, together, and both are now known rather than guessed.
+THE REFERENCE'S EYE SIZE RELATIVE TO ITS HEAD: UNMEASURED. Three crops at 4x around where the moor's head should be did not
+contain a readable eye - the head is a near-black mass and the eye does not separate from it at this resolution. I am not
+putting a number in this field to fill it. Until it is measured, the eye's target size has no reference figure and any
+eye change is judged on the crop alone.
