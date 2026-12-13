@@ -8878,3 +8878,26 @@ The pale-fin unit, attempted. Every attempt was checked by frame hash, which is 
   NOT DONE IN THIS RUN: the 0.25 render and the pale-fin before/after measurement. They are the first step of the next pass, and the
   target is the one already measured: the pale caudal's profile contrast from 0.058 to 0.085 down to the reference's 0.014 to 0.018,
   with the fin's mean held so presence stays at 0.507.
+
+### THE KNOB WORKS NOW AND THE ALBEDO STRIATION IS NOT THE DOMINANT SOURCE (Dec 14 05:2x)
+
+FT_RAYMOD 1.0 against 0.25, same timestep, pale caudal profiles, mean-preserving rewrite so the comparison is not a brightness change:
+
+  position      1.0: contrast / mean     0.25: contrast / mean     reference
+    10%            0.075 / 0.962             0.052 / 0.963            0.067
+    30%            0.075 / 0.939             0.056 / 0.941            0.018
+    50%            0.085 / 0.913             0.064 / 0.912            0.016
+    70%            0.058 / 0.882             0.055 / 0.879            0.016
+    90%            0.068 / 0.851             0.067 / 0.851            0.014
+  fin mean over the whole pale mask: 0.888 -> 0.887, held, as the rewrite promised.
+
+TWO THINGS THIS SETTLES. The knob reaches the frame now (469f8dd40587 against the baseline bf3f31cb8942), so the wiring is right and the
+mean-preserving form does what it claims. AND A 4x CUT IN THE ALBEDO STRIATION MOVED THE CONTRAST BY ONLY ABOUT 30 PER CENT, from 0.075
+to 0.052 at 30 per cent along the fin, so the albedo striation is NOT the dominant source of the pale fin's visible structure. The
+remaining source has to be the ALPHA modulation: the alpha dump gives the pale caudal a p90-p10 of 0.22 to 0.38 in the same windows,
+against a luminance structure of only 0.08, so the alpha varies far more than the luminance does and the luminance we measure is the
+part of that variation that survives because the fin and the water behind it are both bright.
+
+NEXT LEVER, and it is the last one in the chain: the alpha's ray term, mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark) for the pale
+fish, which can be mean-preserved the same way (0.868 + k*0.22*(ray2-0.40)). Target unchanged: the pale caudal's 0.058 to 0.085 down
+toward the reference's 0.014 to 0.018, with the fin mean held near 0.888.
