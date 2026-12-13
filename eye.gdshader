@@ -60,7 +60,10 @@ void fragment(){
 		vec3 e2 = cross(pdir, e1);
 		vec3 dt = vL - pdir * dot(vL, pdir);
 		float phi = atan(dot(dt, e2), dot(dt, e1));
-		band *= smoothstep(uEyeArc, uEyeArc * 0.65, abs(phi - uEyeArcC));
+		// smoothstep with edge0 > edge1 is UNDEFINED in GLSL, and the first version of this line relied on the reversed edges
+		// to make a falling ramp. It worked at phase 0 and returned no gold at all at phase -1.1, which is what undefined
+		// behaviour looks like. Written the right way round: a rising ramp subtracted from one.
+		band *= 1.0 - smoothstep(uEyeArc * 0.65, uEyeArc, abs(phi - uEyeArcC));
 		// THE ARC HAS A LEADING EDGE (Dec 13 17:4x). The reference's gold goes almost white where the light meets the leading
 		// edge and falls away along the arc; ours was uniform matte. At the size this fish appears on screen the brightest
 		// pixel in the eye is what reads, so the arc carries its own gradient from near-white at its centre to the dark gold

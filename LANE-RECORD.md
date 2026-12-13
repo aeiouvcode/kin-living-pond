@@ -6667,3 +6667,21 @@ reads as a specular hit, not a painted stripe. It was not the reason to accept t
 TAKEN at (1.00, 0.97, 0.90).
 STILL OPEN: the arc's phase - ours about one o'clock to seven, the reference's ten to four.
 NOTHING SHIPPED. Guard still matches 07254da9.
+
+### Dec 13 18:0x - THE ARC'S PHASE DID NOT LAND, and a GLSL bug underneath it.
+
+BUG FOUND AND FIXED FIRST: `smoothstep(uEyeArc, uEyeArc*0.65, x)` relied on edge0 > edge1 to make a falling ramp, which is
+UNDEFINED in GLSL. It happened to work at phase 0 and returned no gold at phase -1.1. Rewritten as 1.0 - smoothstep(low, high, x).
+THE PHASE STILL DID NOT LAND, with the bug fixed:
+  - phase -1.571: no gold at all - the whole arc went behind the eye.
+  - phase -0.7 with half-width 1.0: gold present but moved DOWN and to the left, not up toward ten o'clock, and dim enough
+    that the gold mask (R-B > 0.15) stopped detecting it.
+So rotating the arc is not one uniform: the visible azimuth range is about plus or minus 1.2 rad and the arc is 3.0 rad wide,
+so any rotation loses an end behind the silhouette, and the direction of travel is not what the clock positions suggested.
+NOT TAKEN. The phase stays 0.
+INSTRUMENT NOTE: the gold mask fails on a dimmed arc because the near-white end has R-B of only 0.10, below the mask's 0.15
+threshold. A gold detector that cannot see the gold at its brightest is the same class of defect as the earlier ones.
+FULL-FISH PANEL, /downloads/look/fullfish_matched.png, ours at 1:1 beside the reference scaled so its fish is the same length.
+What it shows, which the eye work could not: OUR FAN IS A FAN OF RAYS with a scalloped edge where the reference's is a soft
+continuous veil; WE CARRY A BRIGHT PALE CREAM FIN on the left that the reference has nothing like; our body is shorter and
+deeper; and the reference's fish carries a bright white bubble across its tail that ours has no equivalent of.
