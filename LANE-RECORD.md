@@ -4751,3 +4751,29 @@ So the honest statement is that the dorsal's pixels do not appear where the dump
 established why. What is certain is that the comb above the moor's back, the one that reads as the worst in the
 frame, is the CAUDAL fan's upper sheet - it is painted red in the same dump - and is therefore already covered by the
 caudal terms.
+### Dec 13 07:0x - THE FIN ID NEVER REACHED THE SHADER: every fin was the caudal, and the dorsal was drawn all along
+
+THE DEFECT. procfish.gd writes each fin's id into the vertex colour's blue channel as Color(b, a, fid, 1.0) with fid
+2.0 for the dorsal, 3.0 pectoral, 4.0 pelvic, 5.0 anal. An 8-bit vertex colour CLAMPS AT 1.0, so every fin arrived in
+the shader as vFid = 1.0. Measured directly: after commit, the mesh's ARRAY_COLOR blue channel ranges min 0 max 1 over
+5,052 vertices - ids above 1 do not survive the commit.
+WHAT THAT MEANT, and it is worse than a debug problem: every per-fin term in proc.gdshader was dead. rf was 70 for
+every fin instead of 70/36, the rim cut's vFid < 2.5 covered everything, and the transmission terms I scoped to
+vFid < 1.5 in the previous unit were NOT scoped at all - that scope was a no-op on the day it was written, and the
+pelvic combs that disappeared between those two builds went away because of the ray period warp, not the scope. The
+scope works now.
+THE DORSAL WAS NEVER MISSING. Disabling its geometry changes 19,727 pixels of the beauty frame in the region
+x 56-379, y 429-629; the FT_FIDDBG dump could not show it only because it was painted the caudal's red.
+
+THE FIX, two lines: procfish writes fid/8.0, the shader reads COLOR.b * 8.0. Checked on the fid dump:
+  caudal    14,102 px   x 51-353  y 459-629
+  DORSAL     1,779 px   x 99-308  y 450-501     <- a compact band above the fan, where a dorsal sits
+  pectoral     740 px   pelvic 377 px   anal 790 px
+CONTROL THAT THE FIX DID NOT DISTURB THE CAUDAL: it was already fid 1, and its probe numbers barely moved - ratio
+3.76 before the fix, 3.70 after.
+
+AND THE DORSAL IS THE WORST COMB, now measurable on its own terms:
+  caudal   inner contrast 0.055  outer 0.204  RATIO 3.70   ray width 0.0253 -> 0.0164
+  dorsal   inner contrast 0.020  outer 0.232  RATIO 11.46  ray width 0.0405 -> 0.0208
+The dorsal's ribs go from nearly invisible at the base to 0.23 of contrast at the margin - a harder comb than the
+caudal ever was, and it now has its own number to be held to.

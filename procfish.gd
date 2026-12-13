@@ -67,7 +67,7 @@ static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, l
 			p += zax * sin(a * ruf_freq + b * 3.5 + phase) * ruf_amp * b * b
 			p += d.cross(zax).normalized() * sin(a * ruf_freq * 0.7 + phase * 2.0) * ruf_amp * 0.4 * b
 			verts.append(p)
-			cols.append(Color(b, a, fid, 1.0))
+			cols.append(Color(b, a, fid / 8.0, 1.0))   # FIN ID IN 0..1: an 8-bit vertex colour clamps 2.0 to 1.0
 	return {"v": verts, "c": cols, "na": na, "nb": nb}
 
 static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:

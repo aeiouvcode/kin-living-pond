@@ -31,7 +31,7 @@ float spine(float s){
 	return mix(uChain[i], uChain[i+1], fr);
 }
 void vertex(){
-	vFid = COLOR.b; vB = COLOR.r; vA = COLOR.g; vUV = UV; vLoc = VERTEX;
+	vFid = COLOR.b * 8.0; vB = COLOR.r; vA = COLOR.g; vUV = UV; vLoc = VERTEX;   // * 8: the fin id is carried in 0..1, see procfish
 	float s = VERTEX.x;
 	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
 	float h = 0.02;
