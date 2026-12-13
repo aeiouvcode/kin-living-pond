@@ -7907,3 +7907,46 @@ the number reported before it moves, so a collision shows up as a mismatch and s
 The fix is tools/cut.sh: it names the file to the SECOND, refuses to write if the path already exists, and prints path, bytes,
 sha256, every branch tip and the tree state in one block. A minute-resolution name is a collision waiting for the one minute a lane
 is working fastest, which is the same shape as every other defect here - a rule that happens to work until the moment it matters.
+
+### OUR bodyRange FROM THE PART-ID MASK: +0.190..+0.344, MEAN +0.232 (Dec 13 18:5x)
+
+Main's order: the part-id mask for ours, then blind hand placements at 8x for the reference. The first half is done and it is the
+first body-range figure on this lane that has no inferred boundary.
+
+METHOD. Render the same six frames with FT_FIDDBG=1, which paints the body white (vFid 0) and each fin its own code, so the body
+mask is the white component - the renderer's own segmentation, not a colour rule. The mask is filled and opened, its median column
+found, the extent taken at that column, and the two stations read at 0.15 and 0.85 of that extent FROM THE NORMAL RENDER at the
+same coordinates, so nothing about the shading changes.
+
+  frame     x    top  bot   h   body px   L@0.15  L@0.85   range
+  f_22.42  310   278  398  120   15054     0.919   0.694   +0.225
+  f_22.83  311   274  400  126   15554     0.900   0.556   +0.344
+  f_23.17  310   275  402  127   14864     0.915   0.706   +0.209
+  f_23.50  310   280  402  122   14371     0.893   0.675   +0.218
+  f_23.83  309   278  402  124   15331     0.876   0.686   +0.190
+  f_24.17  310   276  405  129   15284     0.895   0.691   +0.204
+  spread across six frames: +0.190 .. +0.344, mean +0.232.
+
+THE OVERLAY WAS CHECKED (/downloads/look/our_body_mask_stations.png): the mask covers the body and no fins, the station line runs
+from the dorsal ridge to the belly, and the eye sits to the right of the line rather than under it. Six of six frames agree on the
+station column to within 2 px, which is what a mask-derived extent should do and what the colour-blob extent could not.
+
+f_22.83 IS AN OUTLIER AND ITS CAUSE IS VISIBLE: L@0.85 is 0.556 against about 0.69 in the other five, so something dark crosses the
+lower station at that instant - most likely the mouth crease or the pectoral's shadow. Not corrected and not excluded; it is
+reported as the high end of the spread.
+
+WHAT THIS DOES NOT DO: it does not set a target. The reference figure is withdrawn and no validated reference measurement exists yet,
+so our +0.232 has nothing to be compared against. It is a number on our side of a comparison whose other side is still missing.
+
+### THE REFERENCE PLACEMENT DID NOT START, AND THE REASON IS THE INSTRUMENT (Dec 13 18:5x)
+
+Two attempts to place the reference's body extent, on f_012 and on f_020, both missed the fish: the crops were built from
+coordinates I read off a contact sheet, and those readings are off by 200 to 300 px. The f_012 crop landed on water and the f_020
+crop landed on the caudal fan with the "Too touchy..." caption across it.
+
+That is not a mistake worth shrugging at, because it is the hand-placement uncertainty showing up before any measurement exists: if
+my first two placements are 200 px from the fish, then a set of three blind placements would be three guesses, and their agreement
+would measure nothing. A placement needs a LOCATOR first - the largest warm component across the whole frame, or a template match
+on the head - and only then a crop centred on it. Reading coordinates off a montage is not a locator.
+
+So the reference half is unstarted rather than half-done, and the next run's first step is the locator, not the placement.
