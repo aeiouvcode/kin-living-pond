@@ -6269,3 +6269,31 @@ of the visible head rather than on its side - and that is the POSE, not the plac
 so its side faces up-screen. Which means the eye's position cannot be judged on this pose either, the same way nothing about
 the fan could be judged across poses before FT_EXTFIX.
 NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
+
+### Dec 13 14:3x - the denominator checked, and the eye shot at three poses the scene actually uses
+
+THE DENOMINATOR, CHECKED AS ASKED. The dark extent at the eye's column on f_030 is 72 px, and it IS the whole head there - a
+moor is dark all over, so the dark mask and the head agree. But the head's SILHOUETTE at the same column is 80 px, because
+the bright gold ring is part of the head's outline and not part of its dark mask. So the honest figure is 45/80 = 0.56, and
+0.625 was inflated by the 8 px of ring the dark mask could not see. THE DENOMINATOR THAT WOULD HAVE FAILED: the head's height
+is not one number - it runs 161 px at the gill, 144 at x=720, 122 at 740, 90 at 760, 80 at the eye's column, 68 at the snout.
+"Head height" has to name its station or the ratio is meaningless. What I would have measured on a pale fish: the SILHOUETTE
+against the water, never the dark pixels - on a pale fish the dark mask would find the eye and nothing else, the denominator
+would collapse to the eye, and the ratio would come out near 1.0 while looking fine.
+
+THREE POSES, k=3.0, annulus kept. FT_WARP 300 / 903 / 1500, one frame each, /downloads/look/eye_3poses_full.png and
+eye_3poses_4x.png. PREDICTION, written before the render: the eye reads in the poses where it faces the camera and vanishes
+where it faces away. HALF HIT.
+  warp 300 - the eye reads: gold disc, dark pupil, white specular. Unmistakably an eye.
+  warp 1500 - the same, at a different angle. Reads.
+  warp 903 - the eye is a bare dark ball with two grey highlights. No gold, no pupil. It does not read as an eye at all.
+SO THE POSE QUESTION WAS NEVER ABOUT THE EYE, and the eye still fails, for a reason the pose test found: pose 903 shows the
+BACK of the eyeball. A real eye is set in a socket; you see the head from behind, never the back of the eye. Ours is a full
+sphere standing proud of the skull, so from behind it presents an eyeball where the reference presents head. That is a
+construction defect, not a pose defect, and it is the same shape of finding as the fan's.
+
+THE STRUCTURE IS STILL WRONG ON THE TWO POSES THAT DO READ, by a number inside the shader: the bright band spans 0.38 to 0.86
+of the radius, which is 0.48 of the diameter across, against the reference's 0.13 - OURS IS 3.7 TIMES TOO THICK. And the base
+value is wrong the other way: the reference's dome is dark and glossy with the gold confined to a narrow rim at its front,
+while ours puts saturated orange over most of the disc.
+NOTHING TAKEN. Guard untouched at 07254da9991daf13ef4667fb638a41c6.
