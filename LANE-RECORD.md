@@ -8169,3 +8169,37 @@ caveat suspected, and the frame that disagreed is the frame the instrument damag
 
 NEXT, in order: keep the opening at a radius that leaves the body intact on the frames where it can be checked (9 is fine on two of
 three), and either fix or drop f_013. Then spend the ten to twenty frames on a setting that has been validated rather than swept.
+
+### THRESHOLD ONLY, AND THEN STATION POSITION: ONE AXIS IS ROBUST AND ONE IS NOT (Dec 13 20:5x)
+
+Main's conclusion was to drop the opening and keep the threshold. Tested, and it does not restore the three-frame agreement: with the
+threshold alone f_013 reads bodyRange +0.082 and dR-B -0.158 while f_020 and f_024 read -0.026/+0.324 and -0.052/+0.338. So f_013's
+agreement at open9 was the opening's cut, exactly as the caveat said.
+
+THE EDGE HYPOTHESIS, TESTED AND REJECTED. The 0.15 and 0.85 stations sit near the silhouette edge where a grazing reflection could
+dominate, so the stations were pulled inward:
+
+  stations         f_020 bodyRange / dR-B     f_024 bodyRange / dR-B     f_013 bodyRange / dR-B
+  0.15 / 0.85      -0.026 / +0.324            -0.052 / +0.338            +0.082 / -0.158
+  0.25 / 0.75      +0.042 / +0.266            +0.097 / +0.228            -0.273 / -0.273
+  0.30 / 0.70      +0.062 / +0.260            +0.126 / +0.192            -0.345 / -0.224
+
+WHAT IS ROBUST AND WHAT IS NOT, which is the result:
+  dR-B IS ROBUST for the two frames that pass the 8x check: positive at every station pair and under every mask setting tested
+  (open3, open6_thr68, open9_thr68, threshold only), running +0.19 to +0.35. The dorsal side is the warmer one, by roughly a third
+  of a unit of R-B, and no choice I have made moves that sign.
+  bodyRange IS NOT ROBUST: on the SAME two frames it goes from -0.026 to +0.126 as the stations move inward. It changes sign with
+  where you measure, so it cannot be a target - the third lane rule, now with its own evidence rather than an argument.
+  f_013 DISAGREES AT EVERY SETTING (-0.158, -0.273, -0.224), so that is the frame and not the instrument: its dorsal station sits
+  where the body is backlit by the bright tank top, and the frame is excluded from the colour base with that reason recorded.
+
+A FORTY-ONE FRAME SWEEP WITH THE SAME AUTOMATIC STATIONS IS NOT EVIDENCE AND IS RECORDED AS SUCH: 41 of 50 frames passed the locator
+gates (9 rejected: f_022, f_029-f_033, f_039, f_040, f_043), and the signs came out -0.914..+0.409 for bodyRange with 27 of 41
+negative and -0.522..+0.338 for dR-B with 17 of 41 positive. That is not a distribution, it is the placement noise of an
+anatomically unanchored station, the same failure as the earlier 30-frame sweep. A corpus sweep needs the placement validated per
+frame, which is the expensive thing, and there is no shortcut around it.
+
+WHAT THE COLOUR UNIT CAN BUILD ON, stated as a direction with its evidence: the body's albedo ramp runs WARM at the dorsal side to
+PALE at the ventral, by about +0.2 to +0.35 in R-B, robust across four mask settings and three station pairs on two verified frames
+in two different orientations. The LUMINANCE gradient is left to the lighting, because it is not a stable property of the fish at this
+resolution and it is not a target.
