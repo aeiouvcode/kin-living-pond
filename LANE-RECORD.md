@@ -5910,3 +5910,30 @@ tools/check.sh now guards the new hash and names the old one and the reason in i
 reproducible with FT_SHADE=0, so the change can be looked at both ways at any time.
 WHAT DOES NOT SHIP WITH IT: the gradient. It buys body density the reference has at a tip softness of 0.15 px the
 reference does not have, and at the crop it could not be seen well enough to pay for the tips.
+
+### Dec 13 12:0x - THE SCOPED GRADIENT, PREDICTION STATED BEFORE THE RENDER
+
+THE CHANGE: shade 5 = rays, plus the gradient released back to 1.0 over the last 15 per cent of vB, so the body keeps the
+density and the rim keeps the alpha it had.
+PREDICTION, written before the frame exists:
+  1 the rim's 10-90 width comes back to within 0.05 px of the RAYS-ONLY value of 4.67 px. Scoping is meant to remove the
+     gradient's tip cost entirely, so a residual of more than 0.05 px means the cost is not coming from the gradient.
+  2 the body's density benefit stays: the fan's inner-region mean luma stays within 0.005 of the UNSCOPED combination's.
+     If the scoping also removes the body effect, the 15 per cent boundary is in the wrong place.
+  3 if 1 fails and 2 holds, the tip cost is not the gradient's and that is worth knowing before it goes further.
+SCORECARD FOR THE SCOPED GRADIENT, and then a measurement that changes the direction:
+  rim 10-90:  rays only 4.67 px   rays+gradient 4.79   rays+scoped gradient 4.51
+  inner luma: rays only 0.2552    rays+gradient 0.2755  rays+scoped gradient 0.2725
+  1 rim within 0.05 px of the rays-only value - MISSED, and in the other direction: scoping makes the rim 0.16 px
+    SHARPER than rays alone, not equal to it. Removing the gradient's tip cost removes more than the cost.
+  2 body density within 0.005 of the unscoped combination - HIT (0.2725 against 0.2755, a gap of 0.0030).
+  3 so the tip behaviour is not simply "the gradient softens it": the scoping overshoots.
+AND THEN THE MEASUREMENT THAT MATTERS MORE THAN EITHER, because it was never taken this way before: the REFERENCE's rim,
+by the same luma-crossing method on the same kind of boundary, is 3.28 px median on a 108.7 px body - 3.02 per cent of
+body width. Ours is 4.67 px on 77.8 px - 6.00 per cent. THE REFERENCE'S RIM IS TWICE AS CRISP AS OURS RELATIVE TO THE
+FISH, and the scoped gradient only takes us to 5.80 per cent.
+THIS REVERSES THE WORKING ASSUMPTION. The edge was treated all night as something we had made too crisp and might soften;
+measured, it is already twice as soft as the reference's. The reference number carries the caveat that it comes from a
+compressed video frame with motion blur, and both of those widen a transition rather than narrow it, so the true gap is
+at least this large. The edge is a candidate for SHARPENING, and the softening variant (shade 3) was moving away from the
+reference - which the crop had already suggested for a different reason.

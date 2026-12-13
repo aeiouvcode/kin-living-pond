@@ -197,7 +197,7 @@ void fragment(){
 		// 1. THE RAYS. The moor's colour runs 0.60..1.56 with ray2, which is a hard bright/dark line between sheets; the
 		// reference's streaks are internal variation inside a mass. Under shade 1 the range narrows to 0.78..1.28.
 		float mB = 0.60; float mK = 0.96;
-		if (shade == 1 || shade == 4) { mB = 0.78; mK = 0.50; }
+		if (shade == 1 || shade == 4 || shade == 5) { mB = 0.78; mK = 0.50; }
 		col = mix(base * (0.90 + 0.14*ray2), mbase * (mB + mK*ray2), uDark);
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
@@ -287,7 +287,7 @@ void fragment(){
 		// (the reference's own value is near 0.2), its black-backdrop ratio rises above 1.6, and the PALE fish's water ratio
 		// stays within 1.00-1.05 since both changes are scoped away from it.
 		float rayOpaque = 0.90; float rayEdge0 = 0.60; float rayEdge1 = 0.90;
-		if (shade == 1 || shade == 4) { rayOpaque = 0.78; rayEdge0 = 0.45; rayEdge1 = 0.98; }
+		if (shade == 1 || shade == 4 || shade == 5) { rayOpaque = 0.78; rayEdge0 = 0.45; rayEdge1 = 0.98; }
 		alpha = mix(alpha, rayOpaque, smoothstep(rayEdge0, rayEdge1, ray2) * uDark);
 		// FADE AT THE FREE EDGE (Dec 13 08:0x). The reference's fan dissolves into translucency at the margin; ours stopped with
 		// rounded tips, which is the difference between a fin that ends and a fin that thins out. A ramp over the last quarter of
@@ -295,6 +295,14 @@ void fragment(){
 		// 2. THE GRADIENT. Denser at the base, thinner at the tip, so the fan reads as one object with depth instead of a
 		// stack of sheets at one opacity.
 		if (shade == 2 || shade == 4) alpha *= mix(1.0, mix(1.12, 0.72, smoothstep(0.05, 1.0, vB)), uDark);
+		// 5. THE GRADIENT SCOPED AWAY FROM THE TIPS. The unscoped gradient cost 0.15 px of rim against the rays' 0.03, and
+		// that cost is the alpha it removes at the tip by design. Here it is released back to 1.0 over the last 15 per cent
+		// of vB, so the body keeps the density and the rim keeps the alpha it had.
+		if (shade == 5) {
+			float g = mix(1.12, 0.72, smoothstep(0.05, 1.0, vB));
+			g = mix(g, 1.0, smoothstep(0.85, 1.0, vB));
+			alpha *= mix(1.0, g, uDark);
+		}
 		// 3. THE EDGE. A further fade over the last fifth, narrow on purpose: the shipped fan was called a smudge when a
 		// wide blur was tried, so this narrows the transition rather than widening it.
 		if (shade == 3) alpha *= mix(1.0, mix(0.60, 0.12, smoothstep(0.82, 1.0, vB)), uDark);
