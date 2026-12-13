@@ -13,6 +13,12 @@ uniform float uScale = 1.0;
 // ceramic tile, where the reference shows almost no scale except where the light grazes the flank. uScaleSoft takes down the
 // normal perturbation and the albedo modulation together and warps the lookup so the hexagons stop being a grid.
 uniform float uScaleSoft = 0.0;
+// THE SCALES ARE STILL A CERAMIC TILE (Dec 13 15:1x). Main looked at the 4x crop and named it: hard-edged regular
+// hexagons. uScaleSoft dims the contrast and the grid survives, because a lattice that is dimmer is still a lattice.
+// uScaleBreak 1 warps the lookup by about two cells and averages two lattices at different sizes, which changes cell
+// size and alignment; 2 also cuts the contrast to 40 per cent and halves the normal perturbation; 3 also confines the
+// scales to the grazing flank, which is the only place the reference shows them.
+uniform float uScaleBreak = 2.0;
 // DIAGNOSTIC SWITCHES (Dec 14 05:0x). Each removes exactly one candidate for a straight soft-edged band across the body, so the
 // band can be attributed rather than guessed at: uNoSpec kills the specular and roughens the surface, uNoNorm drops the scale
 // normal perturbation, and the wireframe is set on the viewport from main.gd.
@@ -141,10 +147,18 @@ void fragment(){
 		vv = vv - floor(vv);
 		vec2 suv = vec2(vUV.x*9.0, vv*25.0);
 		if (uScaleSoft > 0.0) suv += vec2(sin(vUV.y*7.3)*0.9, cos(vUV.x*5.1)*0.7) * uScaleSoft;
+		if (uScaleBreak > 0.5) suv += vec2(sin(vUV.x*3.1 + vUV.y*5.7 + vFid*2.0), sin(vUV.y*4.3 - vUV.x*2.9 + vFid*1.3)) * 1.8;
 		vec4 st = texture(uScaleTex, suv);
+		if (uScaleBreak > 0.5) st = mix(st, texture(uScaleTex, suv*vec2(0.79,0.83) + vec2(0.37,0.61)), 0.5);
 		if (uNoTex > 0.5) st = vec4(0.5,0.5,0.5,0.5);   // no texture at all: h = 0.5, edge = 0.5
 		float h = st.a; float edge = 1.0 - st.b;
-		if (uNoNorm < 0.5) NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22 * (1.0 - 0.70*uScaleSoft));
+		if (uScaleBreak > 1.5) { h = mix(0.5, h, 0.40); edge = mix(0.5, edge, 0.40); }
+		if (uScaleBreak > 2.5) {
+			float graze = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5);
+			h = mix(0.5, h, 0.10 + 0.90*graze); edge = mix(0.5, edge, 0.10 + 0.90*graze);
+		}
+		float sNrm = (uScaleBreak > 1.5) ? 0.45 : 1.0;
+		if (uNoNorm < 0.5) NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22 * (1.0 - 0.70*uScaleSoft) * sNrm);
 		// THE HIGHLIGHT'S SHAPE (Dec 13 13:3x). Judged on the crop, not measured: three instruments failed at the mask and
 		// the property is visual. One smooth sweep from bright to dark across the body is what a perfectly smooth ellipsoid
 		// reflecting a pale tank gives; the reference's body breaks that sweep into variation. uHl=3 roughens the surface
@@ -152,8 +166,11 @@ void fragment(){
 		// the breakup is at two scales rather than one - and mottles the albedo a little. No edge is introduced, because a
 		// normal perturbation and a low-frequency albedo change both vary smoothly.
 		vec4 st2 = texture(uScaleTex, vec2(vUV.x*2.7, vUV.y*7.0));
+		// A LATER TERM ERASING AN EARLIER ONE, AGAIN (Dec 14 06:3x). uScaleSoft softened the perturbation two lines above and this
+		// block OVERWROTE it with a stronger two-scale perturbation, so the flag moved the frame by 1.5 per cent of its high-frequency
+		// energy and the ceramic hexagons stayed. The softening has to reach this assignment or it reaches nothing that matters.
 		if (uHl > 2.5)
-			NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.34 + vec3((st2.rg - 0.5) * 2.0, 0.0) * 0.30);
+			NORMAL = normalize(NORMAL + (vec3((st.rg - 0.5) * 2.0, 0.0) * 0.34 + vec3((st2.rg - 0.5) * 2.0, 0.0) * 0.30) * (1.0 - 0.85*uScaleSoft) * sNrm);
 		float back = smoothstep(-0.05, 0.16, vLoc.y);
 		if (uNoGrad > 0.5) back = 0.5;
 		vec3 pearl = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.62), back*0.5);
@@ -177,7 +194,7 @@ void fragment(){
 		// against the reference's 0.165, which is the "one broad gradient with no breakup" the crop shows. uHl warms the
 		// albedo and the backlight, and narrows the rim, which is what shapes the highlight.
 		if (uHl > 0.5) moor = vec3(0.010,0.009,0.010) + h*vec3(0.024,0.021,0.023) + edge*vec3(0.0);
-		if (uHl > 2.5) moor *= 1.0 + 0.55 * (st2.a - 0.5);
+		if (uHl > 2.5) moor *= 1.0 + 0.55 * (st2.a - 0.5) * sNrm;
 		// BODY IS FLAT CREAM. The dense reference curve belongs on the TAIL FAN, not the body: the
 		// reference's body is nearly uniform warm cream from behind the gill to the peduncle, and
 		// applying the curve here made the body a purple-grey with a hard gill edge - a hue the

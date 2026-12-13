@@ -1263,7 +1263,14 @@ func _make_model_fish(kind: String) -> Fish:
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
 	sm.set_shader_parameter("uScale", sc)
-	sm.set_shader_parameter("uScaleSoft", 1.0 if kind == "pearl" else 0.0)
+	var ss := 1.0 if kind == "pearl" else 0.0
+	var sse := OS.get_environment("FT_SCALESOFT")
+	if sse != "": ss = float(sse)
+	sm.set_shader_parameter("uScaleSoft", ss)
+	var sbr := 2.0
+	var sbe := OS.get_environment("FT_SCALEBREAK")
+	if sbe != "": sbr = float(sbe)
+	sm.set_shader_parameter("uScaleBreak", sbr)
 	sm.set_shader_parameter("uNoSpec", 1.0 if OS.get_environment("FT_NOSPEC") != "" else 0.0)
 	sm.set_shader_parameter("uNoNorm", 1.0 if OS.get_environment("FT_NONORM") != "" else 0.0)
 	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
