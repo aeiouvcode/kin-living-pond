@@ -1211,6 +1211,12 @@ func _make_model_fish(kind: String) -> Fish:
 		em.set_shader_parameter("uEyeVal", 1.0 if OS.get_environment("FT_EYEVAL") != "" else 0.0)
 		var ec := OS.get_environment("FT_EYECUT")
 		if ec != "": em.set_shader_parameter("uEyeCut", float(ec))
+		var er := OS.get_environment("FT_EYEROUGH")
+		if er != "": em.set_shader_parameter("uEyeRough", float(er))
+		var es := OS.get_environment("FT_EYESPEC")
+		if es != "": em.set_shader_parameter("uEyeSpec", float(es))
+		var esp := OS.get_environment("FT_EYESPECP")
+		if esp != "": em.set_shader_parameter("uEyeSpecP", float(esp))
 		# THE EYE (Dec 13 13:5x). The reference's eye is large and round and carries a catchlight; it is what makes the fish
 		# read as alive rather than as a shape. The shader already draws an iris, a pupil and two catchlights, so the lever is
 		# the size the eye is drawn at. FT_EYE scales the radius.

@@ -6369,3 +6369,26 @@ eye is a DARK DOME bulging out of the head with a thin gold arc at its front and
 RING around a PALE interior carrying two big white speculars. The interior is not dark, and the reason is in the material:
 ROUGHNESS 0.05 with SPECULAR 1.0 makes the eye a mirror, and a mirror pointed at a bright tank reflects the tank. The albedo
 underneath is already dark; the reflection is what is pale. So the value structure is not finished even though the albedo is.
+
+### Dec 13 15:2x - ROUGHNESS, THEN SPECULAR, THEN THE CATCHLIGHT. Two flat responses and one hit.
+
+ROUGHNESS, the unit Main ordered. Swept 0.05, 0.15, 0.30, 0.45 and measured the eye's interior mean luma:
+0.220, 0.239, 0.330, 0.418. IT GOES THE WRONG WAY. A rough surface does not darken a mirror, it spreads the bright tank
+across the whole disc, so roughening the eye makes it brighter. The mirror theory of the pale interior was wrong.
+SPECULAR, next: 1.0, 0.4, 0.15 gave interior 0.161, 0.159, 0.158 - FLAT. Specular is not the lever either.
+THE CATCHLIGHTS, third: the blown pixels are EMISSION, `(c1*tw + c2)*1.4`, which neither roughness nor specular can touch.
+Swept 1.4, 0.6, 0.25: blown pixels inside the disc 60 (9.8 per cent), 0, 0.
+THE RIGHT INSTRUMENT, and the one that decides it: absolute luma cannot be compared between two differently exposed images,
+so measure the eye against the head beside it in the same frame.
+  reference f_030: eye interior 0.095, head beside 0.059, RATIO 1.62
+  ours, catchlight 1.4: 0.240 / 0.104, RATIO 2.31
+  ours, catchlight 0.6: 0.161 / 0.104, RATIO 1.55
+  ours, catchlight 0.6, specular 0.15: 0.158 / 0.104, RATIO 1.52
+TAKEN: the catchlight emission for the eye lane becomes 0.6, which lands the eye/head ratio at 1.55 against the reference's
+1.62 - a 4 per cent miss instead of a 43 per cent one. SPECULAR stays at 1.0 because it does nothing. The shipped material
+still gets 1.4 and the guard still matches 07254da9, because the whole eye lane is behind uEyeVal.
+
+MAIN'S FOURTH DIFFERENCE, noted so it does not get lost: the reference's gold is an ARC at the front of the eye, running
+from about ten o'clock to four o'clock and stopping, thickest where the light meets the leading edge and absent at the back.
+Ours is a COMPLETE RING around a flat disc. Same thickness, different structure - a ring around a disc is not an arc on a
+dome. It goes on the map after the head, and the fix is a falloff toward the back of the eye rather than a closed band.

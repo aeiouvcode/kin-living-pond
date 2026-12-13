@@ -5,7 +5,7 @@ uniform vec3 uLook = vec3(0.0,0.0,1.0);
 uniform vec3 uOut = vec3(0.0,0.0,1.0);
 uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
-uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05;   // the eye's value structure: a bright sclera ring against a near-black head
+uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
 float spine(float s, float ph, float amp, float bend){
@@ -69,6 +69,14 @@ void fragment(){
 	vec3 skin = mix(vec3(0.88,0.68,0.58), vec3(0.05,0.05,0.08), uDark);
 	col = mix(col, skin, lid*step(0.001, blink));
 	ALBEDO = col;
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*1.4 + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
-	ROUGHNESS = 0.05; SPECULAR = 1.0;
+	// ROUGHNESS DOES NOT DARKEN THE INTERIOR, IT BRIGHTENS IT (Dec 13 15:1x). Swept 0.05 to 0.45 and the interior's mean
+	// luma went 0.220, 0.239, 0.330, 0.418 - a broad specular lobe spreads the bright tank over the whole disc instead of
+	// concentrating it. So the pale interior is not a mirror problem. The blown pixels are the CATCHLIGHTS, and they are
+	// EMISSION (c1*tw + c2)*1.4, which no roughness can touch. uEyeSpec scales that emission so it can be tested.
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*mix(1.4, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
+	// THE INTERIOR RENDERS PALE (Dec 13 15:0x). The albedo under the face is already 0.035, but at ROUGHNESS 0.05 with
+	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
+	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested
+	// without touching the shipped material, which never sets uEyeVal and so keeps ROUGHNESS 0.05.
+	ROUGHNESS = mix(0.05, uEyeRough, step(0.5, uEyeVal)); SPECULAR = mix(1.0, uEyeSpecP, step(0.5, uEyeVal));
 }
