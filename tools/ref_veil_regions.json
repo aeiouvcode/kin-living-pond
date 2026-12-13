@@ -5,7 +5,60 @@
   "definitions": {
     "P0": {
       "kind": "hand polygon, placed today by eye on the fan, 13 vertices",
-      "vertices": [[140,470],[170,425],[250,410],[330,420],[360,455],[365,520],[330,560],[320,640],[300,690],[265,660],[250,600],[215,545],[170,520]]
+      "vertices": [
+        [
+          140,
+          470
+        ],
+        [
+          170,
+          425
+        ],
+        [
+          250,
+          410
+        ],
+        [
+          330,
+          420
+        ],
+        [
+          360,
+          455
+        ],
+        [
+          365,
+          520
+        ],
+        [
+          330,
+          560
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          300,
+          690
+        ],
+        [
+          265,
+          660
+        ],
+        [
+          250,
+          600
+        ],
+        [
+          215,
+          545
+        ],
+        [
+          170,
+          520
+        ]
+      ]
     },
     "D1": {
       "kind": "the moor's dark component (luma < 0.25, 3x3 opening, largest component) restricted to x < 370"
@@ -16,5 +69,9 @@
     "D3": {
       "kind": "D2 eroded by 3 px"
     }
-  }
+  },
+  "axis": "LUMA, 0.299R + 0.587G + 0.114B. Every table in this file and in the 23:1x-23:2x record entries is luma.",
+  "water_f_004": 0.668,
+  "water_ours": 0.6832,
+  "status": "NO TARGET ADOPTED. The recorded 70.3/20.9/3.4 table does not reproduce; see the 23:3x record entry. If a region here is adopted it is a NEW target, not a reproduction of the old one, and must be labelled as such."
 }

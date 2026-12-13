@@ -7145,3 +7145,44 @@ NOT DONE, deliberately: no search for a polygon that reproduces the recorded num
 is the same defect from the other end. If a reference target is wanted, the rule is: state the region, save it, derive the
 histogram, and then report it - including if it disagrees with what was expected.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 13 23:3x - THE AXIS QUESTION SETTLED, AND THE ARCHAEOLOGY RUN. The recorded reference table retires as a claim, not a measurement.
+
+AXIS, first, because it decides comparability. Every table in this lane is LUMA, 0.299R + 0.587G + 0.114B, and the 03:2x entry says
+so in its own words: "Luma histogram over the polygon". So the two tables are on the same axis and are comparable, and the worry
+that one was alpha does not arise. Water beside it: f_004 0.668, ours 0.6832. Written into tools/ref_veil_regions.json as fields
+rather than as prose.
+AND THE D1 AMBIGUITY RESOLVES THE SAME WAY: D1 is DEFINED as the dark component, luma below 0.25, so of course every pixel in it
+falls below 0.25. Its histogram is consistent with its own definition rather than inverting it. No contradiction there.
+THE ARCHAEOLOGY FOUND THE SCRIPT. It was committed all along: tools/fin_transmission.py at 4dbd815, polygon included:
+  POLY = (130,440) (230,400) (300,430) (350,470) (430,480) (440,560) (360,590) (300,660) (250,650) (190,560) (140,510)
+RUN UNMODIFIED, output:
+  polygon 47,390 px
+  fin luma histogram  1232 19060 13407 422 319 312 325 571 8735 2030 657 320
+  NEAREST slope +0.370 ; DIFFUSE slope +1.392 - an impossible slope, i.e. THE RUN THE ENTRY ITSELF SAYS IS NOT USED.
+The recorded table is 634 24283 278 200 176 198 313 7234 1190 16 12 0, total 34,534. THE COMMITTED SCRIPT REPRODUCES THE REJECTED
+RUN, NOT THE ACCEPTED ONE. git log --follow shows 4dbd815 as the only commit that ever touched the file, so there is no later
+version to find.
+ONE PRE-DECLARED RECONSTRUCTION, justified by the script's own docstring ("deliberately EXCLUDES the compact body", which the
+committed polygon does not do): the committed polygon with the body excluded at x >= 370.
+  bin (luma)   committed  minus-body  RECORDED%
+  0.000-0.083      2.6%       2.1%       1.8%
+  0.083-0.167     40.2%      38.1%      70.3%
+  0.167-0.250     28.3%      32.1%       0.8%
+  0.250-0.333      0.9%       0.9%       0.6%
+  0.333-0.417      0.7%       0.6%       0.5%
+  0.417-0.500      0.7%       0.6%       0.6%
+  0.500-0.583      0.7%       0.6%       0.9%
+  0.583-0.667      1.2%       0.9%      20.9%
+  0.667-0.750     18.4%      17.6%       3.4%
+  0.750-0.833      4.3%       4.8%       0.0%
+  0.833-0.917      1.4%       1.3%       0.0%
+  0.917-1.000      0.6%       0.4%       0.0%
+  px: committed 47,390 ; minus body 40,975 ; recorded 34,534
+STILL DOES NOT REPRODUCE. OUTCOME THREE OF MAIN'S THREE: the number was never what it claimed. The cause is identifiable rather
+than mysterious - the polygon in the committed file contradicts its own docstring and reproduces the run the entry rejected, so
+the accepted numbers came from a polygon that was edited after that run and never committed. The region was lost the moment the
+edit was made without a commit, and the entry recorded the numbers without the input.
+SO THE RECORDED REFERENCE TABLE RETIRES AS A CLAIM. There is no reference veil target. If one is adopted from here it is a NEW
+target, labelled as new, not a reproduction - and tools/ref_veil_regions.json now says exactly that in a status field.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
