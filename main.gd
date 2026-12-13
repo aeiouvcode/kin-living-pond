@@ -1481,11 +1481,19 @@ func _process(dt: float):
 					var inside: bool = cam.is_position_in_frustum(wp)
 					var ndc := Vector2((sp.x / vp.x) * 2.0 - 1.0, (sp.y / vp.y) * 2.0 - 1.0)
 					var xf: Transform3D = f.node.global_transform
-					var nchild: int = f.node.get_child_count()
-					var nmesh: int = 0
-					for ch in f.node.get_children():
-						if ch is MeshInstance3D: nmesh += 1
-					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s origin=%s scale=%s children=%d meshes=%d visible=%s" % [fi, f.kind, ndc.x, ndc.y, inside, str(xf.origin), str(xf.basis.get_scale()), nchild, nmesh, str(f.node.visible)])
+					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s origin=%s scale=%s" % [fi, f.kind, ndc.x, ndc.y, inside, str(xf.origin), str(xf.basis.get_scale())])
+					# THE HIDING MECHANISM (Dec 13 19:0x). Three different answers with three different futures: hidden itself,
+					# hidden by an ancestor, or range-culled. Print all three rather than guessing.
+					var n2: Node = f.node
+					while n2 != null:
+						var vr: String = ""
+						if n2 is GeometryInstance3D:
+							var gi: GeometryInstance3D = n2
+							vr = " visibility_range=(%s..%s) fade=%s" % [str(gi.visibility_range_begin), str(gi.visibility_range_end), str(gi.visibility_range_fade_mode)]
+						var it: String = "n/a"
+						if n2 is Node3D: it = str((n2 as Node3D).is_visible_in_tree())
+						print("   chain %s (%s) visible=%s in_tree=%s%s" % [n2.name, n2.get_class(), str(n2.visible), it, vr])
+						n2 = n2.get_parent()
 		get_tree().quit()
 
 func _update_post(dt: float):

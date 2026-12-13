@@ -6788,3 +6788,19 @@ WHAT IS ESTABLISHED: the node exists, is in the tree, has one child (the pivot),
 and is invisible. WHAT IS NOT: the mechanism.
 RECORDED RATHER THAN CHASED, per Main's order. The trap Main named is real and now documented: an invisible object at the
 origin at 3.4 times the intended scale, hidden by a mechanism nobody has identified, will appear the day that mechanism changes.
+
+### Dec 13 19:1x - WHAT HIDES PEARL2: THE MODE'S FISH LIST. It is dormant, not stray.
+
+THE CHAIN PRINT: pearl2's node is a direct child of Main, its own visible=false, is_visible_in_tree=false, and no ancestor is
+hidden (Main visible=true in_tree=true). So it hides ITSELF - nothing above it does it and there is no visibility_range on the
+node.
+THE MECHANISM IS main.gd:756: `f.on = m["fish"].has(k); f.node.visible = f.on`. The current mode's fish list decides which
+fish are on, and pearl2's key is not in it. So pearl2 is a DORMANT fish rather than a stray object: built, unplaced, and
+switched off by the mode.
+THAT MAKES THE TRAP PRECISE: the moment a mode's fish list includes pearl2, it appears at the world origin at unit scale -
+3.4 times the other fish - because it was never placed. It is a fish waiting to be switched on in the wrong place.
+WHAT A SAFE REMOVAL WOULD TOUCH, and why it is not a one-line change: the fishes array entry at index 2; the pivot child and
+the two eye meshes parented under it; f.mats and f.eyes, which hold per-fish material references; and the mode's fish list,
+which names it by key. Skipping it in the build loop is exactly what produced the blue body with floating eyes earlier tonight,
+because the remaining entries then shift into indices other code addresses.
+NOT REMOVED AND NOT PLACED, per Main's order.
