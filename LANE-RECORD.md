@@ -8104,3 +8104,37 @@ enough to set a target on.
 WHAT TWO FRAMES DO SUPPORT, provisionally and stated as such: the dorsal side carries the warm colour (about +0.33 in R-B against the
 ventral side) and the body's luminance gradient is small in both. That is a DIRECTION for the albedo ramp, which is the fix Main
 identified, and it is consistent with the reference's back being its most orange region.
+
+### STRIPPING THE FINS: THREE FRAMES NOW AGREE ON BOTH SIGNS (Dec 13 20:5x)
+
+Main's suggestion: fins are thin and the body is thick, so an erode-then-dilate strips the fins, and the second-moment extent then
+comes from the body. Swept two levers on the same three frames - opening radius and the luminance cut that excludes translucent fin.
+
+  setting        frame   area    bodyRange   dR-B
+  open3          f_020   49875     -0.022   +0.331
+  open3          f_024   28993     -0.011   +0.323
+  open3          f_013   27150     +0.099   -0.180     <- the frame that disagreed
+  open6_thr68    f_020   45837     -0.026   +0.324
+  open6_thr68    f_024   25077     -0.051   +0.347
+  open6_thr68    f_013   19175     -0.174   -0.118
+  open9_thr68    f_020   45139     -0.022   +0.332
+  open9_thr68    f_024   24909     -0.046   +0.340
+  open9_thr68    f_013   18230     -0.227   +0.022
+
+AT open9_thr68 ALL THREE FRAMES AGREE ON BOTH SIGNS for the first time: bodyRange -0.022, -0.046, -0.227, every one negative; dR-B
++0.332, +0.340, +0.022, every one non-negative with the third near zero. The 5x check shows f_013's stations back on the body, which
+is what the opening was for (/downloads/look/ref_body_extent_open9.png).
+
+TWO REASONS THIS IS NOT YET A RESULT TO BUILD ON, stated before anyone builds on it:
+  1. f_020's dorsal station sits at the very top of the reduced extent and may be on the dorsal fin's base rather than the back. The
+     station is inside the blob; whether the blob's top at that station is body or fin base is exactly the question the opening was
+     supposed to settle, and at this radius it has not settled it for that frame.
+  2. The opening takes f_013's blob from 27,150 to 18,230 px, a third of it, so it may be eating body rather than fin. A setting that
+     reaches agreement by removing the part that disagreed is the same defect as a threshold chosen to make a test pass.
+
+WHAT WOULD SETTLE IT: the same sweep on ten to twenty frames, with the 8x check on every placement and the rejected frames counted.
+Three frames agreeing is a better three than yesterday's three, and it is still three.
+
+WHAT THE DIRECTION NOW IS, provisionally: the dorsal side is the WARMER one, about +0.33 in R-B against the ventral side, and the
+dorsal side is slightly DARKER, bodyRange about -0.02 to -0.23. That is a dorsal-to-ventral albedo ramp with a warm dark back and a
+pale belly, which is what a Ryukin is and what Main predicted from the footage.
