@@ -6,6 +6,16 @@
 > the same afternoon: when the spread is wider than the effect, the target is a DIRECTION, not a magnitude - a magnitude
 > fitted to one frame is the same defect as a colour fitted by eye.
 
+> **LANE RULE, the second, and it earns its place the same way:** prefer a measurement with NO INFERRED BOUNDARY. A fixed box, a
+> fixed coordinate or a part id has its boundary known in advance and cannot be contaminated by a wrong guess. A colour rule or a
+> geometry rule asked to find an edge will find something, and on 2026-12-13 it found four wrong things on four different
+> measurements - the scale lattice, the eye annulus, our body extent, and the reference's body extent, whose 0.443 turned out to be
+> a petal. Every measurement that survived that day had its boundary fixed in advance. Where an inferred boundary is unavoidable,
+> validate it against something that KNOWS the boundary - a part id, or a hand placement checked at 8x - and never against another
+> rule that is guessing. The corollary for cross-image work: a mask-derived figure on our side is tight and a hand-placed figure on
+> the reference's carries placement error that nothing removes, so the target's tolerance is set by the reference's error and
+> precision past that is wasted.
+
 
 The tank has no restoring force. Three separate changes of a few percent each swung the
 frame result across its whole range: a 28 px change to the escape guard moved the pair's
