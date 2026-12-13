@@ -7897,3 +7897,13 @@ wrong thing, and this lane has produced several.
 
 The falsifier, stated in advance: if the three placements disagree by more than the shortfall being chased, the shortfall is not a
 finding, and saying so is a result rather than a failure.
+
+### BUNDLE NAMING: A FAULT FIXED RATHER THAN REMEMBERED (Dec 13 15:4x)
+
+Two cuts inside one minute wrote to one path, so the file on this side and the file on Main's side diverged while both looked
+valid. Nothing went wrong downstream, and the reason is worth keeping: every bundle is hash-verified at the receiving end against
+the number reported before it moves, so a collision shows up as a mismatch and stops rather than as a silent substitution.
+
+The fix is tools/cut.sh: it names the file to the SECOND, refuses to write if the path already exists, and prints path, bytes,
+sha256, every branch tip and the tree state in one block. A minute-resolution name is a collision waiting for the one minute a lane
+is working fastest, which is the same shape as every other defect here - a rule that happens to work until the moment it matters.
