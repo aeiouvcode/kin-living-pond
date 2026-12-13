@@ -8041,3 +8041,35 @@ space and moves with the deformation.
 
 Two frames is a thin sample for "consistent" and the target is a range rather than a number for that reason. A third placement on a
 third orientation is owed when it is cheap, and two are not treated as settled until it lands.
+
+### THE TWO-FRAME SPLIT IS WITHDRAWN: THREE PLACEMENTS DISAGREE ON BOTH AXES, AND THE STATION IS THE SUSPECT (Dec 13 20:5x)
+
+The third placement was owed and it cost one frame's work. It does not confirm the split; it breaks it.
+
+  frame  orientation                      bodyRange   R-B back-to-belly
+  f_020  banked, head up-right              -0.234         -0.084
+  f_024  side-on, level                     +0.204         -0.185
+  f_013  three-quarter, angled to camera     +0.387         +0.150
+  (specular excluded from every station: the 9x9 patch mean taken over pixels below its 70th percentile of luminance, so the
+   figures are not carried by a highlight - and f_013's dorsal station stays cool at R-B -0.037 with the highlight removed, so
+   that station is the fish and not a reflection.)
+
+NEITHER AXIS IS CONSISTENT ON THREE. The colour ramp, which held its sign across two frames, does not hold it across three. So the
+split I reported - "colour is consistent, luminance is not" - is WITHDRAWN. It was two points, and two points always agree on a sign.
+
+THE STATION IS THE SUSPECT, AND THE REASON IS STRUCTURAL: MY STATION IS VERTICAL IN IMAGE SPACE. On a fish that is banked or angled
+toward the camera its own dorsal-ventral axis is not vertical, so a vertical line cuts different anatomy in each frame - across the
+shoulder in f_013, across the flank in f_024. That is a rule that ignores the object's orientation, which is the same class of defect
+as every other instrument failure today, and it means the disagreement cannot yet be attributed to the fish.
+
+WHAT SURVIVES: three placements, each verified at 8x/5x as landing inside the body, and the honest statement that on those three the
+reference's body shows no consistent dorsal-ventral trend on either axis. Not "the fish varies" and not "the fish is consistent" -
+the method cannot yet tell those apart.
+
+THE FIX, before any further placement is worth making: place the station along the FISH'S OWN dorsal-ventral axis, perpendicular to
+its long axis, with both derived from the located blob's principal axis rather than from the image's vertical. That is measurable
+from the blob's second-moment matrix and needs no new data.
+
+THE THIRD LANE RULE IS STRENGTHENED BY THIS AND ITS WORDING SHOULD CHANGE FROM A TEST TO A PRECONDITION: before asking whether a
+property can be a target, establish that it is being measured along the object's own axes. A property measured along the image's
+axes on a rotating object is a measurement of the rotation.
