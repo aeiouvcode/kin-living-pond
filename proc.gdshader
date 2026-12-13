@@ -239,6 +239,21 @@ void fragment(){
 		// to fall under the inner 0.053 the rib has to sit within about 0.11 of the membrane, which means a very
 		// faint rib - which is what a ray thinning to nothing at the margin is.
 		alpha *= mix(1.0, 0.10, ray2 * smoothstep(0.45, 1.0, vB) * step(vFid, 1.5));
+		// WIDEN THE OPACITY DIFFERENCE, HOLDING ITS MEAN (Dec 13 07:3x). The two-backdrop measurement put the caudal's
+		// rib/gap contrast at 1.141 in the fin's own contribution but 1.018 in the composite, with alpha 0.738 on the
+		// ribs against 0.719 in the gaps. Nineteen thousandths is the only part of the ray pattern surviving the
+		// water, so the lever is the DIFFERENCE in opacity, not opacity itself: raising both makes the fin heavier
+		// without making the pattern clearer, and another emission term pushes on the side the backdrop discards.
+		// A real fin is thicker along the rays - the membrane between them is a few cells thick, the rays are
+		// structural - so alpha following ray2 with real contrast is what the object is, not a shading trick.
+		// THIS IS THE LAST ALPHA TERM, deliberately: two earlier attempts at rib contrast were eaten by later terms
+		// in this chain, and a term that can be cancelled by the next line is not a term.
+		// Held mean: the population mean of ray2 is 0.40, so 1 + k*(ray2 - 0.40) has mean 1 by construction.
+		// PREDICTION, stated before the render: (1-alpha) rib/gap falls from 0.935 to below 0.85, the black-backdrop
+		// ratio rises from 1.141 to above 1.30, the WATER-backdrop composite ratio rises from 1.018 to above 1.05,
+		// and the fin's mean alpha stays within 0.03 of 0.73. If the outer third of the fan does not move while the
+		// inner does, a later term is eating this one and that is the finding.
+		alpha = clamp(alpha * (1.0 + 0.30 * (ray2 - 0.40)), 0.0, 1.0);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's

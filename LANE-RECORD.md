@@ -4998,3 +4998,38 @@ WHAT THIS TEST DOES NOT SAY: it isolates the fin over a uniform backdrop. In the
 is the water, whose brightness sits much closer to the white case than the black one, which is why the real-frame ratio
 is 1.02 and not 1.14. It also does not say the fin should be opaque - only that opacity, not emission, is what the
 rib/gap difference is currently passing through.
+
+### Dec 13 07:3x - widening the opacity difference: the mechanism worked, the prediction was wrong, and the two fish move in opposite directions
+
+THE CHANGE. A last-in-chain alpha term, 1 + 0.30*(ray2 - 0.40), which widens the rib/gap opacity difference and holds
+its mean by construction (0.40 is the population mean of ray2). Placed after every other alpha term deliberately, since
+two earlier attempts at rib contrast were eaten by later terms in the same chain.
+PREDICTION, written into the shader before the render: (1-alpha) rib/gap below 0.85, black-backdrop ratio above 1.30,
+WATER-frame composite ratio above 1.05, mean alpha within 0.03 of 0.73.
+
+  caudal, both fish   (1-alpha) rib/gap 0.935 -> 0.860   black 1.141 -> 1.213   water 0.998 -> 0.976   mean alpha 0.728 -> 0.727
+  caudal, pale        water 1.013 -> 1.021               black 1.041 -> 1.105
+  caudal, moor        water 0.937 -> 0.879               black 1.234 -> 1.323
+  dorsal, both        (1-alpha) 0.695 -> 0.556           black 1.349 -> 1.546   water 1.025 -> 0.972
+  dorsal, pale        water 1.066 -> 1.080
+  dorsal, moor        water 0.932 -> 0.704
+
+SCORECARD: one of four met. The mean alpha held (0.728 to 0.727) and the opacity difference nearly doubled, from 0.019
+to 0.041, so the mechanism does what it was built to do. But the black-backdrop ratio reached 1.213 against a predicted
+1.30, the (1-alpha) difference reached 0.860 against a predicted 0.85, and the WATER ratio went to 0.976 against a
+predicted rise above 1.05.
+WHY THE PREDICTION FAILED, and it is the useful part: I predicted the pooled composite would follow the black-backdrop
+ratio. It does not, because the two fish move in OPPOSITE directions against water - the pale fish 1.013 to 1.021, the
+moor 0.937 to 0.879 - and pooling them cancels the movement to almost nothing. That is the third time in this lane that
+a pooled number over two fish has hidden a sign split, after the pooled rib ratio and the pooled contrast.
+AND THE SIGN IS PREDICTABLE RATHER THAN SURPRISING: for a bright fin, a thicker rib is brighter than the gap and the
+contrast rises. For a near-black fin, a thicker rib is DARKER than the gap, so against a bright water backdrop the same
+change pushes the composite the other way. Opacity is the lever for both, but it does not pull both in the same
+direction.
+KEPT, with the prediction missed and recorded rather than deleted: the term widens the opacity difference with the mean
+held, and on the water frame it moves both fish toward the reference's own direction (the reference's moor tail has
+rays at 0.08-0.17 luma against membrane at 0.58-0.75, a ray/membrane ratio near 0.2, so darker rays than membrane is
+the target and 0.879 is closer to it than 0.937). It is not a regression, and it is not the fix either.
+THE NEXT STEP IS PER FISH, not per fin: the moor needs the ray/membrane ratio driven from 0.88 toward 0.2, which means
+more contrast than an alpha term of this size can supply, while the pale fish is already at parity and needs the
+opposite. One term cannot serve both, and the fish identity is available in the shader as uDark.
