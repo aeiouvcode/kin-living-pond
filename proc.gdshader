@@ -97,12 +97,18 @@ void fragment(){
 	vec3 col; float alpha = 1.0; vec3 emis = vec3(0.0);
 	// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x), HOISTED to the top of fragment() so the ray dump
 	// can report the same ray2 the shading uses. The values are unchanged; only the scope moved.
-	float rf = (vFid < 1.5) ? 70.0 : 36.0;
+	// FEWER, WIDER RAYS ON THE MOOR (Dec 13 08:0x). 70 here is 70/(2*pi) = 11 folds around the fan, and at a 134 px fan that
+	// is a fold every 7 px - a density that cannot read as a fold at any contrast, which is why every contrast change this
+	// run turned the volume up on the wrong waveform. 45 is 7 folds, the count the reference shows. The pale fish keeps 70:
+	// its caudal is a near-uniform veil in f_004 and its folds are not what the reference is showing there.
+	float rf = (vFid < 1.5) ? ((uDark > 0.5) ? 45.0 : 70.0) : 36.0;
 	float warp = 0.22*rf*(0.6*sin(vA*2.0 + vFid*1.7) + 0.4*sin(vA*4.7 + vFid*2.9));
 	float rayA = 0.5 + 0.5*sin(vA*rf + warp + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
 	float rayB = 0.5 + 0.5*sin(vA*rf*2.0 + warp*2.0 + 1.9*sin(vA*13.0 + vFid) + vFid*1.3);
 	float ray = mix(rayA, 0.55*rayA + 0.45*rayB, smoothstep(0.60, 1.0, vB));
-	float ray2 = smoothstep(0.35, 0.9, ray);
+	// SOFT PROFILE (Dec 13 08:0x): 0.35-0.9 was a near-step, and a step gives a hard edge, and a hard edge is what makes a
+	// finger. 0.20-0.95 is a gradient over most of the spacing, which is what the reference's fold-to-membrane transition is.
+	float ray2 = smoothstep(0.20, 0.95, ray);
 	if (fin < 0.5) {
 
 		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
@@ -272,6 +278,10 @@ void fragment(){
 		// (the reference's own value is near 0.2), its black-backdrop ratio rises above 1.6, and the PALE fish's water ratio
 		// stays within 1.00-1.05 since both changes are scoped away from it.
 		alpha = mix(alpha, 0.90, smoothstep(0.60, 0.90, ray2) * uDark);
+		// FADE AT THE FREE EDGE (Dec 13 08:0x). The reference's fan dissolves into translucency at the margin; ours stopped with
+		// rounded tips, which is the difference between a fin that ends and a fin that thins out. A ramp over the last quarter of
+		// the fan's length, moor only, so the pale fish is untouched.
+		alpha *= mix(1.0, 0.35, smoothstep(0.72, 1.0, vB) * uDark);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's

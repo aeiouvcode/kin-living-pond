@@ -5278,3 +5278,24 @@ of them, the crop against the reference, is the only one that can say whether th
 WHAT THE NEXT UNIT SHOULD NOT DO: chase the water-frame ratio. It improved from 0.900 to 0.555 across this run while the
 side-by-side got worse after 0.633. The state to beat is the one where the rays are visible and the membrane is still a
 surface, and the reference says the contrast between them should be LOW - soft folds, not hard lines.
+
+### Dec 13 08:0x - the difference was form, not contrast: fewer and wider folds, a soft profile, a fade at the rim
+
+THREE CHANGES, none of them an alpha or an emission, all scoped to the moor where they could be:
+  fold frequency    rf 70 -> 45 for the moor's caudal (70 is 70/(2*pi) = 11 folds; 45 is 7). The pale fish keeps 70.
+  profile           ray2's own smoothstep 0.35-0.9 -> 0.20-0.95. A near-step gives a hard edge, and a hard edge is a finger.
+  free edge         alpha ramp 1.0 -> 0.35 over vB 0.72-1.0, moor only: the fan thins out instead of stopping.
+JUDGED ON THE SIDE-BY-SIDE against f_004 at matched fan length, and on a COUNTABLE number that needs no instrument - the
+number of folds across the fan, taken as sign changes in the smoothed luma profile along a row:
+  reference row 0.72 of frame   230 px across, 17 sign changes -> about 8 folds
+  reference row 0.80 of frame   210 px across, 17 sign changes -> about 8 folds
+  ours before this change       125 px across, 23 sign changes -> about 11 folds
+  ours after this change        125 px across, 17 sign changes -> about 8 folds
+THE COUNT NOW MATCHES AND THE DENSITY DOES NOT: our fan is about 1.9 times wider at the matched row, so per unit width
+ours still carries roughly twice the folds. That is a fin-SHAPE difference, not a fold-count difference, and the next
+lever is either the fan's width or a further halving of rf - and the number that decides it is folds per unit width,
+which is countable in both crops without an instrument.
+THE PICTURE: the fan now reads as a soft sheet with wide folds and a dissolving edge instead of a comb of separate
+strands with rounded tips. This is the closest state to the reference this lane has produced, and it came from changing
+the form of the pattern rather than the amount of it - after four instruments and five contrast changes had failed to
+move the object.
