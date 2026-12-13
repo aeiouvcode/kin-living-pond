@@ -6444,3 +6444,19 @@ anything except the definition of the two extents.
 WHAT WOULD MAKE IT FAIL: the eye's diameter in our render is the gold rim's outer extent, and in the reference it is the
 dome's outer edge, which is a slightly larger thing. That biases the ratio in our favour - our 2.24 would be larger if the
 dome were used - so 1.7 is a lower bound on the head's excess.
+
+### Dec 13 16:0x - THE GILL MEASURE MAIN ASKED FOR IS NOT AVAILABLE, AND WHY.
+
+Our render has no gill line at all: the head's mass runs back and merges into the body with no crease, which is itself part
+of the wedge-versus-ball difference. On the reference the gill is a visible crease in the paint but the dark mask does not
+separate head from body either - the column through the gill is one contiguous run. So "maximum thickness at the gill" cannot
+be measured on both by the same rule today without a crease detector, and I will not substitute a different quantity and
+call it the gill measure.
+WHAT REPLACES IT, already measured and already station-free: head depth at the eye's station in eye diameters, 1.33 on the
+reference against 2.24 on ours, so our head is 1.7 times too deep at the eye and that is a lower bound. It is the number to
+set the head's ramp from, because it puts both extents on the same head in the same image.
+COUPLING, as Main set out: head/length to 0.085 with the eye unmoved would push eye/head from 0.447 to about 1.2 against the
+reference's 0.75, so the ramp move must report head/length AND eye/head together, and the eye is set last against the head
+that actually results.
+THE STATION IS ITS OWN DEFECT and shrinking the head will not fix it: ours sits 0.056 of length from the tip against the
+reference's 0.024, 2.3 times further back. It gets its own move after the head's size.
