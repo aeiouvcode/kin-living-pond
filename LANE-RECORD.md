@@ -8672,3 +8672,42 @@ transmission.
 
 Files: /tmp/TB/{black,white,fid}/f_23.50.png; the transmission map at /downloads/look/fin_transmission.png, amplified 3x so a 0.10
 transmission reads as mid grey.
+
+### THE FIN UNIT, SPECIFIED WITH BOTH SIDES MEASURED (Dec 14 05:0x)
+
+Main's constraints on the unit: the membrane's PRESENCE is the thing to move and contrast is only the check that the gap closed, and
+the real-frame ratio 1.02 must stay beside the material 1.14, because the distance between what the material does and what the frame
+shows is what a fix has to close.
+
+THE MEASUREMENT, moor caudal on both sides, same statistic (luminance percentiles inside a patch), display units.
+
+  REFERENCE f_004, patch x 330..385 y 500..555, 55x60, placed at 6x inside the dark fan and clear of the RYUKIN wordmark:
+     mean 0.168   p10 0.105   p50 0.148   p90 0.179   p90-p10 0.074   sd 0.142
+     water beside it, x 450..530 y 640..700: mean 0.689, sd 0.003 (flat)
+     PRESENCE, water minus fin: 0.521
+
+  OURS, patch x 55..115 y 600..700, 100x60, taken inside the part-id mask of the moor's caudal (mask bbox x 41..187 y 559..792):
+     mean 0.199   p10 0.052   p50 0.134   p90 0.476   p90-p10 0.424   sd 0.170
+     water elsewhere, x 280..360 y 780..870: mean 0.706, sd 0.056
+     PRESENCE, water minus fin: 0.507
+
+  ours, whole-mask figures so patch choice is not the only number: moor caudal p90-p10 0.643, sd 0.250; pale caudal p90-p10 0.191,
+  sd 0.074, mean 0.888 (brighter than the water, it glows).
+
+WHAT THIS SAYS, and it is not what I expected an hour ago. PRESENCE IS ALREADY RIGHT: the fin sits 0.507 below the water against the
+reference's 0.521, a 3 per cent difference on a quantity that ranges over the whole image. The fin's overall darkness relative to its
+surroundings needs no change at all. What is wrong is entirely INSIDE the fin: our p90-p10 is 5.7 times the reference's, and the
+excess is all on the bright side. Our p90 is 0.476 where the reference's is 0.179, while our p10 (0.052) is DARKER than the
+reference's (0.105). So ours is darker gaps and much brighter ribs; the reference is a dark velvet membrane with ribs barely above it
+(its p90 sits 0.031 above its median, ours 0.342 above).
+
+THE LEVER, as Main framed it: raise the membrane's own presence (emission and albedo, so the material carries the fin) and bring the
+ray emission down, holding the fin's mean at about 0.199 so presence stays at 0.507. The check is p90-p10 falling from 0.424 toward
+the reference's 0.074 to 0.10 with the mean held inside 0.02 of 0.199. Both numbers move at once and neither is a target on its own,
+which is the failure Main named: contrast alone can be met by flattening the fin into a fan that measures well and looks wrong.
+
+WHAT THE UNIT'S FIGURES DO NOT CARRY, stated so the tolerance is honest: the two fins are at different magnifications (the
+reference's caudal is about 200 px across, ours about 146), so the patches cover different numbers of rib periods and p90-p10 is not
+magnification-free; it is one patch per side and the reference's carries hand-placement error that nothing removes, so the tolerance
+is set by that error and precision past it is wasted; and the real-frame rib/gap ratio 1.02 against the material 1.14 stands beside
+these figures, because the composite compresses what the material does and the fix has to move the FRAME number.
