@@ -12,6 +12,14 @@ uniform float uScale = 1.0;
 // ceramic tile, where the reference shows almost no scale except where the light grazes the flank. uScaleSoft takes down the
 // normal perturbation and the albedo modulation together and warps the lookup so the hexagons stop being a grid.
 uniform float uScaleSoft = 0.0;
+// DIAGNOSTIC SWITCHES (Dec 14 05:0x). Each removes exactly one candidate for a straight soft-edged band across the body, so the
+// band can be attributed rather than guessed at: uNoSpec kills the specular and roughens the surface, uNoNorm drops the scale
+// normal perturbation, and the wireframe is set on the viewport from main.gd.
+uniform float uNoSpec = 0.0;
+uniform float uNoNorm = 0.0;
+uniform float uSeamShift = 0.0;
+uniform float uNoTex = 0.0;
+uniform float uNoGrad = 0.0;
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
@@ -120,11 +128,17 @@ void fragment(){
 	float ray2 = smoothstep(0.20, 0.95, ray);
 	if (fin < 0.5) {
 
-		vec2 suv = vec2(vUV.x*9.0, vUV.y*25.0);
+		// UV SEAM PROBE (Dec 14 05:0x). The body's v runs 0..1 around the circumference and the lookup multiplies it by 25, so v = 0
+		// and v = 1 meet along a line down the flank facing the camera, and a texture that does not tile in y jumps there.
+		// uSeamShift rotates the seam to the far side: if the band MOVES with it, the band is the seam.
+		float vv = vUV.y + uSeamShift;
+		vv = vv - floor(vv);
+		vec2 suv = vec2(vUV.x*9.0, vv*25.0);
 		if (uScaleSoft > 0.0) suv += vec2(sin(vUV.y*7.3)*0.9, cos(vUV.x*5.1)*0.7) * uScaleSoft;
 		vec4 st = texture(uScaleTex, suv);
+		if (uNoTex > 0.5) st = vec4(0.5,0.5,0.5,0.5);   // no texture at all: h = 0.5, edge = 0.5
 		float h = st.a; float edge = 1.0 - st.b;
-		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22 * (1.0 - 0.70*uScaleSoft));
+		if (uNoNorm < 0.5) NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22 * (1.0 - 0.70*uScaleSoft));
 		// THE HIGHLIGHT'S SHAPE (Dec 13 13:3x). Judged on the crop, not measured: three instruments failed at the mask and
 		// the property is visual. One smooth sweep from bright to dark across the body is what a perfectly smooth ellipsoid
 		// reflecting a pale tank gives; the reference's body breaks that sweep into variation. uHl=3 roughens the surface
@@ -135,8 +149,10 @@ void fragment(){
 		if (uHl > 2.5)
 			NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.34 + vec3((st2.rg - 0.5) * 2.0, 0.0) * 0.30);
 		float back = smoothstep(-0.05, 0.16, vLoc.y);
+		if (uNoGrad > 0.5) back = 0.5;
 		vec3 pearl = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.62), back*0.5);
 		float belly = smoothstep(0.0, -0.12, vLoc.y);
+		if (uNoGrad > 0.5) belly = 0.5;
 		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		pearl = mix(pearl, vec3(dot(pearl, vec3(0.33))), uScaleSoft*0.55);   // the tile contrast comes down, not the colour
@@ -195,6 +211,7 @@ void fragment(){
 		// not any of them; a glossy body reflecting a pale blue tank is the remaining candidate, and roughness is the term
 		// that decides how much of that reflection reaches the eye.
 		if (uHl > 1.5) { ROUGHNESS = mix(0.45, 0.85, uDark); SPECULAR = mix(0.4, 0.02, uDark); }
+		if (uNoSpec > 0.5) { ROUGHNESS = 1.0; SPECULAR = 0.0; }
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
 		if (uRimT >= 0.0) RIM_TINT = uRimT;
 		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);

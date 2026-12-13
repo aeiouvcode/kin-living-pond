@@ -45,6 +45,7 @@ static func head_bell(u: float) -> float:
 # is the wedge's exponent: rprof rises as (u/HEAD_A)^HEAD_W, and 0.45 gives 33 per cent of full depth at 3.6 per cent along,
 # against 5 per cent for the shipped cone. MOUTH dips the centre line just behind the snout, which is the downturned mouth.
 # Both default to 0, which leaves the shipped profile to the digit.
+static var BEXP := 0.82
 static var HEAD_W := 0.0
 static var MOUTH := 0.0
 
@@ -93,8 +94,12 @@ static func add_body(st: SurfaceTool, nu: int, nv: int):
 		for j in nv + 1:
 			var th := TAU * float(j) / nv
 			var c := cos(th); var s := sin(th)
-			var cz := signf(c) * pow(absf(c), 0.82)
-			var sy := signf(s) * pow(absf(s), 0.82)
+			# THE CROSS-SECTION EXPONENT WAS MAKING A CREASE DOWN THE FLANK (Dec 14 05:0x). sign(c)*|c|^0.82 has a CUSP where c
+			# passes through zero, i.e. along th = 90 degrees, which on this body is the flank facing the camera, and the same for
+			# s at th = 0. That cusp is a longitudinal crease - the straight soft-edged band that survived every material switch.
+			# BEXP = 1.0 is an ellipse with no cusp; the shipped 0.82 is the boxier profile.
+			var cz := signf(c) * pow(absf(c), BEXP)
+			var sy := signf(s) * pow(absf(s), BEXP)
 			var yy := sy * hh(u) * (1.08 if s < 0.0 else 0.97)
 			var p := Vector3(x, yc(u) + yy, cz * ww(u))
 			st.set_color(Color(0.0, u, 0.0, 1.0))
@@ -211,6 +216,8 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	if hk != "": HEAD_K = float(hk)
 	var he := OS.get_environment("FT_HEADE")
 	if he != "": HEAD_E = float(he)
+	var bx := OS.get_environment("FT_BEXP")
+	if bx != "": BEXP = float(bx)
 	var hw2 := OS.get_environment("FT_HEADW")
 	if hw2 != "": HEAD_W = float(hw2)
 	var mo := OS.get_environment("FT_MOUTH")

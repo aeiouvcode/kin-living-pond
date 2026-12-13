@@ -179,6 +179,9 @@ func _ready():
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
+	# SHADOW PROBE (Dec 14 05:0x). A thin fin sheet beside the body casts a straight soft-edged band of roughly constant width, which
+	# is exactly what the unexplained line across the body looks like, so the shadow can be removed on its own.
+	if OS.get_environment("FT_NOSHADOW") != "": l.shadow_enabled = false
 	# THE CAST TESTS (Dec 13 13:2x). The body's R-B sits at -0.0522 against the reference's -0.0134 and five single-variable
 	# tests have eliminated the albedo, the backlight, the rim, the roughness, the water, the post and the ambient. These two
 	# are what is left: the scene's own light colour, and RIM_TINT.
@@ -1254,7 +1257,13 @@ func _make_model_fish(kind: String) -> Fish:
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
 	sm.set_shader_parameter("uScale", sc)
-	sm.set_shader_parameter("uScaleSoft", 1.0 if kind == "pearl" else 0.0)   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
+	sm.set_shader_parameter("uScaleSoft", 1.0 if kind == "pearl" else 0.0)
+	sm.set_shader_parameter("uNoSpec", 1.0 if OS.get_environment("FT_NOSPEC") != "" else 0.0)
+	sm.set_shader_parameter("uNoNorm", 1.0 if OS.get_environment("FT_NONORM") != "" else 0.0)
+	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
+	sm.set_shader_parameter("uNoTex", 1.0 if OS.get_environment("FT_NOTEX") != "" else 0.0)
+	sm.set_shader_parameter("uNoGrad", 1.0 if OS.get_environment("FT_NOGRAD") != "" else 0.0)
+	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi

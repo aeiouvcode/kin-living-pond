@@ -7850,3 +7850,41 @@ before this entry was at 0.76 of its true value. The box CENTRES and the shares 
 the composition findings stand, and the upper-third test was on the centre, which is the right measure. The printed ranges in
 earlier entries should be read as 1.31 times larger.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 05:0x - THE DIAGONAL BAND IS NOT IDENTIFIED. HERE IS WHAT IT IS NOT, AND THE INSTRUMENT THAT FAILED.
+
+Main asked for the band's identity before any more sculpting, with a named list of discriminators. Ten were run. The band
+survives all of them, so the honest state is a narrowed field rather than an answer.
+
+RUN AND RULED OUT, each a single frame at t 22.42 cropped to the head at 3x:
+  specular off (uNoSpec: SPECULAR 0, ROUGHNESS 1)   band unchanged
+  scale normal map off (uNoNorm)                     band unchanged
+  no texture at all (uNoTex, st fixed at 0.5)        band unchanged
+  no vLoc gradients (uNoGrad, back and belly fixed)  band unchanged
+  directional light shadow disabled (FT_NOSHADOW)    band unchanged
+  cross-section exponent 0.82 -> 1.0 (FT_BEXP)       band unchanged; this was the strongest hypothesis, since sign(c)*|c|^0.82
+                                                     has a cusp along th = 90 degrees, which is the flank facing the camera
+  front taper length 0.25 and 0.60 (FT_HEADA)        band does not move, so it is not the taper junction either
+  UV seam rotated by 0.25 and 0.5 (FT_SEAMSHIFT)     band does not move, so it is not the v = 0/1 seam
+  rim off (FT_RIM=0), shade 0 (FT_SHADE=0)           band unchanged
+THE WIREFRAME DISCRIMINATOR FAILED AS AN INSTRUMENT: Viewport.DEBUG_DRAW_WIREFRAME renders identically to the baseline in this
+web export, so it produced no information at all. Recorded rather than quietly dropped.
+WHAT THE FRAMES DO SAY: the band's pixels are BODY code (255,255,255) in the flat debug pass, so it is not a fin painted over
+the body; its centreline samples all land on body pixels and its fitted line (x = -0.446y + 488) does not match the pectoral
+fin's own fit (x = -2.405y + 1140), so it is not the pectoral either. But it visibly continues ABOVE the body's silhouette
+into the fan at the top of the crop, which means it crosses two separate surfaces - and no single shading term on the body can
+do that. The next discriminator is to delete the fins from the mesh one fin id at a time (2 dorsal, 3 pectoral, 4 pelvic, 5
+anal) and see which deletion removes it, because a sheet seen edge-on across both surfaces fits every frame so far.
+
+THE RANGE-BASED SWEEP, as ordered. The box printout scaled y by 412/540 a second time, so every "box y a..b" reported before
+the last entry is 0.763 of the truth and must be read at 1.31x:
+  "pale box y 157..309"  -> true 206..405    the upper-third and clearance conclusions stand, the numbers move
+  "pale box y 147..299"  -> true 193..392    same
+  "box top 31 to 47 at the near station" -> true 41..62, against a waterline measured at rows 75 to 78, not 70
+  "box top 157, waterline about 70"      -> true 206, waterline 75 to 78
+NOTHING IS WITHDRAWN, and one finding gets stronger: at the near station the pale box's true top was y = 0, clipped by the
+frame's own edge, so the fan was 75 px above the waterline rather than the 23 to 47 px the scaled figure implied. Main's
+"a fin out of the water is a physical impossibility" was more true than the number he was given.
+THE BOX CENTRES AND EVERY SHARE WERE PRINTED RAW and are unaffected, so the composition findings, the share medians and the
+region read-backs all stand as reported.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
