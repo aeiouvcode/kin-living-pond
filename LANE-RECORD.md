@@ -7744,3 +7744,49 @@ CORRECTION TO MY OWN FRAMING: I described f_004 at R-B -0.038 as "essentially ne
 negative R-B is B-dominant whatever its size, so the clean base is TWO OF TWO B-DOMINANT, at -0.038 and -0.225, and the only
 positive reading in the whole set is the f_036 measurement that the size floor excludes. Two clean frames agreeing on a sign is a
 uniform base and dominance rests on it cleanly. What is not supported is a magnitude, and no magnitude is now fitted anywhere.
+
+### THE BODY RAMP, FIRST STATION: THE HUE IS NOT THE PROBLEM, THE RANGE IS (Dec 13 15:4x)
+
+Main's constraint for this unit was to sample back-to-belly at the MID-BODY from the dorsal ridge down, because the head is pale
+pink and the orange is elsewhere. First station measured, and it reframes the unit.
+
+METHOD. A hand box around the pale fish per frame, the largest warm-and-bright blob inside it, the vertical extent at that blob's
+median column, then five stations at 0.15, 0.30, 0.50, 0.70 and 0.85 of that extent. The box is the judgement; the blob, the
+extent and the stations are measurements. Every station is drawn back onto the frame (/downloads/look/ref_body_stations.png).
+
+THE BOXES MOSTLY MISSED. Of six hand boxes, one found a body: f_004, blob 15,838 px, station x=518, dorsal ridge y=126, belly
+y=259, height 133 px. f_001 found a 2,811 px blob 45 px tall, which is a petal and not a body, and f_012, f_020, f_024 and f_036
+found nothing above the 500 px floor. So this is ONE frame, and per the lane rule at the top of this file that is a measurement of
+one frame. It is recorded as a first station, not as the fish.
+
+f_004, station x=518, top y=126, bottom y=259:
+  frac  y     R     G     B     luma    R-B     R-G
+  0.15  146   0.965 0.847 0.937  0.892   +0.027  +0.118
+  0.30  166   0.941 0.808 0.867  0.856   +0.075  +0.133
+  0.50  192   1.000 0.925 0.969  0.947   +0.031  +0.075
+  0.70  219   0.671 0.537 0.533  0.570   +0.137  +0.133
+  0.85  239   0.576 0.478 0.490  0.504   +0.086  +0.098
+
+WHAT IT SAYS. Along one line down the fish, luminance runs 0.947 at the middle to 0.504 near the belly - a swing of 0.443 - while
+R-B stays between +0.027 and +0.137. The reference's body is not strongly orange in the R-B sense at all; its warmth is R-G, and
+its most striking property is a large LUMINANCE range from a cool near-white dorsal half to a darker warm lower flank.
+
+OURS, measured the same way, six timestamps, the fingerprint's mid-flank box x 280..350 y 330..380:
+  R 0.826..0.870, G 0.726..0.776, B 0.752..0.811, R-B +0.057..+0.075, R-G +0.094..+0.100
+Our mid-flank hue is INSIDE the reference's range. R-B +0.065 against the reference's +0.027..+0.137, R-G +0.096 against
++0.075..+0.133. So the hue was never the main defect.
+
+THE RANGE IS. Our shader's two stops that actually bracket the body are
+  back  (1.0, 0.94, 0.88)  luma 0.949
+  belly (1.0, 0.95, 0.90)  luma 0.952
+which differ by 0.003 in luminance, and the warm stop (1.0, 0.76, 0.62), luma 0.816, is reached only at half strength. The
+reference's body swings 0.443 over the same axis. Ours cannot, because the two ends of our ramp are the same brightness.
+
+SO THE COLOUR UNIT'S TARGET CHANGES SHAPE. It is not "make the body warmer" - the hue already sits inside the reference's range.
+It is "give the body a luminance gradient of roughly 0.4 from a near-white dorsal half to a darker warm lower flank", which is a
+change to how the ramp is parameterised and to its two end stops, not a tint. Main's diagnosis that the ramp is keyed to height
+and cannot vary along the body still stands; this adds that it barely varies across the body either.
+
+NOT DONE, and named: five of six boxes need fixing before any ramp is fitted. The next run places them with the same 8x
+verification used for the eye, records the rejections, and reports the station count and the spread of the luminance swing across
+frames before anything is fitted.
