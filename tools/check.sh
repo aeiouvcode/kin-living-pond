@@ -1,7 +1,10 @@
 #!/bin/sh
 # THE SHIPPED-FRAME HASH CHECK.
+# RE-BASELINED AGAIN Dec 13 12:2x, 5002dd2a74c8e405231ea453a3f642ae to 773a146b11c72935f4c69f588eab6dfd, because the
+# free-edge fade narrowed from 0.72..1.0 to 0.94..1.0: the rim went from 6.00 to 3.53 per cent of body width against the
+# reference's 3.02, and FT_RIM=0 still reproduces the previous frame.
 # THE GUARD WAS RE-BASELINED ON PURPOSE ON Dec 13 11:5x, from 0d514f0cafd8abfff25bcadef259e915 to
-# 5002dd2a74c8e405231ea453a3f642ae, because the ray softening became the default: it removes the bright gaps between the
+# 773a146b11c72935f4c69f588eab6dfd, because the ray softening became the default: it removes the bright gaps between the
 # caudal's rays at a rim cost of 0.03 px, inside noise. The old frame is still reproducible with FT_SHADE=0. From here the
 # guard protects the new frame; a hash guard that quietly re-baselines itself is worth nothing, so the change is named
 # here and in LANE-RECORD rather than absorbed. Run after EVERY edit in a geometry session, not once at the end: three times on this lane
@@ -18,6 +21,6 @@ mkdir -p $W/shot
   --resolution 412x915 > $W/run.log 2>&1)
 H=$(md5sum $W/shot/f_15.10.png | cut -d' ' -f1)
 echo "shipped frame md5 $H"
-if [ "$H" = "5002dd2a74c8e405231ea453a3f642ae" ]; then echo "MATCHES the recorded shipped frame"; else
-  echo "DIFFERS from 5002dd2a74c8e405231ea453a3f642ae - a change reached the shipped build"; fi
+if [ "$H" = "773a146b11c72935f4c69f588eab6dfd" ]; then echo "MATCHES the recorded shipped frame"; else
+  echo "DIFFERS from 773a146b11c72935f4c69f588eab6dfd - a change reached the shipped build"; fi
 rm -rf $W

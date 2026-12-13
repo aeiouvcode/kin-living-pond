@@ -5937,3 +5937,31 @@ measured, it is already twice as soft as the reference's. The reference number c
 compressed video frame with motion blur, and both of those widen a transition rather than narrow it, so the true gap is
 at least this large. The edge is a candidate for SHARPENING, and the softening variant (shade 3) was moving away from the
 reference - which the crop had already suggested for a different reason.
+
+### Dec 13 12:1x - THE RIM, PREDICTION STATED BEFORE THE RENDER
+
+THE TARGET: our rim is 6.00 per cent of body width by the luma-crossing method, the reference's 3.02, and the reference
+figure is a LOWER BOUND because its frame carries compression and motion blur. Not chasing 3.02 exactly.
+THE LEVER: the free-edge fade dissolves the last 28 per cent of vB (smoothstep 0.72..1.0 down to a floor of 0.35), which is
+the widest single thing in the alpha chain. uRim narrows it: 1 = 0.88..1.0, 2 = 0.94..1.0, 3 = 0.88..1.0 with the floor
+at 0.15.
+PREDICTION, before the frames exist:
+  1 rim 10-90 width falls from 4.67 px toward 3.0-3.8 px - that is 6.00 down to about 4.9-3.9 per cent of body width -
+     because the fade is what sets the transition width, not the scallop cutout
+  2 the narrowing moves monotonically with r0: rim 2 sharper than rim 1, rim 3 sharper still because its floor is lower
+  3 if the width does NOT fall, the transition is set by something other than the free-edge ramp - the scallop cutout or
+     the sheets' own translucency - and the ramp is not the lever
+  4 the crop is the judge of overshoot: a fan that ends in a cut edge rather than thinning out has gone too far
+SCORECARD FOR THE RIM, all four items measured:
+  rim 10-90 width and its share of body width:  shipped 4.67 px / 6.00 per cent;  rim 1 3.51 / 4.51;  rim 2 2.75 / 3.53;
+  rim 3 3.74 / 4.80;  REFERENCE 3.28 px on a 108.7 px body / 3.02 per cent
+  1 falls toward 3.0-3.8 px - HIT for rim 1 (3.51) and rim 2 (2.75) went past it
+  2 monotonic with r0 - rim 2 IS sharper than rim 1 (2.75 against 3.51), but rim 3 with the lower floor is SOFTER than
+    rim 1 (3.74), not sharper. A lower floor holds alpha up at the very edge, so the transition takes longer to reach the
+    background. The prediction was wrong about which direction the floor moves it, and the mechanism is now named.
+  3 the ramp IS the lever - the width fell by a third, so the transition was the free-edge fade and not the scallop cutout
+  4 the crop shows no cut edge at rim 2: the tips stay soft, the fan thins out rather than stopping.
+TAKEN: rim 2, 3.53 per cent against the reference's 3.02, deliberately landing above the reference figure because that
+figure is a lower bound on crispness - its frame carries compression and motion blur, both of which widen a transition.
+THE GUARD IS RE-BASELINED AGAIN, the same way: 5002dd2a74c8e405231ea453a3f642ae to 773a146b11c72935f4c69f588eab6dfd,
+named in tools/check.sh's header with the reason, and FT_RIM=0 still reproduces the previous frame.

@@ -14,7 +14,8 @@ uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLi
 uniform float uChain[14];
 varying float vFid;
 varying float vB;
-uniform float uShade = 0.0;   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
+uniform float uShade = 0.0;
+uniform float uRim = 0.0;      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -306,7 +307,16 @@ void fragment(){
 		// 3. THE EDGE. A further fade over the last fifth, narrow on purpose: the shipped fan was called a smudge when a
 		// wide blur was tried, so this narrows the transition rather than widening it.
 		if (shade == 3) alpha *= mix(1.0, mix(0.60, 0.12, smoothstep(0.82, 1.0, vB)), uDark);
-		alpha *= mix(1.0, 0.35, smoothstep(0.72, 1.0, vB) * uDark);
+		// THE RIM (Dec 13 12:1x). Measured on the same luma-crossing axis as the reference and normalised by body width,
+		// our fan's edge is 6.00 per cent against the reference's 3.02 - twice as soft, and the reference figure is a
+		// LOWER bound on crispness because its frame carries compression and motion blur, both of which widen a
+		// transition. The free-edge fade below is the widest thing in the chain: it dissolves the last 28 per cent of vB.
+		// uRim narrows it. 1: 0.88..1.0. 2: 0.94..1.0. 3: 0.88..1.0 with the floor at 0.15 instead of 0.35.
+		float r0 = 0.72; float r1 = 1.0; float rfloor = 0.35;
+		if (uRim > 0.5 && uRim < 1.5) { r0 = 0.88; }
+		else if (uRim > 1.5 && uRim < 2.5) { r0 = 0.94; }
+		else if (uRim > 2.5) { r0 = 0.88; rfloor = 0.15; }
+		alpha *= mix(1.0, rfloor, smoothstep(r0, r1, vB) * uDark);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's

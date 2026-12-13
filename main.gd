@@ -1140,6 +1140,11 @@ func _make_model_fish(kind: String) -> Fish:
 	# noise. The gradient does not ship with it: it buys body density at a tip softness of 0.15 px that the reference does
 	# not have. FT_SHADE=0 still reproduces the pre-rays frame for comparison.
 	sm.set_shader_parameter("uShade", float(OS.get_environment("FT_SHADE")) if OS.get_environment("FT_SHADE") != "" else 1.0)
+	# THE RIM NARROWS TO 0.94..1.0 (Dec 13 12:2x). Measured 3.53 per cent of body width against the reference's 3.02,
+	# down from 6.00, and the crop shows no cut edge at this setting. The reference figure is a lower bound on crispness
+	# because its frame carries compression and motion blur, so landing slightly above it is the conservative side.
+	# FT_RIM=0 still reproduces the pre-narrowing frame, 1 and 3 the other two variants tried.
+	sm.set_shader_parameter("uRim", float(OS.get_environment("FT_RIM")) if OS.get_environment("FT_RIM") != "" else 2.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0
