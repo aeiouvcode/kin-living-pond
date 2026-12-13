@@ -5299,3 +5299,23 @@ THE PICTURE: the fan now reads as a soft sheet with wide folds and a dissolving 
 strands with rounded tips. This is the closest state to the reference this lane has produced, and it came from changing
 the form of the pattern rather than the amount of it - after four instruments and five contrast changes had failed to
 move the object.
+
+### Dec 13 08:1x - the width comparison was mine to get wrong, and Main's reading holds: ours is too NARROW for its length
+
+MY "1.9 TIMES WIDER" WAS WRONG. I compared a row width in our 412x915 frame against a row width in the reference's
+960x720 frame without normalising by the fan's own length, which is the only thing that makes the two comparable. The
+normalised measurement, with the reference's fan isolated by the dark mask's row profile:
+  reference   fan spans x 59-435 at its widest (y 450) and y 420-690 in length -> 376 px wide, 270 px long, w/l 1.39
+  ours        fan spans 125 px at its widest row and 134 px long                  -> w/l 0.93
+So ours is 1.5 times NARROWER relative to its length, which is what Main said, and the row-by-row comparison I used
+was not even sampling comparable places: the reference's fan is widest near the body and tapers down, so a row at 0.72
+of the FRAME crosses 230 px while the same fan at 0.63 crosses 129 px. A row-based width is only meaningful at a stated
+fraction of the fan's own length, not of the frame.
+WHAT THAT DOES TO THE NEXT STEP. Fold spacing normalised the same way: the reference's 8 folds over 376 px is 47 px per
+fold, 0.174 of the fan's length; ours is 15.6 px per fold, 0.116. Our folds are both fewer in proportion and packed
+tighter in proportion, and the way to fix both at once is to widen the fan and keep rf at 45, not to add or remove folds.
+THE INSTRUMENT FOR THIS IS THE SILHOUETTE, not any luma ratio: fan width over fan length, 1.39 against 0.93, with the
+fan's own axis as the frame of reference. That is a geometry change in procfish.gd and it gets its own pass.
+WHAT THIS RUN GOT WRONG TWICE IN THE SAME WAY: first the pooled-over-two-fish ratio, then the width without a common
+scale. Both are comparisons of numbers that were not measured in the same frame of reference, and both were caught by
+someone asking what the units were.
