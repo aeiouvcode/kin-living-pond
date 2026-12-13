@@ -4824,3 +4824,31 @@ closest this fin has come to the reference's lit, silky membrane.
 THE DORSAL IS UNEXPLAINED AND IS RECORDED AS UNEXPLAINED. Its outer contrast rose by 0.023 while its rib luma rose, so
 something else in its path rose faster, and the caudal's scattering term is gated to vFid < 1.5 so it cannot be that.
 Until it is found, the dorsal's flatness number is not a measurement to tune against.
+
+### Dec 13 07:3x - the A/B, and a full audit of every vFid gate
+
+THE A/B, one variable, one render. The additive rib light zeroed and the dorsal re-measured:
+  dorsal   outer 0.232   ratio 11.46     <- EXACTLY its value before the term existed
+  caudal   outer 0.204   ratio 3.70      <- likewise
+So the term WAS reaching the dorsal. The answer is the first of the two Main named, but the cause is neither: it is
+NOT a gate bug and NOT something else moving in the same build.
+
+THE CAUSE IS THAT THE LINE HAD NO GATE AT ALL. Every other term in this shader is scoped on vFid; the additive rib
+light was written without a scope, so it applied to every fin including the dorsal, and on the dorsal it raised the
+membrane slightly more than the ribs, which is why its outer contrast went UP rather than down.
+It is now gated to the caudal, where it was measured to help: caudal 2.73 kept, dorsal back to 11.46, both re-measured
+after the gate.
+
+THE FULL AUDIT, since Main asked for it printed. vFid is read from COLOR.b in exactly one place, line 34, as
+COLOR.b * 8.0, and every fragment-side use reads that multiplied varying. There is no raw-channel comparison anywhere.
+  line 42 / 74   fin = step(0.5, vFid)              body against fin                 correct
+  line 50        tailw = (vFid < 1.5) ? 1.6 : 1.0    caudal only                      correct
+  line 139       rf = (vFid < 1.5) ? 70 : 36         caudal 70, every other fin 36    correct
+  line 202       transmission, step(vFid, 1.5)       caudal only                      correct
+  line 214       rib alpha fade, step(vFid, 1.5)     caudal only                      correct
+  line 232       rim cut, vFid < 2.5                 caudal and dorsal                correct
+  line 247       scattering emission, step(1.5)      caudal only                      correct
+  line 255       additive rib light                 WAS UNGATED - now step(1.5)      FIXED
+  lines 268-272  fid dump colour bands               all five fins                   correct
+  line 274       hide body, vFid < 0.5               body only                        correct
+Ten gates, nine of which were always right, and the one that was wrong was the newest line in the file.

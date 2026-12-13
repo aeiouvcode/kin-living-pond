@@ -252,7 +252,12 @@ void fragment(){
 		// An ADDITIVE term is backdrop-independent by construction because it adds rather than blocks.
 		// TARGET: FLATNESS, not a ratio between fins. The margin's rib-to-membrane contrast should sit within a
 		// factor of two of the base's. On the dorsal that is 0.019 at the base, so the margin must come under 0.038.
-		emis += mix(vec3(0.0), vec3(0.58,0.56,0.62) * ray2 * smoothstep(0.40, 1.0, vB) * 0.90, uDark);
+		// A/B RESULT (Dec 13 07:3x): zeroing this term returns the dorsal to exactly its prior 0.232 outer contrast
+		// and 11.46 ratio, so the term WAS reaching the dorsal. The cause is not a bad gate - every gate in this
+		// shader reads the multiplied vFid and all of them are correct - it is that THIS LINE HAD NO GATE AT ALL.
+		// It is now scoped to the caudal, where it was measured to help (3.70 to 2.73), and the dorsal keeps its
+		// previous state until its own coefficient is measured rather than inherited.
+		emis += mix(vec3(0.0), vec3(0.58,0.56,0.62) * ray2 * smoothstep(0.40, 1.0, vB) * 0.90 * step(vFid, 1.5), uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
