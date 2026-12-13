@@ -7087,3 +7087,24 @@ byte-identical frames, twice, before it was found. memK can only be controlled w
 memK 5 turns 81.4 per cent of the mask light and a magenta test proved the fin branch's emission reaches the frame (24,621 px).
 NOT SHIPPED. Guard 07254da9, tree clean, all variants in the scratch build only.
 NEXT: every fan measurement from here carries fish identity in the mask, and the moor-only table above is the baseline.
+
+### Dec 13 23:1x - MAIN'S CHECK (a): IS THE REFERENCE MASK SINGLE-FISH? Yes, and it is clean of blossoms too, and the evidence is in the histogram rather than in my reading of the polygon.
+
+f_004 IS A TWO-FISH FRAME, so the question was worth asking. Components measured on it:
+  dark component (the moor)      50,109 px  bbox x135-469 y289-692  centroid (319,492)
+  warm bright component (pale)   19,401 px  bbox x398-669 y138-317  centroid (528,220)  meanRGB 0.949 0.820 0.840
+The pale fish sits at the TOP of the frame; the moor's tail fan is at the LOWER LEFT. Their bounding boxes do not intersect in the
+fan's region and the pale fish's nearest edge is roughly 200 px from the fan.
+THE BLOSSOMS ARE THE REAL RISK, not the second fish: f_004 is full of warm bright petals at 0.94-0.98 luma and one sits directly
+against the fan's upper edge (crop /tmp/REF_FAN.png). A polygon on the fan could easily have swallowed a flower.
+IT DID NOT, and the proof is arithmetic rather than my memory of where the polygon was: the reference histogram has 12 px above
+0.83 and 0 above 0.92, out of 34,534. A blossom inside the polygon would have put THOUSANDS of pixels at 0.95. Twelve is what a
+couple of antialiased petal-edge pixels look like.
+SO THE TWO-FLAT-POPULATION READING STANDS: 70.3 per cent at 0.08-0.17, 20.9 per cent at 0.58-0.67, 3.4 per cent between, and the
+light population is not a second fish and not a flower.
+CAVEAT KEPT ON THE RECORD: the 03:2x polygon's exact vertices were not saved, so this is established from the histogram the
+polygon produced rather than from the polygon itself. If the reference target is used for anything load-bearing again, save the
+vertex list with it.
+CHECK (b), IS THE PEARL FISH DELIBERATE: yes. The user's own brief, recorded at 18:1x, asks for "a pale cream fish, large and
+close, soft milky fins". The pearl is the second fish the owner asked for, not an accident, so the fault is in my mask, not in the
+scene.
