@@ -8438,3 +8438,51 @@ TWO CORRECTIONS TO THE INSTRUMENT'S LANGUAGE, from Main, recorded because they c
   "this placement is wrong", which it is not.
   THE PROOF IS THE EYEBALLED PAIR, the coverage is the count. f_021 rejected with both stations in blank water and f_003 accepted with
   stations on the body are the demonstration that the gate does the right thing; the 11-of-50 count only shows it does something.
+
+### THE NOISE FLOOR: THE COLOUR MEASUREMENT IS NOT NOISE-LIMITED, SO THE WITHDRAWAL STANDS ON THE CORPUS AND NOT ON THE INSTRUMENT (Dec 14 02:5x)
+
+Main's question, before the colour withdrawal is final: same station, same frame, perturb the placement by a pixel or two, and report
+how much R-B moves. That number is the floor, and every comparison afterwards is against it rather than against zero. Measured on the
+29 frames that pass the profile band, eight perturbations each (-1, -2, +1, +2 px along the body normal and along the axis), the
+station pair being 15% and 85% of the run through the body at the mid-body station:
+
+  station dR-B, spread over the 8 placements:   median 0.019   mean 0.027   max 0.102
+
+The level-frame spread that decided the withdrawal was 0.394 across five frames. That is 20 times the median floor and 3.9 times the
+largest single-frame floor in the whole corpus, so the between-frame variation is OUTSIDE the instrument's noise and the colour null
+is interpretable rather than uninterpretable. What the corpus says is therefore a statement about the fish: across the 29 band-pass
+frames the dorsal-minus-ventral R-B at the mid-body station runs from -0.217 (f_049) to +0.238 (f_020) and is positive in 12, and the
+LEVEL subset - where image-up is the fish's own up - is still 2 of 5 positive. The withdrawal of the direction stands, and it now
+stands on the fish disagreeing rather than on the instrument being unable to see.
+
+What the floor also does, which matters for reading any single frame: a frame whose own |dR-B| is under its own floor carries no sign
+information at all. Four do - f_045 (+0.000 against a 0.000 spread), f_008 (-0.007 against 0.023), f_018 (-0.008 against 0.006) and
+f_047 (-0.017 against 0.012) - so those are uninformative rather than negative, and any future count of the sign must say so instead of
+counting them as evidence for a side.
+
+THE DISTRIBUTION'S PRECISION, Main's second ask, so that per-frame distributions compare with known uncertainty. The distribution of
+R-B over the body-mask interior (every pixel at least 3 px inside the mask, so the mask edge cannot contribute), quantiles p10/p50/p90,
+with the two uncertainty sources that exist for it: where the mask edge sits (erode and dilate by 1 and 2 px) and where the mask sits
+on the frame (translate by 1 and 2 px in x and y). Twelve perturbations per frame, same 29 frames:
+
+  precision, ptp over the 12 perturbations:   p10  median 0.012  max 0.035
+                                              p50  median 0.012  max 0.059
+                                              p90  median 0.008  max 0.024
+  between-frame spread of the same quantiles: p10  ptp 0.098  IQR 0.016
+                                              p50  ptp 0.192  IQR 0.067
+                                              p90  ptp 0.306  IQR 0.071
+
+So p50 resolves between-frame differences down to about 0.012 against an IQR of 0.067 - a factor of 5.6 - and p90 down to 0.008
+against 0.071. The distribution is a usable instrument at this precision, and unlike the single station it uses the whole body rather
+than two patches, which is why it is the better base for the colour unit.
+
+WHAT IT ALREADY SHOWS, stated as a candidate and not a conclusion: in every frame the warmest tenth of the body is far warmer than the
+coolest tenth. p90-p10 runs from 0.083 to 0.294 with a median of 0.176 across the 29 frames, and only f_045 (a near-uniform patch,
+0.000) and f_047 (0.012) are flat. A body whose R-B varies by about 0.18 across its own surface in every frame, while the
+dorsal-minus-ventral sign at one station flips, is a body with strong local warm regions whose position is not tied to the top or the
+bottom. That fits the fine irregular scales the flank examination saw at 5x, and it argues against any body-wide dorsal/ventral ramp as
+the thing to match. The next unit is to say WHERE on the body the warm tenth sits, in the fish's own coordinates, before anything is
+built from it.
+
+Files: /tmp/noisefloor.py and /tmp/distprec.py, sharing /tmp/refmask.py for the locator and station code so the two instruments cannot
+drift apart. Full tables at /tmp/noisefloor.txt.
