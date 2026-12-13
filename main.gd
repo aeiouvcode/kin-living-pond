@@ -53,6 +53,12 @@ class Fish:
 	var body_mat: ShaderMaterial
 	var pos := Vector3.ZERO
 	var region := Vector4.ZERO   # x,y centre and z,w half-extents; z>0 means the region is enforced every frame
+	# DEPTH WAS NEVER HELD (Dec 14 03:5x). The region clamped x and y and left z free, and the path swims in z: at the first
+	# capture the pale fish stood at z = -5.84, not the -0.3 its station sets. So the whole depth unit measured a fish at an
+	# unrecorded depth, and the 150 px the centre moved was a fish swimming away from the camera rather than the fan dominating
+	# a box. zhold pins the station's depth and zslack leaves room for a little swim.
+	var zhold := 0.0
+	var zslack := 0.25
 	var tilt := 0.30   # how far the body axis may leave horizontal; a second attitude, not a random one
 	var dir := Vector3(1, 0, 0)
 	var quat := Quaternion.IDENTITY
@@ -795,6 +801,7 @@ func _set_mode(i: int):
 			if k == 0:
 				f.pos = Vector3(-0.55, -1.35, NEAR_Z)
 				f.region = Vector4(-0.55, -1.35, 0.45, 0.42)
+				f.zhold = NEAR_Z
 				f.tilt = 0.18
 			if k == 1:
 				# DEPTH FIRST (Dec 14 03:1x). The share fell because a more upright fish projects narrower, and Main's rule is that
@@ -803,9 +810,19 @@ func _set_mode(i: int):
 				# is a 1.44x projection gain before any scale change. The region centre is recomputed for the new station: the visible
 				# half-height at z = -0.3 is 1.595, so y = 0.72 puts the centre about a third of the way down from the top.
 				f.pos = Vector3(0.30, 0.72, -0.3)
-				f.region = Vector4(0.30, 0.72, 0.34, 0.34)
+				# THE REGION IS SET FROM THE FISH POINT NOW (Dec 14 03:5x). With z held and the measure on the body point, the
+				# first six-timestamp run puts that point at y = 366 of 915 with the region centred at 0.72, so the upper third
+				# (y < 305) is missed by 61 px. The fish pins near the region's lower edge, so the centre is raised 0.43 to 1.15.
+				f.region = Vector4(0.30, 1.15, 0.34, 0.34)
+				f.zhold = -0.3
 				f.tilt = 0.62
-				f.sc *= 1.45
+				# SCALE IS THE THIRD LEVER, AND IT IS NAMED (Dec 14 03:3x). Depth gave 1.44x and topped out at z = -0.3, so the
+				# share has to come from scale. It is env-gated so one export can measure the build with and without it, which is
+				# the only way "which lever did the work" is a measurement rather than an attribution.
+				var psc := 1.0
+				var pe := OS.get_environment("FT_PALESC")
+				if pe != "": psc = float(pe)
+				f.sc *= 1.45 * psc
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
 	for b in blossoms: b["n"].queue_free()
@@ -1506,6 +1523,18 @@ func _process(dt: float):
 			print("FT_CAPTURE t=%.3f frame=%d file=%s/f_%05.2f.png" % [t, ft_fr, ft_dir, t])
 			if ft_shots.size() > 0:
 				print("FT_SHOTS REMAINING after this capture: %s (a queue that never empties means the numbers were out of range)" % str(ft_shots))
+			if OS.get_environment("FT_FPOS") != "":
+				# THE FISH POINT, NOT THE BOX CENTRE (Dec 14 03:3x). The region was being tested on the projected centre of the
+				# warm-mass box, which the fan dominates, so a 1.44x depth change moved that centre 150 px further than the
+				# world-to-frame arithmetic predicted. The point the swim path actually moves is f.pos, and a region clamp acts on
+				# exactly that point, so its projection is the measure a region can be held to. The box centre stays as a diagnostic.
+				var vpp := get_viewport().get_visible_rect().size
+				for fi2 in fishes.size():
+					var f3: Fish = fishes[fi2]
+					if not f3.on: continue
+					var spb: Vector2 = cam.unproject_position(f3.pos)
+					var spm: Vector2 = cam.unproject_position(f3.pos + f3.dir * f3.sc * f3.mouth_off)
+					print("FT_POS fish=%d kind=%s body=(%.1f,%.1f) mouth=(%.1f,%.1f) vp=(%.0f,%.0f) world=%s dir=%s sc=%.3f" % [fi2, f3.kind, spb.x, spb.y, spm.x, spm.y, vpp.x, vpp.y, str(f3.pos), str(f3.dir), f3.sc])
 			if OS.get_environment("FT_FRUSTUM") != "":
 				# THE SUBJECT TEST (Dec 13 18:5x). "The pearl fish is out of shot" is a description; this prints the number
 				# that makes it a measurement - each fish's viewport position and whether it is inside the frustum.
@@ -1530,7 +1559,11 @@ func _process(dt: float):
 						if n2 is Node3D: it = str((n2 as Node3D).is_visible_in_tree())
 						print("   chain %s (%s) visible=%s in_tree=%s%s" % [n2.name, n2.get_class(), str(n2.visible), it, vr])
 						n2 = n2.get_parent()
-		get_tree().quit()
+		# ONE CAPTURE PER RUN WAS THIS LINE (Dec 14 03:5x). The quit sat inside the capture block, so the first shot ended the
+		# process whatever the queue still held, and the "a list of frames captures once" defect recorded earlier was blamed on
+		# out-of-range values. It was not: the queue was fine and the process was gone. Six timestamps now cost one run.
+		if ft_shots.size() == 0:
+			get_tree().quit()
 
 func _update_post(dt: float):
 	var arr := PackedVector4Array(); arr.resize(8)
@@ -1884,6 +1917,8 @@ func _step(f: Fish, dt: float):
 	if f.region.z > 0.0:
 		f.pos.x = clampf(f.pos.x, f.region.x - f.region.z, f.region.x + f.region.z)
 		f.pos.y = clampf(f.pos.y, f.region.y - f.region.w, f.region.y + f.region.w)
+	if f.zhold != 0.0:
+		f.pos.z = clampf(f.pos.z, f.zhold - f.zslack, f.zhold + f.zslack)
 	var desired := Vector3.ZERO
 	var want := 0.2
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
@@ -2009,6 +2044,7 @@ func _step(f: Fish, dt: float):
 	# carry a large y component, and no amount of placement makes a vertical object read as the reference. The body axis is
 	# held near horizontal with a slight tilt, which is how the reference reads: a fish seen from the side, fan trailing behind.
 	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt); f.dir = f.dir.normalized()
+	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt); f.dir = f.dir.normalized()   # the clamp survives the normalise, or 0.62 arrives as 0.631
 	var turn := old.cross(f.dir).y / maxf(dt, 0.001)
 	f.bend = lerpf(f.bend, clampf(turn * 0.12, -0.35, 0.35), clampf(dt * 4.0, 0.0, 1.0))
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))

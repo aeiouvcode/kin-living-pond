@@ -7617,3 +7617,80 @@ closer than z = -0.3 would put it in front of the water and fog layer, which wou
 So depth alone does not reach the band at every timestamp, and the next lever is scale - stated rather than applied, because applying
 it without saying which lever did the work is exactly what Main asked me not to do.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 03:5x - THE INSTRUMENT WAS COUNTING THE WATER, AND TWO LATER GUARDS WERE ERASING EVERY REGION I SET.
+
+Main's four orders were: measure the region on the fish point, judge the share on a median over six timestamps, then
+scale and name the lever, then the fan as a mesh. Doing the first one properly found that the last four units of numbers
+were taken with two instruments that could not see what they claimed to measure. Both are corrected here and every
+figure before this entry that used them is withdrawn.
+
+DEFECT 1, THE HARNESS ENDED EVERY RUN AFTER ITS FIRST CAPTURE. get_tree().quit() sat inside the capture block, so the
+first shot killed the process whatever the queue still held. The "a list of frames captures once" behaviour recorded
+earlier was blamed on out-of-range values and was never that. Fixed: six timestamps now cost one 46-second run instead
+of six runs of about 45 seconds each.
+
+DEFECT 2, DEPTH WAS NEVER HELD. The per-fish region clamps x and y and says nothing about z, and the path swims in z. At
+the first capture the pale fish stood at z = -5.84 when its station sets z = -0.3, so the whole depth unit measured a
+fish at an unrecorded depth. The 150 px the centre moved was a fish swimming away from the camera, not a fan dominating
+a box. Fixed: zhold pins the station's depth with 0.25 of slack.
+
+DEFECT 3, THE REGION WAS BEING ERASED BY TWO LATER GUARDS. The keep-inside-frame clamp in _update_fish runs after the
+region and pins both axes:
+  x:  xl = hw*pzc - max(ext); the pale fish at z = -0.555 has an envelope of 1.638 world units against a frame
+      half-width of 0.771, so xl = 0 and the clamp collapses its allowed x to a single point at the frame's centre.
+  y:  capped at hh*0.20*pzc = 0.342 world, which is why raising the region centre from 0.72 to 1.15 changed the fish's
+      position by exactly nothing.
+So no region-based placement has been in effect in any frame this lane has measured. The acceptance test for a region
+has to be run on a build where the guard cannot reach the fish, and the guard has to keep its hands off a fish that has
+a region or the region is decoration.
+
+DEFECT 4, THE MEASURING SCRIPT COUNTED THE WATER AS FISH. The debug pass paints the body white (1,1,1) and the water is
+(0.776, 0.820, 0.980); at the 0.30 colour distance the script used, water is 0.287 from white and passed as body, so
+every pale and moor count included the whole water column. The bowl's bright rim is white at any threshold and was also
+counted. Corrected: the five fin codes at distance 0.15, the body as min channel above 0.90, and the components anchored
+on the caudal so the bowl and the water are excluded. WITHDRAWN as instrument artefacts: the share 0.55 / 0.35 / 0.25
+(median 0.35) and the share 0.65 reported in the previous entry.
+
+MEASURED WITH THE CORRECTED INSTRUMENT, six timestamps per build, z held, scale 1.45, fan ratio 1.0:
+  22.42 pale 198x571 c(203,347) 51545 px fan 0.89 | moor 209x231 c(185,654) 25362 px fan 0.69 | share 0.670
+  22.83 pale 204x570 c(198,345) 51688 px fan 0.89 | moor 210x230 c(185,653) 25727 px fan 0.69 | share 0.668
+  23.17 pale 205x567 c(199,344) 51649 px fan 0.89 | moor 210x233 c(185,651) 25763 px fan 0.69 | share 0.667
+  23.50 pale 197x564 c(204,342) 51473 px fan 0.88 | moor 209x233 c(185,651) 25819 px fan 0.70 | share 0.666
+  23.83 pale 188x559 c(209,339) 51224 px fan 0.87 | moor 209x235 c(185,651) 25939 px fan 0.69 | share 0.664
+  24.17 pale 194x556 c(207,336) 50966 px fan 0.88 | moor 208x236 c(185,651) 26002 px fan 0.69 | share 0.662
+  MEDIAN 0.667.
+THE FISH POINT, as ordered: the pale fish's body point projects to (270.0, 479.6) of a 540x1199 viewport, i.e. (206,366)
+of the 412x915 frame, and its mouth to (206,495), so the mouth is 130 px BELOW the body point and the body axis is
+(0.003, -0.620, -0.784) at every timestamp: 38 degrees below horizontal AND 52 degrees away from the camera plane, so
+the camera sees the animal nearly end-on. That, not the fan, is why it reads as a veil with an eye at its lower edge.
+
+THE FAN AS A MESH, and the scorecard I wrote before the render. FT_FANMESH=1 halves the ruffle frequency, adds a slow
+phase term so the spacing is uneven, displaces each sheet in z so they cross, and modulates each sheet's length with two
+incommensurate frequencies so the tips land at different radii. FT_FANS scales the length, which is the fan-to-body
+ratio. Measured at FT_FANS = 0.60 over the same six timestamps:
+  22.42 pale 173x344 c(217,215) 25290 px fan 0.58 | moor 171x187 c(204,625) 15729 px fan 0.52 | share 0.617
+  22.83 pale 191x346 c(207,216) 26807 px fan 0.57 | moor 173x188 c(204,626) 16121 px fan 0.51 | share 0.624
+  23.17 pale 130x348 c(192,216) 25995 px fan 0.59 | moor 174x188 c(203,626) 16102 px fan 0.51 | share 0.618
+  23.50 pale 191x350 c(209,216) 26139 px fan 0.57 | moor 172x189 c(203,627) 15859 px fan 0.52 | share 0.622
+  23.83 pale 192x353 c(209,217) 25401 px fan 0.57 | moor 172x190 c(203,628) 16137 px fan 0.51 | share 0.612
+  24.17 pale 189x355 c(166,217) 24976 px fan 0.58 | moor 173x191 c(204,629) 16176 px fan 0.51 | share 0.607
+  MEDIAN 0.617.
+WHAT IT DID: the fan's share of the pale fish's own pixels fell from 0.88 to 0.58, and the moor's from 0.69 to 0.51, so
+the animal is now about half body against the reference's read. The crop shows fewer and softer folds and a pinker body
+where there were hard white pleats.
+WHAT IT MISSED: I predicted a median share of 0.42 to 0.52 and measured 0.617, and I predicted the pale fan at 0.60 to
+0.70 of its own pixels and measured 0.58. The share prediction was made on the contaminated instrument and is not a fair
+test of the mesh; the fan-ratio prediction is a real miss of about two points and is recorded as one.
+WHAT IT CANNOT DO: FT_FANS scales the SHARED model mesh, so the moor's fan shrank with the pale one. That is why the
+share moved only from 0.667 to 0.617 while both animals lost about half their pixels. A per-fish fan ratio needs a
+second mesh or a per-fish uniform, and that is not in this build.
+
+WHERE DEPTH TOPS OUT, with the mechanism rather than the fog layer: the FRAME'S WIDTH. For a fish of this drawn extent
+to have any lateral room, the frame half-width at its station must exceed its half-extent, 1.2 world units against a
+half-width of 0.657*pzc, so pzc must exceed 1.83 and the station cannot be nearer than z = -2.65. At that station the
+projection gain over the moor is 1.1x, not 1.44x. Depth bought the 1.44x and spent it on an animal that no longer fits
+the frame: its box top sits at y = 31 to 47 of 915, the water surface line is at about y = 70, so the fan crosses out of
+the water, and the guard pins it to the frame's centre in x so the composition Main asked for (moor lower-left, pale
+upper-right) cannot be reached by moving it.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.

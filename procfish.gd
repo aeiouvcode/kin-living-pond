@@ -148,7 +148,10 @@ static func ray_len(px: float, py: float, dx: float, dy: float, poly: PackedVect
 			if best <= 0.0 or t < best: best = t
 	return best
 
-static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, lf: Callable, ruf_amp: float, ruf_freq: float, zax: Vector3, phase: float) -> Dictionary:
+# A DEPTH THAT VARIES ALONG THE SWEEP (Dec 14 03:4x). Every sheet used to lie in one plane offset in z, so the four sheets
+# were parallel and the fan read as a machined shell. zvar displaces a vertex in z as a function of its station along the
+# base, so the sheets cross and separate along their length as well as across their width.
+static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, lf: Callable, ruf_amp: float, ruf_freq: float, zax: Vector3, phase: float, zvar: float = 0.0) -> Dictionary:
 	var verts: Array = []
 	var cols: Array = []
 	for i in na + 1:
@@ -159,7 +162,10 @@ static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, l
 		for j in nb + 1:
 			var b := float(j) / nb
 			var p := bp + d * l * b
-			p += zax * sin(a * ruf_freq + b * 3.5 + phase) * ruf_amp * b * b
+			if zvar != 0.0: p += zax * sin(a * 2.2 + phase * 1.3) * zvar * b
+			var rq: float = a * ruf_freq + b * 3.5 + phase
+			if ruf_freq < 7.0: rq += 0.85 * sin(a * 2.7 + phase)   # uneven spacing: the fold count varies along the sweep
+			p += zax * sin(rq) * ruf_amp * b * b
 			p += d.cross(zax).normalized() * sin(a * ruf_freq * 0.7 + phase * 2.0) * ruf_amp * 0.4 * b
 			verts.append(p)
 			cols.append(Color(b, a, fid / 8.0, 1.0))   # FIN ID IN 0..1: an 8-bit vertex colour clamps 2.0 to 1.0
@@ -258,7 +264,29 @@ static func build() -> ArrayMesh:
 				var r := ray_len(bp2.x, bp2.y, d2.x, d2.y, OUTLINE)
 				if r > 0.0: lv = r
 			return lv * lm
-		var g := fin_grid(1.0, 30, 14, bf, df, lf, 0.035 + 0.01 * kk, 9.0 + kk * 1.3, zax, ph)
+		# THE FAN AS A MESH, NOT A SHADER (Dec 14 03:4x). Main's read of the frame: a hard white pleated shell against a soft
+		# tank, even radial pleats, a hard outer arc that stops dead. The pleats are the ruffle's own frequency, so the fix is
+		# geometric and it is env-gated: FT_FANMESH=1 selects it, unset is the shipped fan to the digit. Four changes at once,
+		# stated as predictions before the render: (1) FEWER FOLDS - the ruffle frequency drops from 9.0+1.3k to 4.6+0.7k, so
+		# the count of pleats across the base should roughly halve; (2) IRREGULAR - the phase carries a slow sin(a) term and the
+		# frequency a per-sheet offset, so spacing varies along the sweep instead of being even; (3) VARYING DEPTH - each sheet
+		# also displaces in z with a period of about a third of the base, so the sheets cross rather than lying parallel;
+		# (4) A BROKEN OUTER EDGE - each sheet's length is modulated by two incommensurate frequencies, so neighbouring sheets
+		# end at different radii and the envelope is ragged rather than an arc. FT_FANS scales every sheet's length, which is
+		# the fan-to-body ratio: the reference's fan is not twice its body, and at twice the body the body reads as a handle.
+		var fm := OS.get_environment("FT_FANMESH") == "1"
+		var fans := 1.0
+		var fe := OS.get_environment("FT_FANS")
+		if fe != "": fans = float(fe)
+		var ruf_a := (0.030 + 0.008 * kk) if fm else (0.035 + 0.01 * kk)
+		var ruf_f := (4.6 + 0.7 * kk) if fm else (9.0 + kk * 1.3)
+		var zv := (0.030 if kk == 0.0 else (0.022 if kk == 1.0 else (0.034 if kk == 2.0 else 0.026))) if fm else 0.0
+		var lf2 := lf
+		if fm:
+			lf2 = func(a: float) -> float:
+				var base_len: float = lf.call(a) * fans
+				return base_len * (1.0 + 0.09 * sin(a * 6.1 + ph) + 0.05 * sin(a * 11.3 + ph * 2.0))
+		var g := fin_grid(1.0, 30, 14, bf, df, lf2, ruf_a, ruf_f, zax, ph, zv)
 		bi = emit_grid(st, g, bi)
 	# dorsal fin
 	for k in 2:
