@@ -6638,3 +6638,20 @@ meets the leading edge and falls away along the arc; ours is uniform matte. At t
 the brightest pixel in the eye is what reads, and on the reference that is the arc's leading edge rather than the sheen.
 ALSO STILL OPEN: the arc's phase - ours runs about one o'clock to seven, the reference's ten to four.
 NOTHING SHIPPED. Guard still matches 07254da9.
+
+### Dec 13 17:4x - THE ARC'S LEADING EDGE, JUDGED AT BOTH SCALES.
+
+CHANGE: the arc now carries its own gradient, near-white at its centre and the dark gold at its ends, so the eye's brightest
+pixel is the arc's leading edge rather than the sheen.
+JUDGED AT BOTH, as ordered:
+  - /downloads/look/eye_grad_4x.png, the 92 px window at 4x: the gold runs brighter at the top of the arc and darker toward
+    the bottom, and it does NOT read as a painted stripe.
+  - /downloads/look/eye_native_size.png, three 92 px panels at 1:1 with no rescaling: the gradient is visible at the size the
+    fish actually appears on screen, though faintly - the reference's leading edge is a much hotter spot than ours.
+VERDICT: it passes Main's test - it reads at the real size and does not stripe at inspection size - but it is WEAK. The
+reference's leading edge goes almost to white; ours goes to about 0.95,0.86,0.62. If it needs to be stronger, the lever is the
+near-white end of goldCol, not the falloff.
+THE NATIVE-SIZE PANEL IS NOW PART OF THE INSTRUMENT, not a one-off: every eye judgement from here gets a 1:1 panel beside the
+4x one, because the 4x crop has been flattering us all night.
+STILL OPEN: the arc's phase, ours about one o'clock to seven against the reference's ten to four.
+NOTHING SHIPPED. Guard still matches 07254da9.

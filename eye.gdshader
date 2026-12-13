@@ -61,7 +61,13 @@ void fragment(){
 		vec3 dt = vL - pdir * dot(vL, pdir);
 		float phi = atan(dot(dt, e2), dot(dt, e1));
 		band *= smoothstep(uEyeArc, uEyeArc * 0.65, abs(phi - uEyeArcC));
-		col = mix(vec3(0.035, 0.030, 0.030), vec3(0.52, 0.42, 0.28), band);
+		// THE ARC HAS A LEADING EDGE (Dec 13 17:4x). The reference's gold goes almost white where the light meets the leading
+		// edge and falls away along the arc; ours was uniform matte. At the size this fish appears on screen the brightest
+		// pixel in the eye is what reads, so the arc carries its own gradient from near-white at its centre to the dark gold
+		// at its ends.
+		float lead = 1.0 - smoothstep(0.0, uEyeArc, abs(phi - uEyeArcC));
+		vec3 goldCol = mix(vec3(0.52, 0.42, 0.28), vec3(0.95, 0.86, 0.62), pow(lead, 1.5));
+		col = mix(vec3(0.035, 0.030, 0.030), goldCol, band);
 		emit_tint = vec3(0.52, 0.42, 0.28);
 		emit_face = band;
 	}
