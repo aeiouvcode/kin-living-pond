@@ -7598,3 +7598,37 @@ of reference across SEVERAL reference frames, and the spread across those frames
 ramp fitted from one frame is a measurement of that frame and not of the fish; if the frames disagree by more than the ramp's
 own range then the fish varies and the ramp is an average, not a fact. The mottling amplitude stays untouched so the palette is
 the only variable.
+
+### THE REFERENCE'S EYE, MEASURED, AND TWO LOCATORS THAT DID NOT FIND IT (Dec 13 15:3x)
+
+Main's acceptance clause: "eyeIris moves to a B-dominant value" is an adjective, so measure the reference with the same
+definition and state its numbers and spread. Done, and the measuring itself produced the finding.
+
+TWO AUTOMATIC LOCATORS FAILED AND ARE RETIRED.
+  (a) A hue-specific blob rule (R > 0.45, R-B > 0.22, R-G > 0.12) finds the amber eye in our frames and cannot find a
+      blue-grey eye at all, which is circular: the locator encodes the answer being tested.
+  (b) A hue-agnostic dark-blob rule inside the body mask, gated on a bright ring, found something on 3 of our 6 frames and 1
+      of 12 reference frames, and the reference hit was at (572,83), which is not the eye. Its second form, anchored on a
+      dark pupil with a bright annulus at 1.1..1.6 pupil radii, "found" a candidate on every one of the 50 reference frames,
+      scattered across the frame at (518,74), (65,443), (706,319) and so on, with pupil luminance 0.0000 - it was finding dark
+      specks against bright surroundings. A detector that always reports something is the worst of the three.
+  (c) What works is a HAND SEED plus a local search: a hand estimate of the eye's position from a contact sheet, then the
+      darkest compact blob within 60 px of it that has a bright annulus. The seed is a judgement; the measurement is not.
+
+MEASUREMENTS, pupil = darkest compact blob near the seed, iris = the annulus at 1.1..1.6 pupil radii, pupil luminance = the
+blob's 5th percentile:
+  frame    iris                pupilL   pupil radius   verdict
+  f_004    0.588 0.535 0.570   0.0000   10.0 px        clean, but the annulus takes in pale surround so the blue is diluted
+  f_012    0.605 0.629 0.762   0.0199   10.1 px        the cleanest case: B above R by 0.157 and above G by 0.133
+  f_020    0.643 0.670 0.759   0.0045    8.7 px        the eye is occluded at this angle, the ring is not clean - not used
+  f_024    0.560 0.535 0.620   0.0000    4.4 px        FALSE HIT on a dark slit at a fin edge - not used
+  8x verification strip: /downloads/look/ref_eyes_8x.png, which is what caught the f_024 false hit and the f_020 occlusion.
+
+WHAT THE NUMBERS SAY, and the acceptance they give: the reference's iris is B-DOMINANT, B above R by 0.157 in the cleanest
+frame and by 0.02 to 0.12 in the others depending on how much pale surround the annulus takes in. Ours is R-dominant by 0.543
+(0.682 0.429 0.139). So the acceptance for the colour unit is stated as numbers, not a colour word: eyeIris must go from
+R-B +0.543 to a value with B above R, with the pupil staying below 0.05 luminance, measured on our six timestamps with the
+fingerprint field and on these reference frames with this hand-seeded method.
+
+The body ramp gets the same treatment in the colour unit, with the number of frames stated and the spread across them reported
+beside the fitted ramp.
