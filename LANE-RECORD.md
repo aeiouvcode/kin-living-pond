@@ -6180,3 +6180,25 @@ A SHADER ERROR ON THE FIRST ATTEMPT, caught by the guard rather than by the eye:
   the guard has caught something the numbers would not have.
 TAKEN: uHl=3. Guard re-baselined from d77bbb7e98df8c8607ce0f3a8f853a34 to 07254da9991daf13ef4667fb638a41c6, named in
   tools/check.sh's header with the reason, FT_HL=0 reproducing the previous frame.
+
+### Dec 13 13:5x - THE EYE, prediction stated in crop terms
+
+THE LEVER: the eye shader already draws an iris, a pupil and two catchlights, so the shader is not what is missing. The eye
+is a SphereMesh of radius 0.031 on a head that is now 18 per cent deeper and a fish 38 per cent larger, so it is drawn
+small relative to the animal. FT_EYE scales that radius.
+PREDICTION, in crop terms, before the frames exist:
+  1 the eye READS AS AN EYE at the size the fish is now - round, with a visible catchlight and a pupil
+  2 it DOES NOT LOOK PASTED ON: the eyelid term in the shader has to keep it seated in the head, and if the sphere pokes
+     out of the skull at the larger size that is the miss
+  3 it DOES NOT COST THE SURFACE VARIATION - the eye is a separate mesh and the body shader is untouched, so a change here
+     must not move the body at all
+RESULT: the eye is not small, it is BURIED, and neither lever I predicted would move it does.
+  eye_k 1.0 / 1.35 / 1.5, and y 0.045 / 0.0 / -0.02: the visible eye is a small dark cap with a white catchlight near the top
+  of the head in every one, and it barely changes between them.
+  THE REASON: the eye is a sphere at z +/-0.100 on a head whose half-width is about 0.125, so most of the sphere is inside the
+  skull and what the camera sees is only the cap that protrudes. Making the sphere larger does not make the visible disc
+  larger in proportion, and moving it in y slides it along a surface that occludes it. THE LEFVER IS THE LATERAL OFFSET or
+  the head's own width, not the eye's radius - the opposite of what I predicted.
+  So prediction 1 is MISSED: it does not read as an eye at this size. Prediction 2 (not pasted on) is moot - it does not
+  protrude enough to look pasted. Prediction 3 holds: the body is untouched by any of it.
+NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
