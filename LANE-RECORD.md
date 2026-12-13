@@ -8241,3 +8241,32 @@ WHAT STANDS AFTER THIS RUN, stated narrowly: the locator (gated, caption-exclude
 bodyRange on OUR side (+0.190..+0.344, mean +0.232, no inferred boundary), the eye fingerprint field with its recorded amber values,
 the three lane rules, and the finding that the reference's flank carries fine irregular low-contrast scales rather than a lattice. The
 reference's body COLOUR ramp is not established and nothing is fitted to it.
+
+### THE MEDIAL-AXIS STATION: EVERY SAMPLE VERIFIED INSIDE, AND f_013 IS THE OUTLIER AGAIN (Dec 13 21:0x)
+
+Main's construction, built as specified: runs along the perpendicular at each station, their MIDPOINTS chained into a medial axis,
+the tangent fitted to that polyline, the normal to it at mid-body, and the two stations on that normal. This is the first instrument
+on this lane where every sample is verified inside the body, and the print proves it.
+
+  frame  midpoints  medial slope  run along the normal   stations                 bodyRange   dR-B    both inside
+  f_020     13         0.649        85 px  (-40..46)      0.15 L 0.747 R-B +0.030   -0.070   +0.223     yes
+                                                          0.85 L 0.817 R-B +0.253
+  f_024     13         0.606       174 px  (-48..126)     0.15 L 0.784 R-B +0.053   +0.088   +0.168     yes
+                                                          0.85 L 0.696 R-B +0.222
+  f_013     13         0.452        41 px  (-22..20)      0.15 L 0.683 R-B +0.157   -0.150   -0.140     yes
+                                                          0.85 L 0.833 R-B +0.017
+
+WHAT THIS SUPPORTS, narrowly and only this: on the two frames whose cross-section at mid-body is large enough for the two stations to
+sample different parts of the flank - 85 px and 174 px - the dorsal side is the WARMER one, by +0.223 and +0.168 in R-B. That is the
+third instrument to say so on those two frames and the first on which every sample is inside the fish.
+
+f_013 IS THE OUTLIER AGAIN, and its run explains it: 41 px of cross-section, less than a quarter of f_024's, so its two stations are
+30 px apart on a strongly foreshortened body and each is a 9x9 patch - the patches nearly touch. The frame is excluded for that
+measured reason rather than for backlighting or for the opening's cut.
+
+bodyRange DOES NOT SURVIVE THIS INSTRUMENT EITHER: -0.070, +0.088, -0.150. It has now been inconsistent under every one of the five
+extent definitions tried today, which is as settled as a negative result gets. It is not a target and it should not be tracked as one.
+
+THE DIRECTION, final for this run and stated with its base: warm dorsal, pale ventral, +0.17 to +0.22 in R-B, on two of three verified
+frames under the medial-axis instrument and on those same two frames under two earlier instruments. Base is TWO frames. It is a
+direction for the albedo ramp and not a magnitude, and the colour unit should carry it as such until the base is larger.
