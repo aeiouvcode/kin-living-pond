@@ -6702,3 +6702,19 @@ WHAT THE FULL-FISH PANEL DOES STILL SHOW, and the first one is now the fan unit'
     translucent veil. That is the number the fan unit starts from.
   - the fan's STRUCTURE (rays with a scalloped edge against a soft continuous veil) stands as described.
   - the body proportion (ours shorter and deeper) stands, and is third in Main's order.
+
+### Dec 13 18:2x - THE FAN'S ALPHA IS NOT THE LEVER, AND THE PATH I EDITED IS DEAD.
+
+Set FT_MOORALPHA and swept the moor's fin alpha 0.88, 0.73, 0.65, 0.20. The fan's luma did not move at all - 0.106 and
+0.116 at every value - and a frame diff between alpha 0.88 and alpha 0.20 gives ZERO differing pixels across the whole image.
+FLAT RESPONSE AGAIN, and this time it names the cause: uAlpha is set in exactly one place, main.gd:1260, inside _make_fish,
+and this scene's fish are built by _make_model_fish and carry proc.gdshader - WHICH DOES NOT DECLARE uAlpha AT ALL. The edit
+was to a dead path. That is the same class as the inert material_override earlier in this lane, and the flat response caught
+it in one render instead of after a unit.
+WHERE THE FAN'S TRANSLUCENCY ACTUALLY LIVES: proc.gdshader's own fan terms - uAFade (alpha at the free edge, 0.55), the
+striation cutout that uNoCut disables, and uFanTrans. That is a different unit from a per-fish fin colour, and the measured
+target stands: the veil should sit at 0.30 of the water's luma against our 0.16.
+REVERTED: the dead-path edit is gone, the tree is clean, the guard still matches 07254da9.
+ALSO ON THE RECORD, from Main: the pearl fish is part of the brief and should be measured as a subject in its own right rather
+than only appearing as a bright object that confuses a comparison. The lane has spent a night on the moor and the owner asked
+for two fish.
