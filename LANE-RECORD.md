@@ -8804,3 +8804,48 @@ fixed radius in the margin band shows whether the structure there varies with AN
 WHAT CANNOT BE COMPARED, stated so the gap is visible: the reference has no alpha dump and no backdrop pair that can be changed, so this
 alpha gradient is ours alone. The reference's transmission was measured once over the whole mask (mean 0.238) and cannot be resolved
 into a root-to-margin gradient by any instrument this lane has.
+
+### THE TWO CONTROLS: FT_HIDEBODY IS DEAD, THE BACKGROUND EXPLAINS THE MIDDLE, AND THE POLYGON IS REDRAWN (Dec 14 05:1x)
+
+CONTROL 1, THE ROOT BAND, as Main ordered. FT_HIDEBODY was tried first and it is a DEAD INSTRUMENT: the render returned the baseline's
+own hash (bf3f31cb8942), so the flag changed nothing in the frame and any conclusion drawn from it would have been drawn from nothing.
+Recorded per the eighth lane rule rather than quietly dropped. FT_HIDEFINS does change the frame (ddfbb9c3a7c7 against bf3f31cb8942),
+so the replacement is a correlation between the fin frame and the fins-hidden frame over the same profile windows:
+
+  position along the fin   10%     30%     50%     70%     90%
+  r(fin frame, no-fins)   +0.369  +0.954  +0.975  +0.661  +0.040
+
+  So across the middle of the fin the luminance variation is WHAT IS BEHIND THE FIN, almost perfectly (r = 0.95 and 0.975), and the
+  root band is partly that (0.369). At the margin the background explains nothing (0.040), so the margin's structure is the fin's own.
+
+CONTROL 2, THE MARGIN BAND, angular profile at fixed radius in our moor caudal:
+  at 50% radius: angular p90-p10 0.016, no dominant period
+  at 70% radius: angular p90-p10 0.052, no dominant period
+  at 90% radius: angular p90-p10 0.189, dominant period 9 deg, i.e. about 40 periods round the fan
+  THE SHADER DRAWS 26 RAYS (FIN_PARAMS[0][3]). 40 is not 26, so the margin's angular structure is NOT the ray pattern; it is the
+  fin's edge geometry or a different modulation, and it is the one place the fin has structure of its own.
+
+THE POLYGON, redrawn clear of the wordmark on the reference's PALE fin, bbox x 400..508 y 163..296, hand-placed at 6x, clear of the
+RYUKIN wordmark (y 520 and below) and sitting about 2 px above the moor's silhouette at its lower-left corner. Same profiles, both sides:
+
+  position along the fin   10%     30%     50%     70%     90%
+  ref pale fin, median    0.067   0.018   0.016   0.016   0.014    (30 profiles, runs 95 px of a 100 px length)
+  ours pale caudal        0.075   0.075   0.085   0.058   0.068    (34 profiles, runs 92 px of 143)
+
+  A CLEANLINESS CAVEAT THAT MATTERS: the pale fin is near-white, so max luminance 0.988 and frac>0.9 = 0.547 are the fin itself and the
+  max/frac guard cannot test this polygon. Its only guards are the hand placement at 6x and the fact that it is clear of both the
+  wordmark and the moor. State that wherever this figure is quoted.
+
+WHAT THE PAIR NOW SAYS, and it is finally an answer to the question Main asked: the reference is FLAT along the whole fin on both of its
+fins (0.014 to 0.018 in the interior, 0.067 at the root), so its ray structure is not concentrated at the edge or the base, it is absent
+at this resolution everywhere. Ours on the pale caudal is ALSO FLAT but four to five times higher (0.058 to 0.085). So on the pale fin
+the defect is a LEVEL, uniformly four times the reference, and a uniform reduction is the right change there.
+
+AND THE MOOR IS A DIFFERENT CASE, which is why both controls were worth running: its mid-fin variation is the background showing through
+rather than the fin, and its margin has its own angular structure at a period that is not the ray count. So the fin has no measurable
+rib structure of its own anywhere except the margin, and at the margin the structure is not the ribs. That is a modelling conclusion,
+not an emission knob: at this resolution our fin is a veil whose visible structure comes from what is behind it and from its own edge.
+
+THE ASYMMETRY, recorded as a rule so nobody tries: our alpha is resolvable (the alpha dump) and the reference's is not, since it has no
+alpha dump and no changeable backdrop. So our fin's transparency can be compared to the reference's ONLY at the whole-mask level, 0.238
+against whatever we measure over the whole mask, and never band by band.
