@@ -5899,3 +5899,14 @@ step that looks like a real softening. Interpolating the crossing gives 4.64 aga
 have sent this unit chasing a 0.5 px change that was half a rounding step.
 CROP: /downloads/look/combo_ref_shipped_raysgrad_4x.png - reference, shipped, rays+gradient at matched scale on one pose.
 The combination reads as a mass with soft internal streaks; the shipped fan is separate dark blades with bright gaps.
+
+### Dec 13 11:5x - RAYS BECOMES THE BASELINE, AND THE GUARD IS RE-BASELINED ON PURPOSE
+
+WHAT CHANGED AND WHY, in one line: the caudal's bright gaps between its rays were the largest difference between our fan
+and the reference's surface, and the ray softening removes them at a rim cost of 0.03 px, inside the instrument's noise.
+THE HASH: the shipped frame moves from 0d514f0cafd8abfff25bcadef259e915 to 5002dd2a74c8e405231ea453a3f642ae, from
+FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3 at 412x915, the same command every other frame on this lane was shot with.
+tools/check.sh now guards the new hash and names the old one and the reason in its own header. The old frame is still
+reproducible with FT_SHADE=0, so the change can be looked at both ways at any time.
+WHAT DOES NOT SHIP WITH IT: the gradient. It buys body density the reference has at a tip softness of 0.15 px the
+reference does not have, and at the crop it could not be seen well enough to pay for the tips.

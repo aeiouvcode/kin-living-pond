@@ -1135,7 +1135,11 @@ func _make_model_fish(kind: String) -> Fish:
 	var mi := MeshInstance3D.new(); mi.mesh = model_mesh; mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
-	sm.set_shader_parameter("uShade", float(OS.get_environment("FT_SHADE")) if OS.get_environment("FT_SHADE") != "" else 0.0)
+	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
+	# difference between our fan and the reference's surface, and shade 1 removes them at a rim cost of 0.03 px, inside
+	# noise. The gradient does not ship with it: it buys body density at a tip softness of 0.15 px that the reference does
+	# not have. FT_SHADE=0 still reproduces the pre-rays frame for comparison.
+	sm.set_shader_parameter("uShade", float(OS.get_environment("FT_SHADE")) if OS.get_environment("FT_SHADE") != "" else 1.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0
