@@ -6655,3 +6655,15 @@ THE NATIVE-SIZE PANEL IS NOW PART OF THE INSTRUMENT, not a one-off: every eye ju
 4x one, because the 4x crop has been flattering us all night.
 STILL OPEN: the arc's phase, ours about one o'clock to seven against the reference's ten to four.
 NOTHING SHIPPED. Guard still matches 07254da9.
+
+### Dec 13 17:5x - THE LEADING EDGE PUSHED TO NEAR-WHITE. Judged at 1:1.
+
+CHANGE: the arc's near-white end goes from (0.95, 0.86, 0.62) - a warm gold - to (1.00, 0.97, 0.90), an actual near-white,
+because the reference's leading edge is a specular hit on the gold rather than gold itself.
+JUDGED AT 1:1 ONLY, as ordered: /downloads/look/eye_native_grad2.png, three 92 px panels at native size. The near-white
+version's leading edge reads as a highlight rather than as gold, and it does not read as a white dot stuck on the ring.
+THE 4x PANEL USED ONLY AS A STRIPE CHECK: /downloads/look/eye_grad2_4x.png shows a bright segment at the top of the arc that
+reads as a specular hit, not a painted stripe. It was not the reason to accept the change.
+TAKEN at (1.00, 0.97, 0.90).
+STILL OPEN: the arc's phase - ours about one o'clock to seven, the reference's ten to four.
+NOTHING SHIPPED. Guard still matches 07254da9.

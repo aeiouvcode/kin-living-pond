@@ -66,7 +66,7 @@ void fragment(){
 		// pixel in the eye is what reads, so the arc carries its own gradient from near-white at its centre to the dark gold
 		// at its ends.
 		float lead = 1.0 - smoothstep(0.0, uEyeArc, abs(phi - uEyeArcC));
-		vec3 goldCol = mix(vec3(0.52, 0.42, 0.28), vec3(0.95, 0.86, 0.62), pow(lead, 1.5));
+		vec3 goldCol = mix(vec3(0.52, 0.42, 0.28), vec3(1.00, 0.97, 0.90), pow(lead, 1.5));
 		col = mix(vec3(0.035, 0.030, 0.030), goldCol, band);
 		emit_tint = vec3(0.52, 0.42, 0.28);
 		emit_face = band;
