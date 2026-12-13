@@ -61,10 +61,19 @@ static func add_body(st: SurfaceTool, nu: int, nv: int):
 # The radius table is (fraction along the base sweep, distance from the base). It peaks at 0.30 - the reference reaches its
 # breadth at 0.27 - then runs out with two notches, which is the two or three blunt points the 4x crop shows.
 const CAUD_OUT := [
-	Vector2(0.00, 0.55), Vector2(0.10, 0.78), Vector2(0.20, 0.92), Vector2(0.30, 0.98),
-	Vector2(0.40, 0.95), Vector2(0.50, 0.88), Vector2(0.60, 0.80), Vector2(0.70, 0.70),
-	Vector2(0.75, 0.58), Vector2(0.80, 0.72), Vector2(0.85, 0.50), Vector2(0.90, 0.62),
-	Vector2(1.00, 0.40)]
+	Vector2(0.000, 0.550),
+	Vector2(0.100, 0.780),
+	Vector2(0.200, 0.920),
+	Vector2(0.300, 0.980),
+	Vector2(0.400, 0.950),
+	Vector2(0.500, 0.880),
+	Vector2(0.600, 0.800),
+	Vector2(0.700, 0.700),
+	Vector2(0.750, 0.580),
+	Vector2(0.800, 0.720),
+	Vector2(0.850, 0.500),
+	Vector2(0.900, 0.620),
+	Vector2(1.000, 0.400)]
 
 static func caud_base(a: float) -> Vector2:
 	return Vector2(0.02, lerpf(0.10, -0.09, a))

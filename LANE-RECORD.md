@@ -5791,3 +5791,32 @@ WHAT THE FIX CHANGES IN THE SHIPPED BUILD: the frame hash moves to 8343b53bbffa5
 swim envelope is now constant instead of breathing with its fan. The crop /downloads/look/extfix_before_after.png shows
 the moor a little higher and its fan more compact; both fish are on screen, the caption and the blossom field are
 untouched. Nothing deployed.
+
+### Dec 13 11:0x - THE OUTLINE IN THE FAN'S AXIS, AND THE FIRST SHAPE CHANGE THIS LANE CAN JUDGE
+
+THE CHECK IS NOW A SCRIPT. tools/check.sh builds, renders the shipped frame and prints its md5 against
+0d514f0cafd8abfff25bcadef259e915. Run after every edit in a geometry session, not once at the end - it would have caught
+all three of the later-term-erases-an-earlier-one defects at the edit. It passed after every edit in this unit.
+THE DESIGN, done in the coordinate the profile is measured in: the polygon is rasterised in Python, measured with the SAME
+fan_chord the renders are measured with, and thirteen radii optimised against the reference's own profile in waist units.
+FIRST DESIGN FAILED AND IS NOT USED: it converged on a fan with the peak at 0.10 of the axis, 4944 px of caudal against
+the shipped 9634, fan over waist 1.577 but a silhouette half the size. The optimiser had been given the shape and not the
+size, and the scale factor I applied afterwards (0.641) shrank it below usefulness.
+WHAT IS USED: the earlier radius table read through the ray-intersection construction, which with the pose fix in place
+produces the closest profile on this lane. Measured on the SAME POSE, same rule, three ways:
+  SHIPPED + FIX    fan/waist 1.652   profile 36 49 75 83 83 80 75 70 69 68 67 64 57 47 | 5   ENDS AT 0.60
+  OUTLINE + FIX    fan/waist 1.577   profile 22 35 61 73 83 88 90 90 103 101 96 88 82 74 63 49 40 37 32 27 11 9 5 2   RUN-OUT TO 0.98
+  REFERENCE        fan/waist 1.596   profile 16 39 56 68 84 102 118 127 123 120 118 113 107 101 92 79 63 62 59 41 36 32 23 15   RUN-OUT TO 0.98
+  shoulders: shipped 0.10, outline 0.35, reference 0.27
+  spreads: shipped 16.3, outline 41.8, reference 8.3
+THE OUTLINE'S RATIO IS 1.2 PER CENT FROM THE REFERENCE and its profile has the run-out the shipped fan does not have at
+all - the shipped fan stops dead at 0.60 of its own axis. That is the first time on this lane a shape change has been
+judgeable on its own, because the pose is now identical between the builds.
+WHAT IS STILL WRONG WITH IT: the run-out is a wisp, 11 9 5 2 px where the reference holds 41 36 32 23 15, so the trailing
+corner is too thin; and the spread of 41.8 is that thinness showing up as the maximum-over-minimum statistic. The notches
+read as soft scallops in the crop rather than the reference's two or three blunt points.
+THE CROP: /downloads/look/axis_ref_shipped_outline_2x.png - reference, shipped+fix, outline+fix at matched scale and the
+same pose. The outline's fan is broader, its edge runs out in lobes, and it reads as a mass; the shipped fan is narrower
+and ends in a point. Closer to the reference on the thing we set out to fix.
+NOTHING DEPLOYED. Both the pose fix and the outline are behind flags and the shipped frame is unchanged at
+0d514f0cafd8abfff25bcadef259e915.
