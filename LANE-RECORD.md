@@ -6478,3 +6478,27 @@ BOTH ARE REAL, THEY ARE DIFFERENT, AND THE ORDER MATTERS: the profile is the hea
 placement. Neither substitutes for the other.
 A TESTING SEAM, NOT A CHANGE: ProcFish.HEAD_A and HEAD_P now hold the front taper's length and exponent (0.40 and 1.9, the
 shipped values) so a wedge can be tested from FT_HEADA / FT_HEADP without touching the shipped profile. Guard still matches.
+
+### Dec 13 16:2x - THE TAPER FITTED. The numbers move four times closer and the crop says the shape is wrong.
+
+THE FIT: the reduction must be zero at the snout (the heads already agree there) and zero again in the body (unit A set it),
+so the shape is a Gaussian centred at u = 0.20 with width 0.12, and K is the least-squares fit over the head's four stations.
+K = 0.4376. The two body stations are left out of the fit on purpose: that is where the pose foreshortening is largest and
+where the taper must not act.
+RESIDUALS, ours minus the reference at each station (0.02, 0.04, 0.06, 0.08, 0.10, 0.14):
+  before K=0:   -0.001  +0.011  +0.079  +0.105  +0.284  +0.283
+  after  K=.44: +0.001  +0.002  +0.021  +0.026  +0.263  +0.273
+The head's four stations go from 0.066 RMS to 0.017, a 3.9 times improvement. The body's two are unmoved, as designed, and
+that gap is the body-or-pose defect rather than the head's.
+THE TWO RATIOS TOGETHER, as ordered:
+  head/length at the eye's station: 0.226 before, 0.160 after, reference 0.085.
+  eye/head: 0.454 before, 0.644 after, reference 0.75.
+So the taper moved the eye's ratio most of the way to the reference on its own, which is the coupling Main predicted, and
+the eye is now within 14 per cent of the reference's proportion instead of 40.
+AND THE CROP OVERRULES IT. /downloads/look/head_wedge_after.png: the head now narrows behind the eye and then widens again,
+which reads as a NECK - a concave notch the reference does not have. The Gaussian's tail is the wrong shape even though its
+numbers are right: the reference's profile is a straight ramp from the snout, not a dip and a bulge. So the fit is a real
+improvement in the column and a real regression in the silhouette, and the number did not catch it.
+NOTHING TAKEN. HEAD_K stays 0 and the guard still matches 07254da9.
+NEXT: replace the Gaussian with a ramp that has no tail on the body side - depth rising monotonically from the snout to the
+body's depth and never falling - refit K on the same four stations, and check the silhouette for the neck before the column.

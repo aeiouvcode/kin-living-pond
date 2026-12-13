@@ -14,6 +14,23 @@ static var DEPTH := 1.18   # the shipped body depth, taken in unit A; FT_DEPTH=1
 # the wedge can be tested without touching the shipped profile, which keeps the defaults.
 static var HEAD_A := 0.40
 static var HEAD_P := 1.9
+# A HEAD-ONLY DEPTH REDUCTION (Dec 13 16:1x). The profile table says our head deepens 1.6 times the reference's by station
+# 0.06 and 1.7 by 0.08, while agreeing at the tip - a ball where the reference is a wedge. A single taper length cannot fix
+# that: shortening the taper pinches the whole body with it. So the reduction is a bell that is full at the snout and gone
+# by u = 0.35, leaving the body's depth, which unit A set, untouched. K = 0 is the shipped body.
+static var HEAD_K := 0.0
+
+# FITTED, NOT GUESSED (Dec 13 16:2x). The reduction has to be zero at the snout - the two heads already agree there - and
+# zero again in the body, which unit A set. The required reduction peaks behind the snout, so the shape is a Gaussian centred
+# at u = 0.20 with width 0.12. K is the least-squares fit over the head's four stations (0.02 to 0.08 of body length) against
+# the reference's column; the two body stations are deliberately left out of the fit, being where the pose foreshortening is
+# largest and where the taper must not act.
+static var HEAD_BUMP_C := 0.20
+static var HEAD_BUMP_W := 0.12
+
+static func head_bell(u: float) -> float:
+	var d := (u - HEAD_BUMP_C) / HEAD_BUMP_W
+	return exp(-d * d)
 
 static func rprof(u: float) -> float:
 	var base := 1.0
@@ -30,7 +47,7 @@ static func yc(u: float) -> float:
 	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
 
 static func hh(u: float) -> float:
-	return 0.19 * rprof(u) * DEPTH
+	return 0.19 * rprof(u) * DEPTH * (1.0 - HEAD_K * head_bell(u))
 
 static func ww(u: float) -> float:
 	return 0.125 * rprof(u)
@@ -156,6 +173,8 @@ static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:
 static func build() -> ArrayMesh:
 	var dk := float(OS.get_environment("FT_DEPTH"))
 	if dk > 0.0: DEPTH = dk
+	var hk := OS.get_environment("FT_HEADK")
+	if hk != "": HEAD_K = float(hk)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nu := 56; var nv := 36
