@@ -7524,3 +7524,27 @@ FT_SHOTS ANSWERED: the handler splits the variable on commas and appends each en
 practice a run with two well-separated entries, 120 and 300, produced exactly ONE capture, at t = 23.67. So the list is parsed and
 does not produce multiple captures, and the three-timestamp check costs one render window per timestamp - about fifty seconds each.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 02:3x - REGIONS ENFORCED EVERY FRAME. Separation holds at three timestamps and the share lands in target. The region rectangles are still too loose, and the pale fish reads inverted.
+
+THE CHANGE: a per-fish region (centre and half-extents) clamped INSIDE _step after the path has had its say, so there is no frame at
+which the fish is outside it. Moor region centre (-0.55,-1.35) half-extents (0.45,0.42); pale region centre (0.30,0.95) half-extents
+(0.34,0.34). The two do not overlap in y, so neither can cover the other whatever the path does.
+THE HARNESS NOW ECHOES WHAT IT CAPTURED: "FT_CAPTURE t=%.3f frame=%d file=..." printed at every save. Main's point is taken - until
+it echoed, every "rendered at t = X" in this lane was a claim about the argument rather than about the frame.
+FT_SHOTS ANSWERED PROPERLY: the argument is a FRAME NUMBER, and frame 55 lands at t=22.583, frame 90 at t=23.167, frame 150 at
+t=24.167. So a three-timestamp check is three render windows of about 30 seconds each, not one.
+THREE TIMESTAMPS, measured:
+  t=22.58  moor 20,832 px bbox x115-311 y517-747 | pale 8,810 px bbox x90-328 y267-360 | share 0.42
+  t=23.17  moor 14,096 px bbox x125-269 y516-720 | pale 9,165 px bbox x88-329 y265-357 | share 0.65
+  t=24.17  moor 14,955 px bbox x126-262 y513-735 | pale 8,018 px bbox x90-304 y266-357 | share 0.54
+WHAT HOLDS: THE TWO BOUNDING BOXES DO NOT OVERLAP AT ANY OF THE THREE TIMESTAMPS, so the occlusion that made the earlier share
+meaningless is gone, and the share is 0.42 to 0.65 against Main's 40-60 band - in range at two timestamps and above it at one.
+WHAT DOES NOT HOLD, stated against the test rather than against the intent: the pale fish's box reaches y=360 where the upper third
+ends at 305, and the moor's box reaches x=311 where a lower-left test wants x<206. So the region CLAMPS are too loose in world
+units - the clamp is in world space and the projected extent depends on depth and the fin's own pose - and the strict region test
+fails at all three timestamps even though the separation holds.
+A NEW VISIBLE DEFECT: the pale fish reads INVERTED. In /downloads/look/separation_regions_t23.png its fan is spread at the top, its
+body hangs below it and its eye is at the bottom of the body. The clamp moves position but says nothing about attitude, so the fish
+arrives at its region in whatever orientation the path gave it. Named, not fixed.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
