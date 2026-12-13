@@ -5420,3 +5420,15 @@ axis, then join them; or fit the waist as the minimum-width cut over all directi
 proper piece of work and not a last-minute addition to a long run.
 NOT USED, NOT ACTED ON: no number from this attempt enters any target, and nothing in the tree changed. The 0.848 from the
 hand-placed split stands as the last real reference figure, with the hand-placed split as its stated weakness.
+
+### Dec 13 08:5x - the approach the next unit should take for the peduncle, recorded before this transcript compacts
+
+DO NOT BIN ALONG A STRAIGHT LINE. Take the mask's SKELETON - the medial axis follows the fish through its own bend: down
+the body, through the waist, out along the fan - and the bend is where it turns. Then the waist is the narrowest point
+along the skeleton, and the fan's extent is measured from the skeleton's fork onward along the skeleton's own direction.
+That handles the body/fan angle without joining two coordinate systems, which is the step that would otherwise cost
+another run to get right.
+The two-axis version - waist on the body's axis, fan extent on the fan's axis, then join - is acceptable if the skeleton is
+too much for one unit, but the skeleton is the version where the bend is in the data rather than in a joint a person has
+to get right.
+UNTIL THAT EXISTS: the object stays at the state the crop approved. No geometry change, no shape number acted on.
