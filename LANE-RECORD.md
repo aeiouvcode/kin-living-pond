@@ -7217,3 +7217,31 @@ number is a target.
 NEXT MEASUREMENT, named rather than started: the local background behind each fan, and the fin's own colour-versus-emission split,
 because those two are what the luma difference is actually made of.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 13 23:5x - LOOKED AT BOTH MASKS. The reference polygon covers the body. Ours covers three fins and a wedge of body. And the fans side by side.
+
+1. THE REFERENCE POLYGON IS NOT ON THE FIN. Overlay /downloads/look/ref_polygon_overlay.png: the polygon's right-hand side, from the
+top-right vertex down to the bottom-right, sits squarely on the fish's BODY - the dark mass with the eye, with the RYUKIN text
+overlapping the lower right of the polygon. Roughly a third of the polygon's area is body, not fin. The docstring's claim that it
+"deliberately EXCLUDES the compact body" is false for the committed vertices. THIRD TIME TONIGHT that a region has been measured
+without being looked at, and this one produced the local background of 0.533 that I reported an hour ago: a body behind the fan is
+exactly what that number is.
+2. OUR MASK IS NOT THE CAUDAL FAN EITHER. Overlay /downloads/look/ours_mask_overlay.png: the green mask covers the caudal fan, the
+DORSAL fin at the top of the frame, and the ANAL fin at the lower right, and it takes in a wedge of the body's rear where it meets
+the red body boundary. Its left edge correctly stops short of the pale cream fan, which is the pearl's. So "the moor's veil" in
+every number tonight means all three of the moor's fins plus a slice of body, not the tail.
+3. THE FANS AT MATCHED SCALE, /downloads/look/fan_side_by_side.png, plain words in order of how much each shows:
+   a. RAY STRUCTURE, by far the largest difference. Ours is about eight to ten THICK distinct spokes with deep dark wedges
+      between them, so it reads as a hand fan. The reference's striations are FINE and NUMEROUS and very low contrast, running
+      the length of the sheet, so it reads as velvet with a grain.
+   b. EDGE. Ours is strongly SCALLOPED, a row of rounded lobes. The reference's edge is smooth with a gentle wave and frays only
+      subtly; its lobes are not readable as separate tips at this scale.
+   c. BRIGHT CONTENT. In our crop a bright cream fan sits immediately left of and behind the dark fan and reads as part of the
+      shape; the reference has nothing bright inside the fan at all. That is the pearl's fin, correctly a separate object, but at
+      this crop it competes.
+   d. VALUE. Both are near-black. The reference is uniformly near-black across the whole sheet with a faint lightening at the
+      margin; ours has a darker core and lighter margins, so ours has more internal contrast.
+FIRST ITEM TO FIX, and nothing else: the ray structure - fewer, thicker, higher-contrast spokes against many fine low-contrast
+striations. That is a design judgement from looking at the two pictures, not a measurement claim, and it does not need to pretend
+to be one.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
