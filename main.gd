@@ -1204,7 +1204,10 @@ func _make_model_fish(kind: String) -> Fish:
 	var ey_y := 0.045
 	var ey_off := OS.get_environment("FT_EYEY")
 	if ey_off != "": ey_y = float(ey_off)
-	for e in [[Vector3(-0.405, ey_y, ey_z), 1.0], [Vector3(-0.405, ey_y, -ey_z), -1.0]]:
+	var ey_x := -0.405
+	var ex := OS.get_environment("FT_EYEX")
+	if ex != "": ey_x = float(ex)
+	for e in [[Vector3(ey_x, ey_y, ey_z), 1.0], [Vector3(ey_x, ey_y, -ey_z), -1.0]]:
 		var em := ShaderMaterial.new(); em.shader = eshader
 		var c: Vector3 = e[0]; var sd: float = e[1]
 		em.set_shader_parameter("uCenter", c); em.set_shader_parameter("uOut", Vector3(0, 0, sd)); em.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)

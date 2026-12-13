@@ -6527,3 +6527,23 @@ k = 3.0. The taper has now done nearly all of the eye's work, which is the coupl
 STILL SHORT: head/length 0.148 against 0.085, and the station 0.064 against 0.017 - both untouched by this change.
 KEPT AS THE LANE'S CHOSEN VALUE, NOT SHIPPED: FT_HEADE=0.9. The default stays 1.0 so the shipped frame and the guard are
 untouched; nothing deploys.
+
+### Dec 13 16:4x - THE STATION MOVED, head/length moved with it, and the station measure is now contaminated by the eye itself.
+
+MOVE: the eye's x from -0.405 to -0.457 model units, i.e. from u = 0.117 to u = 0.036 of the body, with the cone at E = 0.9.
+  x=-0.405: length 241, head/length 0.148, eye/head 0.701, station 0.064
+  x=-0.457: length 252, head/length 0.114, eye/head 0.662, station 0.093
+HEAD/LENGTH MOVED WITH THE STATION WITHOUT TOUCHING THE HEAD: 0.148 to 0.114, a 23 per cent reduction toward the
+reference's 0.085. So Main was right that the two numbers were partly one defect - the head was being measured at a station
+the eye had put it at.
+BUT THE STATION MEASURE ITSELF IS NOW MEANINGLESS, and the number says why: 0.093 is exactly the eye's own radius as a
+fraction of the body's length (r 0.093 model units on a body of about 1.0). At k = 3.0 the eyeball's sphere runs from x
+-0.550 to -0.364 and therefore sticks out PAST the snout at -0.480, so the silhouette's front extreme IS the eyeball and
+"distance from the tip to the eye's centre" is measuring the eye's radius, not its station. A parameter that returns its own
+input. The eye has to come down before the station can be read at all.
+CROP, /downloads/look/head_station_moved.png: the eye sits at the front of a tapering snout, which is the reference's
+arrangement, and the head's tip is now the eyeball rather than the head - the same defect the number reports.
+NOTHING SHIPPED. FT_HEADE and FT_EYEX are both flags; the defaults leave the shipped frame byte-identical and the guard
+still matches 07254da9.
+NEXT: the eye's size is now the binding constraint. Its sphere must be small enough that the head's snout remains the
+fish's tip, which also unblocks the station measurement.
