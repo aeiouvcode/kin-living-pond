@@ -5581,3 +5581,26 @@ WHAT IT DOES NOT SAY: the reference's fan region is defined by a horizontal cut 
 by whatever else is dark below that line. A proper region would segment the fan from the body by the waist the instrument
 already finds, on the reference as well as on ours. That is the next step for this measure, and until it is done the
 reference's 2.141 carries the caveat and ours does not.
+
+### Dec 13 09:3x - the reference segmented at its own waist, and the spread is the proof
+
+THE SEGMENTATION, both sides by the same rule and neither by a line I chose:
+  the mask is restricted to its LARGEST CONNECTED COMPONENT - 52097 px of 53538 on the reference, dropping five pieces of
+  1441 px in total, which is connectivity rather than a judgement about what the picture contains
+  the medial-ridge instrument finds the waist on that mask: path 221 px, body widest 108.7, waist 46.0 px at (338,543)
+  the fan is everything beyond the waist PLANE - perpendicular to the path's own direction at the waist, not a horizontal
+  cut - which is 13719 px of the reference
+THE SPREAD IS THE TEST AND IT PASSES: the reference's chord spread falls from 30.2 to 8.3, against our 7.3. The old 30.2
+was the horizontal cut at y 430 running into the reflection and the glass; with the fan segmented at its own waist the two
+sides have the same kind of spread, which is the evidence that the region is right rather than chosen.
+THE PAIR, both clean, same measure, same rule:
+  OURS       waist 38.2 px, chord median 68.7, spread 7.3   fan/waist on the median 1.799
+  REFERENCE  waist 46.0 px, chord median 73.4, spread 8.3   fan/waist on the median 1.596
+  on the maximum: ours 2.459, reference 2.761 - still the unstable statistic, reported and not used
+WITHIN 13 PER CENT on the median, and both numbers now carry the same caveat, which is none beyond the largest-component
+rule. The old reference figure of 2.141 was a chord median over a region cut by my line; it is superseded.
+BOTH RATIOS, FINAL STATE:
+  waist over body    ours 0.491   reference 0.423   clean on both sides
+  fan over waist     ours 1.799   reference 1.596   clean on both sides, chord medians, spreads 7.3 and 8.3
+OUR FISH IS SLIGHTLY THICKER AT THE PEDUNCLE AND SLIGHTLY WIDER IN THE FAN than the reference, by 16 and 13 per cent. Those
+are the two numbers the shape work now has, and they are the first pair on this lane that can be read against each other.
