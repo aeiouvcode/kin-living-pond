@@ -5357,3 +5357,26 @@ WHAT SURVIVES: width over length, measured on the fan's bbox, normalised by its 
 reference's 1.390 - a gap of 1.28x, not the 1.5x I reported from the row measurement, and not the 1.9x in either
 direction that the pixel comparison produced. That is the number the next geometry attempt should be aimed at, and the
 fan's +x extent is where to add it.
+
+### Dec 13 08:3x - both shape measures fail on a sector, and the next unit has to settle the definition first
+
+THE PRINCIPAL-AXIS MEASURE WAS THE RIGHT IDEA AND IT DOES NOT RESCUE THIS. Measured on the fan's own mask:
+  before  major +137.4 deg, length 147.9, width 95.8, w/l 0.648
+  after   major  +47.1 deg, length 185.0, width 96.3, w/l 0.521
+  reference 362.5 by 330.7, w/l 0.912
+The symmetric widening (arc 98 -> 154 deg, same centre, same length) took width from 95.8 to 96.3 - FOUR TENTHS OF A PIXEL
+- and length from 147.9 to 185.0, and it turned the major axis by 90 degrees. So the fan got longer and not wider, which
+is the opposite of the geometry's own prediction, and the principal axis flipped between the length and the width because
+for a WIDE SECTOR the direction of greatest extent is diagonal, not base-to-tip.
+WHY BOTH MEASURES FAIL HERE. A fan is a sector: it has a base, a tip and an angular span. Its axis-aligned bbox depends on
+its rotation; its principal axis depends on how wide it is. Neither is the fan's length. The analytic width over length
+for our own geometry at a 154-degree arc is 2*sin(77) = 1.95, which is nowhere near either rendered number, because the
+rendered fan is foreshortened by the camera and partly occluded. The reference's 0.912 is a rendered number under a
+different camera and a different fish orientation.
+SO THE COMPARISON HAS NO COMMON DEFINITION YET, and three attempts have now produced three different answers for the same
+question: 1.088 against 1.390 by bbox, 0.648 against 0.912 by principal axis, and 1.95 analytically. The next unit settles
+the definition BEFORE it changes any geometry: base-to-tip length and the chord between the fan's two extreme tips, both
+measured in the same rendered frame for the reference and for ours, with the camera and the fish's orientation stated.
+REVERTED. The symmetric widening is undone and the tree is back to the state the crop approved. Nothing in this entry
+changed the object, and it should not have: three attempts at a shape change on a contested measurement is exactly the
+pattern this lane has spent the night retiring.
