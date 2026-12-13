@@ -7573,3 +7573,25 @@ queue now prints FT_SHOTS REMAINING so a queue that never empties is visible rat
 linear from zero - 45 to 22.417, 70 to 22.833, 130 to 23.833 - so the number indexes a frame counter that has already been running,
 not a count from launch, and it should be read that way rather than as a frame rate.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 03:0x - THE FULL-UNIT LIFT AND A SECOND ATTITUDE. All three region tests now pass. The share fell below target as a consequence.
+
+THE CHANGES: the pale fish's region centre lifted a full world unit, 1.20 to 2.20, and the two fish given DIFFERENT held attitudes rather
+than a shared clamp - a per-fish tilt limit, moor 0.18 and pale 0.62, chosen rather than randomised.
+THREE TIMESTAMPS, echo-confirmed:
+  t=22.42  moor c(196,638) 220x207 | pale c(287,214) 106x125 | share 0.31 | overlap False | pale centre upper-third TRUE
+  t=22.83  moor c(197,661) 218x244 | pale c(274,206)  81x119 | share 0.24 | overlap False | pale centre upper-third TRUE
+  t=23.83  moor c(198,642) 212x215 | pale c(198,280)  57x95  | share 0.15 | overlap False | pale centre upper-third TRUE
+ALL THREE REGION TESTS PASS AT ALL THREE TIMESTAMPS: no box overlap, the moor's centre lower-left, the pale fish's centre in the
+upper third. That is the first time the restated test has been satisfied.
+AND THE SHARE FELL OUT OF TARGET AS A DIRECT CONSEQUENCE: 0.31, 0.24, 0.15 against the 40-60 band, from 0.38-0.49 before. The
+cause is the attitude, not the size: at tilt 0.62 the pale fish presents more edge-on, so its projected box went from about 100x200
+to 57-106 by 95-125. An upright fish is a NARROWER fish in projection, and the share target and the upright attitude pull against
+each other. That tension is the thing to resolve next, and it is a composition decision rather than a bug.
+LOOKED AT IT, /downloads/look/attitudes_differentiated.png: the two fish now read as separate creatures - the pale one tilted up and
+to the right in the upper third, the moor lower with a flatter body axis - which is what Main asked for and what stops the frame
+reading as a pattern.
+STILL OPEN: the pale fish's fan is a pleated scallop with hard even pleats, and the fan is roughly twice the body's size. The pale
+arm of the colour mix is already low contrast (0.90 + 0.14*ray2), so the pleats are GEOMETRIC - the fan mesh's own folds - and
+softening them is a mesh change, not a shader one. Not started.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
