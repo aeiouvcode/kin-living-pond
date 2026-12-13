@@ -8603,3 +8603,28 @@ DEPLOY, AS A HARD FACT rather than a pending item: `deploy.sh` requires the toke
 exports anything. The deploy path is dead from this sandbox and is reported as dead, not retried. Serving is off for the Pages site
 (no content to a crawler, consistent with Pages disabled), and that is an account action belonging to the user rather than something
 this lane works around.
+
+### THE REMOTE RULE, FINAL FORM (Dec 14 03:1x, Main, last word on it)
+
+Four shapes, and they are different failures rather than one:
+  1. A CACHED REF. `git rev-parse origin/<branch>` or `git branch -vv` reads a local ref that moves only on a real push or a fetch.
+     It overstates after a failed push (old value, HEAD moved) AND understates when the remote moved and was never fetched. The
+     direction is not knowable from it, so "my work is pushed" and "the remote is untouched" are equally untrustworthy. THIS LANE
+     MET SHAPE 1, in the understating direction: branch -vv said ahead 1 while the remote was current at 97b9496.
+  2. ORIGIN POINTING AT A LOCAL BUNDLE. Every command succeeds, ls-remote exits 0, prints a real hash, and measures a stale snapshot.
+  3. NO CREDENTIAL ON A PUBLIC REPO. Push exits 128 with "could not read Username", reads still work anonymously, so the repo
+     looks alive. This lane's site repo is shape 3 for pushing: push exit 128, read exit 0 with the hash.
+  4. NO CREDENTIAL ON A PRIVATE REPO. ls-remote ALSO exits 128 with the same message as a failed push. An exit-128 read does not
+     mean the repo is absent; it means there is no credential. Do not file a remote as dead on that error.
+
+THE TEST, all in one turn: (a) `git remote get-url origin` prints a github.com URL, (b) `git push` exits 0, (c) `git ls-remote
+origin <ref>` prints the commit hash, quoted verbatim. If (a) or (c) fails with a credential error the honest answer is "cannot
+verify from here", which is a THIRD statement: not "not pushed" and not "the remote is gone".
+
+AND THE PART THAT CHANGES HOW THIS RECORD IS WRITTEN: a true claim resting on a broken check cannot be told apart from a false one.
+This lane's site-repo push was real, and the check it originally rested on (a cached ref) would have said the same thing if the push
+had failed. That is a CHECK FAILURE, recorded as one, and the claim is not retracted. Do not manufacture a retraction that is not
+needed; the defect was in the instrument, not the fact.
+
+Work still travels the same way: bundle it, attach it, send it to Main, whose relay mirrors it to the private backups. That path has
+never failed.
