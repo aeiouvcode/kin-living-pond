@@ -6231,3 +6231,18 @@ NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
 WHAT THE NEXT EYE UNIT IS, exactly: set the sphere's position to c, drop uCenter out of the vertex program's V (keeping it
   where the fragment still needs it for the iris direction), re-shoot, and only then judge size and value structure - both
   of which were tuned against a sphere that was never where it looked like it was.
+
+### Dec 13 14:1x - CORRECTION TO MY OWN LAST ENTRY: THERE IS NO PLACEMENT BUG
+
+I WAS WRONG AND IT IS IN THE RECORD ABOVE, so it is corrected here rather than left standing. eye.gdshader's vertex program
+does not merely shade the sphere, it PLACES it:
+    vec3 V = uCenter + VERTEX;
+    ... VERTEX = vec3(s - zo*sa, V.y*(...), f0 + zo*ca);
+so every vertex is rewritten to the eye's position on the spine, which is why the mesh instance sits at the origin. The
+sphere at the origin is correct by design and the shading frame is consistent with it. FT_EYEPOS moving the instance to c
+displaced the eye a second time, which is why it vanished - the experiment was invalid, not the code.
+WHAT IS ACTUALLY TRUE, and it is arithmetic rather than a bug: the eye's visible part is the cap of a sphere of radius r
+whose centre sits at z = 0.100 while the body's half-width at that station is about 0.081. The cap's radius is
+sqrt(r^2 - (0.100-0.081)^2): 0.0245 at r 0.031, 0.0375 at r 0.042. So the eye is drawn at 0.049 to 0.075 across on a head
+about 0.29 tall - 17 to 26 per cent - and most of the sphere is inside the skull. The lever is r and the distance the centre
+stands outside the surface, together, and both are now known rather than guessed.
