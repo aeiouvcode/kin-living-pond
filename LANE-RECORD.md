@@ -8270,3 +8270,28 @@ extent definitions tried today, which is as settled as a negative result gets. I
 THE DIRECTION, final for this run and stated with its base: warm dorsal, pale ventral, +0.17 to +0.22 in R-B, on two of three verified
 frames under the medial-axis instrument and on those same two frames under two earlier instruments. Base is TWO frames. It is a
 direction for the albedo ramp and not a magnitude, and the colour unit should carry it as such until the base is larger.
+
+### THE ELIGIBILITY GATE: NO SHAPE CRITERION SEPARATES THE TWO SUPPORTING FRAMES FROM THE OUTLIER (Dec 13 21:0x)
+
+Main asked for the eligibility criterion to be written down before the next frame is added, so the base grows by a rule rather than by
+picking the frames that worked. Attempted, and the obvious criteria do not separate them:
+
+  frame  blob length  mid-body cross-section  ratio  stations apart
+  f_020     384 px            126 px          0.33       88 px      supports the direction
+  f_024     369 px             52 px          0.14       36 px      supports the direction
+  f_013     288 px             44 px          0.15       31 px      disagrees
+
+  A CROSS-SECTION-TO-LENGTH RATIO DOES NOT SEPARATE THEM: f_024 at 0.14 supports the direction and f_013 at 0.15 does not.
+  A PATCH-SEPARATION RULE DOES NOT SEPARATE THEM EITHER: f_013's stations are 31 px apart with 9 px patches, which is three patch
+  widths, so a two-patch-width gate passes it.
+  And the blob length is the whole animal including the caudal, so the ratio is measuring the tail as much as the body - the same
+  two-regions-as-one defect this lane keeps finding.
+
+SO THERE IS NO DEFENSIBLE GATE YET, and writing one from three frames would be fitting the rule to the outcome - which is exactly
+what the eligibility criterion is supposed to prevent. The honest position: the direction rests on two frames that agree, the third
+disagrees for a reason none of my criteria capture, and the base cannot be extended by rule until a criterion exists that is derived
+from the body's own geometry rather than from the blob's.
+
+WHAT WOULD PRODUCE ONE: the body's length and depth measured from the MEDIAL AXIS - the polyline's own length for the first, the run
+lengths along it for the second - rather than from the blob's bounding shape, which includes the fins. That is a small extension of
+the instrument that already exists and it is the next step for the colour unit, ahead of any new frame.
