@@ -1152,6 +1152,17 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi
+	# DEBUG SILHOUETTE PASS (Dec 13 09:1x). Under FT_DEBUGMESH the fish is drawn by dbg.gdshader instead: unshaded,
+	# opaque, no prepass - a different program that reads the same vertex buffer, so the shape question is answered by
+	# the geometry rather than by the material whose translucency has been corrupting the mask. Placed AFTER the real
+	# material is assigned: the first attempt put it before and was silently overwritten, and the dump rendered the
+	# normal fish, which is why the picture has to be looked at and not just the pixel count. The shipped build never
+	# sets the flag, and that is checked by matching the shipped frame hash rather than asserted.
+	if OS.get_environment("FT_DEBUGMESH") != "":
+		var dm := ShaderMaterial.new(); dm.shader = load("res://dbg.gdshader")
+		dm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+		dm.set_shader_parameter("uSel", float(OS.get_environment("FT_FISHSEL")) if OS.get_environment("FT_FISHSEL") != "" else -1.0)
+		mi.material_override = dm
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")
 	for e in [[Vector3(-0.405, 0.045, 0.100), 1.0], [Vector3(-0.405, 0.045, -0.100), -1.0]]:

@@ -5535,3 +5535,29 @@ test. That is a bigger change than a render_mode edit and it is the next unit's 
 NOT MEASURED THIS UNIT: no census, no component count, no waist, no ratios - the build that would have produced them
 failed the test that gates them, so none of the numbers were taken and none of the caveats are lifted. The peduncle change
 keeps its crop approval and its 0.437 keeps its caveat.
+
+### Dec 13 09:1x - the debug silhouette pass works, the shipped frame is byte-identical, and the mask is one animal
+
+THE BUILD. dbg.gdshader: unshaded, opaque, no depth prepass, cull disabled, no texture, ALPHA 1.0 - a different program
+that reads the same vertex buffer and paints each fin its own flat code with the body white. FT_DEBUGMESH swaps it in
+through material_override; FT_FISHSEL keeps one fish.
+THE FIRST ATTEMPT WAS SILENTLY INERT: the override was inserted BEFORE the real material assignment and was overwritten,
+so the dump rendered the normal fish. The pixel count alone would not have caught it - the picture did, which is the second
+time tonight that looking at the image found what a number hid.
+THE FRAME-IDENTITY TEST, unchanged and run first: the shipped build's frame with the debug path present but the flag unset
+is BYTE-IDENTICAL to the previous build, a6052b5c517e21980939817325307aaf. The debug mesh cannot appear in the shipped
+animal because it does not exist without the flag.
+THE MASK, no closing, one component: 13901 px total, of which body 2444, caudal 9634, dorsal 1359, pectoral 135, pelvic
+100, anal 229. TWO components, the largest 13900 and a single stray pixel - against 15 components and a shredded caudal
+an hour ago. The fragmentation was the prepass and it is gone.
+  ours, debug silhouette   body widest 77.8 px, waist 38.2 px   waist/body 0.491   fan/waist 1.000
+  reference                body widest 108.7 px, waist 46.0 px  waist/body 0.423   fan/waist 2.256
+WAIST OVER BODY IS NOW A MEASUREMENT, not an upper bound: 0.491 with no closing against the reference's 0.423, and the
+caveat that has followed this number for two units is lifted.
+FAN OVER WAIST IS STILL NOT MEASURED, and 1.000 is the instrument again: the fan's widest along the medial path never
+exceeds the waist, because a flat fan's inscribed radius is small everywhere along its spine - the distance transform
+measures thickness, and a sheet is thin by construction. The reference's 2.256 comes from a fan that is a solid dark mass
+in its photograph. So this ratio compares a thin sheet with a filled mass and the two are not the same kind of number;
+either the fan's width must be measured as a CHORD across its span rather than as an inscribed radius, or the comparison
+is abandoned. That is the instrument's next gap and it is named.
+BOTH CONTROLS STILL PASS on the new mask.
