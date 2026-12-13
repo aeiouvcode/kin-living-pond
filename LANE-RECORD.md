@@ -5497,3 +5497,23 @@ THE CROP APPROVES IT. At matched scale beside f_004 the fan now grows out of the
 stalk and no neck, which was the failure the prediction named. What is still different: the reference's fan is more
 angular with a sharper shoulder and a more ragged free edge, and ours is smoother and more symmetric. Those are the next
 shape questions, and both are visible in the same crop.
+
+### Dec 13 08:9x - the fid-population mask, and why it still fragments: depth_prepass_alpha culls the dump
+
+THE MASK MAIN ASKED FOR, built from the material IDs rather than a threshold, no closing:
+  body 2780 px, caudal 3318 px, dorsal 467, pectoral 53, pelvic 48, anal 1 - total 6667 px in 15 components
+  the largest component is 2832 px and the second 1848, so even the CAUDAL is split into pieces of its own
+  the instrument then reports a 54 px path with fan/waist 1.000 again, which is the path stopping rather than a fish
+SO THE POPULATION WAS NOT THE PROBLEM. The parts are named correctly by the fid codes and the caudal is still not one piece,
+which rules out brightness and rules out the closing: something is removing pixels from the middle of a surface the dump
+painted whole.
+THE CAUSE IS depth_prepass_alpha. The shader renders a depth prepass from the fin's own alpha, and the fin's alpha is the
+translucent quantity this whole lane has been measuring - so the prepass culls the membrane before the dump branch can
+paint it, and the dump comes out as strips along the rays. That is exactly what the mask image showed and what I failed to
+read the first time I looked at it.
+WHAT THE NEXT UNIT NEEDS: a diagnostic build with depth_prepass_alpha OFF for the dumps only. Then the fid dump paints
+every fin pixel the material owns, the mask is one component per part, and the waist becomes a measurement rather than an
+upper bound.
+CARRIED FORWARD, unchanged and still true: the peduncle change is approved by the crop at matched scale, waist over body
+0.437 against the reference's 0.423 measured on the closing mask. That number keeps its caveat; the change keeps its
+approval, which came from the crop.
