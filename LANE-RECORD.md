@@ -5336,3 +5336,24 @@ THE INSTRUMENTS THAT SURVIVE THIS LANE, in order of how much they can be trusted
   a silhouette ratio inside the object's own frame - fan width over fan length, fold spacing over fan length
   a direct dump of the quantity the renderer computes - fid, ray2, alpha
   anything derived by subtracting two frames, which is where every retired instrument on this lane came from
+
+### Dec 13 08:2x - the widening attempt failed, and the fold count turns out to be row-dependent
+
+THE ATTEMPT. Caudal arc 30..-68 (98 deg) -> 40..-110 (150 deg) and the fan's length x0.90, predicted to take width over
+length from 0.93 to 1.35-1.45.
+MEASURED, moor's caudal only, normalised by its own bbox:
+  before   x 229-353 (124 px) y 515-629 (114 px)   w/l 1.088
+  after    x 247-356 (109 px) y 441-577 (136 px)   w/l 0.801
+IT WENT THE WRONG WAY. Extending the arc toward -110 degrees does not widen the fan in x, it ROTATES it: the +x extent
+comes from the 30-degree end, and adding arc at the other end pointed the fan further down, so y grew and x shrank. The
+10 per cent shortening then took width away as well. The prediction failed by more than the whole distance to target and
+the change is reverted; the tree is back to the state before it.
+THE FOLD COUNT IS NOT A STABLE INSTRUMENT, and this attempt is what showed it. The same reference fan gives 8 folds on a
+row at 0.72 of the frame and 21 folds on a row at 555, because the count depends on where the row crosses the fan's
+tapers. Ours gives 10 on one row and 3 on another after the rotation. Two counts taken on different rows are as
+incomparable as two widths taken in different frames, which is the same error a third time. RETIRED as an instrument
+unless the row is specified as a fraction of the fan's own length AND both fans are sampled the same way.
+WHAT SURVIVES: width over length, measured on the fan's bbox, normalised by its own length. Ours 1.088 against the
+reference's 1.390 - a gap of 1.28x, not the 1.5x I reported from the row measurement, and not the 1.9x in either
+direction that the pixel comparison produced. That is the number the next geometry attempt should be aimed at, and the
+fan's +x extent is where to add it.
