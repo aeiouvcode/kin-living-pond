@@ -6848,3 +6848,24 @@ uAFade should be set from a veil-only measurement, which is the next run's first
    shows one fish and ours has two.
 IF THE VEIL CANNOT BE SEPARATED without a part mask the body path does not expose, say so plainly and say what it would take; a
 mask output is a legitimate small build if the measurement needs it.
+
+### Dec 13 19:5x - THE VEIL CRITERION WAS STATED FIRST AND IT FAILED. The mask proves it, so the number is withdrawn as a veil figure.
+
+CRITERION, STATED BEFORE THE RESULT: within the moor's own connected component, the lighter half of its pixels is the
+translucent part and the darker half is the opaque body. Median luma inside the fish 0.115.
+RESULT:
+  WHOLE FISH     0.136 / water 0.716 = 0.190
+  LIGHTER HALF   0.209 (12724 px) / water = 0.291
+  DARKER HALF    0.063 (12669 px) / water = 0.088
+  reference veil 0.202 / water 0.668 = 0.300
+0.291 against 0.300 looks like a 3 per cent hit, and that is exactly why the mask had to be looked at.
+THE MASK, /downloads/look/veil_mask.png: the red (lighter) half covers the fan's rays AND large areas of the body's lit
+surfaces, and the blue (darker) half covers the dark body AND the fan's inter-ray gaps. IT IS SPLITTING LIT FROM UNLIT, NOT
+VEIL FROM BODY. So 0.291 is the LIT HALF OF THE FISH, not the veil, and it is withdrawn as a veil figure. The whole-fish 0.190
+stands and the body-only 0.088 stands.
+WHAT THIS DOES ESTABLISH: our fish's value range runs 0.088 to 0.291 of the water's luma, and the reference's veil sits at
+0.300 - i.e. the brightest large surface on our fish is already at the reference's veil value. That is evidence AGAINST needing
+to raise uAFade, which is the opposite of where the withdrawn 0.16 pointed.
+WHAT IT WOULD TAKE: a part mask from the build - the fan and the body are separate meshes with separate fin ids, so the build
+can say which pixels are which, and Main has already allowed that as a legitimate small build. Guessing from luma will not do
+it, as this attempt shows.
