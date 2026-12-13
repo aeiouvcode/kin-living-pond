@@ -5890,8 +5890,10 @@ SCORECARD AGAINST THE PREDICTION, all four items measured:
     lowers alpha at the tip by design. The prediction named the wrong suspect and the measurement named the right one.
   3 rim within 0.10 px of shipped - rays alone PASSES (+0.03); the combination MISSES by 0.05 (+0.15), which is at the
     edge of this instrument's own noise and is the gradient's doing, not the rays'
-  4 the two blind measures do not move - confirmed: luma p10-p90 0.635 -> 0.635, interior gradient energy 0.2602 ->
-    0.2539 (-2.4 per cent). Both stay blind, as predicted.
+  4 the two blind measures do not move - confirmed: luma p10-p90 0.635 -> 0.633, interior gradient energy 0.2602 ->
+    0.2434 (-6.5 per cent), which is the same order as the single-cue variants and inside the noise floor that made both
+    useless for ranking. (The -2.4 per cent first written here was the RAYS-ONLY figure; the combination is -6.5. Corrected
+    before it reached the record's readers.)
 NOTE ON THE RIM MEASURE'S RESOLUTION: the first version compared integer crossings and read 3.50 against 4.00 px, a 0.5 px
 step that looks like a real softening. Interpolating the crossing gives 4.64 against 4.67. The quantised version would
 have sent this unit chasing a 0.5 px change that was half a rounding step.
