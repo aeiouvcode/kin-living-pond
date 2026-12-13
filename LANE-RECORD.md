@@ -7814,3 +7814,33 @@ NOT MEASURABLE on the eye, applied to a different way of being wrong.
 WHERE THAT LEAVES THE UNIT: the box has to be widened until no reading clips before the target can be set. Until then the honest
 statement is that our swing is AT LEAST 0.22 and at most unknown, against a reference figure of 0.443 from one frame that itself
 needs more boxes. Two provisional numbers, both flagged, neither fitted to anything.
+
+### THE BOX DOES NOT CONVERGE, AND MAIN'S PICTURE CHECK IS WHY WE KNOW (Dec 13 15:4x)
+
+Main's two conditions for widening the body box were: widen until nothing clips, AND re-validate the blob at 8x each time, because
+a wider box can merge the fish with a bright background element and hand back a beautiful gradient that is half something else.
+Both were applied. The second one is what caught the real problem, and it was not a flower.
+
+WIDENING DOES NOT CONVERGE. Same six timestamps, three box widths:
+  x 240..370 y 290..410   +0.220 .. +0.358   five of six clipped
+  x 215..395 y 225..455   +0.062 .. +0.309   all six clipped
+  x 200..410 y 200..480   +0.093 .. +0.235   all six clipped
+The readings do not settle and they do not move monotonically: f_23.17 fell from +0.280 to +0.062 as the box grew. A floor should
+rise toward its true value as the box opens, so this is not a floor any more, it is a different measurement each time.
+
+THE PICTURE SAYS WHY (/downloads/look/our_body_blob_check.png). The warm-and-bright blob is THE WHOLE FISH - the dorsal fin and the
+pectoral are inside it, and it runs past the box on the left and the top. So the "body extent" was the whole-fish extent, and the
+0.15 and 0.85 stations were the dorsal fin tip and a belly fin, not the body's dorsal ridge and belly. The reference's f_004 worked
+because that fish's fins are dimmer than its body; ours has bright translucent fins, so the same rule picks up the whole animal.
+Two regions compared as one, for the third time on this lane.
+
+THE FIX ATTEMPTED AND ITS RESULT: render the body alone with FT_HIDEFINS=1 and take the extent from that. It produced only 154
+warm-and-bright pixels in the frame - the body is not warm in that render, so the mask has nothing to find and the extent came back
+empty on all six. Not pursued further in this run. What should be used instead, and is available: the part-id mask this lane
+already built for the fan, intersected with the fish id, gives an exact body mask rather than a colour rule that has to guess where
+a fin ends.
+
+WHERE THE UNIT STANDS, stated so it cannot be read as closer than it is: bodyRange exists as a field with a target of 0.40 and a
+tolerance of +-0.05, both provisional from a single reference frame; our own reading is a lower bound somewhere between +0.22 and
++0.36 that the current method cannot pin down; the target must not be set until the extent comes from a body mask rather than a
+colour blob; and the reference's own figure of 0.443 rests on one frame whose box also needs the same validation.
