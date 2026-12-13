@@ -226,25 +226,12 @@ void fragment(){
 		// pectoral fins turned into combs of separated teeth because their geometry is thin enough that a gap
 		// alpha of 0.2 is see-through. That was a regression introduced by this term and it is fixed by scoping it
 		// to vFid < 1.5, the caudal fan, which is the only fin the transmission measurement was taken on.
-		// THE MEMBRANE TRANSMITS MORE (Dec 13 07:5x). With the rib lights removed the moor's caudal reads 0.633 against the
-		// reference's ray/membrane 0.2, and the rib's alpha is already 0.927, so the remaining lever is the GAP. It is also the
-		// physically correct end to move: the membrane between rays is thinner tissue, so more transparent is what it should be
-		// rather than a coefficient chosen to hit a number. 0.80 -> 0.95 and the onset 0.15 -> 0.05, which is one mechanism -
-		// how transparent the membrane is and where that starts - not two.
-		// PREDICTION, stated before the render: the moor's caudal water-frame ray/membrane ratio lands between 0.25 and 0.40,
-		// and the pale fish is unchanged to four decimals. WATCHED AS WELL AS MEASURED: a membrane transparent enough to reach
-		// 0.2 over pale water may read as a HOLE rather than a fin. If it does, the answer is not to back the opacity off but to
-		// check whether the reference's membrane is that transparent against a background as bright as our water.
-		// MEMBRANE TO 0.98, GATE WIDENED (Dec 13 07:8x). With the alpha dump as the instrument the moor's membrane sits at
-		// 0.394 and its rib at 0.788, a ratio of 0.50, which renders 0.633 against the reference's 0.2. The composite is not
-		// linear in alpha so the target is a RANGE, not a point: the membrane needs to fall to roughly 0.15-0.22 with the rib
-		// held at 0.788. At ray2 0.1 that needs the mix factor near 0.20, which the old 0.95 coefficient could not reach at
-		// any value - 1 - 0.95*0.9*0.66 is 0.436, so the coefficient was capped and the gate, not the coefficient, was the
-		// limit. Hence 0.98 with the ramp 0.05->1.0 replaced by 0.02->0.75: one mechanism, how transparent the membrane is
-		// and how soon along the fan it gets there.
-		// PREDICTION, stated before the render: moor membrane alpha 0.15-0.22 from the DUMP, rib alpha unchanged at 0.788,
-		// water-frame ray/membrane ratio 0.30-0.45, pale fish untouched to four decimals. WATCHED: holes in the membrane.
-		alpha *= mix(1.0, 1.0 - 0.98*(1.0 - ray2), uDark * smoothstep(0.02, 0.75, vB) * step(vFid, 1.5));
+		// MEMBRANE AT 0.80, ONSET 0.15 - REVERTED FROM 0.98/0.02 AFTER THE CROP JUDGED IT (Dec 13 07:9x). Two later changes
+		// drove the water-frame ratio from 0.633 to 0.555 while the side-by-side against f_004 got WORSE: at 0.279 the gaps
+		// between the rays read as gaps you can see the backdrop through, and the fan reads as a comb of separate strands,
+		// where the reference is a continuous soft sheet with gentle folds. The number improved and the object did not, which
+		// is the second time in one run that a composite ratio pointed away from the reference. The crop is the judge.
+		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB) * step(vFid, 1.5));
 		// THE RIBS LOSE OPACITY TOWARD THE MARGIN (Dec 13 07:3x, third attempt, and the only mechanism the probe
 		// left standing). Two earlier attempts failed because they changed the ray MODULATION, and the probe showed
 		// the contrast is not carried by modulation at all: the membrane reaches water brightness at 0.84 in the

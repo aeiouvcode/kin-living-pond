@@ -5250,3 +5250,31 @@ ratio is being set on the RIB side and by the local backdrop behind the fin - th
 transparent gap still returns most of the frame's luma, so the gap cannot get much brighter however transparent it is,
 and the only way down is for the rib to be darker or more opaque than it is. That is a different next step from the one
 this entry took, and it should be predicted from the dump, not from the water ratio.
+
+### Dec 13 07:9x - the crop judges it and both later changes are reverted: the number kept improving while the object got worse
+
+THE SIDE-BY-SIDE, at matched scale. The reference's moor caudal is cropped from f_004 and scaled by the ratio of the two
+fans' lengths (reference dark-object bbox 412x392 px, our caudal 134 px long, scale 0.291), placed beside ours. Judged
+against three criteria stated before looking:
+  1. does a ray read as a distinct line along its whole length
+  2. does the membrane between two rays read as a surface rather than a gap
+  3. does the free edge dissolve or stop
+THE REFERENCE: rays are SOFT folds with gentle light between them, the membrane is a continuous sheet, and the free edge
+dissolves into translucency. It is a soft object with low contrast between ray and membrane.
+OURS AT 0.555 (membrane 0.279, rib 0.828): the rays are hard separated black fingers, the gaps read as GAPS you can see
+the backdrop through, and the fingers stop with rounded tips instead of dissolving. It reads as a comb of separate
+strands - the same defect recorded earlier for the pelvic and pectoral fins, now on the caudal, and it is the hole that
+was named as the risk when the membrane was first pushed.
+VERDICT: both later changes overshot. The membrane goes back to 0.80/0.15 and the rib mix back to 0.90/0.60-0.90.
+VERIFIED EXACT: the reverted build's frame is BIT-IDENTICAL to the state before those two changes (8cbcdaefaa7449b8...),
+so the revert restored the state and not an approximation of it.
+WHAT THE RUN LEARNED ABOUT ITS OWN INSTRUMENTS, in order of retirement:
+  the p85 probe          measured the fin's luma gradient, not its ribs
+  the UV-geometry replica fed the wrong pair of coordinates, then could not be validated from an 8-bit vA
+  the frame-derived alpha overstated alpha by up to 0.36
+  the water-frame luma ratio moved 6 per cent of its distance to target for a 29 per cent change in the quantity under test
+Each was replaced by something the renderer knows directly - the fid dump, the ray2 dump, the alpha dump - and the last
+of them, the crop against the reference, is the only one that can say whether the object looks like the object.
+WHAT THE NEXT UNIT SHOULD NOT DO: chase the water-frame ratio. It improved from 0.900 to 0.555 across this run while the
+side-by-side got worse after 0.633. The state to beat is the one where the rays are visible and the membrane is still a
+surface, and the reference says the contrast between them should be LOW - soft folds, not hard lines.
