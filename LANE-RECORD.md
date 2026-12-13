@@ -6775,3 +6775,16 @@ giant fish, so something else may be hiding it - a missing mesh, a hidden node, 
 rather than chased, per Main's order: report the matrix and do not fix it in the same run.
 CONSEQUENCE FOR THE FAN: the 0.16 stays withdrawn. The pale fan in our frames is fish 1, the placed pearl at ndc -0.285, and
 the blend that spoiled the measurement was a placed moor plus a placed pearl - not the unplaced duplicate.
+
+### Dec 13 19:0x - DOES FISH 2 RENDER? NO. WHAT HIDES IT IS NOT YET FOUND.
+
+TEST: a flag that sets f.node.visible = false for pearl2 only, keeping it in the fish array so nothing else shifts. The frame
+differs from the unflagged render by ZERO PIXELS. So fish 2 contributes nothing to the image: it does not render.
+AND THE PRINT SAYS WHY IT CANNOT BE SEEN, but not yet why: at shot time fish 2 reports visible=false WITHOUT the hide flag set.
+Something hides it. The grep for `visible = false` in main.gd finds four sites - the flag I just added, FT_NOPOST, FT_NOWATER
+and the blossom cull - and none of them applies to a fish. So the hiding is done some other way (a parent's visibility, a
+visibility_range, a scene-level flag, or a property set through the pivot), and I have not found it.
+WHAT IS ESTABLISHED: the node exists, is in the tree, has one child (the pivot), carries an identity transform at unit scale,
+and is invisible. WHAT IS NOT: the mechanism.
+RECORDED RATHER THAN CHASED, per Main's order. The trap Main named is real and now documented: an invisible object at the
+origin at 3.4 times the intended scale, hidden by a mechanism nobody has identified, will appear the day that mechanism changes.

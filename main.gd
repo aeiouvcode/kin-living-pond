@@ -195,6 +195,8 @@ func _ready():
 		var f := _make_fish("pearl" if k == "pearl2" else k)
 		f.dir = Vector3(1 if rng.randf() < 0.5 else -1, 0, 0.2).normalized(); f.phase = rng.randf() * 6.0; f.seed = rng.randf() * 100.0
 		f.quat = _basis_for(f.dir).get_rotation_quaternion()
+		if k == "pearl2" and OS.get_environment("FT_HIDEFISH2") != "":
+			f.node.visible = false
 		f.pers = rng.randf_range(0.8, 1.25); f.chain.resize(14)
 		fishes.append(f)
 	for i in 70:
@@ -1479,7 +1481,11 @@ func _process(dt: float):
 					var inside: bool = cam.is_position_in_frustum(wp)
 					var ndc := Vector2((sp.x / vp.x) * 2.0 - 1.0, (sp.y / vp.y) * 2.0 - 1.0)
 					var xf: Transform3D = f.node.global_transform
-					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s origin=%s basis_x=%s scale=%s" % [fi, f.kind, ndc.x, ndc.y, inside, str(xf.origin), str(xf.basis.x), str(xf.basis.get_scale())])
+					var nchild: int = f.node.get_child_count()
+					var nmesh: int = 0
+					for ch in f.node.get_children():
+						if ch is MeshInstance3D: nmesh += 1
+					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s origin=%s scale=%s children=%d meshes=%d visible=%s" % [fi, f.kind, ndc.x, ndc.y, inside, str(xf.origin), str(xf.basis.get_scale()), nchild, nmesh, str(f.node.visible)])
 		get_tree().quit()
 
 func _update_post(dt: float):
