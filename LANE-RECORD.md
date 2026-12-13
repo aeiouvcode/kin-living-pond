@@ -5380,3 +5380,26 @@ measured in the same rendered frame for the reference and for ours, with the cam
 REVERTED. The symmetric widening is undone and the tree is back to the state the crop approved. Nothing in this entry
 changed the object, and it should not have: three attempts at a shape change on a contested measurement is exactly the
 pattern this lane has spent the night retiring.
+
+### Dec 13 08:4x - the anatomical definition, and it inverts the answer for the third time
+
+THE DEFINITION, anatomical rather than statistical: the axis runs from the body's centre to the fan's farthest point - the
+peduncle-to-tip direction, which is the axis a person reads a fin along - and length is the extent along it while width
+is the widest chord perpendicular to it. Both measured in the same rendered frame.
+  OURS       body centre (222,381), tip (278,628), axis +77.2 deg   length 107.6 px, width 138.4 px, w/l 1.287
+  REFERENCE  body centre (404,360), tip ( 58,509), axis +156.7 deg  length 392.8 px, width 332.9 px, w/l 0.848
+ON THIS DEFINITION OUR FAN IS TOO WIDE, by 1.52x - the opposite of what the bbox said (ours narrower, 1.088 against
+1.390) and the opposite of what the principal axis said (0.648 against 0.912, also narrower).
+THREE DEFINITIONS, THREE DIRECTIONS, and that is the finding of this entry rather than any of the numbers:
+  axis-aligned bbox      ours 1.088 vs reference 1.390   -> ours narrower
+  principal axis         ours 0.648 vs reference 0.912   -> ours narrower
+  peduncle-to-tip        ours 1.287 vs reference 0.848   -> ours WIDER
+Each is defensible and each answers a different question. The bbox measures extent along the image axes, so it moves with
+rotation. The principal axis measures the direction of greatest extent, which for a wide sector is diagonal, so it moves
+with width. The anatomical axis is the only one that measures the fin as a fin - and it says the shape difference runs
+the other way from what three attempts have assumed.
+WHAT THAT MEANS FOR THE NEXT UNIT: the anatomical definition is the one to keep, because it is the only one that survives
+both a rotation and a change of width, and it is identifiable in a photograph. On it the target is 0.848 and ours is
+1.287, so the fan is too WIDE and the arc should come IN, not out. But no geometry changes on this number until the crop
+agrees with it, because the crop has disagreed with a number three times tonight and been right each time.
+NOT CHANGED: nothing. The tree is where the crop approved it.
