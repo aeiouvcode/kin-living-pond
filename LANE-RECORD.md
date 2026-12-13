@@ -6102,3 +6102,42 @@ WHAT THE MEASURES STILL CANNOT SEE, and the crop can: the BODY's broad smooth hi
   broad gradient with no breakup, not its level. No instrument here measures the shape of a highlight.
 THE GUARD IS RE-BASELINED AGAIN: 13eda2440560fef9fd0078eb31f80b16 to d77bbb7e98df8c8607ce0f3a8f853a34, named in
   tools/check.sh's header with the reason, FT_SURF=0 reproducing the previous frame.
+
+### Dec 13 13:1x - THE HIGHLIGHT'S SHAPE AND THE CAST, prediction stated before the render
+
+THE BASELINE, measured on the body alone (ours: the body's own material code, dark pixels only; the reference: the mask on
+the head side of the waist column at x 338 - stated because the two are not the same rule, only the same intent):
+  OURS       p10 0.018  p90 0.227  RANGE 0.209   R-B -0.1180
+  REFERENCE  p10 0.012  p90 0.177  RANGE 0.165   R-B -0.0134
+  and on the whole dark fish: ours 0.304, reference 0.180
+THE CAST IS MUCH LARGER ON THE BODY THAN THE WHOLE FISH SHOWED: -0.1180 against -0.0134, where the whole-fish figure was
+-0.0416 against -0.0226. The fan was diluting the number that matters.
+THE CHANGE, behind FT_HL: warm the moor's albedo to neutral (it was blue-dominant by 0.005 to 0.012), warm its backlight
+from vec3(0.03,0.02,0.05) to vec3(0.045,0.038,0.030), and narrow its rim from 0.06 to 0.035, which is the term that shapes
+the broad highlight.
+PREDICTION, before the frames exist:
+  1 body R-B moves from -0.1180 to about -0.03, plus or minus 0.03. A move of less than 0.05 means the albedo and the
+     backlight are not where the blue lives either, and the environment reflection is.
+  2 body luma range p90-p10 falls from 0.209 toward the reference's 0.165, within 0.02
+  3 the falsifier, in the direction that has caught this lane: the fan keeps its streaks and the body does not go FLAT.
+     A body with a uniform value has no form at all, which is the overshoot past velvet.
+SCORECARD FOR THE HIGHLIGHT UNIT, and the baseline I published was measured on a misaligned mask:
+  THE ERROR: /tmp/NB4 was rendered WITHOUT FT_EXTFIX and I applied the body mask from /tmp/SU0, which was rendered WITH it.
+  A fixed-pose mask over a different pose. The correct baseline, both frames at the fixed pose, is
+    before  RANGE 0.164  R-B -0.0522      not the 0.209 and -0.1180 I first reported
+  That is the fourth time tonight that two regions were compared as one, and this time it was mine inside a single unit.
+PREDICTION 2 IS WITHDRAWN, not hit: our body's luma range was ALREADY 0.164 against the reference's 0.165 before any
+  change. The "one broad gradient with no breakup" I described in the crop is not a luma-range difference at all, so the
+  proxy you gave does not see the thing the crop sees. The highlight-shape premise is withdrawn.
+PREDICTION 1 IS MISSED AND INFORMATIVE: warming the albedo, the backlight and the rim moved R-B by 0.001 (-0.0522 to
+  -0.0511). Prediction 1's own fallback said a move under 0.05 means none of those is where the blue lives, and that is
+  what happened.
+WHERE THE BLUE IS NOT, each eliminated by a test rather than an argument:
+  albedo + backlight + rim     -0.0522 -> -0.0511
+  roughness 0.85, specular 0.02 -0.0522 -> -0.0530
+  water removed                 -0.0522 -> -0.0522
+  post removed                  -0.0522 -> -0.0571
+  ambient removed               -0.0522 -> -0.0499
+  The remaining suspects are the scene's own light colour and RIM_TINT, and neither has been tested.
+NOTHING IS TAKEN from this unit: neither variant moves a measured number, and the one that narrows the range does so by
+  0.000. The guard is untouched at d77bbb7e98df8c8607ce0f3a8f853a34.

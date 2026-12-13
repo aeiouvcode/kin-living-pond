@@ -16,7 +16,8 @@ varying float vFid;
 varying float vB;
 uniform float uShade = 0.0;
 uniform float uRim = 0.0;
-uniform float uSurf = 0.0;     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
+uniform float uSurf = 0.0;
+uniform float uHl = 0.0;       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -126,6 +127,11 @@ void fragment(){
 		// moor base and its specular/rim come down with it: SPECULAR 0.9 and RIM 0.7 on a black body is what
 		// lifted the interior to 0.234, since a dark albedo cannot resist a strong specular plus a wide rim.
 		vec3 moor = vec3(0.006,0.006,0.011) + h*vec3(0.022,0.020,0.034) + edge*vec3(0.0);
+		// THE HIGHLIGHT UNIT (Dec 13 13:1x). Measured on the BODY alone, ours runs R-B -0.1180 against the reference's
+		// -0.0134 - a strong blue sheen, which the whole-fish figure hid at -0.0416 - and its luma range p90-p10 is 0.209
+		// against the reference's 0.165, which is the "one broad gradient with no breakup" the crop shows. uHl warms the
+		// albedo and the backlight, and narrows the rim, which is what shapes the highlight.
+		if (uHl > 0.5) moor = vec3(0.010,0.009,0.010) + h*vec3(0.024,0.021,0.023) + edge*vec3(0.0);
 		// BODY IS FLAT CREAM. The dense reference curve belongs on the TAIL FAN, not the body: the
 		// reference's body is nearly uniform warm cream from behind the gill to the peduncle, and
 		// applying the curve here made the body a purple-grey with a hard gill edge - a hue the
@@ -167,8 +173,14 @@ void fragment(){
 		float cheek = smoothstep(0.30, 0.18, vUV.x) * side;
 		col *= (1.0 - 0.35*op) * (1.0 - 0.05*cheek);
 		ROUGHNESS = mix(0.45, 0.55, uDark); SPECULAR = mix(0.4, 0.10, uDark);
+		// FT_HL=2 tests where the remaining blue lives. The albedo, the backlight and the rim moved R-B by 0.001, so it is
+		// not any of them; a glossy body reflecting a pale blue tank is the remaining candidate, and roughness is the term
+		// that decides how much of that reflection reaches the eye.
+		if (uHl > 1.5) { ROUGHNESS = mix(0.45, 0.85, uDark); SPECULAR = mix(0.4, 0.02, uDark); }
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
+		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);
 		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
+		if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark);
 	} else {
 		// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x). A constant interval is what makes a fin read as a
 		// manufactured comb: fifteen spokes of identical thickness at identical spacing. Two changes. The phase
