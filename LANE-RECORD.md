@@ -6745,3 +6745,16 @@ SO THIS IS NOT AN ISOLATION and nothing may be measured from it. Recorded as a f
 one-line `continue` in a build loop is not a safe way to change the population of a scene that indexes its members.
 THE FAN'S SUBJECT REMAINS UNESTABLISHED and the 0.16 stays withdrawn. The next attempt should either give each fish its own
 stable identity before anything is dropped, or pick a frame where the pearl fish is genuinely out of shot and say so.
+
+### Dec 13 18:5x - THE FRUSTUM TEST: ALL THREE FISH ARE IN SHOT AT EVERY POSE TESTED.
+
+Added FT_FRUSTUM, which at the shot frame prints each fish's kind, viewport NDC and whether the camera's frustum contains it -
+so "the pearl fish is out of shot" can be a number rather than a description.
+  warp 1300: fish0 moor ndc=(0.000,0.009) inside; fish1 pearl ndc=(-0.285,-0.009) inside; fish2 pearl ndc=(0.000,0.000) inside
+  warp 1600: fish0 moor ndc=(0.000,0.110) inside; fish1 pearl ndc=(-0.285,0.110) inside; fish2 pearl ndc=(0.000,0.000) inside
+THERE IS NO FRAME AMONG THOSE TESTED WHERE THE PEARL FISH IS OUT OF SHOT, so the frame route is closed and the identity work
+becomes necessary after all - which is the answer Main asked to be told rather than worked around.
+ALSO FOUND BY THE SAME PRINT, and it is a separate defect worth naming: FISH 2 (pearl2) SITS AT NDC (0.000, 0.000) - dead
+centre of the frame - at BOTH poses, while the moor is also within a few hundredths of centre. Two fish occupying the same
+place in the frame is either deliberate layering or a placement defect, and it would explain why the pale fan appears directly
+behind the moor's fan rather than somewhere else in the tank.

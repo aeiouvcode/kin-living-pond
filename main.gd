@@ -1468,6 +1468,17 @@ func _process(dt: float):
 		if ft_dir != "":
 			var im: Image = get_viewport().get_texture().get_image()
 			im.save_png("%s/f_%05.2f.png" % [ft_dir, t])
+			if OS.get_environment("FT_FRUSTUM") != "":
+				# THE SUBJECT TEST (Dec 13 18:5x). "The pearl fish is out of shot" is a description; this prints the number
+				# that makes it a measurement - each fish's viewport position and whether it is inside the frustum.
+				var vp := get_viewport().get_visible_rect().size
+				for fi in fishes.size():
+					var f: Fish = fishes[fi]
+					var wp: Vector3 = f.node.global_position
+					var sp: Vector2 = cam.unproject_position(wp)
+					var inside: bool = cam.is_position_in_frustum(wp)
+					var ndc := Vector2((sp.x / vp.x) * 2.0 - 1.0, (sp.y / vp.y) * 2.0 - 1.0)
+					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s" % [fi, f.kind, ndc.x, ndc.y, inside])
 		get_tree().quit()
 
 func _update_post(dt: float):
