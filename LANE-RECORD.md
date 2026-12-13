@@ -7043,3 +7043,47 @@ fin, and each contributes a gradient to alpha independently of the material.
 NOT SHIPPED. Both variants live only in the scratch build; the diff is saved at
 tools/variants/2026-12-13-mask-sharpen-v2-v3.patch so neither is deleted. The shipped shader, the guard and the tree are
 untouched, and neither variant has been looked at as an image yet - the numbers alone do not clear Main's bar.
+
+### Dec 13 23:0x - THE VEIL MASK WAS TWO FISH. Every "light population" number since 20:5x is the pearl fish's fan, not the moor's.
+
+HOW IT SURFACED. Main inverted luma to alpha (alpha = 1 - luma/0.683) and got alpha MINUS 0.28 for our light population, which is
+impossible for a surface transmitting water. The inference drawn was that those pixels must be ADDING light, i.e. emission. It was
+tested and REFUTED: with the membrane emission forced to zero the light population's mean stayed at 0.8107 against 0.8103, its
+share stayed 34.8 per cent, and its own alpha measured 0.276 - an OPAQUE surface brighter than the water, not a transparent one.
+SO THE PIXELS WERE ASKED WHO THEY BELONG TO. The ray dump carries fish identity in its GREEN channel (uDark: 1.0 moor, 0.0 pale)
+and the fid dump's red paints the caudal of EVERY fish, so the veil mask was never fish-specific. Splitting it:
+  MOOR pixels in the veil mask 12,479 ; PALE FISH pixels 4,251
+  bright band 0.83-1.01, n 3243: 82.8 per cent of them are the PALE fish
+  band 0.17-0.58: 100 per cent moor. band 0.00-0.17: 100 per cent moor.
+THE WHOLE BRIGHT QUARTER IS THE PEARL FISH'S FAN sitting behind the moor's. That is why no moor term moved it: memK is mixed by
+uDark, and on the pale fish that mix takes the OTHER arm, so the moor's membrane coefficient could never touch those pixels.
+THIRD INSTANCE OF THE LANE'S MOST REPEATED DEFECT - two regions compared as one - and this time inside the mask I had called "the
+right subject" two hours earlier. A part mask built from vFid is a part mask, not a fish mask.
+THE MOOR'S OWN VEIL, on 12,479 px with water 0.6832:
+  mean 0.2467 = 0.361 of the water ; median 0.1535 = 0.225
+  bin          MOOR%    REF%
+  0.00-0.08     23.1     1.8
+  0.08-0.17     31.4    70.3
+  0.17-0.25     13.5     0.8
+  0.25-0.33      6.5     0.6
+  0.33-0.42      8.6     0.5
+  0.42-0.50      2.8     0.6
+  0.50-0.58      1.4     0.9
+  0.58-0.67      2.1    20.9
+  0.67-0.75      5.5     3.4
+  0.75-0.83      0.8     0.0
+  0.83-0.92      2.9     0.0
+  0.92-1.01      1.5     0.0
+  trough (0.17-0.58) 32.8 per cent against the reference's 3.4 ; dark 54.4 against 72.2 ; light 12.8 against 24.5
+  alpha deciles: 0.000 0.039 0.141 0.321 0.420 0.502 0.608 0.720 0.784 0.802 0.907
+So the corrected comparison is: our moor's rays cover 54.4 per cent against the reference's 72.2, its membrane 12.8 against 24.5,
+and its trough is ten times the reference's. The bright quarter was never ours to fix.
+WITHDRAWN: the veil figures reported at 20:5x and 21:1x (mean 0.3946, trough 24.4, dark 40.6, light 35.0, and every bin in that
+table) are two-fish numbers and are withdrawn. Variants 2 and 3 were measured against the same contaminated mask, so their trough
+movements (24.4 to 26.3 and to 14.8) are also two-fish numbers; the direction may survive but the numbers do not.
+AND THE memK DEAD LINE, which is a separate finding and stands: `float memK = 0.55;` is dead, because main.gd:1173 sets uSurf to
+1.0 by default and the next line is `if (uSurf > 0.5) memK = 0.14;`. That is why memK 0.0 and memK 5.0 in the source produced
+byte-identical frames, twice, before it was found. memK can only be controlled with FT_SURF=0, and at FT_SURF=0 the term is live:
+memK 5 turns 81.4 per cent of the mask light and a magenta test proved the fin branch's emission reaches the frame (24,621 px).
+NOT SHIPPED. Guard 07254da9, tree clean, all variants in the scratch build only.
+NEXT: every fan measurement from here carries fish identity in the mask, and the moor-only table above is the baseline.
