@@ -5561,3 +5561,23 @@ in its photograph. So this ratio compares a thin sheet with a filled mass and th
 either the fan's width must be measured as a CHORD across its span rather than as an inscribed radius, or the comparison
 is abandoned. That is the instrument's next gap and it is named.
 BOTH CONTROLS STILL PASS on the new mask.
+
+### Dec 13 09:2x - the chord measure, and its maximum is unstable exactly as warned
+
+THE MEASURE. Fan width as the widest line across the fan perpendicular to its own axis, a property of the silhouette
+rather than of the solid, so a sheet and a filled mass are measured the same way. Both sides re-measured; the reference's
+old 2.256 was an inscribed-radius number and does not survive the change.
+  OURS caudal (material code)      24 slices: max 93.9, p90 92.5, median 68.7, min 12.8, spread max/min  7.3
+  REFERENCE fan (below the waist)  23 slices: max 286.3, p90 273.9, median 98.5, min 9.5, spread max/min 30.2
+  fan/waist on the MAXIMUM:    ours 2.459   reference 6.223
+  fan/waist on the MEDIAN:     ours 1.799   reference 2.141
+THE MAXIMUM IS NOT USABLE, and this is the instability Main named before it was measured: the reference's chord varies by a
+factor of 30 between slices, so its 286.3 px is a maximum over a frayed edge and over a region that includes material that
+is not the fan - my split at y 430 is a horizontal cut through a fan that hangs at an angle, so the lower slices run into
+the reflection and the glass. Our own spread is 7.3, which is also wide.
+THE MEDIAN IS THE NUMBER THAT SURVIVES: ours 1.799 against the reference's 2.141, within 16 per cent, and measured the same
+way on both. That is the first fan/waist figure on this lane where the two sides are the same kind of quantity.
+WHAT IT DOES NOT SAY: the reference's fan region is defined by a horizontal cut I chose, and its median is still contaminated
+by whatever else is dark below that line. A proper region would segment the fan from the body by the waist the instrument
+already finds, on the reference as well as on ours. That is the next step for this measure, and until it is done the
+reference's 2.141 carries the caveat and ours does not.

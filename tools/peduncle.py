@@ -151,3 +151,32 @@ if __name__ == "__main__":
     measure(m, "ours (moor, caudal + body)", m.shape)
     r = ref_mask(sys.argv[3])
     measure(r, "reference (moor)", r.shape)
+
+
+def fan_chord(ys, xs, label, nb=24):
+    """THE FAN'S WIDTH AS A CHORD, NOT AN INSCRIBED RADIUS. The distance transform measures thickness and a flat fan is thin
+    by construction, so a radius through a sheet can never exceed the waist - which is why fan/waist kept reading 1.000.
+    A chord is the widest line you can draw across the fan perpendicular to its own axis: a property of the silhouette, so
+    a sheet and a filled mass are measured the same way. Returns the distribution as well as the maximum, because the
+    reference's free edge frays and a maximum over a frayed edge is a number that looks precise and is not."""
+    pts = np.stack([xs.astype(float), ys.astype(float)], 1)
+    c = pts.mean(0)
+    d = np.linalg.norm(pts - c, axis=1)
+    tip = pts[np.argmax(d)]
+    axis = (tip - c) / np.linalg.norm(tip - c)
+    perp = np.array([-axis[1], axis[0]])
+    a = (pts - c) @ axis
+    p = (pts - c) @ perp
+    edges = np.linspace(a.min(), a.max(), nb + 1)
+    chords = []
+    for i in range(nb):
+        s = (a >= edges[i]) & (a < edges[i + 1])
+        if s.sum() > 8:
+            chords.append(float(np.ptp(p[s])))
+    if not chords:
+        print(f"  {label}: no usable chords")
+        return None
+    ch = np.array(chords)
+    print(f"  {label}: chord across the fan, {len(ch)} slices")
+    print(f"     max {ch.max():.1f} px, p90 {np.percentile(ch,90):.1f}, median {np.median(ch):.1f}, min {ch.min():.1f}, spread max/min {ch.max()/max(ch.min(),1e-6):.1f}")
+    return ch
