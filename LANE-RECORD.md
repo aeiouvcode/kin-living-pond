@@ -7306,3 +7306,32 @@ is wrong, and the envelope should fade only at the very base and the very margin
 NOT SHIPPED. Two visible defects remain (radial against parallel, and the over-aggressive envelope), and the acceptance numbers for
 the reference are 10 peaks and 0.317 contrast against our 4 and 0.635.
 GUARD 07254da9, tree clean, variant in the scratch build only.
+
+### Dec 14 00:4x - VARIANT 3: PARALLEL STRIATIONS ACHIEVED, THE CONTRAST FINDING WITHDRAWN, AND TWO NEW DEFECTS.
+
+1. THE PHASE MOVED TO A DIRECTIONAL COORDINATE, which is the structural fix rather than a coefficient. The striations converged on
+an apex because the phase was a function of vA, which is ANGULAR in this mesh: lines of constant vA radiate from the base by
+construction. vB is radial, so constant-vB lines would be circles - no better. Neither mesh coordinate is directional, so the phase
+now comes from dot(vLoc, normalize(vec3(0.15,1.0,0.10))) * 340. Lines of constant projection are planes cutting the fan, which is
+what parallel striations are. The two irregular terms are kept, applied to that coordinate.
+LOOKED AT IT: the striations ARE parallel now instead of radiating. The structural change worked.
+2. THE ENVELOPE NOW FADES ONLY AT THE EXTREMES, 0.02-0.12 at the base and 0.90-0.99 at the margin, so the middle of the sheet keeps
+its grain. Both mistakes are named in the shader comments as Main asked: a fade that deletes the interior of a texture, and a phase
+in the wrong coordinate system.
+3. THE RECTANGLES ARE NOW AT MATCHED RELATIVE POSITION, stated before measuring: centre 40 per cent of the way out from the fan's
+apex along the mid-span, side 15 per cent of the fan's span, so the two are the same fraction of the object rather than the same
+number of pixels. Reference (221,457)-(246,482) centre (234,470); ours (133,473)-(156,496) centre (145,485). Both drawn on the
+pictures so they can be checked: /downloads/look/fan_matched_rect_triple.png.
+  REFERENCE      n=32  angle +70.2  mean 0.173  peaks 6  (p90-p10)/mean 0.229  std/mean 0.110
+  OURS shipped   n=29  angle +67.4  mean 0.103  peaks 2  (p90-p10)/mean 0.201  std/mean 0.108
+  OURS variant2  n=30  angle +67.1  mean 0.102  peaks 4  (p90-p10)/mean 0.198  std/mean 0.086
+  OURS variant3  n=29  angle +71.9  mean 0.101  peaks 2  (p90-p10)/mean 0.206  std/mean 0.091
+THE CONTRAST FINDING IS WITHDRAWN. At matched placement our contrast is 0.198 to 0.206 against the reference's 0.229, which is
+agreement within the noise. "Nearly twice the reference's contrast" was an artefact of where the earlier rectangles sat, and it has
+been reported three times tonight as if it were a property of the fan.
+THE PEAK COUNT STILL DISAGREES: reference 6, ours 2 shipped, 4 at variant 2, 2 at variant 3. Our grain is coarser than the
+reference's in that region, and variant 3's parallel bands are further apart than variant 2's radiating ones were.
+TWO NEW DEFECTS IN VARIANT 3, both visible: the bands are dead straight and evenly spaced, so the sheet reads as corrugated rather
+than grained, and at the fan's lower edge they cut the silhouette into a fringe of separate teeth. The axis was fixed in the fish's
+local frame rather than aligned to the fan's own length, which is why the bands cross the fan awkwardly.
+NOT SHIPPED. Guard 07254da9, tree clean, all variants in the scratch build only.
