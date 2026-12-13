@@ -8711,3 +8711,30 @@ reference's caudal is about 200 px across, ours about 146), so the patches cover
 magnification-free; it is one patch per side and the reference's carries hand-placement error that nothing removes, so the tolerance
 is set by that error and precision past it is wasted; and the real-frame rib/gap ratio 1.02 against the material 1.14 stands beside
 these figures, because the composite compresses what the material does and the fix has to move the FRAME number.
+
+### CORRECTION TO THE FIN UNIT'S REFERENCE PATCH: IT CAUGHT THE WORDMARK, AND THE PRESENCE GAP IS REAL AFTER ALL (Dec 14 05:1x)
+
+The patch in the entry above (x 330..385, y 500..555) has the top of the RYUKIN wordmark's R inside its bottom edge. The contamination
+is small in area, which is exactly why it survived my own check: the contrast figure barely moved. What it moved was the MEAN, and the
+mean is the presence number.
+
+  CONTAMINATED patch y 500..555:  mean 0.168  p90-p10 0.074  presence 0.521
+  CLEAN patch     y 480..540:     mean 0.127  p10 0.089  p50 0.129  p90 0.159  p90-p10 0.069  sd 0.030  max 0.199  frac>0.5 0.000
+                                  water 0.689 (sd 0.003)  ->  PRESENCE 0.562
+
+Max luminance 0.199 and not one pixel above 0.5 is the check that the clean patch has nothing but fin in it. Ours for comparison, same
+patch geometry, max 0.706 with 8.4 per cent of pixels above 0.5, all of them the bright rays and all of them legitimately fin:
+  mean 0.199  p10 0.052  p50 0.134  p90 0.476  p90-p10 0.424  sd 0.170   water 0.706 (sd 0.056)  ->  PRESENCE 0.507
+
+SO THE UNIT SPEC CHANGES IN ONE RESPECT, and it is the one Main named as the thing to move: PRESENCE IS NOT ALREADY RIGHT. It is 0.507
+against the reference's 0.562, so our fin sits 0.055 too light against its water, a gap of about 10 per cent of the quantity. The
+earlier sentence in this record saying presence needs no change at all was an artefact of the wordmark and is withdrawn.
+
+CONTRAST IS UNCHANGED AS THE PROBLEM: 0.424 against 0.069, a factor of 6.1, and sd 0.170 against 0.030, a factor of 5.7. Both point
+the same way, which makes the change coherent rather than a trade: take the bright side down (ray emission) and the fin down with it
+(membrane density), so p90 falls from 0.476 toward 0.16 and the mean from 0.199 toward 0.13, closing presence to 0.562 and contrast to
+about 0.07 at the same time.
+
+THE LESSON, and it is the second lane rule arriving in a new costume: a bright object at the edge of a patch inflates the mean while
+leaving a percentile range almost intact, so a patch cannot be validated by its contrast figure. It is validated by its maximum and by
+the fraction of pixels above a brightness no fin pixel reaches. Add both to every hand-placed patch from now on.
