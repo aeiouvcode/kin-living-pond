@@ -8375,3 +8375,32 @@ construction, which would at least keep fin-edge samples out of the corpus and l
 
 STATE: the colour question is open. The two-frame direction from last night is not contradicted and not confirmed; it remains two
 frames. Nothing is fitted to it.
+
+### THE GATE NOW REJECTS, AND THE CORPUS STILL CANNOT ANSWER THE QUESTION - FOR A REASON I HAD NOT NAMED (Dec 14 02:5x)
+
+Main's two orders applied. The aspect gate is now a rejection band rather than a report: a fish in profile is never wider than it is
+long, so anything above 0.70 is a misread axis and no station from that frame is usable. A silhouette-edge check was added as well - a
+station is valid only when every pixel of its 9x9 patch is at least 3 px inside the blob.
+
+  50 frames: 18 ACCEPTED; 4 rejected above 0.70 (f_015 1.85, f_019 1.27, f_021 0.81, f_041 1.93); 8 below 0.20; 11 at the
+  silhouette edge; 9 with no usable axis.
+  Among the 18 accepted, dR-B is positive (dorsal warmer) in 7.
+
+THE EDGE CHECK'S PROOF FAILED AND THE COUNT IS THE REAL EVIDENCE. I meant to show it refusing a known fin-edge patch and accepting a
+known body patch, and the two patches I picked both came back at 23.3 and 17.0 px depth - both passing. So that demonstration proved
+nothing; what proves the check works is that it refused 11 of 50 frames. Recorded because a proof that silently passes is the kind of
+evidence this lane has learned not to accept.
+
+THE PICTURE, BOTH SIDES OF THE GATE (/downloads/look/ref_gate_rejects.png): the three worst-aspect rejections and three accepted frames.
+f_021's rejection is plainly right - the blob is nearly empty and its stations sit in blank water. f_015 and f_019 look like reasonable
+placements rejected by a rule because their axis collapsed. On the accepted side the stations are on the fish in all three.
+
+AND THE REASON 7 OF 18 CANNOT BE READ AS AN ANSWER, which I had not named until the picture made it plain: THE POLARITY IS IMAGE-UP.
+The "dorsal" station is the end of the normal whose y component points up, so for a fish that is rolled or banked the labels swap and
+the measurement inverts. So 7 of 18 is consistent both with "the fish has no consistent ramp" and with "my labelling inverts on rolled
+fish", and this instrument cannot separate them. The two-frame direction from last night is therefore NOT contradicted and NOT
+confirmed - it is unmeasurable by this test until the polarity comes from the fish's own anatomy rather than from the image.
+
+WHAT FIXES THE POLARITY: the eye is on the side of the head and the dorsal fin is opposite the belly, so either can anchor it. The
+cheapest is the eye's own position relative to the medial axis, which the eye field already finds - the dorsal side is the side away
+from the eye's vertical offset at the head end. That is the next step, and it is small.
