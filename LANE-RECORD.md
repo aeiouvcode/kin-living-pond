@@ -7790,3 +7790,27 @@ and cannot vary along the body still stands; this adds that it barely varies acr
 NOT DONE, and named: five of six boxes need fixing before any ramp is fitted. The next run places them with the same 8x
 verification used for the eye, records the rejections, and reports the station count and the spread of the luminance swing across
 frames before anything is fitted.
+
+### bodyRange: THE FIELD MAIN ASKED FOR, AND ITS FIRST READING CONTRADICTS THE NUMBER I GAVE HIM (Dec 13 15:4x)
+
+Main asked for the luminance swing as a fingerprint field so the ramp change would be a movement in a field rather than a
+judgement about a picture. Added: bodyRange is the luminance at the 0.15 station minus the luminance at the 0.85 station down the
+body, the body's extent found at the median column of the largest warm-and-bright blob inside a mid-body box, the same station
+method used on the reference so the two figures are comparable. Target 0.40, provisional, from the single reference frame f_004
+whose swing is 0.443. Tolerance +-0.05.
+
+ITS FIRST READING CONTRADICTS THE FIGURE I SENT. I told Main our two ramp stops differ by 0.003 in luminance, and that is true of
+THE SHADER'S ALBEDO STOPS. It is not true of the frame: the rendered body's swing is +0.220 to +0.358 across the six timestamps.
+The gradient comes from the lighting sweep, not from the albedo ramp, so the fish already has roughly two thirds of the reference's
+range and the defect is a shortfall of about 0.1 to 0.2, not the total absence a shader figure implies. A transform figure is not a
+frame figure, which is this lane's oldest lesson wearing new clothes.
+
+CLIPPING, STATED BECAUSE IT CHANGES WHAT THE NUMBERS ARE: in a box of x 240..370 y 290..410 all six readings came back with the
+blob touching the box's own top edge, so those stations were box-relative and every figure was a floor. Widened to x 230..380
+y 250..430 the readings rose to +0.220..+0.358 and five of six STILL touch an edge. The field now prints CLIPPED: lower bound
+beside any reading whose extent reaches the box, so a future run cannot mistake a floor for a measurement - the same discipline as
+NOT MEASURABLE on the eye, applied to a different way of being wrong.
+
+WHERE THAT LEAVES THE UNIT: the box has to be widened until no reading clips before the target can be set. Until then the honest
+statement is that our swing is AT LEAST 0.22 and at most unknown, against a reference figure of 0.443 from one frame that itself
+needs more boxes. Two provisional numbers, both flagged, neither fitted to anything.

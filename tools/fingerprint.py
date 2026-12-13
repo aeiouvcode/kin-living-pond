@@ -12,6 +12,17 @@ Definitions, fixed, and they must not be redefined to make a result pass:
   bodyMed the median luminance of the box x 280..350, y 330..380 - the mid-flank, fan-free.
   bodyPx  the count of body-coloured pixels in the whole frame (same colour rule). This is the fish's share of the
           frame in pixels; it is not the fan's share, and it is NOT a fan measure.
+  bodyRange the luminance at the 0.15 station minus the luminance at the 0.85 station down the body, where the body's vertical
+          extent is found at the median column of the largest warm-and-bright blob inside the mid-body box x 230..380 y 250..430.
+          bodyMed would not notice this: it records the middle of the flank, and the property the reference shows is that the two
+          ENDS of the body differ in brightness. THE BOX MUST CONTAIN THE WHOLE BODY OR THE RANGE IS A LOWER BOUND - on the first
+          six readings the extent came back as 290..401 with 290 being the box's own top edge on every frame, so those stations
+          were box-relative and the figures were floors, not measurements. Check the top and bottom against the box edges before
+          trusting a reading.
+          Target: 0.40, PROVISIONAL, from one reference frame (f_004, swing 0.443 dorsal to belly). Tolerance +-0.05. Our first
+          readings ran +0.178..+0.245, so the shortfall is roughly a factor of two rather than the total absence that the
+          shader's own albedo stops implied - the rendered gradient comes from the lighting sweep, not from the albedo ramp, and
+          a transform figure is not a frame figure.
   eyeIris the mean colour of the amber iris blob's ring, sampled at 0.6..0.9 of the blob's own radius. The blob is the
           warm-saturated component (R > 0.45, R-B > 0.22, R-G > 0.12) of at least 20 px whose ring luminance is BELOW
           0.60 - without that brightness gate the detector locked onto a pale background object on one frame of six,
@@ -35,7 +46,8 @@ our own field unmeasurable, which is the defect this lane keeps finding, an inst
 Because the geometries differ, the two figures are NOT comparable numerically. Only the DIRECTION is comparable: the sign of
 R-B. That is what the acceptance rests on, and it is why the acceptance is dominance and not a magnitude.
 
-Tolerances: front +-3 px, bodyMed +-0.020, bodyPx +-4 per cent, eyeIris +-0.05 per channel, eyePupil +-0.04.
+Tolerances: front +-3 px, bodyMed +-0.020, bodyPx +-4 per cent, bodyRange +-0.05, eyeIris +-0.05 per channel,
+eyePupil +-0.04.
 
 THE EYE ACCEPTANCE, in the same sentence as its own caveat so the two cannot be read apart: our eyeIris must stop being R-dominant
 and become B-dominant - the SIGN of R-B goes from positive to negative - with the pupil below 0.05. ONLY THE SIGN IS COMPARABLE
@@ -97,20 +109,48 @@ def measure(path):
             pupil = float(np.percentile(L[blob], 5))
             radius = float(rad)
             break
-    return front, body_med, body_px, iris, pupil, radius
+    # bodyRange: the same station method, so our figure and the reference's are comparable
+    x0, y0, x1, y1 = 230, 250, 380, 430
+    sub = np.zeros(L.shape, dtype=bool)
+    sub[y0:y1, x0:x1] = True
+    warm = ((B[:, :, 0] - B[:, :, 2]) > 0.0) & (L > 0.55) & sub
+    warm = ndi.binary_opening(warm, np.ones((3, 3)))
+    lab, n = ndi.label(warm)
+    body_range = None
+    if n:
+        sizes = ndi.sum(warm, lab, range(1, n + 1))
+        blob = lab == (int(np.argmax(sizes)) + 1)
+        ys, xs = np.nonzero(blob)
+        xm = int(np.median(xs))
+        yy = np.nonzero(blob[:, xm])[0]
+        if len(yy) >= 20:
+            top, bot = int(yy.min()), int(yy.max())
+            h = bot - top
+            l15 = float(L[int(round(top + 0.15 * h)), xm])
+            l85 = float(L[int(round(top + 0.85 * h)), xm])
+            body_range = (l15 - l85, top, bot, y0, y1)
+    return front, body_med, body_px, iris, pupil, radius, body_range
 
 
 def main(d):
-    print('%-10s %6s %9s %8s %-22s %8s %5s' % ('frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad'))
+    print('%-10s %6s %9s %8s %-22s %8s %5s %-26s' % (
+        'frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad', 'bodyRange'))
     for f in sorted(glob.glob(os.path.join(d, '*.png'))):
-        fr, bm, bp, ir, pu, rad = measure(f)
+        fr, bm, bp, ir, pu, rad, br = measure(f)
         if ir is None:
             irs, pus, rds = 'NOT FOUND', 'NOT FOUND', '-'
         else:
             irs = '%.3f %.3f %.3f' % tuple(ir)
             pus = '%.4f' % pu
             rds = '%.1f' % rad
-        print('%-10s %6d %9.4f %8d %-22s %8s %5s' % (os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds))
+        if br is None:
+            brs = 'NOT MEASURABLE'
+        else:
+            rng, top, bot, by0, by1 = br
+            clipped = (top <= by0 + 1) or (bot >= by1 - 1)
+            brs = '%+.3f%s' % (rng, ' (CLIPPED: lower bound)' if clipped else '')
+        print('%-10s %6d %9.4f %8d %-22s %8s %5s %-26s' % (
+            os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds, brs))
 
 
 if __name__ == '__main__':
