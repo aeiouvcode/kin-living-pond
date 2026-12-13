@@ -6685,3 +6685,20 @@ FULL-FISH PANEL, /downloads/look/fullfish_matched.png, ours at 1:1 beside the re
 What it shows, which the eye work could not: OUR FAN IS A FAN OF RAYS with a scalloped edge where the reference's is a soft
 continuous veil; WE CARRY A BRIGHT PALE CREAM FIN on the left that the reference has nothing like; our body is shorter and
 deeper; and the reference's fish carries a bright white bubble across its tail that ours has no equivalent of.
+
+### Dec 13 18:1x - CORRECTION: the pale cream fan is the PEARL FISH, by the user's own brief. And the moor's fan measured.
+
+I reported the bright pale cream shape as "a fin the reference has nothing like". It is not a defect and it is not a fin on the
+moor: it is the PEARL FISH'S TAIL, seen behind the moor's dark fan. Measured: 1428 px at x 68..125, y 392..445, mean RGB
+(235, 214, 211). The pearl fish's fin colour in main.gd is (0.94, 0.88, 0.82) - cream - and the user's brief asks for "a pale
+cream fish, large and close, soft milky fins". So it belongs there, and the reference frame f_030 has no second fish at all,
+which means the full-fish panel was comparing two different scenes.
+FOURTH WRONG CAUSE, and the first where the "defect" was a feature the user asked for.
+WHAT THE FULL-FISH PANEL DOES STILL SHOW, and the first one is now the fan unit's opening number:
+  - THE MOOR'S OWN FAN IS TOO DARK. Measured as luma relative to the water in the same frame, which cancels exposure:
+      ours: fan 0.106 to 0.116, water 0.687, RATIO 0.16
+      reference: veil 0.202 (range 0.120 to 0.262), water 0.668, RATIO 0.30
+    Our veil sits at half the reference's brightness against the water, so it reads as a solid black fan rather than a
+    translucent veil. That is the number the fan unit starts from.
+  - the fan's STRUCTURE (rays with a scalloped edge against a soft continuous veil) stands as described.
+  - the body proportion (ours shorter and deeper) stands, and is third in Main's order.
