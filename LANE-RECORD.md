@@ -6392,3 +6392,19 @@ MAIN'S FOURTH DIFFERENCE, noted so it does not get lost: the reference's gold is
 from about ten o'clock to four o'clock and stopping, thickest where the light meets the leading edge and absent at the back.
 Ours is a COMPLETE RING around a flat disc. Same thickness, different structure - a ring around a disc is not an arc on a
 dome. It goes on the map after the head, and the fix is a falloff toward the back of the eye rather than a closed band.
+
+### Dec 13 15:3x - NEXT UNIT SPEC: the head's proportion. Written down so the next run starts from facts.
+
+TARGET: head/length in the neighbourhood of the reference's 0.085, brought there on the CROP and not tuned to the number,
+because 0.085 is one frame of one fish. Ours measured 0.247 at warp 890, an upper bound because that pose is rolled and
+foreshortens the body; state the pose every time the ratio is quoted.
+WHERE THE HEAD IS BUILT: the head's envelope is a term inside the body shader (`head = 1.0 - smoothstep(0.05, 0.3, t)` in
+eye.gdshader is the eye's copy of the same ramp; the body has its own), and the per-layer radius table FT_SH selects. The
+head's depth is what the ratio measures, so the lever is the ramp's front extent and the radius at t near 0, not the whole
+table.
+INSTRUMENT, carried over from the eye: wherever an absolute number would need two differently exposed images to agree, use a
+ratio within each image instead - the eye-to-head ratio is what closed the eye's value, and head-to-length is the same kind
+of question. Report the crop first and the number second.
+FALSIFIER: the head/length figure on both fish by the same rule, with our pose stated, plus a matched-scale crop of the head
+alone. If the head comes down and the eye then reads correctly at a smaller k, the head was the defect; if the head comes
+down and the eye still reads small, the eye is short on its own terms and k moves last, as ordered.
