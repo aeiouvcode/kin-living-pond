@@ -15,7 +15,8 @@ uniform float uChain[14];
 varying float vFid;
 varying float vB;
 uniform float uShade = 0.0;
-uniform float uRim = 0.0;      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
+uniform float uRim = 0.0;
+uniform float uSurf = 0.0;     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -185,6 +186,7 @@ void fragment(){
 		// own. That combination is the "navy fish with lighter blue highlights". Both come down; the pale
 		// fish is untouched because every term is gated on uDark.
 		vec3 mbase = mix(vec3(0.008,0.008,0.014), vec3(0.020,0.018,0.032), smoothstep(0.1, 0.95, vB));
+		if (uSurf > 1.5) mbase = mbase + vec3(0.019, 0.010, 0.0);   // the cast: R-B -0.0416 to about the reference's -0.0226
 		// RAY EDGES SURVIVE THE DIMMING (Dec 12 15:10). Dimming the dark body's light response matched the
 		// reference's interior value (0.042 against 0.044) but the fin's ray lines lost ABSOLUTE contrast: the
 		// striation amplitude at native scale fell with the mean, so at the size the fish is actually seen the
@@ -317,6 +319,11 @@ void fragment(){
 		else if (uRim > 1.5 && uRim < 2.5) { r0 = 0.94; }
 		else if (uRim > 2.5) { r0 = 0.88; rfloor = 0.15; }
 		alpha *= mix(1.0, rfloor, smoothstep(r0, r1, vB) * uDark);
+		// FT_SURF=3 lifts the moor's fan alpha toward opaque, on the measurement that cutting the membrane emission by
+		// three quarters moved the share above 0.20 only from 36.03 to 27.11 per cent - so the bright pixels are mostly
+		// the BACKGROUND SHOWING THROUGH, not emission. This is the test of that: if the alpha is the lever, this moves
+		// the share again; if it does not, neither emission nor alpha explains it and the mask is measuring something else.
+		if (uSurf > 2.5) alpha = mix(alpha, 1.0, 0.45 * uDark);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's
@@ -349,7 +356,16 @@ void fragment(){
 		// sits at 0.58 to 0.75 luma, brighter than a 0.44 transmission of 0.70 water could ever be. A thin fin
 		// scatters light as well as passing it, so the membrane needs its own brightness in the gaps between the
 		// rays, and the rays stay dark. Both terms are gated on (1-ray2) so the two materials stay separate.
-		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * 0.55 * step(vFid, 1.5), uDark);
+		// THE SURFACE UNIT (Dec 13 12:5x). The term above was added because "the reference's membrane transmits only 0.22
+		// to 0.44 of the background yet sits at 0.58 to 0.75 luma". Measured on the reference's own fish mask, that cannot
+		// be its membrane: the reference's whole fish has p90 luma 0.213 and p99 0.379, so almost nothing in it sits above
+		// 0.38. Ours has p90 0.712 and 36 per cent of its pixels above 0.20 against the reference's 14. This term is the
+		// largest single contributor - 0.62 * 0.55 = 0.34 of emission in the gaps - and it is what makes our fan read as a
+		// lit veil rather than velvet. FT_SURF=1 cuts it to a quarter; 2 also warms the moor's cast, ours R-B -0.0416
+		// against the reference's -0.0226.
+		float memK = 0.55;
+		if (uSurf > 0.5) memK = 0.14;
+		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * memK * step(vFid, 1.5), uDark);
 		// THE RIB CARRIES ITS OWN LIGHT, ADDITIVELY (Dec 13 07:1x). Contrast at a given vB is rib_alpha * (rib
 		// colour - backdrop), so a dark rib against the dark body reads 0.020 at the base while the same rib against
 		// pale water reads 0.232 at the margin: the ribs are not fading, they are the same ribs against two

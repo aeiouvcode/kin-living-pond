@@ -1149,6 +1149,10 @@ func _make_model_fish(kind: String) -> Fish:
 	# because its frame carries compression and motion blur, so landing slightly above it is the conservative side.
 	# FT_RIM=0 still reproduces the pre-narrowing frame, 1 and 3 the other two variants tried.
 	sm.set_shader_parameter("uRim", float(OS.get_environment("FT_RIM")) if OS.get_environment("FT_RIM") != "" else 2.0)
+	# THE MEMBRANE SCATTER IS CUT TO A QUARTER (Dec 13 13:0x). On the corrected mask - ours and the reference's both
+	# defined as the fish's dark pixels, L < 0.45 - surf 1 lands p90 0.213 against the reference's 0.213 and p99 0.402
+	# against 0.379. FT_SURF=0 restores the old frame.
+	sm.set_shader_parameter("uSurf", float(OS.get_environment("FT_SURF")) if OS.get_environment("FT_SURF") != "" else 1.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0

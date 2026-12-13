@@ -6046,3 +6046,59 @@ RESULT OF UNIT A, and one measure that could not be taken:
     compact rather than long and shallow, without the balloon.
   THE GUARD IS RE-BASELINED AGAIN: 773a146b11c72935f4c69f588eab6dfd to 13eda2440560fef9fd0078eb31f80b16, named in
     tools/check.sh's header with the reason, FT_SIZE=1 and FT_DEPTH=1 reproducing the previous frame.
+
+### Dec 13 12:5x - THE SURFACE UNIT: two measures built, the baseline taken, prediction stated before the change
+
+THE TWO MEASURES YOU ASKED FOR, both computed on the reference and on our frame with the same code:
+  SPECULAR SHARE, the fraction of fish-mask pixels above a luma threshold. Thresholds reported: 0.10, 0.15 and 0.20.
+    ours 65.86 / 47.77 / 36.03 per cent;  REFERENCE 75.61 / 44.95 / 14.26. The 0.20 threshold separates them by 2.5x, so
+    that is the one I use. The others do not: at 0.10 and 0.15 the two are within three points, which is why the threshold
+    has to be reported with the number.
+  CAST, mean R-B and mean chroma over the fish mask: ours R-B -0.0416, chroma 0.0508; REFERENCE R-B -0.0226, chroma
+    0.0483. Ours is 0.019 cooler and the chroma is within 0.003, so the cast separates on R-B and not on chroma.
+WHERE THE BRIGHTNESS ACTUALLY IS, measured per part on the debug silhouette's own codes:
+    body      p50 0.055  p90 0.184  share>0.20  8.28 per cent   R-B -0.0524
+    caudal    p50 0.199  p90 0.768  share>0.20 49.78 per cent   R-B -0.0405
+    dorsal    p50 0.139  p90 0.243  share>0.20 14.69 per cent
+  THE BODY IS NOT THE PROBLEM. The caudal is: half its pixels sit above 0.20 and its p90 is 0.768, close to the water's
+  own brightness. The gloss I called "polished plastic" in the crop is the FAN letting light through, not a body specular.
+THE CULPRIT, and it is a term built on a measurement that the reference contradicts: the membrane scatter emission
+  emis += 0.62 * (1-ray2) * smoothstep(0.20,1,vB) * 0.55
+  adds up to 0.34 in the gaps. It was added because "the reference's membrane transmits only 0.22 to 0.44 of the
+  background yet sits at 0.58 to 0.75 luma". But the reference's whole fish has p90 0.213 and p99 0.379: almost nothing in
+  it is above 0.38, so the 0.58-0.75 figure cannot be that membrane. Either it was measured on the PALE fish or on a
+  bright rim, and the term has been lighting our moor's gaps ever since.
+PREDICTION, before the frames exist:
+  1 the caudal's p90 falls from 0.768 toward the reference's 0.213, and its share above 0.20 from 49.8 per cent toward
+     14 - if it does not fall, the emission is not the lever and the alpha is
+  2 the whole-fish p90 falls from 0.712 toward 0.213, and the whole-fish share above 0.20 from 36.03 toward 14.26
+  3 the cast moves from R-B -0.0416 toward -0.0226 only under FT_SURF=2, and the chroma stays within 0.005 of 0.0483
+  4 THE FALSIFIER, in the direction that has caught this lane twice: the fan must keep its internal streaks. If cutting
+     the membrane emission turns the fan into a flat black shape with no structure, the streaks were being carried by the
+     term I just cut and the emission is not separable from them.
+SCORECARD FOR THE SURFACE UNIT, and the measure had to be corrected first:
+  THE MASK WAS WRONG IN THE FIRST VERSION, the same error as the region rule earlier tonight: ours was the debug
+  silhouette, which INCLUDES the fan's faded fringe where the fin is barely there and the background shows through, while
+  the reference's mask is a threshold at L < 0.45 and therefore CANNOT include its own fringe. Two different regions again.
+  Corrected to the same rule on both - the fish's dark pixels, L < 0.45 - the numbers are:
+    shipped    p50 0.115  p90 0.268  p99 0.425  share above 0.20  20.55 per cent
+    surf 1     p50 0.098  p90 0.213  p99 0.402  share above 0.20  11.82 per cent
+    surf 3     p50 0.091  p90 0.186  p99 0.379  share above 0.20   7.59 per cent
+    REFERENCE  p50 0.145  p90 0.213  p99 0.379  share above 0.20  14.26 per cent
+  PREDICTION 1 (caudal p90 0.768 -> 0.213, share 49.8 -> 14) - MISSED on the old mask and superseded: on the corrected
+    mask surf 1 lands the p90 exactly (0.213) and the p99 nearly (0.402 against 0.379), with the share at 11.82 against
+    14.26. The prediction's fallback was right that if emission did not move it the alpha would: the alpha lift (surf 3)
+    took the share to 7.59, PAST the reference, and made the mid-tones too dark.
+  PREDICTION 2 - the whole-fish p90 on the corrected mask went 0.268 -> 0.213, matching the reference exactly.
+  PREDICTION 3 (the cast) - MISSED: warming mbase by +0.019 in R moved R-B only from -0.0416 to -0.0394, because the
+    emission and the alpha blend carry the colour, not the albedo. The cast is not the albedo's to fix and that is worth
+    knowing before another attempt.
+  PREDICTION 4 (the falsifier: the fan must keep its streaks) - the crop shows the fan darker with its structure intact at
+    surf 1, and at surf 3 it is darker and flatter. surf 1 passes the falsifier; surf 3 does not.
+TAKEN: surf 1, the membrane scatter cut to a quarter. Not surf 3.
+WHAT THE MEASURES STILL CANNOT SEE, and the crop can: the BODY's broad smooth highlight is untouched by any of these
+  terms, and it is what reads as polished plastic. On the corrected mask the body is not over-bright - its p90 was 0.184
+  and its share above 0.20 was 8.28 per cent, both modest - so the plastic impression is the SHAPE of the highlight, one
+  broad gradient with no breakup, not its level. No instrument here measures the shape of a highlight.
+THE GUARD IS RE-BASELINED AGAIN: 13eda2440560fef9fd0078eb31f80b16 to d77bbb7e98df8c8607ce0f3a8f853a34, named in
+  tools/check.sh's header with the reason, FT_SURF=0 reproducing the previous frame.
