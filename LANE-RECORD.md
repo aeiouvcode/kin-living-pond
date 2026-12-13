@@ -5319,3 +5319,20 @@ fan's own axis as the frame of reference. That is a geometry change in procfish.
 WHAT THIS RUN GOT WRONG TWICE IN THE SAME WAY: first the pooled-over-two-fish ratio, then the width without a common
 scale. Both are comparisons of numbers that were not measured in the same frame of reference, and both were caught by
 someone asking what the units were.
+
+### THE RULE, earned twice in one run
+
+A MEASUREMENT COMPARED BETWEEN TWO IMAGES IS NORMALISED BY SOMETHING INSIDE ITS OWN IMAGE, NEVER CARRIED ACROSS AS
+PIXELS. Twice this run a comparison was made in pixels between frames at different scales and both times it pointed the
+work in a direction the object did not support:
+  the pooled rib/gap ratio over a pale fish and a dark one, which hid a sign split;
+  the fan width, 230 px against 125 px, which meant nothing until both were divided by their own fan's length and then
+  read 1.39 against 0.93 - the opposite conclusion at a larger magnitude.
+The same rule catches a second error that is easy to miss: the two numbers must also be taken at the SAME PLACE inside
+the thing measured. The reference's fan tapers, so a row at 0.72 of the frame crossed 230 px and the same fan at 0.63
+crossed 129; comparing our mid-fan row against the reference's widest row was comparing two different places.
+THE INSTRUMENTS THAT SURVIVE THIS LANE, in order of how much they can be trusted:
+  the crop against the reference, at matched scale, judged on stated criteria
+  a silhouette ratio inside the object's own frame - fan width over fan length, fold spacing over fan length
+  a direct dump of the quantity the renderer computes - fid, ray2, alpha
+  anything derived by subtracting two frames, which is where every retired instrument on this lane came from
