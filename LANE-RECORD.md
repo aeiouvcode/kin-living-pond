@@ -8203,3 +8203,41 @@ WHAT THE COLOUR UNIT CAN BUILD ON, stated as a direction with its evidence: the 
 PALE at the ventral, by about +0.2 to +0.35 in R-B, robust across four mask settings and three station pairs on two verified frames
 in two different orientations. The LUMINANCE gradient is left to the lighting, because it is not a stable property of the fish at this
 resolution and it is not a target.
+
+### MAIN'S ON-FISH CHECK FOUND MOST OF MY STATIONS OFF THE BODY: THE dR-B ROBUSTNESS CLAIM IS WITHDRAWN (Dec 13 21:0x)
+
+Main's one-line check was to print the mask value and the raw pixel at each station. It found that most of my stations were not inside
+the blob at all:
+
+  f_020  0.15 depth 0.0 px  (outside)   R-B -0.055    0.50 depth 30.4   0.85 depth 16.3
+  f_024  0.15 depth 3.0     (marginal)  0.50 depth 0.0 (outside)   0.85 depth 14.0
+  f_013  0.15 depth 0.0     (outside)   0.50 depth 17.8   0.85 depth 0.0 (outside)
+
+THE BUG: the station's extent was t.min()..t.max() over ALL blob pixels. On a CURVED goldfish body the extreme perpendicular values
+come from a different station along the body, so a straight perpendicular through the centroid exits and re-enters and its far ends
+land on the tank. Seven of nine stations across the three frames were at or outside the silhouette edge.
+
+SO THE dR-B ROBUSTNESS CLAIM IS WITHDRAWN, in full: "positive at every station pair under all four mask settings, +0.19 to +0.35" was
+computed with a station that was often sampling the tank, and a number measured partly on the background is not a measurement of the
+fish. That was the claim I was ready to hand the colour unit as a target. It is withdrawn before it was used, which is the only good
+thing about it.
+
+TWO REPAIRS TRIED, BOTH INSUFFICIENT, RECORDED:
+  1. BANDED EXTENT - the perpendicular extent taken only within 12 px of the station along the long axis. f_020 then had all three
+     stations inside, but f_024's middle station and all three of f_013's were still at depth 0.0. A curved body still exits a
+     straight line.
+  2. LONGEST RUN - the station becomes the longest contiguous run of blob pixels along the perpendicular, so both samples are inside
+     by construction. It works: all six samples inside on all three frames. But the runs are only 19 to 58 per cent of the apparent
+     perpendicular extent (f_013 44 px, f_024 52 px, f_020 126 px), so the two samples are close together on a chord and the numbers
+     collapse - dR-B +0.301 / +0.024 / -0.127, bodyRange -0.018 / +0.055 / -0.086. Inside the body and no longer measuring the body's
+     thickness.
+
+THREE EXTENT DEFINITIONS, THREE DIFFERENT ANSWERS, AND THE THIRD IS THE ONE THAT IS INSIDE THE FISH. What that establishes is that the
+reference's dorsal-ventral measurement is NOT yet made, and the geometry it needs is a normal to the body's MEDIAL AXIS at the
+mid-body rather than a perpendicular to the principal axis - a skeleton, so the station follows the body's curve. That is the next
+instrument and it is a real piece of work, not a parameter.
+
+WHAT STANDS AFTER THIS RUN, stated narrowly: the locator (gated, caption-excluded, bbox reported), the part-id body mask and
+bodyRange on OUR side (+0.190..+0.344, mean +0.232, no inferred boundary), the eye fingerprint field with its recorded amber values,
+the three lane rules, and the finding that the reference's flank carries fine irregular low-contrast scales rather than a lattice. The
+reference's body COLOUR ramp is not established and nothing is fitted to it.
