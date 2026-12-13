@@ -8738,3 +8738,40 @@ about 0.07 at the same time.
 THE LESSON, and it is the second lane rule arriving in a new costume: a bright object at the edge of a patch inflates the mean while
 leaving a percentile range almost intact, so a patch cannot be validated by its contrast figure. It is validated by its maximum and by
 the fraction of pixels above a brightness no fin pixel reaches. Add both to every hand-placed patch from now on.
+
+### THE PATCH STATISTIC IS PLACEMENT-DOMINATED, THE PROFILE REPLACES IT, AND THE REFERENCE SHOWS NO POSITION DEPENDENCE AT ALL (Dec 14 05:1x)
+
+Main's question: in the reference, are the rays visible throughout the fin or only near the trailing edge and base, because if the middle
+is featureless and the edge is structured then cutting our ray emission uniformly trades a loud wrong answer for a quiet one.
+
+FIRST, AN INSTRUMENT DEFECT FOUND BEFORE IT PRODUCED A CONCLUSION. The same fin reads 0.109 in a 30x60 patch at the fan's centre and
+0.424 in a 100x60 patch 40 px away, both clean by the max/frac check. A patch's p90-p10 depends on whether it happens to cross the
+rays or run along them, so patch contrast is not a usable statistic and every patch figure in the two entries above is superseded as a
+measure of RAY STRUCTURE. What survives from them is the presence measurement, which is a MEAN and therefore placement-robust: 0.562
+reference against 0.507 ours.
+
+THE REPLACEMENT: parallel profiles from the fin's root to its tip, spaced every 5 px across the fin, each clipped to a mask (the
+part-id mask on ours, a hand polygon on the reference), detrended by a 15 px moving average so the fin's own gradient cannot masquerade
+as structure, and reported as p90-p10 inside five 20 per cent windows along the run. 22 usable profiles on the reference (run length
+198 px of a 220 px fin), 29 on ours (120 px of 143 px).
+
+  position along the fin      10%    30%    50%    70%    90%
+  reference, median          0.023  0.065  0.025  0.051  0.024
+  ours, median               0.103  0.027  0.030  0.070  0.200
+
+  THE REFERENCE'S MEANS ARE NOT USABLE and the reason is recorded rather than worked around: mean 0.235 at 50 per cent against a median
+  of 0.025. The RYUKIN wordmark crosses the reference's caudal and the hand polygon contains it, so the profiles that pass through a
+  letter report a huge contrast. Only the medians are quoted. The polygon must be redrawn clear of the wordmark before any reference
+  mean is used.
+
+WHAT THIS ANSWERS: the reference shows NO position dependence at all, flat between 0.023 and 0.065 along the whole length, so its ray
+structure is not concentrated at the edge or the base, it is simply absent at this resolution everywhere. Ours is not a level offset
+from that: it has structure at BOTH ends (0.103 at the root, 0.200 at the margin) and almost none in the middle (0.027 to 0.070), which
+is the opposite shape to what Main's hypothesis would have predicted and the same shape as an artefact pattern. The two ends are the
+fin's root junction with the body and the outer margin where the fin's alpha fades to zero, so neither is necessarily ray structure at
+all.
+
+SO THE EMISSION KNOB STAYS OFF until those two ends are separated from the rays. The cheap control is the alpha dump (FT_ALPHADBG,
+uDbg=4), which prints the fin's own alpha: if the 90 per cent band's contrast sits where alpha falls from 1 toward 0, it is the margin
+fade and not a rib. Same for the root band against the body junction. Only what remains after that is ray contrast, and only that is
+what the unit may move.
