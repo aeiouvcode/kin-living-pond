@@ -7361,3 +7361,41 @@ THE INSTRUMENT NEEDS THE MASK, not an apex and a span: rectangles placed inside 
 requirement as items 1 and 2. That is the finding of this unit - all three questions came back to the one thing the lane has never
 had, a mask that is actually the fan.
 NOT SHIPPED. Variant 4 exists only in the scratch build; guard 07254da9, tree clean.
+
+### Dec 14 01:0x - THE EXACT MASK EXISTS, BOTH SIDES, AND IT CHANGES THE REFERENCE PICTURE A THIRD TIME. The fringe is the mesh rim. The peak count is retired.
+
+1. OUR MASK IS EXACT AND NEEDS NO HAND WORK: part == caudal (the fid dump paints vFid 1 red) AND fish == moor (the ray dump's
+green channel is uDark). Intersection: 15,575 px, bbox x76-198 y388-606, dumped to /downloads/look/mask_pair_exact.png right pane
+and saved as a mask. It excludes the pearl's pale fan, the body and the dorsal fin, which is what "the fan" should have meant all
+night.
+2. THE REFERENCE MASK IS A HAND POLYGON, SAVED BEFORE ANY NUMBER WAS COMPUTED FROM IT, in tools/ref_fan_polygon.json, 21,531 px,
+drawn over the frame and LOOKED AT (left pane): fan only, with the body, the eye, the blossoms and the pearl's fan outside.
+3. THE REFERENCE'S HISTOGRAM CHANGES AGAIN, and this is the fourth version of it tonight:
+  bin (luma)      REF%    OURS%
+  0.000-0.083      1.8    24.3
+  0.083-0.167     26.9    32.3
+  0.167-0.250     41.0    14.6
+  0.250-0.333      0.8     8.1
+  0.333-0.417      0.6     6.9
+  0.417-0.500      0.6     2.4
+  0.500-0.583      0.7     1.2
+  0.583-0.667      1.1     1.5
+  0.667-0.750     22.3     4.5
+  0.750-0.833      1.9     0.6
+  0.833-0.917      1.7     2.2
+  0.917-1.000      0.4     1.2
+  REF  mean 0.3247 median 0.2005 | dark(<0.167) 28.7 | mid 43.8 | light(0.583-0.75) 23.4
+  OURS mean 0.2278 median 0.1479 | dark(<0.167) 56.6 | mid 33.2 | light 6.0
+THE "TWO FLAT POPULATIONS" READING IS DEAD. On a mask that is actually the fan, the reference has a THIRD of its pixels in a single
+mid-dark bin at 0.167-0.25 and only 1.8 per cent at pure black, against our 24.3. The real differences are: we are far too dark at
+the bottom (24.3 against 1.8), we have a sixth of the reference's light population (6.0 against 23.4), and the reference's mass
+sits in a mid-dark band we barely visit.
+4. THE PEAK COUNT IS RETIRED AS A STATISTIC. Even inside the exact masks, seven rectangles each side:
+  REF  peaks [1, 3, 7, 9, 6, 3, 1] spread 8 ; contrast 0.050-0.631
+  OURS peaks [1, 6, 2, 7, 5, 10, 9] spread 9 ; contrast 0.227-0.884
+A spread of eight and nine peaks across seven placements on the SAME image means the number is a property of the patch, not of the
+fan. It is not used again. The histogram over an exact mask is the instrument that survives.
+5. THE FRINGE IS THE MESH RIM, established by Main's own test: with the modulation envelope set to a flat 1.0 - full strength
+everywhere - the teeth at the fan's lower edge are unchanged (/downloads/look/fringe_test.png, middle against right). So the
+envelope is not their cause and neither is the cutout, which was tested earlier. The fan's rim geometry produces them.
+NOT SHIPPED. Guard 07254da9, tree clean, variants in the scratch build only.

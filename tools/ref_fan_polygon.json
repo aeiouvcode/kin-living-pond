@@ -1,0 +1,64 @@
+{
+ "frame": "/tmp/ref/f_004.png",
+ "axis": "LUMA 0.299R+0.587G+0.114B",
+ "water": 0.668,
+ "note": "hand polygon, fan only: body, eye, blossoms and the pearl fan all outside; saved BEFORE any statistic was computed from it",
+ "vertices": [
+  [
+   140,
+   455
+  ],
+  [
+   165,
+   425
+  ],
+  [
+   215,
+   415
+  ],
+  [
+   265,
+   415
+  ],
+  [
+   305,
+   425
+  ],
+  [
+   318,
+   455
+  ],
+  [
+   300,
+   485
+  ],
+  [
+   285,
+   540
+  ],
+  [
+   272,
+   600
+  ],
+  [
+   255,
+   640
+  ],
+  [
+   232,
+   612
+  ],
+  [
+   215,
+   560
+  ],
+  [
+   190,
+   520
+  ],
+  [
+   160,
+   490
+  ]
+ ]
+}
