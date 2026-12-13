@@ -377,35 +377,38 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	# is wrong and NO measurement taken from a fid dump can be trusted until it is fixed.
 	st.generate_normals()
 	var mesh := st.commit()
-	# THE NORMAL DUMP, GROUPED BY THE UV (Dec 14 05:2x). The first version indexed vertices as i*ring + j, which assumes commit()
-	# preserves the order it was given - and it does not, it dedupes and reorders. The station is carried in the body's own UV.x, so
-	# grouping by that is robust to any reordering. A duplicated ring shows as two stations at one u; a split normal shows as a
-	# large turn between adjacent stations.
+	# NORMAL CONTINUITY AS A FUNCTION OF j (Dec 14 05:4x). The ring mean was the wrong statistic - a closed ring's normals sum to
+	# nearly zero, so its direction is the ring's asymmetry rather than the surface's. This measures the angle between the normals of
+	# the SAME j on adjacent stations, so every vertex is compared with its own neighbour along the body and nothing is averaged over
+	# a domain wider than the claim. Reported as a maximum, a mean, and the range of j over which the turn exceeds 20 degrees: a turn
+	# at every j is a folded cross-section, a turn over a range of j is a localised defect and the range says where.
 	if OS.get_environment("FT_MESHDUMP") != "":
 		var arr: Array = mesh.surface_get_arrays(0)
 		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-		var groups := {}
+		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var grid := {}
 		for k3 in verts.size():
-			if k3 >= (nu + 1) * (nv + 1): continue
-			var key := snappedf(uvs[k3].x, 0.0005)
-			if not groups.has(key): groups[key] = [Vector3.ZERO, 0, 9.0, -9.0, 0.0]
-			var g3: Array = groups[key]
-			g3[0] = (g3[0] as Vector3) + norms[k3]; g3[1] = int(g3[1]) + 1
-			g3[2] = minf(g3[2], verts[k3].y); g3[3] = maxf(g3[3], verts[k3].y); g3[4] = (g3[4] as float) + verts[k3].x
-		var keys: Array = groups.keys(); keys.sort()
-		print("MESHDUMP: %d body vertices in %d distinct u stations (57 rings expected)" % [mini((nu + 1) * (nv + 1), verts.size()), keys.size()])
-		var prev := Vector3.ZERO; var first := true; var worst := 0.0; var worst_u := 0.0
-		for key in keys:
-			var g4: Array = groups[key]
-			var n: Vector3 = (g4[0] as Vector3).normalized()
-			var ang := 0.0
-			if not first: ang = rad_to_deg(acos(clampf(prev.dot(n), -1.0, 1.0)))
-			if ang > worst: worst = ang; worst_u = key
-			print("  u=%.3f n=%d xmean=%+.4f yspan=%.4f normal=(%.3f,%.3f,%.3f) turn=%.2f" % [key, g4[1], (g4[4] as float) / float(g4[1]), (g4[3] as float) - (g4[2] as float), n.x, n.y, n.z, ang])
-			prev = n; first = false
-		print("MESHDUMP: largest turn %.2f deg at u=%.3f" % [worst, worst_u])
+			if cols[k3].b > 0.001: continue
+			var iu := int(round(uvs[k3].x * float(nu)))
+			var jv := int(round(uvs[k3].y * float(nv)))
+			grid[Vector2i(iu, jv)] = norms[k3]
+		print("MESHDUMP: %d body vertices on a %dx%d grid (expected %d)" % [grid.size(), nu + 1, nv + 1, (nu + 1) * (nv + 1)])
+		var worst_all := 0.0; var worst_iu := -1
+		for iu2 in range(1, nu + 1):
+			var mx := 0.0; var sum := 0.0; var cnt := 0; var lo := 999; var hi := -999
+			for jv2 in nv + 1:
+				var a: Variant = grid.get(Vector2i(iu2, jv2)); var b: Variant = grid.get(Vector2i(iu2 - 1, jv2))
+				if a == null or b == null: continue
+				var ang: float = rad_to_deg(acos(clampf((a as Vector3).dot(b as Vector3), -1.0, 1.0)))
+				mx = maxf(mx, ang); sum += ang; cnt += 1
+				if ang > 20.0: lo = mini(lo, jv2); hi = maxi(hi, jv2)
+			if cnt == 0: continue
+			if mx > worst_all: worst_all = mx; worst_iu = iu2
+			if mx > 8.0:
+				print("  station %2d u=%.3f  max %.2f  mean %.2f deg  over-20 range j = %s" % [iu2, float(iu2) / nu, mx, sum / float(cnt), ("%d..%d of %d" % [lo, hi, nv]) if lo < 999 else "none"])
+		print("MESHDUMP: worst station %d u=%.3f at %.2f deg" % [worst_iu, float(worst_iu) / nu, worst_all])
 	var cols: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 	var lo := 9.0
 	var hi := -9.0

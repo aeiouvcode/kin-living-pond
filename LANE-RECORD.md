@@ -7938,3 +7938,25 @@ three instrument failures in one unit - the wireframe, the shadow flag and the u
 the first two. The remaining exclusions stand on hashes that differ: specular, the scale normal map, the texture, the vLoc
 gradients, the light, the cross-section exponent, and the taper flag once it was wired.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 05:4x - PER-VERTEX CONTINUITY KILLS THE GEOMETRY HYPOTHESIS. THE BODY'S SURFACE IS SMOOTH.
+
+Measured as Main asked: the angle between the normals of the SAME j on adjacent stations, so every vertex is compared with its own
+neighbour along the body and nothing is averaged over a domain wider than the claim. Grid check first: 2109 body vertices on a
+57 x 37 grid, exactly the 2109 expected, so the grouping is complete.
+  worst station   1  u=0.018  max 29.51 deg  mean 21.30  over-20 range j = 0..36 of 36 (the whole ring)
+  station  4  u=0.071  max 24.19  mean  8.68  over-20 range j = 25..29 only
+  station 22  u=0.393  max  8.24  mean  5.99  over-20 range none
+  station 23  u=0.411  max  8.44  mean  6.04  over-20 range none
+  everything else under 8 deg
+So the taper junction's own stations turn 8.2 and 8.4 degrees with a mean near 6 - the surface is SMOOTH there - and the only large
+turns are at the snout (station 1, 29.51 deg over the whole ring) where a steep taper legitimately bends fastest, and at station 4
+over five j values out of 37. The 48.65 deg I reported from the ring mean was the statistic, not the mesh, exactly as Main said it
+would be. THE GEOMETRY HYPOTHESIS IS DEAD: the band is not a fold, not a split normal and not the taper junction.
+THE FOG AND THE WASH PROBES, hash-gated: no fog 05e52f1c9f7e and no wash b9b23fa11797, both differ from the body-alone baseline
+201569917c94, so both were real tests, and the band survives both.
+WHERE THAT LEAVES IT: a smooth surface, no fold, no light dependence, no fog, no wash, no texture, no normal map, no specular, no
+UV seam. The terms still unprobed are the caustic emission (emis += uWaterCol * cf * ..., a function of world position that varies
+over the surface without depending on the normal or the light) and the alpha/compositing path. The caustic is the next probe and it
+is the only remaining term with the right properties.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
