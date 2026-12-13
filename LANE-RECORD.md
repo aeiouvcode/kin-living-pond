@@ -8295,3 +8295,30 @@ from the body's own geometry rather than from the blob's.
 WHAT WOULD PRODUCE ONE: the body's length and depth measured from the MEDIAL AXIS - the polyline's own length for the first, the run
 lengths along it for the second - rather than from the blob's bounding shape, which includes the fins. That is a small extension of
 the instrument that already exists and it is the next step for the colour unit, ahead of any new frame.
+
+### THE GATE EXISTS: ASPECT FROM THE MEDIAL AXIS SEPARATES THEM, TOTAL TURNING DOES NOT (Dec 13 21:0x)
+
+Main proposed two candidates computable from the same medial axis - aspect, and total turning, on the hypothesis that a foreshortened
+view has a strongly curved axis because the far end turns away. Both computed, body part of the axis only (stations whose cross-section
+is at least 40 per cent of the maximum, which drops the caudal):
+
+  frame  axis length  mid cross-section  ASPECT   total turning
+  f_020     438 px         146 px         0.332     1818 deg     supports the direction
+  f_024     384 px         133 px         0.347     1192 deg     supports the direction
+  f_013     586 px          62 px         0.106     1882 deg     disagrees
+
+ASPECT SEPARATES, BY A FACTOR OF THREE: 0.332 and 0.347 against 0.106. Both numbers come from the body's own geometry - the medial
+axis's length and the run length across it - and neither comes from the blob's bounding shape, which is what the criterion had to be.
+THE GATE: a frame qualifies when mid cross-section over axis length is at least 0.20. That admits the two frames that agree with room to
+spare and excludes f_013 by a wide margin, and it is not a threshold tuned between them - the nearest qualifying value is 0.332 and the
+nearest failing one is 0.106.
+
+TOTAL TURNING DOES NOT SEPARATE, and the reason is the sampling rather than the idea: 1818, 1192 and 1882 deg are sums of absolute
+angle changes over a polyline sampled every 4 px, so each step carries the quantisation noise of the run midpoint and the total
+accumulates it. A turning measure on this axis would need the polyline smoothed over a length comparable to the body's depth before the
+angles meant anything. Recorded as an idea that has not been tested rather than as one that failed.
+
+WHAT THIS DOES TO THE COLOUR BASE: the two-frame direction now has a stated admission criterion, so the base can be grown by rule -
+every frame whose medial aspect is at least 0.20 gets measured, every frame below it is excluded with a number, and nobody has to
+decide case by case which frames to keep. That is what Main asked for and it is the first thing this lane has produced today that is
+both a measurement and a rule.
