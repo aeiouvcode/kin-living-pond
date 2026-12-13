@@ -35,6 +35,9 @@ const KINDS := {
 		"fin": Vector3(0.94, 0.88, 0.82), "vein": Vector3(0.78, 0.62, 0.52), "edge": Vector3(1.0, 0.94, 0.88), "alpha": 0.8, "ring": Color(0.70, 0.60, 0.42)},
 }
 const FISH_SCALE := 0.16
+# the fish's own drawn envelope as a multiple of its scale, measured once from the largest extent the shipped fan
+# reaches (half_w 0.818 at f.sc printed below) and held fixed so geometry cannot feed back into the swim bound
+const EXT_K := 3.80
 const MODES := [
 	{"top": Color(0.655, 0.688, 0.850), "bot": Color(0.622, 0.662, 0.834), "surf": 0.915, "blossoms": true, "balls": 0, "fish": [0, 1], "fs": 0.202, "rays": 0.7, "shim": 0.15, "caps": ["Here they come", "Feed them"], "dark": 0.0, "glass": 1.0},
 	{"top": Color(0.42, 0.67, 0.93), "bot": Color(0.30, 0.52, 0.86), "surf": 0.80, "blossoms": false, "balls": 0, "fish": [1, 0], "fs": 0.195, "rays": 1.0, "shim": 0.3, "caps": ["Too touchy...", "Too touchy... they'll faint"], "dark": 0.0},
@@ -1772,11 +1775,20 @@ func _step(f: Fish, dt: float):
 		if d < pd: pd = d; pel = p
 	var bb := _bounds(f.pos.z)
 	var pzs: float = (CAMZ - f.pos.z) / CAMZ
+	# THE FISH'S SWIM BOUND MUST NOT BE DERIVED FROM ITS OWN FIN (Dec 13 10:4x). _fish_ext measures the DRAWN extent
+	# from the live mesh every frame, and bb.x below subtracts it, so the caudal's geometry sets how far the fish may
+	# travel: measured half_w 0.559..0.818 over fourteen sampled frames, a 46 per cent swing from the fan's pose and
+	# animation alone, which moves bb.x between 0.44 and 1.19. Changing the fan therefore moves the whole animal, which
+	# is what made the body-only silhouette differ between builds (2340 px at bbox 159x74 against 2986 at 124x66 with the
+	# camera proven fixed). FT_EXTFIX replaces it with a constant envelope scaled to the fish, so the fin no longer feeds
+	# back into the path. Unset, the code is the shipped behaviour to the digit.
 	var ext: Vector2 = _fish_ext(f)
 	var hw_est: float = maxf(ext.x, ext.y)
+	if OS.get_environment("FT_EXTFIX") != "":
+		hw_est = f.sc * EXT_K
 	bb.x = maxf(hw * pzs - hw_est, 0.0)
 	if OS.get_environment("FT_DBG") != "" and int(t * 60.0) % 120 == 0:
-		print("DBG half_w=", hw_est, " hw*pz=", hw * pzs, " bb.x=", bb.x, " pos.x=", f.pos.x)
+		print("DBG half_w=", hw_est, " hw*pz=", hw * pzs, " bb.x=", bb.x, " pos.x=", f.pos.x, " sc=", f.sc)
 	if not bool(MODES[mode].get("bowl", false)): bb.y = maxf(bb.y, -hh * 0.52 * (CAMZ - f.pos.z) / CAMZ)
 	if f.startle > 0.0:
 		f.startle -= dt; desired = f.flee; want = 0.25 + 0.9 * (f.startle / 1.2)
@@ -1921,6 +1933,12 @@ func _step(f: Fish, dt: float):
 	if not dbg and not bowl:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
 		var ext2: Vector2 = _fish_ext(f)
+		# SECOND COUPLING SITE (Dec 13 10:5x). The hard clamp below moves f.pos.x using the DRAWN extent, so the fan
+		# sets where the fish is allowed to be - the same defect as bb.x, at the other end of the step. Under FT_EXTFIX
+		# the clamp uses the same constant envelope, symmetrically, so no part of the fin geometry can move the animal.
+		if OS.get_environment("FT_EXTFIX") != "":
+			var ce: float = f.sc * EXT_K
+			ext2 = Vector2(ce, ce)
 		var xl: float = maxf(hw * pzc - maxf(ext2.x, ext2.y), 0.0)
 		# hard lateral split: the near fish owns the left of the tank, the far fish the right, so
 		# their paths can never cross even when the steering pulls them together

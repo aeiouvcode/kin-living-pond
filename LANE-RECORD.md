@@ -5766,3 +5766,28 @@ WHAT HAS TO HAPPEN BEFORE ANY MORE GEOMETRY NUMBERS: a measurement mode that PIN
 rotation and the animation phase - so the body's silhouette is identical in every build and a fan change is the only
 difference in the frame. Without it this lane cannot tell a shape change from a pose change, and tonight it has been
 reading both as shape.
+
+### Dec 13 10:5x - THE COUPLING, FOUND, NAMED AND FIXED
+
+WHERE IT IS. main.gd reads the fish's own DRAWN extent every frame in _fish_ext() - the live mesh AABB corners, displaced
+by the spine chain - and uses it in TWO places to decide where the fish may be:
+  1. _step(): bb.x = maxf(hw * pzs - hw_est, 0.0) - the steering bound is narrowed by the fish's own extent
+  2. after the pose is set: a hard clamp of f.pos.x and the lateral split between the two fish, using ext2.x and ext2.y
+So the caudal's geometry sets the animal's swimming envelope. Measured on the shipped build, half_w over fourteen sampled
+frames runs 0.559 to 0.818 - a 46 per cent swing from the fan's pose and its own animation - and bb.x moves between 0.44
+and 1.19 with it. THAT is why a fan change moved the body, and it is a defect in the shipped animal: the fish's path
+breathes with its tail.
+THE FIX, behind FT_EXTFIX: a constant envelope, f.sc * EXT_K with EXT_K 3.80 and f.sc 0.21547 (the largest extent the
+shipped fan reaches), applied at BOTH sites, symmetrically. The fin can no longer move the fish.
+THE TEST YOU SET, and it passes: body-only silhouette 2994 px, bbox 160 x 73, centroid (268,439) - BYTE-IDENTICAL between
+the shipped fan and the outline fan, 0 differing pixels. Without the fix the same pair read 2340 px at 159 x 74 against
+2986 at 124 x 66.
+A REGRESSION I INTRODUCED AND CAUGHT IN THIS UNIT: my first edit of the caudal's length function flattened the shipped
+per-layer length factor (0.90 + 0.10 kk/3) to 1.0 for every mode not under test. The shipped frame moved from
+0d514f0cafd8abfff25bcadef259e915 to f72e94f30c16e1a83a6ccfd8e7ca07a0 and NOTHING ELSE WOULD HAVE CAUGHT IT - the census
+and the ratios looked normal. Restored to the digit; the shipped frame is 0d514f0c again. Third time on this lane that a
+later term erased an earlier one.
+WHAT THE FIX CHANGES IN THE SHIPPED BUILD: the frame hash moves to 8343b53bbffa5158bcb296244bae4a77, because the fish's
+swim envelope is now constant instead of breathing with its fan. The crop /downloads/look/extfix_before_after.png shows
+the moor a little higher and its fan more compact; both fish are on screen, the caption and the blossom field are
+untouched. Nothing deployed.

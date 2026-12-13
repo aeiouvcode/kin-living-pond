@@ -175,7 +175,10 @@ static func build() -> ArrayMesh:
 		# untouched) and widens the per-layer length spread to 0.85..1.00. FT_SH=7 keeps the lengthening and gives the four
 		# layers explicit INTERLEAVED lengths, 1.00 0.74 0.92 0.80, a few long among shorter, so the outline is the envelope
 		# of sheets of different lengths and breaks into a few blunt points rather than one line.
-		var layer_mul := [1.0, 1.0, 1.0, 1.0]
+		# THE SHIPPED PER-LAYER LENGTH FACTOR LIVES HERE. An earlier edit of this block flattened it to 1.0 for every mode
+		# not under test, which silently changed the shipped fan - caught only because the shipped frame hash stopped
+		# matching 0d514f0cafd8abfff25bcadef259e915. A LATER TERM ERASING AN EARLIER ONE, again.
+		var layer_mul := [0.90, 0.9333333, 0.9666667, 1.0]
 		var oscl := float(OS.get_environment("FT_OS"))
 		if oscl <= 0.0: oscl = 1.0
 		var OUTLINE := caud_outline(oscl)
@@ -188,8 +191,9 @@ static func build() -> ArrayMesh:
 				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a + 0.35 * a * a * a
 			else:
 				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a
-			var lm: float = layer_mul[k]
+			var lm: float = 0.90 + 0.10 * kk / 3.0     # the shipped per-layer length spread, restored to the digit
 			if mode == "6": lm = 0.85 + 0.15 * kk / 3.0
+			elif mode == "7": lm = layer_mul[k]
 			if mode == "8":
 				# length read off the drawn outline, not set
 				var bp2 := caud_base(a)
