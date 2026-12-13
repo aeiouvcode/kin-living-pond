@@ -6571,3 +6571,19 @@ A FLAG ADDED AND ITS FIRST RESULT REJECTED: FT_NOEYES hides the eye meshes so th
 right instrument. Its first render gives a profile of 0.177, 0.439, 0.491 at stations 0.02, 0.04, 0.06, which is not a head -
 removing the eye changed the silhouette's principal axis and the mask is picking up something else. NOT USED and recorded as
 failed rather than quietly dropped.
+
+### Dec 13 17:0x - THE CROP, AT MATCHED SCALE, WITH THE REFERENCE BESIDE FOUR OF OURS. It reads wrong, so the numbers stop here.
+
+/downloads/look/head_scale_sweep.png - every panel is the same 92 px frame window around the eye, scaled the same, so the
+eye's size is directly comparable across all five.
+WHAT THE REFERENCE HAS (left panel): a DOME, its gold confined to an ARC on the front-right that stops before the back, a
+dark interior with a small blue sheen, and a pointed SNOUT that reaches past the eye at the lower right.
+WHAT ALL FOUR OF OURS HAVE: a COMPLETE GOLD RING, a dark interior carrying two white blobs rather than one blue sheen, no
+snout - the head ends at the eye - and an eye about two thirds the reference's size at this scale.
+THE HEAD'S THICKNESS, which is what this run changed: E=0.9 at the old station is a fat round mass; moving the station thins
+it; E=0.75 thins it more; E=0.6 thins it past the reference's, so the useful range is above 0.75 rather than below it.
+SO THE CROP REJECTS THE CHANGE AS A FIX AND NAMES THREE THINGS THE NUMBERS DID NOT: the arc, the snout, and the eye's size at
+matched scale. Per the order, the numbers are not re-read here.
+FT_NOEYES, RECORDED AS A FAILED INSTRUMENT: it returns 0.177, 0.439, 0.491 at stations 0.02, 0.04, 0.06 of body length,
+which is not a head. Removing the eye moves the silhouette's principal axis and the mask then picks up something that is not
+the fish's head. Not repaired, not dropped - it is here so nobody rebuilds it without knowing.
