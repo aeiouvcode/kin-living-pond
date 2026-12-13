@@ -6909,3 +6909,50 @@ DEAD PATHS FOUND THIS RUN: FT_HIDEBODY=1 alone changes nothing, because uHideBod
 branch of proc.gdshader - it only means something alongside FT_FIDDBG. FT_HIDEFISH2=1 also gives zero differing pixels, consistent
 with the standing finding that the pearl fish does not render in this shot, which is also why the bright veil pixels are not the pearl.
 FLAGS PROVEN LIVE THIS RUN: FT_FIDDBG, FT_ALPHADBG, FT_DEBUGMESH, FT_BODYONLY (under FT_DEBUGMESH - it does draw the body alone).
+
+### Dec 13 21:1x - MAIN'S THREE CHECKS. The reference's veil is ALREADY bimodal, and my own record said so at 03:2x.
+
+ONE, ORIENTATION. Looked at f_004 beside our frame at the same height (/tmp/ORIENT.png). BOTH fans are seen close to
+face-on: the rays radiate across the full width of the fan and the scalloped free edge is visible in both. The reference's
+moor is viewed from slightly above, so the top of its body shows and its upper lobe is nearer the camera; ours is nearer a
+level side view. That is a modest difference and it does not explain the distribution gap, because a fan turned away
+foreshortens its rays into a narrow band and neither fan does that.
+TWO, ALPHA DECILES INSIDE THE VEIL (n 16730):
+  0% 0.000  10% 0.035  20% 0.067  30% 0.243  40% 0.341  50% 0.403
+  60% 0.473  70% 0.606  80% 0.756  90% 0.796  100% 0.907
+  IQR 0.138-0.682, p5-p95 0.027-0.811, std 0.278. NOT tight. The alpha is spread across its whole range, so by Main's rule
+  this is not a uniformly translucent fin whose luma spread comes from lighting. (Body, for contrast: 40% and above are all
+  0.996 to 1.000 - the opaque arm really is opaque.)
+THREE, THE PREMISE ITSELF IS WRONG, AND MY OWN RECORD IS WHAT REFUTES IT. "The reference's veil is one narrow band, 0.120 to
+0.262" is a summary that hides the structure. Measured properly on f_004 at 03:2x with a hand-placed polygon (a region, not
+hand-picked discs) the reference's fan is BIMODAL: 0.08-0.17 at 70.3 per cent of the polygon and 0.58-0.67 at 20.9 per cent,
+with a 3.4 per cent trough between them. The reference is two materials with a clean gap; so is ours. The question was never
+"why is ours bimodal", it was "how do the two populations compare". So I recomputed ours on the reference's own bins, in
+absolute luma, on waters that agree to 2 per cent (ours 0.683, reference 0.668):
+  bin          OURS n  OURS %     REF n  REF %
+  0.00-0.08      2879   17.2%       634    1.8%
+  0.08-0.17      3913   23.4%     24283   70.3%
+  0.17-0.25      1684   10.1%       278    0.8%
+  0.25-0.33       812    4.9%       200    0.6%
+  0.33-0.42      1069    6.4%       176    0.5%
+  0.42-0.50       345    2.1%       198    0.6%
+  0.50-0.58       179    1.1%       313    0.9%
+  0.58-0.67       260    1.6%      7234   20.9%
+  0.67-0.75      1657    9.9%      1190    3.4%
+  0.75-0.83       689    4.1%        16    0.0%
+  0.83-0.92      2772   16.6%        12    0.0%
+  0.92-1.01       471    2.8%         0    0.0%
+THREE DIFFERENCES, each a separate defect and none of them a fade level:
+  1. THE TROUGH IS FILLED IN. 24.4 per cent of our fan sits between 0.17 and 0.58 where the reference has 3.4 per cent. Our
+     two materials are blurred into a gradient; the reference has two populations with a gap. That is the largest single
+     difference in the table and no alpha-at-the-edge parameter produces or removes it.
+  2. OUR MEMBRANE IS ABOUT 0.20 TOO BRIGHT. Its population sits at 0.83-0.92, the reference's at 0.58-0.67. The mechanism is
+     named in the 07:0x entry: the membrane's scatter emission vec3(0.62,0.60,0.66) * (1-ray2) * smoothstep(0.20,1,vB) * 0.55.
+     That is the term to move, and it is a membrane brightness term, not uAFade.
+  3. OUR RAYS COVER LESS THAN THEY SHOULD AND ARE CRUSHED. 40.6 per cent of our fan is below 0.17 against the reference's
+     72.2, and 17.2 per cent of ours is below 0.08 against the reference's 1.8 - our dark is darker than the reference's dark
+     while covering barely half the area.
+MY 1a00503 CAVEAT WAS WRONG and is withdrawn: that entry is the EYE's gold arc leading edge, not a fan term, so it cannot be
+the bright quarter. Nothing about the fan was added on an unmeasured reading - the over-bright membrane is a measured term
+reaching too far.
+NOT TAKEN: no shader change. The next unit is the membrane emission and the ray/membrane proportion, not the fade.
