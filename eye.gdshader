@@ -5,7 +5,7 @@ uniform vec3 uLook = vec3(0.0,0.0,1.0);
 uniform vec3 uOut = vec3(0.0,0.0,1.0);
 uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
-uniform float uEyeVal = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
+uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
 float spine(float s, float ph, float amp, float bend){
@@ -41,9 +41,19 @@ void fragment(){
 	// A BRIGHT ANNULUS, NOT A BRIGHT CENTRE (Dec 13 14:2x). The reference's eye measured on f_030 is a pale gold RING about
 	// 13 per cent of its diameter thick around a DARK interior, with a small dark pupil - the ring is what reads, not the
 	// centre and not the catchlight. The first version of this term brightened the centre (small ang) and drew a pale blob.
+	// THE SOCKET AND THE MEASURED FACE (Dec 13 14:4x). Measured off the reference at f_030: a dark glossy dome carrying a
+	// narrow gold rim 0.11 of its diameter thick around a dark interior 0.59 of it across, with the dome dark again outside
+	// the rim. The shipped structure is the inverse - a small dark pupil inside a large orange iris - so under uEyeVal the
+	// whole face is replaced, not tinted. Everything past 1.05 rad is discarded, which makes the eye a shallow cap seated in
+	// the head: a cap has no back to present, so from behind the head shows through instead of an eyeball.
+	vec3 emit_tint = iris;
+	float emit_face = 1.0 - smoothstep(0.62, 0.72, ang);
 	if (uEyeVal > 0.5) {
-		float ring = smoothstep(0.38, 0.62, ang) * (1.0 - smoothstep(0.86, 0.97, ang));
-		col = mix(col, vec3(0.52,0.42,0.28), ring * uDark);
+		if (ang > uEyeCut) discard;
+		float band = smoothstep(0.60, 0.66, ang) * (1.0 - smoothstep(0.90, 0.96, ang));
+		col = mix(vec3(0.035, 0.030, 0.030), vec3(0.52, 0.42, 0.28), band);
+		emit_tint = vec3(0.52, 0.42, 0.28);
+		emit_face = band;
 	}
 	// emissive rim and wet catchlights that stay in view space
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
@@ -59,6 +69,6 @@ void fragment(){
 	vec3 skin = mix(vec3(0.88,0.68,0.58), vec3(0.05,0.05,0.08), uDark);
 	col = mix(col, skin, lid*step(0.001, blink));
 	ALBEDO = col;
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*1.4 + iris*0.12*(1.0-smoothstep(0.62,0.72,ang))) * (1.0 - lid*step(0.001, blink)*0.7);
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*1.4 + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
 	ROUGHNESS = 0.05; SPECULAR = 1.0;
 }

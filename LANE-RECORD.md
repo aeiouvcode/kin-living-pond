@@ -6297,3 +6297,52 @@ of the radius, which is 0.48 of the diameter across, against the reference's 0.1
 value is wrong the other way: the reference's dome is dark and glossy with the gold confined to a narrow rim at its front,
 while ours puts saturated orange over most of the disc.
 NOTHING TAKEN. Guard untouched at 07254da9991daf13ef4667fb638a41c6.
+
+### Dec 13 14:4x - THE SOCKET. The eye rebuilt as a dome that cannot present a back. PREDICTION FIRST.
+
+WHAT IS BUILT: behind uEyeVal, the eye's face becomes the structure measured off f_030 - a dark glossy dome with a narrow
+gold rim. The rim sits at 0.60..0.96 rad from the pupil axis, which is a band 0.11 of the dome's diameter thick around a
+dark interior 0.59 of it across, against the shipped structure's inverse (a small dark pupil inside a large orange iris).
+The whole face is dark, so the gold is confined to the rim and nothing is saturated across the disc.
+THE SOCKET, CHEAPLY: the sphere discards every fragment beyond 1.05 rad from the pupil axis. What renders is a shallow cap
+seated in the head, and a cap has no back to present - from behind, the cap faces away, cull_back drops it, and the head
+shows through. No new geometry, no depression, no cost.
+
+PREDICTION, BEFORE THE RENDER:
+ 1. Warps 300 and 1500: the eye reads as a dark dome with a narrow gold rim around a large dark interior. No orange field.
+ 2. Warp 903: head, not eyeball. Nothing of the eye visible at all.
+ 3. The cap's rim is a hard edge at 0.87 of the sphere's radius, so the visible eye shrinks by 13 per cent and the size test
+    will need a 1.15 factor once the structure is accepted. I am NOT applying it in this render, so that the size change and
+    the structure change stay separate.
+FALSIFIERS: if the eye vanishes at 300 or 1500 as well, the cap's axis is pointing away from the head's side and the
+placement is wrong rather than the socket. If a hard circular edge shows against the head at the rim, the cap is standing
+proud rather than seated, and the seat is the next thing to fix, not the band.
+
+### Dec 13 14:5x - CORRECTION: warp 903 is a BLINK, not the back of the eyeball. And the face now matches.
+
+WHAT I GOT WRONG. I reported that warp 903 showed the back of an eyeball and concluded the eye was a sphere standing proud
+of the skull. It is not. The eye at warp 903 is MID-BLINK. The lid term covers the face with dark skin, the two catchlights
+survive at 30 per cent, and the result reads exactly like a bare dark ball. Same pose, four warps apart:
+  warp 890 - eye open, gold rim visible.   warp 900 - lid shut.   warp 903 - lid shut.
+  warp 910 - eye open, gold rim visible.   warp 920 - eye open.
+The blink is `blink = smoothstep(0,0.012,ph)*(1-smoothstep(0.02,0.045,ph))`, so it covers ph 0..0.045 of a 6-second cycle:
+a 0.27-second blink every 6 seconds, which is ordinary. /downloads/look/eye_blink_check.png.
+HOW I CAUGHT IT: the discard sweep. Cut at 0.35 rad removed the eye entirely and showed head - so the geometry was not the
+problem - and the gold pixel count was 28 at every cutoff from 0.35 to 2.5, which meant the fragments I was looking at were
+not the ones the cutoff governs. A flat response to a parameter meant the thing under test was not in the picture.
+SECOND WRONG CAUSE IN THIS LANE, and the same shape as the first: a dark round thing on a dark head read as a defect when it
+was a normal behaviour of the material.
+
+THE FACE, WHICH IS NOW RIGHT. Under uEyeVal the eye is a dark dome carrying a narrow gold rim: the rim runs 0.60..0.96 rad
+from the pupil axis, which is sin(0.96)-sin(0.60) = 0.254 of the sphere's radius, 0.127 OF ITS DIAMETER - the reference
+measured 0.11 to 0.13. By construction, not by tuning. Everything outside the rim is dark, the interior is dark, and the
+saturated orange field is gone. All five warps in the blink sheet show it.
+
+THE SIZE IS STILL SHORT, measured on the same rule on both sides (silhouette height at the eye's own column):
+  reference f_030: eye 45 px on a head 80 px = 0.56.
+  ours at k=3.0, warp 890: rim 28 px across, which puts the sphere at 34 px and the visible cap at 30 px, on a head 93 px
+  at the same column = 0.32.
+So ours is 0.57 of the reference's relative size and needs about 1.75x more radius: k 3.0 to 5.25, r 0.031 to 0.163, which
+is larger than the head's own half-height of 0.145 and should be looked at before it is believed.
+THE SOCKET IS NOT NEEDED FOR THE REASON I GAVE. The cap cut at 1.05 rad stays because it costs nothing and stops the sphere
+standing proud, but it is not fixing a back-facing defect, because there was not one.
