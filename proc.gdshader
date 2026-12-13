@@ -226,7 +226,16 @@ void fragment(){
 		// pectoral fins turned into combs of separated teeth because their geometry is thin enough that a gap
 		// alpha of 0.2 is see-through. That was a regression introduced by this term and it is fixed by scoping it
 		// to vFid < 1.5, the caudal fan, which is the only fin the transmission measurement was taken on.
-		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB) * step(vFid, 1.5));
+		// THE MEMBRANE TRANSMITS MORE (Dec 13 07:5x). With the rib lights removed the moor's caudal reads 0.633 against the
+		// reference's ray/membrane 0.2, and the rib's alpha is already 0.927, so the remaining lever is the GAP. It is also the
+		// physically correct end to move: the membrane between rays is thinner tissue, so more transparent is what it should be
+		// rather than a coefficient chosen to hit a number. 0.80 -> 0.95 and the onset 0.15 -> 0.05, which is one mechanism -
+		// how transparent the membrane is and where that starts - not two.
+		// PREDICTION, stated before the render: the moor's caudal water-frame ray/membrane ratio lands between 0.25 and 0.40,
+		// and the pale fish is unchanged to four decimals. WATCHED AS WELL AS MEASURED: a membrane transparent enough to reach
+		// 0.2 over pale water may read as a HOLE rather than a fin. If it does, the answer is not to back the opacity off but to
+		// check whether the reference's membrane is that transparent against a background as bright as our water.
+		alpha *= mix(1.0, 1.0 - 0.95*(1.0 - ray2), uDark * smoothstep(0.05, 1.0, vB) * step(vFid, 1.5));
 		// THE RIBS LOSE OPACITY TOWARD THE MARGIN (Dec 13 07:3x, third attempt, and the only mechanism the probe
 		// left standing). Two earlier attempts failed because they changed the ray MODULATION, and the probe showed
 		// the contrast is not carried by modulation at all: the membrane reaches water brightness at 0.84 in the

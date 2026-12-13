@@ -5129,3 +5129,31 @@ METHOD RANGE, recorded so the next person does not quote the dorsal: C is the bl
 one minus a difference of two renders, so as alpha approaches 1 the relative error blows up and C becomes noise over
 noise. The moor's dorsal sits at alpha 0.952 and 0.940 and its C 0.0044 against 0.0040 is quantisation. The method is
 usable below about alpha 0.9 and its ratios mean nothing above it.
+
+### Dec 13 07:5x - the membrane transmission term does almost nothing, and that is the next blocker
+
+THE CHANGE. The moor's membrane transmission raised from 0.80 to 0.95 with the onset moved from vB 0.15 to 0.05, one
+mechanism: how transparent the membrane is and where that starts.
+PREDICTION: moor caudal water-frame ratio 0.25-0.40, pale unchanged to four decimals.
+MEASURED: water ratio 0.633 -> 0.609, gap alpha 0.801 -> 0.755, rib alpha 0.927 -> 0.923, pale identical to four decimals.
+THE PREDICTION MISSED BY A WIDE MARGIN, and the arithmetic says why it should not have. At the gap population's own ray2
+the term should have multiplied alpha by roughly 0.36 before and 0.24 after, i.e. alpha down by a third. It fell by 6 per
+cent. A FLAT RESPONSE TO A PARAMETER MEANS A LATER TERM IS EATING THE ONE UNDER TEST - the oldest defect in this lane, and
+it is here again in the alpha chain.
+THE CURVE, moor caudal, alpha by ray2 decile, before -> after:
+  0.00-0.03 0.753 -> 0.679    0.03-0.04 0.830 -> 0.761    0.04-0.07 0.835 -> 0.788    0.07-0.16 0.792 -> 0.746
+  0.16-0.31 0.780 -> 0.745    0.31-0.45 0.793 -> 0.772    0.45-0.64 0.866 -> 0.854    0.64-0.79 0.907 -> 0.902
+  0.79-0.93 0.940 -> 0.939    0.93-1.00 0.965 -> 0.965
+Two things fall out. The term does move every decile, so it is reaching the pixel - it is just being held up. And the
+alpha across ray2 0.00 to 0.45 sits between 0.68 and 0.79 with NO readable trend, so the membrane region is not
+transmitting in proportion to how far it is from a rib. The visible contrast at 0.633 is being carried by the rib side
+(0.93-0.97 above ray2 0.79) and not by the membrane side at all.
+WHAT THAT MEANS. The 0.633 is not "the membrane at 0.80". It is the membrane at whatever the base alpha leaves, with the
+transmission term only trimming it. Until the term that is holding it up is found, no coefficient in this line can reach
+0.2, and turning 0.95 into 1.0 would move the number by about 0.01.
+NOT ATTEMPTED IN THIS UNIT: finding the neutraliser. Candidates in order: the base alpha's own ray2 modulation
+(0.95 + 0.05*ray2, moor arm), the rim cutout, and whatever the material does to alpha outside the shader. The next unit
+starts there, with the alpha-by-decile curve as its instrument, since it can see a term that does nothing and a ratio
+cannot.
+KEPT: the change is a 24-thousandths move in the right direction with the pale fish untouched, and the record now says
+what it does not do.
