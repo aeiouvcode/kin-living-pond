@@ -168,6 +168,24 @@ void fragment(){
 		// 0.22*0.70 = 0.17 - the measured value exactly. A black fish in water is nearly opaque to a viewer
 		// looking at it against a lit background; the pale fish is the one that should stay translucent.
 		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark);
+		// THE DARK FAN'S MEMBRANE TRANSMITS AND ITS RAYS DO NOT (Dec 13 06:5x). Measured on the reference's tail
+		// in f_004 with a hand-placed polygon and two background estimators: the membrane transmits 0.22 to 0.44
+		// of what is behind it, and the fin is BIMODAL at 0.08-0.17 (rays) and 0.58-0.75 (membrane) with a trough
+		// between - two materials, not one graded one, about six to one in luma. The old comment here argued the
+		// opposite ("a black fish in water is nearly opaque to a viewer looking at it against a lit background")
+		// and set the dark arm to 0.985, which is why our fan reads as a flat black shape.
+		// The gaps between rays now lose alpha toward the tip; the rays themselves keep theirs, so the two
+		// materials are built into the same term that draws the rays.
+		// PREDICTION, stated before the render: inside the fan's own mask the share of pixels between 0.25 and 0.55
+		// luma rises from about 3 per cent to more than 20 per cent, the rays stay below 0.20, and the fin's
+		// distribution goes from unimodal near 0.06 to bimodal. If the fin lightens UNIFORMLY instead, the ray2
+		// term is not separating the two materials and this is the wrong mechanism.
+		// SECOND STEP, because the first fell short of its own prediction: at 0.55 the share of fan pixels between
+		// 0.25 and 0.55 luma went 6.1 to 11.3 per cent against a predicted 20, and the reference's membrane sits
+		// at 0.58-0.75. Raised to 0.80 and started at vB 0.15 so the gaps reach the water's own brightness. If the
+		// share does not pass 20 per cent now, the ray2 term is not separating the materials and the mechanism is
+		// wrong rather than the amount.
+		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB));
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's
@@ -195,6 +213,12 @@ void fragment(){
 		// its own term.
 		emis = mix(vec3(1.0,0.80,0.68) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2),
 		           vec3(0.10,0.09,0.14) * (0.012 + 0.09*vB) * (4.0*ray2), uDark);
+		// THE MEMBRANE SCATTERS AS WELL AS TRANSMITS (Dec 13 07:0x). Transmission alone was the wrong model and
+		// the measurement said so: the reference's membrane transmits only 0.22 to 0.44 of the background yet
+		// sits at 0.58 to 0.75 luma, brighter than a 0.44 transmission of 0.70 water could ever be. A thin fin
+		// scatters light as well as passing it, so the membrane needs its own brightness in the gaps between the
+		// rays, and the rays stay dark. Both terms are gated on (1-ray2) so the two materials stay separate.
+		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * 0.55, uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin

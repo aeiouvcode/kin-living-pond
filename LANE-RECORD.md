@@ -4624,3 +4624,33 @@ VARIANT 2, KEPT: same frequency and depth, transition narrowed to 0.025 so the s
   lower left. This is the shape class the reference trace settled.
 So two of three predictions held and the third failed inside its own spread; the visual check is what separates
 variant 2 from variant 1, and both of them satisfied the roughness number.
+### Dec 13 07:0x - the fan becomes two materials: membrane that transmits and scatters, rays that do not
+
+THE OLD ASSUMPTION WAS WRITTEN INTO THE SHADER AND THE MEASUREMENT CONTRADICTS IT. The comment beside the alpha line
+argued "a black fish in water is nearly opaque to a viewer looking at it against a lit background" and set the dark
+arm's alpha to 0.985. The reference's fan, measured on f_004 with a hand-placed polygon and two background
+estimators, is bimodal at 0.08-0.17 and 0.58-0.75 luma with a trough between, and its membrane transmits 0.22 to
+0.44 of what is behind it. Ours was a flat opaque shape at a median of 0.053.
+
+WHAT WAS CHANGED, in proc.gdshader only, both terms gated on uDark so the pale fish is untouched:
+  1. the gaps between rays lose alpha toward the tip: alpha *= mix(1.0, 1.0 - 0.80*(1-ray2), uDark*smoothstep(0.15,1,vB))
+  2. the membrane gains its own brightness: emis += vec3(0.62,0.60,0.66) * (1-ray2) * smoothstep(0.20,1,vB) * 0.55
+BOTH are needed and the first one alone proved it: transmission alone cannot reach the reference's membrane, which
+sits at 0.58-0.75 luma while transmitting only 0.22-0.44 of 0.70 water - it is brighter than transmission allows, so
+the membrane scatters as well as passes light. A thin fin does both.
+
+MEASURED, same seed, same frame, fan polygon, pixels below 0.62 luma:
+                        fan px   median   share below 0.20   share at or above   p90     p99
+  before                 11,396    0.053          92.5%              7.5%          0.143   0.573
+  transmission 0.55      11,344    0.061          87.1%             12.9%           -       -
+  transmission 0.80      11,285    0.069          81.5%             18.5%           -       -
+  plus scattering        11,185    0.120          69.4%             30.6%          0.436   0.604
+THE PREDICTION AT EACH STEP WAS THAT THE SHARE AT OR ABOVE 0.20 WOULD PASS 20 PER CENT. It failed at 0.55 (12.9) and
+at 0.80 (18.5), and only passed once the scattering term was added (30.6) - which is what established that
+transmission was the wrong single mechanism rather than the wrong amount.
+
+WHAT IS STILL SHORT, stated so the next pass does not read this as finished: our light mode is 0.30 to 0.45 luma
+against the reference's 0.58 to 0.75, so the membrane is dimmer than it should be, and our distribution is
+continuous rather than two clean modes because the four layered fan sheets composite through each other. The rays
+also run at about 11 cycles around the fan and are regular, where the reference's are finer and irregular; at 1:1 the
+regularity is the thing most likely to read as artificial.
