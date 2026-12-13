@@ -6956,3 +6956,48 @@ MY 1a00503 CAVEAT WAS WRONG and is withdrawn: that entry is the EYE's gold arc l
 the bright quarter. Nothing about the fan was added on an unmeasured reading - the over-bright membrane is a measured term
 reaching too far.
 NOT TAKEN: no shader change. The next unit is the membrane emission and the ray/membrane proportion, not the fade.
+
+### Dec 13 21:4x - EVERY EARLIER CONCLUSION THAT RESTED ON "one narrow band, 0.120 to 0.262", RE-DERIVED OR WITHDRAWN. And the membrane term dumped on its own.
+
+A. THE LIST, because a caveat is not a list. Each of these was built on the reference's veil being a single narrow band at
+0.202 with a range of 0.120-0.262. That reading is dead: the same polygon, read properly at 03:2x, holds 70.3 per cent of its
+pixels at 0.08-0.17 and 20.9 per cent at 0.58-0.67.
+  1. 18:1x, THE FAN UNIT'S OPENING TARGET - "the veil should sit at 0.30 of the water's luma against our 0.16". WITHDRAWN.
+     A bimodal fan can hold almost any mean; matching a mean would have been matching a number that two very different fans
+     share. The target is the bin table from 21:1x, not a ratio.
+  2. 18:2x, "the measured target stands: 0.30" as the reason the translucency lives in uAFade and uFanTrans. THE TARGET IS
+     WITHDRAWN; THE CONCLUSION SURVIVES ON OTHER EVIDENCE, because uAFade was shown live by its own frame diff at 18:3x (4907
+     pixels moved) independently of any reference number.
+  3. 18:3x, "the 0.16 may be measuring the pearl fish". SUPERSEDED, not withdrawn for being wrong but because the subject is
+     now established: the part mask shows the bright pixels are the moor's own fan rays, and the pearl fish does not render in
+     this shot (FT_HIDEFISH2 changes zero pixels).
+  4. 9caf9e3, whole-fish 0.186 "in the same direction as the withdrawn 0.16 - our fish reads darker, so uAFade should be set
+     from a veil-only measurement". THE NUMBER IS WITHDRAWN (the L<0.45 mask cannot contain the fish's bright fifth; the true
+     silhouette reads 0.409) AND THE DIRECTION IS REFUTED: on the reference's own bins our membrane is too BRIGHT, not too
+     dark, so the fade was being pushed the wrong way twice.
+  5. 20:5x, my own "the brightest large surface is already at the reference's veil value, evidence against raising uAFade".
+     The reasoning was withdrawn an hour ago and the conclusion is now re-derived properly: do not raise uAFade, because the
+     membrane population already sits 0.20 above the reference's. Right answer, wrong route, and the route is the part that
+     was published first.
+  6. 20:5x, my own "the reference's veil is one narrow band, a spread of 0.14, ours six times wider". WITHDRAWN. The
+     reference's spread runs 0.08 to 0.75.
+  7. 20:5x, my own "the range has to come down, not the level". WITHDRAWN AS FRAMED. The filled trough is now attributed to a
+     soft mask, so "narrow the range" describes the symptom and would have led to compressing a distribution that needs two
+     populations with a gap instead.
+
+B. THE MEMBRANE TERM, DUMPED ALONE. Added a debug pass (uDbg 9, FT_MEMBDBG) that prints m = (1-ray2) * smoothstep(0.20,1,vB) *
+step(vFid,1.5) as greyscale, memK deliberately excluded so the dump shows the SHAPE and not the scale. Scratch build only;
+nothing committed to the shipped shader.
+INSIDE THE VEIL MASK (n 16730), deciles:
+  0% 0.012  10% 0.086  20% 0.161  30% 0.274  40% 0.400  50% 0.513  60% 0.616  70% 0.702  80% 0.800  90% 0.907  100% 1.000
+  77.3 per cent of the veil sits between 0.10 and 0.90, and the ten bins across that range hold 8.1 to 11.7 per cent each -
+  essentially FLAT. Only 12.0 per cent is below 0.10 and 10.7 per cent above 0.90.
+MAIN'S HYPOTHESIS IS CONFIRMED BY THE TERM'S OWN HISTOGRAM. The field is smooth and broad, not a mask: it blends between ray and
+membrane across the whole fan. That single property produces both differences one and two at once - a smooth field has no gap in
+it, which is the filled trough, and the same ramp lifts the membrane. So the order is sharpen the mask first and leave memK alone:
+lowering 0.55 now would give one blurred population at a lower level instead of two populations at the wrong level.
+DIFFERENCE THREE STAYS SEPARATE AND GEOMETRIC: rays at 40.6 per cent of the fan below 0.17 against the reference's 72.2 is a
+proportion, to be solved by ray width or count and NOT by darkening the membrane.
+1a00503, RECORDED PLAINLY AND CLOSED: it is the EYE's gold arc leading edge, not a fan term. No fan term was ever added on an
+unmeasured reading and the caveat is closed rather than left open.
+NOT TAKEN: no amplitude change, no mask change yet. Guard still 07254da9, tree clean, the debug pass lives only in the scratch build.
