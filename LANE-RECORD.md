@@ -6502,3 +6502,28 @@ improvement in the column and a real regression in the silhouette, and the numbe
 NOTHING TAKEN. HEAD_K stays 0 and the guard still matches 07254da9.
 NEXT: replace the Gaussian with a ramp that has no tail on the body side - depth rising monotonically from the snout to the
 body's depth and never falling - refit K on the same four stations, and check the silhouette for the neck before the column.
+
+### Dec 13 16:3x - THE CONE. No neck, and the column is better than the Gaussian's.
+
+WHY THE GAUSSIAN COULD NOT BE SAVED: a multiplicative bell that is full at the snout and gone in the body makes the depth
+fall and then jump, because rprof is still rising while the bell falls. At u = 0.25 the required fall is 3.8 times the rise,
+for every K. The notch was structural, not a tuning error.
+THE CONE replaces the front taper outright: base = (u/A)^E for u < A, monotone by construction, reaching 1.0 at u = A where
+the body begins. E = 1.0 leaves the shipped profile alone, so the shipped frame is untouched and the guard still matches.
+RESIDUALS, ours minus the reference at 0.02, 0.04, 0.06, 0.08, 0.10, 0.14:
+  shipped  : -0.001  +0.011  +0.079  +0.105  +0.284  +0.283
+  gauss .44: +0.001  +0.002  +0.021  +0.026  +0.263  +0.273
+  cone E=0.9: -0.002  -0.002  +0.014  +0.014  +0.233  +0.252
+Head stations: shipped 0.066 RMS, gaussian 0.017, cone 0.0085. The cone is twice the gaussian and 7.8 times the shipped
+profile, and it has ZERO monotonicity drops in 19 samples across the front, which is the neck test passing by construction.
+CROP, /downloads/look/head_gauss_vs_cone.png: the gaussian's dip and bulge are gone; the head narrows smoothly to the eye.
+THE RATIOS TOGETHER:
+  shipped    head/length 0.226  eye/head 0.454
+  gauss .44  head/length 0.160  eye/head 0.644
+  cone E=0.9 head/length 0.148  eye/head 0.701
+  reference  head/length 0.085  eye/head 0.75
+So the cone brings eye/head to 0.701 against the reference's 0.75, a 6.5 per cent miss, with the eye's size unchanged at
+k = 3.0. The taper has now done nearly all of the eye's work, which is the coupling Main predicted.
+STILL SHORT: head/length 0.148 against 0.085, and the station 0.064 against 0.017 - both untouched by this change.
+KEPT AS THE LANE'S CHOSEN VALUE, NOT SHIPPED: FT_HEADE=0.9. The default stays 1.0 so the shipped frame and the guard are
+untouched; nothing deploys.

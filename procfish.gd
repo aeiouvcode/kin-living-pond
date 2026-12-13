@@ -28,6 +28,13 @@ static var HEAD_K := 0.0
 static var HEAD_BUMP_C := 0.20
 static var HEAD_BUMP_W := 0.12
 
+# A CONE, NOT A DIP (Dec 13 16:3x). The Gaussian fit the column and drew a neck. A multiplicative bell that is full at the
+# snout and gone in the body makes the depth FALL and then jump, because rprof is still rising while the bell falls, and no
+# value of K escapes that. So the front taper is replaced outright by a cone of exponent E, monotone by construction: at
+# E = 0.9 it leaves 0.331 of full depth at the eye's station against rprof's 0.655 and reaches 1.0 at u = A. E = 1.0 leaves
+# the shipped profile alone.
+static var HEAD_E := 1.0
+
 static func head_bell(u: float) -> float:
 	var d := (u - HEAD_BUMP_C) / HEAD_BUMP_W
 	return exp(-d * d)
@@ -35,8 +42,11 @@ static func head_bell(u: float) -> float:
 static func rprof(u: float) -> float:
 	var base := 1.0
 	if u < HEAD_A:
-		var q := 1.0 - u / HEAD_A
-		base = pow(maxf(1.0 - pow(q, HEAD_P), 0.0), 0.58)
+		if HEAD_E < 0.999:
+			base = pow(maxf(u / HEAD_A, 0.0), HEAD_E)
+		else:
+			var q := 1.0 - u / HEAD_A
+			base = pow(maxf(1.0 - pow(q, HEAD_P), 0.0), 0.58)
 	var t2 := smoothstep(0.46, 1.0, u)
 	return base * (1.0 - 0.80 * pow(t2, 1.1))
 
@@ -175,6 +185,8 @@ static func build() -> ArrayMesh:
 	if dk > 0.0: DEPTH = dk
 	var hk := OS.get_environment("FT_HEADK")
 	if hk != "": HEAD_K = float(hk)
+	var he := OS.get_environment("FT_HEADE")
+	if he != "": HEAD_E = float(he)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nu := 56; var nv := 36
