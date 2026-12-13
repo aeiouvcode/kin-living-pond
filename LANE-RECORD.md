@@ -8628,3 +8628,47 @@ needed; the defect was in the instrument, not the fact.
 
 Work still travels the same way: bundle it, attach it, send it to Main, whose relay mirrors it to the private backups. That path has
 never failed.
+
+### THE FIN MEMBRANE TRANSMITS, AND THE RAYS ARE THE OPAQUE PART: THE FIN UNIT IS A GENUINE FIN UNIT (Dec 14 05:0x)
+
+Main's question before the fin unit: does our fin membrane transmit any of what is behind it, or is the high ray-to-membrane
+contrast caused by an opaque membrane, in which case the fin unit is a translucency unit wearing a fin's clothes. Measured, not
+reasoned.
+
+METHOD, the two-backdrop pair that was built for exactly this (main.gd FT_BG, Dec 13 07:2x), run fresh on the current build at
+t=23.50 with water and blossoms hidden so nothing but the fin sits between it and the backdrop. display = alpha*C + (1-alpha)*B, so
+white minus black is (1-alpha) per pixel. Three renders: black backdrop, white backdrop, and the part-id dump for an exact fin mask.
+No inferred boundary anywhere: the fin region is the fid dump's own id, the body is its own id, and the background is the rest.
+
+  CONTROL, and it is what makes the rest readable:  background 0.980 (that IS full transmission, so 0.980 is the scale, not 1.0)
+                                                     body       0.0004 mean, 0.000 median  (opaque, and it does not move)
+
+  CAUDAL, the whole fin mask, 38523 px:   mean transmission 0.238 of the backdrop, median 0.080
+  and the distribution is not one thing:
+     fin px whose black-frame luma is under 0.10   24121 px  (63%)   the fin draws almost nothing here
+     where the fin actually draws, 14402 px:        mean 0.199, p25 0.012, p50 0.100, p75 0.336, p90 0.587
+     split by how bright the fin is against black:
+        ray cores   (luma 0.45+)  11811 px   mean transmission 0.134
+        mid         (0.25..0.45)   1096 px   mean transmission 0.633
+        dim         (0.10..0.25)   1495 px   mean transmission 0.398
+
+THE ANSWER: yes, the membrane transmits, and it transmits MORE than the rays do - 0.40 in the membrane between rays against 0.13
+through the ray cores, a three-fold difference in the same fin. The membrane is not the opaque part. So this is a genuine fin unit
+and contrast is a fair target for it.
+
+WHAT THE NUMBERS ALSO SAY, and this is the part I did not expect: 63 per cent of the fin's area draws so little against a black
+backdrop that it is effectively absent, while the ray cores are opaque and bright. That is precisely the comb-of-wires look the
+side-by-side shows. The fin is not a translucent sheet with visible ribs; it is ribs with almost nothing between them. The lever is
+therefore not "make the membrane transmissive" - it already is - and not "reduce the rays' alpha" alone, but the BALANCE: the
+membrane has to CARRY the fin (more emission and albedo, i.e. visible material) while the rays come down, so that the ray-to-
+membrane contrast falls from both sides at once.
+
+WHAT THIS DOES NOT MEASURE, stated because it bounds the claim: the pair isolates the fin over a uniform backdrop, so these are
+display-unit (sRGB) figures for a black-to-white swing and not linear alphas; and the real backdrop is the pale water, whose
+brightness sits near the white case, which is why the recorded real-frame rib/gap ratio is 1.02 against a material figure of 1.14.
+The reference side cannot be measured this way at all, because its backdrop cannot be changed; the reference enters the unit as a
+ray-to-membrane CONTRAST measured inside its own frame, with the contrast between the two sides compared rather than the
+transmission.
+
+Files: /tmp/TB/{black,white,fid}/f_23.50.png; the transmission map at /downloads/look/fin_transmission.png, amplified 3x so a 0.10
+transmission reads as mid grey.
