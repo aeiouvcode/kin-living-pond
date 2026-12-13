@@ -7523,3 +7523,45 @@ change happened and never whether the change was the intended one. Beside it, re
 tolerance - silhouette front extent per timestamp, body median luminance in a fixed window, fan share of the frame - and pin the
 engine version (4.3.stable) in the guard line so an environmental drift is identifiable. A restore is checked against the
 structural record; the hash is the tripwire, not the proof.
+
+## THE STRUCTURAL FINGERPRINT OF THE SHIPPED BUILD (Dec 13 15:3x, tip ba93599 then 46d0f6d)
+
+Recorded beside the hash guard, because the hash says a change happened and never whether it was the change I meant.
+Regenerate with `python3 tools/fingerprint.py <dir of six frames from FT_SHOTS=45,70,90,110,130,150>`; definitions
+and tolerances live in the script header and must not be redefined to make a result pass.
+
+  frame      front   bodyMed   bodyPx
+  f_22.42      382    0.7914    20590
+  f_22.83      380    0.8133    26711
+  f_23.17      377    0.8265    24728
+  f_23.50      378    0.7593    26363
+  f_23.83      379    0.7724    23862
+  f_24.17      376    0.7906    27878
+
+  front    376..382 px   (tolerance +-3)
+  bodyMed  0.7593..0.8265 (tolerance +-0.020)
+  bodyPx   20590..27878 (tolerance +-4 per cent, i.e. +-1001)
+
+The scale unit moved bodyMed from 0.8197 to 0.7914 and moved neither front (382 px before and after) nor bodyPx beyond
+noise. That is what the record is for: the change is readable as "surface contrast down, silhouette and size untouched".
+
+### THE BISECT IS FINISHED, AND THE ANSWER IS THE PREVIOUS UNIT'S FIX (Dec 13 15:2x)
+
+Split v3 into its two halves (/tmp/mkvar2.py, variants v3a/v3b/v3c):
+  v3a  the two gated h/edge blocks only, sNrm forced to 1.0        e55a2a8a  THE BASELINE, EXACTLY
+  v3b  the sNrm flag plus the uScaleSoft routing, no h/edge blocks  5730ea95
+  v3c  both                                                          5730ea95
+
+So the new break code is genuinely inert at uScaleBreak 0 - v3a reproduces 7a4378f4 byte for byte, which is the check I should
+have run before claiming it. The only reason break 0 is not the old frame is the routing of uScaleSoft into the `uHl > 2.5`
+normal assignment, which is the fix from the PREVIOUS unit: the old frame depended on uScaleSoft being honoured at line 147 and
+IGNORED two lines later, and that unit made it honoured in both places. uScaleSoft is 1.0 on the pearl by default, so the
+softening that was silently discarded now reaches the frame.
+
+There is therefore no switch back to 7a4378f4's frame, and there should not be one: the switch would restore the bug. The
+withdrawal above is not a lost capability, it is the bug being visible in the hash. FT_SCALEBREAK=0 FT_SCALESOFT=0 does not
+return to it either, because uScaleSoft also drives the UV wobble that the baseline included.
+
+The guard is re-baselined to 28ac0bd8 on this tip, once, with the scale unit named as the reason, and the engine is pinned in
+check.sh (Godot 4.3.stable, Compatibility, opengl3, 412x915 of 540x960). tools/fingerprint.py now records the structural
+quantities beside it and its header carries the definitions and tolerances.

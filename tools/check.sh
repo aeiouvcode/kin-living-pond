@@ -29,6 +29,14 @@ mkdir -p $W/shot
   --resolution 412x915 > $W/run.log 2>&1)
 H=$(md5sum $W/shot/f_15.10.png | cut -d' ' -f1)
 echo "shipped frame md5 $H"
-if [ "$H" = "07254da9991daf13ef4667fb638a41c6" ]; then echo "MATCHES the recorded shipped frame"; else
-  echo "DIFFERS from 07254da9991daf13ef4667fb638a41c6 - a change reached the shipped build"; fi
+# RE-BASELINED Dec 13 15:3x, 07254da9 -> 28ac0bd8, because the scale lattice was broken rather than dimmed: the texture's
+# lookup is warped and two lattices are averaged, the contrast is cut to 40 per cent and the normal halved. The reason it
+# could not be reproduced by a flag is recorded in LANE-RECORD: the old frame depended on uScaleSoft being honoured in one
+# place and IGNORED two lines later, and this unit made it honoured in both, so no single switch returns to it. Engine is
+# pinned: Godot 4.3.stable, Compatibility renderer, opengl3, 412x915 from a 540x960 viewport. The renderer is
+# bit-deterministic here - six renders across three build directories, identical md5 - so a differing hash is a code
+# change, not noise. This hash is a TRIPWIRE: it proves a change reached the build, never that it was the intended one.
+# Read tools/fingerprint.py beside it for that.
+if [ "$H" = "28ac0bd826c8af1317cd9ad96d08122e" ]; then echo "MATCHES the recorded shipped frame"; else
+  echo "DIFFERS from 28ac0bd826c8af1317cd9ad96d08122e - a change reached the shipped build"; fi
 rm -rf $W
