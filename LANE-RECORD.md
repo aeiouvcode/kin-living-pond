@@ -7565,3 +7565,36 @@ return to it either, because uScaleSoft also drives the UV wobble that the basel
 The guard is re-baselined to 28ac0bd8 on this tip, once, with the scale unit named as the reason, and the engine is pinned in
 check.sh (Godot 4.3.stable, Compatibility, opengl3, 412x915 of 540x960). tools/fingerprint.py now records the structural
 quantities beside it and its header carries the definitions and tolerances.
+
+### THE EYE GETS ITS OWN FINGERPRINT FIELD, BEFORE ANYONE CHANGES ITS HUE (Dec 13 15:2x)
+
+Main's point: front, bodyMed and bodyPx would all report a clean result while the eye changed from amber to blue-grey, so a
+palette pass could break the eye and the structural record would call it clean. Added to tools/fingerprint.py:
+
+  eyeIris   the mean colour of the amber iris blob's ring at 0.6..0.9 of the blob's own radius.
+  eyePupil  the 5th percentile luminance inside that blob.
+
+THE DETECTOR HAD A FALSE HIT ON ITS FIRST RUN, recorded because it is the same class of defect as everything else this lane
+finds: on one frame of six it locked onto a pale background object and reported ring colour 0.982 0.818 0.755 with a pupil at
+0.837 - an eye brighter than the fish. The gate that fixes it is brightness, not shape: the iris ring must average below 0.60.
+With that gate all six frames report an eye, and a frame with no qualifying blob reports NOT FOUND rather than a false one.
+
+THE CURRENT AMBER EYE, recorded now so the change to blue-grey is a movement rather than a silent replacement:
+  frame      eyeIris               eyePupil
+  f_22.42    0.682 0.429 0.139     0.3216
+  f_22.83    0.656 0.417 0.129     0.3106
+  f_23.17    0.624 0.401 0.127     0.3267
+  f_23.50    0.678 0.450 0.176     0.3036
+  f_23.83    0.669 0.442 0.163     0.3227
+  f_24.17    0.655 0.425 0.154     0.3225
+  spread across six frames: R 0.624..0.682, G 0.401..0.450, B 0.127..0.176, pupil 0.3036..0.3267
+  tolerances: +-0.05 per iris channel, +-0.04 on the pupil.
+
+The reference's eye is a blue-grey ring around a black pupil, so the acceptance for the colour unit is eyeIris moving to a
+B-dominant value with the pupil staying dark, measured by this field on the same six frames.
+
+COLOUR UNIT PLAN, with Main's two additions: the ramp is fitted from the pale fish's back-to-belly axis in the fish's own frame
+of reference across SEVERAL reference frames, and the spread across those frames is reported beside the fitted ramp, because a
+ramp fitted from one frame is a measurement of that frame and not of the fish; if the frames disagree by more than the ramp's
+own range then the fish varies and the ramp is an average, not a fact. The mottling amplitude stays untouched so the palette is
+the only variable.
