@@ -53,6 +53,50 @@ static func add_body(st: SurfaceTool, nu: int, nv: int):
 			st.add_index(a); st.add_index(c2); st.add_index(b)
 			st.add_index(b); st.add_index(c2); st.add_index(d)
 
+# THE OUTLINE IS AN INPUT (Dec 13 10:1x). Until now the fan's trailing edge was whatever the sheet endpoints happened to
+# trace, so every parameter that changed a sheet's length changed the outline and the base together - which is why six
+# variants collapsed the peduncle. Here the silhouette is DRAWN as a closed polygon in the fan's own plane and each sheet
+# runs from its base point to where its own ray meets that polygon; its length is read off the curve rather than set. The
+# polygon's inner edge IS the base line, so the peduncle is the base the outline sits on and no length can move it.
+# The radius table is (fraction along the base sweep, distance from the base). It peaks at 0.30 - the reference reaches its
+# breadth at 0.27 - then runs out with two notches, which is the two or three blunt points the 4x crop shows.
+const CAUD_OUT := [
+	Vector2(0.00, 0.55), Vector2(0.10, 0.78), Vector2(0.20, 0.92), Vector2(0.30, 0.98),
+	Vector2(0.40, 0.95), Vector2(0.50, 0.88), Vector2(0.60, 0.80), Vector2(0.70, 0.70),
+	Vector2(0.75, 0.58), Vector2(0.80, 0.72), Vector2(0.85, 0.50), Vector2(0.90, 0.62),
+	Vector2(1.00, 0.40)]
+
+static func caud_base(a: float) -> Vector2:
+	return Vector2(0.02, lerpf(0.10, -0.09, a))
+
+static func caud_dir(a: float) -> Vector2:
+	var ang := lerpf(deg_to_rad(30.0), deg_to_rad(-68.0), a)
+	return Vector2(cos(ang), sin(ang))
+
+static func caud_outline(scale: float) -> PackedVector2Array:
+	var poly := PackedVector2Array()
+	poly.append(caud_base(0.0))
+	for v in CAUD_OUT:
+		poly.append(caud_base(v.x) + caud_dir(v.x) * v.y * scale)
+	poly.append(caud_base(1.0))
+	return poly
+
+static func ray_len(px: float, py: float, dx: float, dy: float, poly: PackedVector2Array) -> float:
+	var best := 0.0
+	var n := poly.size()
+	for i in n:
+		var p1: Vector2 = poly[i]
+		var p2: Vector2 = poly[(i + 1) % n]
+		var ex := p2.x - p1.x
+		var ey := p2.y - p1.y
+		var den := dx * ey - dy * ex
+		if absf(den) < 1e-9: continue
+		var t := ((p1.x - px) * ey - ex * (p1.y - py)) / den
+		var u := (dy * (p1.x - px) - dx * (p1.y - py)) / den
+		if t > 1e-6 and u >= 0.0 and u <= 1.0:
+			if best <= 0.0 or t < best: best = t
+	return best
+
 static func fin_grid(fid: float, na: int, nb: int, bf: Callable, df: Callable, lf: Callable, ruf_amp: float, ruf_freq: float, zax: Vector3, phase: float) -> Dictionary:
 	var verts: Array = []
 	var cols: Array = []
@@ -132,6 +176,9 @@ static func build() -> ArrayMesh:
 		# layers explicit INTERLEAVED lengths, 1.00 0.74 0.92 0.80, a few long among shorter, so the outline is the envelope
 		# of sheets of different lengths and breaks into a few blunt points rather than one line.
 		var layer_mul := [1.0, 1.0, 1.0, 1.0]
+		var oscl := float(OS.get_environment("FT_OS"))
+		if oscl <= 0.0: oscl = 1.0
+		var OUTLINE := caud_outline(oscl)
 		if mode == "7": layer_mul = [1.00, 0.74, 0.92, 0.80]
 		var lf := func(a: float) -> float:
 			var lv: float
@@ -143,6 +190,12 @@ static func build() -> ArrayMesh:
 				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a
 			var lm: float = layer_mul[k]
 			if mode == "6": lm = 0.85 + 0.15 * kk / 3.0
+			if mode == "8":
+				# length read off the drawn outline, not set
+				var bp2 := caud_base(a)
+				var d2 := caud_dir(a)
+				var r := ray_len(bp2.x, bp2.y, d2.x, d2.y, OUTLINE)
+				if r > 0.0: lv = r
 			return lv * lm
 		var g := fin_grid(1.0, 30, 14, bf, df, lf, 0.035 + 0.01 * kk, 9.0 + kk * 1.3, zax, ph)
 		bi = emit_grid(st, g, bi)

@@ -5707,3 +5707,33 @@ sheets are grown from an arc OFF the body and the peduncle is the gap between th
 because the fan's length would no longer be anchored where the notch has to be. That is a different generator, not a
 different number.
 SHIPPED BUILD UNCHANGED: FT_SH unset byte-identical to /tmp/WY (md5 0d514f0cafd8abfff25bcadef259e915). Nothing kept.
+
+### Dec 13 10:1x - THE OUTLINE AS AN INPUT: the peduncle survives, which is the answer to the question
+
+THE CONSTRUCTION. The fan's silhouette is now a closed polygon in the fan's own plane: the radius table CAUD_OUT peaks at
+0.30 along the base sweep, runs out with two notches and ends short. Each sheet's length is not set - it is the distance
+from its own base point to where its own ray meets that polygon, by ray-edge intersection. The polygon's INNER EDGE IS THE
+BASE LINE, so the peduncle is the base the outline sits on and no length can move it. FT_SH=8, outline scale behind FT_OS.
+THE DECISIVE QUESTION YOU SET: does an outline-driven fan still collapse the peduncle?
+  IT DOES NOT. waist 40.0 px, against 38.2 on the shipped build. The six variants that varied a sheet's LENGTH all took it
+  to 2.0 px; the one that reads the length off a drawn curve leaves it where it was.
+  So the coupling was in the length parameter, not in the mesh topology, and that is the end of the question.
+WHAT THE OUTLINE DID NOT DO, and why - a coordinate error of exactly the kind this lane has made before:
+  the polygon is specified in the BASE SWEEP parameter, the profile is measured along the FAN'S OWN AXIS. Those are two
+  different coordinates on the same fan, so a radius peak at 0.30 of the sweep does not appear as a chord peak at 0.30 of
+  the axis. The measured profile is still monotone, rising to 0.60 of the axis, and the shoulder reads 0.48 against the
+  shipped build's 0.40 and the reference's 0.27. The outline is now an input and can be drawn; the drawing was done in the
+  wrong coordinate, which is a fixable error and not a failure of the construction.
+THE CROP, matched scale, reference against shipped against FT_SH=8: /downloads/look/outline_ref_base_m8_3x.png
+  what I see: the fan is broader and smoother, its outer boundary is one continuous curve with no visible notches, and the
+  body sits on top of it with the peduncle notch intact on the leading side. The reference's fan is a broad dark mass with
+  a slightly uneven edge. Ours is now also a broad mass rather than the layered sheet of the shipped build, but it is
+  larger relative to the body and its edge is too smooth - the two notches I drew are not visible at this scale.
+  NOT BETTER THAN THE SHIPPED CROP. Nothing is kept.
+CAVEAT ON THE RATIO: the instrument reports body widest 106.7 px for FT_SH=8 against 77.8 shipped. That is not the body -
+  with the fan now larger than the body, the medial path's widest point landed inside the fan, so the body anchor moved.
+  The 2.040 fan/waist is therefore not comparable with the 1.961 and neither is the waist/body. The waist of 40.0 px is
+  credible because the notch is visible in the crop, and that is the only number from FT_SH=8 I would use.
+WHAT IS ESTABLISHED FOR THE NEXT UNIT: the outline can be an input without touching the base. What remains is to specify
+  it in the fan's own axis coordinates and make it smaller - 1.961 already against 1.596, and this polygon came out wider
+  again. The two notches need to be deep enough to read at 390 px, since at this scale they vanished.
