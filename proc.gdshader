@@ -21,7 +21,11 @@ uniform float uNoNorm = 0.0;
 uniform float uSeamShift = 0.0;
 uniform float uNoTex = 0.0;
 uniform float uNoGrad = 0.0;
-uniform float uNoCaust = 0.0;   // zeroes the caustic contribution alone, leaving the rest of the water term intact
+uniform float uNoCaust = 0.0;
+// A MOUTH IS A LINE, NOT A GRADIENT (Dec 14 06:2x). The profile pinch darkened the mouth station by five per cent of luminance, which
+// is a gradient and not a jaw. uMouthLine draws a genuinely dark crease at the mouth station on the lower front, so the darkest pixel
+// there is the crease rather than a shadow - the test the eye had to pass.
+uniform float uMouthLine = 0.0;   // zeroes the caustic contribution alone, leaving the rest of the water term intact
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
@@ -156,6 +160,12 @@ void fragment(){
 		float belly = smoothstep(0.0, -0.12, vLoc.y);
 		if (uNoGrad > 0.5) belly = 0.5;
 		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
+		if (uMouthLine > 0.0) {
+			float md = (vUV.x - 0.055) / 0.013;
+			float mb = exp(-md * md);   // pow() with a negative base is undefined in GLSL, which is why the first attempt drew nothing
+			float low = smoothstep(0.02, -0.05, vLoc.y);
+			pearl = mix(pearl, vec3(0.16, 0.09, 0.07), mb * low * uMouthLine);
+		}
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
 		pearl = mix(pearl, vec3(dot(pearl, vec3(0.33))), uScaleSoft*0.55);   // the tile contrast comes down, not the colour
 		// head cap gets a touch more colour, belly pale

@@ -205,8 +205,13 @@ func _ready():
 		for v in 4:
 			flower_tex[v].get_image().save_png("%s_v%d.png" % [dp.get_basename(), v])
 		petal_tex.get_image().save_png(dp)
-	for k in ["moor", "pearl"]:
-		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
+	# THE BAKED MESHES WERE PARSED AND THROWN AWAY (Dec 14 06:1x). This ran unconditionally at startup, loading 1.06 MB of JSON -
+	# fish.json 530,784 bytes and fish_moor.json 531,764 - into meshes[], and then _make_fish returned the PROCEDURAL fish because
+	# _load_model has already set model_mesh, so every byte was parsed for nothing. They are also 88 per cent of the 1.20 MB pck.
+	# Guarded, and excluded from the export; the fallback mesh path stays in the source for anyone who turns the procedural build off.
+	if model_mesh == null:
+		for k in ["moor", "pearl"]:
+			meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
 		if OS.get_environment("FT_ONLYMOOR") != "" and k != "moor": continue
 		var f := _make_fish("pearl" if k == "pearl2" else k)
@@ -1265,6 +1270,7 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uNoTex", 1.0 if OS.get_environment("FT_NOTEX") != "" else 0.0)
 	sm.set_shader_parameter("uNoGrad", 1.0 if OS.get_environment("FT_NOGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uNoCaust", 1.0 if OS.get_environment("FT_NOCAUST") != "" else 0.0)
+	sm.set_shader_parameter("uMouthLine", float(OS.get_environment("FT_MOUTHLINE")) if OS.get_environment("FT_MOUTHLINE") != "" else 0.0)
 	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)

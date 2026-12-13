@@ -8019,3 +8019,40 @@ anchored to the front of the head, which is the second confirmation of the HEAD_
 taper" to "anchored to the head's front edge".
 THE WATERLINE DEFECT IS NOT STARTED.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 06:2x - THE EXPORT WEIGHS 35.28 MB AND 1.01 MB OF IT WAS BEING PARSED FOR NOTHING. THE MOUTH IS A DARK LINE NOW, AND A SMUDGE.
+
+Main corrected a premise I had been working on: the site I offered to publish to does not exist. aeiouvcode.github.io returns 404,
+there is no user-site repo, /goldfish/, /goldfish-godot/ and /goldfish-godot-proc/ all 404, and kin-goldfish has Pages switched off
+with one commit from 2 December that was never served. So the paths in memory are records of an intention, and there is no destination
+that exists. No deploy is pending and nothing here assumes one.
+
+THE EXPORT, MEASURED:
+  before  36,996,439 bytes = 35.28 MB | index.wasm 35,376,909 = 95.6% | index.pck 1,254,592 = 3.4% | index.js 331,495
+  after   35,933,686 bytes = 34.27 MB | index.pck 191,840 = 0.18 MB
+THE CUT, AND WHY IT IS FREE: main.gd loaded fish.json and fish_moor.json - 530,784 and 531,764 bytes - unconditionally at startup into
+meshes[], and _make_fish then returned the PROCEDURAL fish because _load_model had already set model_mesh. So 1.06 MB was parsed on
+every load and thrown away, and it was 88 per cent of the pck. The load is guarded now and the two files are excluded from the export.
+PROOF THE CUT COSTS NOTHING: the frame rendered from the cut build is BYTE-IDENTICAL to the frame from the build before it, sha256
+02ca17d2881e both. Same pixels, 1.01 MB smaller.
+WHAT CANNOT BE CUT: index.wasm is the Godot 4.3 engine itself, 95.6 per cent of the payload, and nothing in it is this project's
+content. The preset already has thread_support=false and extensions_support=false, so it is the leanest stock variant, and cutting it
+further needs a custom engine build that is not available here. THE LEVER THAT IS LEFT IS TRANSFER COMPRESSION, measured rather than
+assumed: gzip -9 takes the wasm from 35,376,909 to 7,997,631 bytes, 7.63 MB at 4.42 to 1, so the whole thing served compressed is
+about 8.9 MB rather than 35.28 MB. That is a server setting, not a build change.
+THE MOUTH IS A GENUINELY DARK LINE NOW. The pinch darkened the mouth's station by five per cent, which was a gradient; uMouthLine draws
+a crease at the mouth station on the lower front. Measured as Main specified - the darkest pixel on the crease against the surrounding
+cheek's median, at six timestamps:
+  22.42  269 px  darkest 0.282  cheek 0.720  ratio 0.39
+  22.83  275 px  darkest 0.265  cheek 0.702  ratio 0.38
+  23.17  276 px  darkest 0.279  cheek 0.724  ratio 0.39
+  23.50  279 px  darkest 0.299  cheek 0.719  ratio 0.41
+  23.83  285 px  darkest 0.291  cheek 0.727  ratio 0.40
+  24.17  282 px  darkest 0.266  cheek 0.720  ratio 0.37
+So the mouth's station is 37 to 41 per cent of the cheek's luminance where it was 85 per cent: a line rather than a gradient, passing
+the test the eye had to pass.
+WHAT THE CROP SAYS THE MEASUREMENT CANNOT: it reads as a dark SMUDGE at the jaw, not as a mouth. Right station, dark enough, too wide
+and too soft, so it needs to be narrower and sharper before anyone would call it a jaw. Not done.
+AN INSTRUMENT NOTE FROM THE FIRST ATTEMPT: the crease drew nothing at all because it used pow() with a potentially negative base, which
+is undefined in GLSL. The frame hash was identical to the baseline and that is what caught it - the gate doing what it was put in for.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
