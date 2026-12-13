@@ -8849,3 +8849,32 @@ not an emission knob: at this resolution our fin is a veil whose visible structu
 THE ASYMMETRY, recorded as a rule so nobody tries: our alpha is resolvable (the alpha dump) and the reference's is not, since it has no
 alpha dump and no changeable backdrop. So our fin's transparency can be compared to the reference's ONLY at the whole-mask level, 0.238
 against whatever we measure over the whole mask, and never band by band.
+
+### THREE DEAD KNOBS IN A ROW, AND THE REASON THEY WERE DEAD IS THE LANE'S OLDEST DEFECT IN A NEW FORM (Dec 14 05:2x)
+
+The pale-fin unit, attempted. Every attempt was checked by frame hash, which is the only reason any of this is known.
+
+  1. THE EMISSION TERM. (0.6 + 0.8*ray2) rewritten as (0.92 + uRayMod*(ray2-0.40)), algebraically identical at uRayMod = 0.8. Rendered at
+     0.8 and at 0.3: BOTH returned bf3f31cb8942, bit-identical. A 4x change in the pale fin's emission modulation moved no pixel.
+  2. THE ALBEDO STRIATION, set on the fin-material block near line 1370 (the block that sets uAlpha, uCol, uK, uFlap, uRayN). Rendered at
+     1.0 and 0.25: BOTH returned bf3f31cb8942. Also no pixel.
+  3. THE DIAGNOSIS, from FT_DUMP=1, which prints every MeshInstance3D and its shader path: every fish mesh carries res://proc.gdshader
+     plus two res://eye.gdshader meshes, and NOTHING carries res://fin.gdshader. fin.gdshader's own header says so and was right. So the
+     block at 1362-1375 builds ShaderMaterials that no mesh draws, and every parameter set there - uRayMod included - reaches nothing.
+     The block at 1240-1265 sets the same kind of parameter on the material the mesh actually carries, which is why uSurf, uHl and
+     uDbg work and my two knobs did not.
+
+  THE KNOB IS NOW IN THE RIGHT PLACE: proc.gdshader's pale arm reads base*(0.956 + uRayMod*0.14*(ray2-0.40)), which equals the shipped
+  base*(0.90 + 0.14*ray2) at the default 1.0 because 0.956 - 0.14*0.40 = 0.90 and ray2's mean is 0.40, so the mean is held by
+  construction. Set from FT_RAYMOD at main.gd line 1265, on the material the mesh carries. VERIFIED: FT_RAYMOD=1.0 renders
+  bf3f31cb8942, the pre-change frame, and the shipped-frame guard still prints 28ac0bd8 MATCHES. The change is a no-op by construction
+  until the knob is turned.
+
+  THE GENERAL LESSON, and it belongs with the first lane rule: a parameter set on a material nothing draws is invisible in exactly the
+  way a later term erasing an earlier one is, and it is worse because the code reads as if it is doing something. Two knobs and two
+  rebuilds were spent before FT_DUMP=1 was asked which shader draws the fins. Ask the dump first: it is one render and it answers the
+  question the knob cannot.
+
+  NOT DONE IN THIS RUN: the 0.25 render and the pale-fin before/after measurement. They are the first step of the next pass, and the
+  target is the one already measured: the pale caudal's profile contrast from 0.058 to 0.085 down to the reference's 0.014 to 0.018,
+  with the fin's mean held so presence stays at 0.507.
