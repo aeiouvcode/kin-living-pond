@@ -6817,3 +6817,21 @@ GUARD STILL MATCHES 07254da9. Nothing deployed.
 WHY PLACED RATHER THAN DELETED: deletion touches four index-addressed structures - the fishes array entry, the pivot child with
 its two eye meshes, f.mats and f.eyes, and the mode's fish list - and this lane has already been bitten once tonight by a
 positional operation on that population. Placing it touches one line and removes the trap.
+
+### Dec 13 19:3x - THE MOOR MEASURED BY MASK, NOT BY HAND-PICKED DISCS.
+
+SUBJECT: fish 0, the moor, at ndc (0.000, 0.009). Region: the connected dark component (L < 0.45) containing the point at that
+ndc, which is the moor's whole silhouette - 25393 px, bbox x 79..309, y 384..605. Not a hand-picked disc; the region is
+defined by the fish.
+WATER: the band at the SAME ROWS as the moor, columns 20..120, outside every fish, luma > 0.55 - 17283 px.
+  moor luma 0.136 / water luma 0.729 = RATIO 0.186
+  reference: veil 0.202 / water 0.668 = 0.300
+WHAT THIS NUMBER IS AND IS NOT: it is the WHOLE MOOR, body and veil together, not the veil alone - the body is opaque and dark
+and pulls the mean down, so 0.186 is a lower bound on the veil's own ratio. Separating the veil from the body needs a part
+mask, which this build does not have for the body path.
+DEPTH CAVEAT, stated because Main asked: the water sample is the background at the same image rows, which is not necessarily
+the same depth as the fish - the moor is at z -2.9 and the water plane is further back. So part of the 0.186 is fog and
+lighting, not fin.
+THE HONEST COMPARISON: 0.186 against the reference's 0.300 is the same direction as the withdrawn 0.16 - our fish reads darker
+against its water than the reference's does - but the two are not the same quantity (whole fish against veil), so the target for
+uAFade should be set from a veil-only measurement, which is the next run's first job.
