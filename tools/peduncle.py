@@ -36,13 +36,17 @@ def width_field(mask):
 
 def medial_path(mask, w):
     """Weighted shortest path from the mask's widest point to its farthest point, preferring high radius."""
+    lab, _ = ndimage.label(mask, structure=np.ones((3, 3)))
     ys, xs = np.nonzero(mask)
+    src0 = np.argmax(w[ys, xs])
+    keep = lab[ys, xs] == lab[ys[src0], xs[src0]]
+    ys, xs = ys[keep], xs[keep]
     idx = -np.ones(mask.shape, dtype=np.int64)
     idx[ys, xs] = np.arange(len(ys))
-    src = np.argmax(w[ys, xs])
+    src = int(np.argmax(w[ys, xs]))
     p0 = np.array([ys[src], xs[src]], float)
     d = np.hypot(ys - p0[0], xs - p0[1])
-    dst = np.argmax(d)
+    dst = int(np.argmax(d))
     rows, cols, vals = [], [], []
     for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
         ny, nx = ys + dy, xs + dx

@@ -5453,3 +5453,26 @@ WHAT THE NEXT UNIT NEEDS FIRST: a fish mask that is one connected component. The
 white and the fins their codes, which would make the mask exact; something about that assumption is wrong and it should
 be checked by dumping the mask itself as an image and looking at it, rather than by reasoning about the code.
 NO NUMBER FROM THIS UNIT IS USED. No geometry changed. The object stays where the crop approved it.
+
+### Dec 13 08:7x - the instrument works, and what it finds is that our fish has no peduncle
+
+WHY IT DECLINED BEFORE, and it was two bugs of mine rather than anything about the fish. The dump renders were being read
+through the POST PASS, which grades and adds colour, so an exact match on the fid codes rejected most pixels - the mask
+had 7379 px of a two-fish frame. And the path's tip was taken as the farthest pixel of the WHOLE mask, which could sit in
+a different component, so the path was unreachable. Fixed: dumps are rendered with FT_NOPOST, and the path now runs
+inside the widest point's own component.
+CONTROL 2 STILL PASSES (a constant-width bar reads NO WAIST). CONTROL 1 still refuses a mask that cannot fit in the frame.
+THE NUMBERS, both measured in their own frame, along the mask's own medial ridge:
+  OURS       body widest 51.6 px, waist 2.0 px at 43, fan widest 19.0 px   waist/body 0.039   fan/waist 9.487
+  REFERENCE  body widest 108.7 px, waist 46.0 px at 70, fan widest 103.8 px waist/body 0.423   fan/waist 2.256
+OUR FISH HAS NO PEDUNCLE. A waist of 2 px is not a peduncle, it is the anti-aliasing gap between the body's mesh and the
+caudal's mesh that a 5 px closing bridged - so the two are joined by a thread where the reference has a 46 px waist. The
+reference's fan grows out of the body through a structure 42 per cent as wide as the body; ours meets it at a point.
+THAT IS WHY EVERY SHAPE MEASURE DISAGREED. Three definitions gave three answers for width over length because there was no
+continuous animal to measure: the body and the fan are separate pieces of geometry that nearly touch, and every mask
+built from them either lost one, or bridged them with a closing whose width then dominated the measurement.
+WHAT TO DO ABOUT IT IS A GEOMETRY CHANGE AND NOT THIS UNIT'S: the caudal's base has to meet the body through a peduncle
+rather than at a point. That is procfish.gd, and the instrument now exists to check it - waist over body width, ours
+0.039 against the reference's 0.423, measured the same way on both.
+CAVEAT CARRIED: the 5 px closing is part of our mask and the 2 px waist is its width, so the number is an upper bound on
+how thin our peduncle is, not a measurement of a peduncle that exists.
