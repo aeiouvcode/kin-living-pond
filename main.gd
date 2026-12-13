@@ -60,6 +60,10 @@ class Fish:
 	var zhold := 0.0
 	var zslack := 0.25
 	var tilt := 0.30   # how far the body axis may leave horizontal; a second attitude, not a random one
+	# THE AXIS IS HELD IN Z TOO (Dec 14 04:0x). The y clamp kept the body near horizontal but said nothing about z, and the path
+	# drove the pale fish to (0.003, -0.620, -0.784) - 52 degrees away from the camera plane, so the frame showed its back with
+	# both eyes visible and no fan work could fix a read that was a face. ztilt keeps the body in the camera plane.
+	var ztilt := 0.25
 	var dir := Vector3(1, 0, 0)
 	var quat := Quaternion.IDENTITY
 	var speed := 0.2
@@ -115,6 +119,7 @@ var body_shader: Shader
 var ripple_shader: Shader
 var rng := RandomNumberGenerator.new()
 var model_mesh: Mesh
+var model_mesh_pale: ArrayMesh
 var model_a: Texture2D
 var model_n: Texture2D
 var model_shader: Shader
@@ -804,17 +809,18 @@ func _set_mode(i: int):
 				f.zhold = NEAR_Z
 				f.tilt = 0.18
 			if k == 1:
-				# DEPTH FIRST (Dec 14 03:1x). The share fell because a more upright fish projects narrower, and Main's rule is that
-				# attitude wins and the share comes back from size - by depth first, because depth buys projection, softness and
-				# separation together. NEAR_Z is -2.9; this is z = -0.3, i.e. 2.6 world units nearer the camera than the moor, which
-				# is a 1.44x projection gain before any scale change. The region centre is recomputed for the new station: the visible
-				# half-height at z = -0.3 is 1.595, so y = 0.72 puts the centre about a third of the way down from the top.
-				f.pos = Vector3(0.30, 0.72, -0.3)
-				# THE REGION IS SET FROM THE FISH POINT NOW (Dec 14 03:5x). With z held and the measure on the body point, the
-				# first six-timestamp run puts that point at y = 366 of 915 with the region centred at 0.72, so the upper third
-				# (y < 305) is missed by 61 px. The fish pins near the region's lower edge, so the centre is raised 0.43 to 1.15.
-				f.region = Vector4(0.30, 1.15, 0.34, 0.34)
-				f.zhold = -0.3
+				# THE STATION, AND WHY IT MOVED TWICE (Dec 14 04:0x). It was z = -0.3 for the depth lever, and at that station the
+				# animal was bigger than the water column: its box top sat at y = 31 to 47 of 915 against a waterline at about 70,
+				# so the fan crossed out of the water, and its envelope of 1.638 world units exceeded the frame's half-width of
+				# 0.771, so the keep-inside guard collapsed its lateral freedom to a single point. A fin out of the water is not a
+				# composition choice, so the station comes back to z = -2.6, which keeps a 1.1x gain over the moor and leaves the
+				# frame wide enough to place the fish rather than pin it. The region is set from the FISH POINT, not the box: at
+				# z = -2.6 the visible half-height is 2.643 world units, so y = 1.06 projects the body point to about 274 px of 915,
+				# inside the upper third, and the half-extents hold it in a band where its box top stays under the surface.
+				f.pos = Vector3(0.30, 1.06, -2.6)
+				f.region = Vector4(0.20, 1.06, 0.25, 0.18)
+				f.zhold = -2.6
+				f.ztilt = 0.25
 				f.tilt = 0.62
 				# SCALE IS THE THIRD LEVER, AND IT IS NAMED (Dec 14 03:3x). Depth gave 1.44x and topped out at z = -0.3, so the
 				# share has to come from scale. It is env-gated so one export can measure the build with and without it, which is
@@ -1190,13 +1196,17 @@ func _find_mesh(n: Node) -> MeshInstance3D:
 	return null
 
 func _load_model():
-	model_mesh = ProcFish.build()
+	# A PER-FISH FAN RATIO (Dec 14 04:0x). FT_FANS scaled the shared mesh, so the pale fish's fan came down and the moor's came
+	# down with it - 0.69 to 0.51 - helping the animal that needed it and hurting the one that did not. The ratio is a property of
+	# the animal, so it is a second mesh rather than a global constant: the moor keeps the full fan, the pearl gets 0.60.
+	model_mesh = ProcFish.build(1.0)
+	model_mesh_pale = ProcFish.build(0.60)
 	model_shader = load("res://proc.gdshader")
 
 func _make_model_fish(kind: String) -> Fish:
 	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
 	var pivot := Node3D.new(); pivot.rotation.y = PI; pivot.scale = Vector3.ONE * 3.8; f.node.add_child(pivot)
-	var mi := MeshInstance3D.new(); mi.mesh = model_mesh; mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
+	var mi := MeshInstance3D.new(); mi.mesh = (model_mesh_pale if kind == "pearl" else model_mesh); mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
@@ -2043,8 +2053,14 @@ func _step(f: Fish, dt: float):
 	# SIDE-ON ATTITUDE (Dec 14 02:4x). Both fish presented as VERTICAL objects because the path's desired direction can
 	# carry a large y component, and no amount of placement makes a vertical object read as the reference. The body axis is
 	# held near horizontal with a slight tilt, which is how the reference reads: a fish seen from the side, fan trailing behind.
-	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt); f.dir = f.dir.normalized()
-	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt); f.dir = f.dir.normalized()   # the clamp survives the normalise, or 0.62 arrives as 0.631
+	# SIDE-ON IN THE CAMERA PLANE (Dec 14 04:0x). Two clamps, applied to the NORMALISED axis so neither survives only until the
+	# next renormalise, and the x component carries whatever the other two leave.
+	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt)
+	f.dir.z = clampf(f.dir.z, -f.ztilt, f.ztilt)
+	f.dir = f.dir.normalized()
+	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt)
+	f.dir.z = clampf(f.dir.z, -f.ztilt, f.ztilt)
+	f.dir = f.dir.normalized()
 	var turn := old.cross(f.dir).y / maxf(dt, 0.001)
 	f.bend = lerpf(f.bend, clampf(turn * 0.12, -0.35, 0.35), clampf(dt * 4.0, 0.0, 1.0))
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
@@ -2100,7 +2116,10 @@ func _step(f: Fish, dt: float):
 	# fish past it. Bound the CENTRE so the whole animal, fins included, stays inside the frame.
 	# measured AFTER the pose is set, so the extent is the one the renderer will draw: measuring
 	# it before the pose update left a one-frame lag, and the fan can open 50 px in a frame
-	if not dbg and not bowl:
+	# A REGION IS AUTHORITATIVE (Dec 14 04:0x). This guard runs after the region and pinned both axes - x collapsed to a single
+	# point once the envelope exceeded the frame half-width, and y capped at hh*0.20*pzc which forbids the upper third at every
+	# depth - so every region this lane set was decoration. A fish with a hand-set region keeps it; the guard is for the rest.
+	if not dbg and not bowl and f.region.z <= 0.0:
 		var pzc: float = (CAMZ - f.pos.z) / CAMZ
 		var ext2: Vector2 = _fish_ext(f)
 		# SECOND COUPLING SITE (Dec 13 10:5x). The hard clamp below moves f.pos.x using the DRAWN extent, so the fan

@@ -186,7 +186,10 @@ static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:
 			st.add_index(b); st.add_index(c); st.add_index(d)
 	return base_index + verts.size()
 
-static func build() -> ArrayMesh:
+# THE FAN RATIO IS PER FISH (Dec 14 04:0x). A single global ratio helped the pale fish and hurt the moor, whose fan is large and
+# prominent in the reference - its fan share fell from 0.69 to 0.51 alongside the pale one. The ratio is a property of the animal,
+# so it is an argument and each gets its own mesh.
+static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	var dk := float(OS.get_environment("FT_DEPTH"))
 	if dk > 0.0: DEPTH = dk
 	var hk := OS.get_environment("FT_HEADK")
@@ -275,9 +278,9 @@ static func build() -> ArrayMesh:
 		# end at different radii and the envelope is ragged rather than an arc. FT_FANS scales every sheet's length, which is
 		# the fan-to-body ratio: the reference's fan is not twice its body, and at twice the body the body reads as a handle.
 		var fm := OS.get_environment("FT_FANMESH") == "1"
-		var fans := 1.0
+		var fans := fan_scale
 		var fe := OS.get_environment("FT_FANS")
-		if fe != "": fans = float(fe)
+		if fe != "": fans *= float(fe)
 		var ruf_a := (0.030 + 0.008 * kk) if fm else (0.035 + 0.01 * kk)
 		var ruf_f := (4.6 + 0.7 * kk) if fm else (9.0 + kk * 1.3)
 		var zv := (0.030 if kk == 0.0 else (0.022 if kk == 1.0 else (0.034 if kk == 2.0 else 0.026))) if fm else 0.0

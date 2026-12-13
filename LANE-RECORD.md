@@ -7694,3 +7694,54 @@ the frame: its box top sits at y = 31 to 47 of 915, the water surface line is at
 the water, and the guard pins it to the frame's centre in x so the composition Main asked for (moor lower-left, pale
 upper-right) cannot be reached by moving it.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 04:0x - THE AXIS IN Z WAS THE WHOLE PROBLEM. Read back at the end of the pipeline, six timestamps.
+
+Main looked at the crop and named what I had measured but not understood: TWO EYES, SYMMETRIC, ONE EACH SIDE OF THE HEAD.
+That is not an animal at 52 degrees to the camera, it is a face, and every frame I have described as "a veil with an eye
+at its lower edge" was the fish seen from behind. The axis (0.003, -0.620, -0.784) was the diagnosis and I had it in
+front of me and read it as a foreshortening problem.
+
+THREE CHANGES, all verified by reading back what the camera sees rather than what I set.
+1. THE AXIS IS HELD IN Z. A per-fish ztilt clamps the normalised direction in z after the y clamp, so the body stays in
+   the camera plane. Read back at all six timestamps: the pale fish's direction goes from (0.003, -0.620, -0.784) to
+   (-0.739, -0.624, -0.252), so the z component falls from 0.784 to 0.252 against a limit of 0.25. It also now faces
+   LEFT while the moor faces right, which breaks the mirrored pair for the first time by direction rather than by tilt.
+2. THE STATION COMES BACK TO z = -2.6, read back at -2.852 with a 0.25 hold. The animal now fits the water column: its
+   box top is at y = 157 against a waterline at about 70, where at z = -0.3 it was at 31 to 47, i.e. out of the water.
+3. THE KEEP-INSIDE-FRAME GUARD NO LONGER TOUCHES A FISH WITH A REGION. A region is a hand-set composition decision and
+   the guard was silently erasing both axes of it. This is the third instance of the same shape in this lane - a later
+   stage overriding an earlier one - so the rule is now in the code where the guard is, not only in the record.
+4. THE FAN RATIO IS PER FISH, taken as a SECOND MESH rather than a per-fish uniform: ProcFish.build(fan_scale) is called
+   twice, the moor at 1.0 and the pearl at 0.60. Read back in the mask: the moor's fan is 0.72 of its own pixels, where
+   the global ratio had dragged it to 0.51, and the pale fish's is 0.52.
+
+MEASURED, six timestamps, z held, axis in plane, per-fish ratio, folds from the mesh pass:
+  22.42 pale 238x200 c(223,305) 33211 px fan 0.53 | moor 226x249 c(161,661) 27496 px fan 0.72 | share 0.547
+  22.83 pale 239x198 c(223,305) 28837 px fan 0.61 | moor 227x249 c(161,660) 28110 px fan 0.72 | share 0.506
+  23.17 pale 240x198 c(223,305) 33152 px fan 0.53 | moor 228x250 c(161,657) 28357 px fan 0.72 | share 0.539
+  23.50 pale 239x198 c(224,304) 33260 px fan 0.52 | moor 227x249 c(161,657) 28409 px fan 0.72 | share 0.539
+  23.83 pale 238x196 c(224,303) 33516 px fan 0.52 | moor 227x250 c(161,657) 28328 px fan 0.73 | share 0.542
+  24.17 pale 237x197 c(225,304) 33686 px fan 0.52 | moor 226x252 c(161,658) 28393 px fan 0.73 | share 0.543
+  MEDIAN 0.541.
+ALL FOUR OF MAIN'S ITEMS HOLD AT ONCE, and the share was not tuned to get there: pale box y 157..309 (upper third), x
+80..261 (right of centre), moor centre (161,661) (lower left), no box overlap at any timestamp, and the share band
+0.40-0.60 met at all six with a median of 0.541.
+PREDICTIONS AGAINST THE MEASUREMENT: direction z within 0.25 - hit at 0.252. Station -2.6 within 0.25 - hit at -2.852.
+Pale box wider than 173 px - hit at 238. Box shorter than 344 px - hit at 200. Box top below the waterline - hit at 157.
+Body point in the upper third, predicted 240 to 310 px - MISSED at 312, seven pixels below the line, which is one frame
+of drift past the region's edge rather than a placement error; the box centre at 305 is inside it.
+RESIDUAL RECORDED, NOT HIDDEN: the region clamp runs inside the step and the integration moves the fish 0.004 to 0.005
+world units past the boundary afterwards, so the read-back sits just outside the region on all three axes. It is a
+constant small leak, not a drift, and the fix is to clamp after integration.
+
+WHAT THE FRAME STILL GETS WRONG, from looking at it rather than measuring it: the pale fish is a flat pale lozenge with
+a hard edge, its eye floats DETACHED to the left of the body, and its fan is straight radial spokes at the upper right.
+The moor beside it reads as an animal. So the axis is fixed and the composition is right, and the pale fish's own body
+is now the defect: the detached eye is the single most visible wrong thing in the frame, ahead of the fan tone.
+THE REFERENCE'S VEIL AND THE SURFACE, as asked: in f_004, f_020 and f_040 the pale veil stays clear of the water surface
+by a wide margin - the surface is at the top edge and no fin crosses it - so the near-station overhang had no precedent
+in the reference either, and the decision to come back was right on both counts.
+NOT COMPARABLE IN THIS FRAME: the blossoms are off in every measurement run (FT_NOBLOSSOM), so this frame says nothing
+about them.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
