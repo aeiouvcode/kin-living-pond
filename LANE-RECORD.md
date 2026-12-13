@@ -7548,3 +7548,28 @@ A NEW VISIBLE DEFECT: the pale fish reads INVERTED. In /downloads/look/separatio
 body hangs below it and its eye is at the bottom of the body. The clamp moves position but says nothing about attitude, so the fish
 arrives at its region in whatever orientation the path gave it. Named, not fixed.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 02:5x - SIDE-ON ATTITUDE. Both fish now read as fish. Separation holds at three timestamps. The pale fish's CENTRE is still mid-frame.
+
+THE CHANGE: after the path's direction update the body axis is clamped near horizontal - f.dir.y = clampf(f.dir.y,-0.30,0.30) then
+renormalised - because both fish were presenting as vertical objects and no amount of placement makes a vertical object read as the
+reference. The pale fish's region centre is also lifted from 0.95 to 1.20 in world y.
+LOOKED AT IT, /downloads/look/attitude_side_on.png: this is the first frame in the lane where both animals read as FISH. Each is
+side-on with the head and eye at the leading end and the fan trailing behind to the left, and the "inverted" reading is gone because
+it was never an inverted fish - it was a symmetric radial fan above a short body.
+MEASURED at three timestamps, echo-confirmed:
+  t=22.42  moor c(194,648) box 221x224 | pale c(128,386) box  85x195 | share 0.38 | overlap False
+  t=22.83  moor c(197,635) box 212x198 | pale c(135,385) box 104x202 | share 0.49 | overlap False
+  t=23.83  moor c(191,646) box 218x223 | pale c(129,379) box 102x196 | share 0.40 | overlap False
+WHAT HOLDS: no bounding-box overlap at any timestamp; the moor's CENTRE is lower-left at all three (x about 195 < 206, y about 645 >
+457); the share is 0.38 to 0.49, inside or at the edge of Main's 40-60 band; and the pale fish's box went from 241x92 - wider than
+half the screen and less than half as tall - to about 100x200, so it is no longer a flat disc above a stem.
+WHAT DOES NOT HOLD: the pale fish's CENTRE is at y about 383 against an upper-third line at 305, so it sits mid-frame rather than in
+the upper third. Lifting its region centre by 0.25 world units moved the projected centre by about four pixels, because the visible
+half-height at that depth is 2.30 world units - the world-to-frame gain is about 1:5 at that station. Getting the centre into the
+upper third needs roughly another 1.0 world units of lift, not 0.25.
+HARNESS: FT_SHOTS takes a FRAME NUMBER; the echo prints t, frame and file at every capture, and a capture that leaves entries in the
+queue now prints FT_SHOTS REMAINING so a queue that never empties is visible rather than silent. The frame-to-time mapping is not
+linear from zero - 45 to 22.417, 70 to 22.833, 130 to 23.833 - so the number indexes a frame counter that has already been running,
+not a count from launch, and it should be read that way rather than as a frame rate.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
