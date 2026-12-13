@@ -6202,3 +6202,32 @@ RESULT: the eye is not small, it is BURIED, and neither lever I predicted would 
   So prediction 1 is MISSED: it does not read as an eye at this size. Prediction 2 (not pasted on) is moot - it does not
   protrude enough to look pasted. Prediction 3 holds: the body is untouched by any of it.
 NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
+
+### Dec 13 14:0x - THE EYE, second attempt: the offset and a value structure, prediction stated first
+
+WHAT THE FIRST ATTEMPT ESTABLISHED: the eye is a sphere at z +/-0.100 on a head whose half-width at that station is about
+0.081, so it does protrude, but what the camera sees is a small cap and neither radius (1.0 to 1.5) nor y (0.045 to -0.02)
+moves it. And Main's reading of the crop is right and mine was incomplete: the visible thing is a PALE SPECK, because a dark
+eye on a near-black head has nothing to read against and the catchlight was the only contrast.
+THE TWO CHANGES, in one unit as instructed: FT_EYEZ pushes the eye out along z (0.100 -> 0.115) so a real disc protrudes, and
+FT_EYEVAL gives the eye a value structure - the sclera and iris lift on the dark fish so the eye is a bright ring around a
+dark pupil instead of a highlight on nothing.
+PREDICTION, in crop terms:
+  1 a person sees a ROUND DISC with a dark pupil and a bright ring, at the size the fish is drawn - not a speck
+  2 it is SEATED, not pasted: the disc meets the head with a soft edge rather than a hard circle stuck on a sphere
+  3 the body's surface variation is untouched - the eye is a separate mesh and the body shader is not touched
+RESULT, and it is a placement bug, not a shading one:
+  THE EYES ARE CREATED AT THE FISH'S ORIGIN. main.gd builds each eye sphere with `ei.position = Vector3.ZERO`, and uCenter
+  only drives the SHADER's iris direction - `vec3 V = uCenter + VERTEX` in the vertex program assumes the mesh sits at the
+  origin and shades it as though it were at uCenter. So the geometry is at the pivot centre and the shading describes a
+  sphere on the head. What the camera sees of it is whatever cap pokes out of the body, which is the pale speck.
+  THAT EXPLAINS THE WHOLE FIRST UNIT: radius 1.0 to 1.5 and z 0.100 to 0.115 changed the SPECK's size barely at all, because
+  the visible part is an accident of where the sphere intersects the body, not a disc drawn on the head.
+  AND MOVING IT TO uCenter REMOVES IT: with FT_EYEPOS the speck disappears entirely and no eye appears at the head, because
+  the shader's frame then double-counts uCenter (V = uCenter + VERTEX on a sphere already at uCenter) and the sphere is
+  shaded as though it were a further 0.405 forward. Placement and the shading frame are COUPLED and both have to be fixed
+  together: the sphere goes to c AND the vertex program must stop adding uCenter to VERTEX.
+NOTHING TAKEN. The guard is untouched at 07254da9991daf13ef4667fb638a41c6.
+WHAT THE NEXT EYE UNIT IS, exactly: set the sphere's position to c, drop uCenter out of the vertex program's V (keeping it
+  where the fragment still needs it for the iris direction), re-shoot, and only then judge size and value structure - both
+  of which were tuned against a sphere that was never where it looked like it was.

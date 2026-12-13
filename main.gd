@@ -1198,20 +1198,28 @@ func _make_model_fish(kind: String) -> Fish:
 		mi.material_override = dm
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")
+	var ey_z := 0.100
+	var ez := OS.get_environment("FT_EYEZ")
+	if ez != "": ey_z = float(ez)
 	var ey_y := 0.045
 	var ey_off := OS.get_environment("FT_EYEY")
 	if ey_off != "": ey_y = float(ey_off)
-	for e in [[Vector3(-0.405, ey_y, 0.100), 1.0], [Vector3(-0.405, ey_y, -0.100), -1.0]]:
+	for e in [[Vector3(-0.405, ey_y, ey_z), 1.0], [Vector3(-0.405, ey_y, -ey_z), -1.0]]:
 		var em := ShaderMaterial.new(); em.shader = eshader
 		var c: Vector3 = e[0]; var sd: float = e[1]
 		em.set_shader_parameter("uCenter", c); em.set_shader_parameter("uOut", Vector3(0, 0, sd)); em.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+		em.set_shader_parameter("uEyeVal", 1.0 if OS.get_environment("FT_EYEVAL") != "" else 0.0)
 		# THE EYE (Dec 13 13:5x). The reference's eye is large and round and carries a catchlight; it is what makes the fish
 		# read as alive rather than as a shape. The shader already draws an iris, a pupil and two catchlights, so the lever is
 		# the size the eye is drawn at. FT_EYE scales the radius.
 		var eye_k := float(OS.get_environment("FT_EYE"))
 		if eye_k <= 0.0: eye_k = 1.0
 		var sp := SphereMesh.new(); sp.radius = 0.031 * eye_k; sp.height = 0.062 * eye_k; sp.radial_segments = 24; sp.rings = 12
-		var ei := MeshInstance3D.new(); ei.mesh = sp; ei.material_override = em; ei.position = Vector3.ZERO
+		# THE EYES HAVE BEEN AT THE FISH'S ORIGIN, NOT ON ITS HEAD. ei.position was Vector3.ZERO and uCenter only drives the
+		# shader's iris direction, so both spheres sat inside the body at the pivot and nothing placed them at the head. That
+		# is why radius and z offset did nothing to what the camera sees. FT_EYEPOS puts them where uCenter says they are.
+		var ei := MeshInstance3D.new(); ei.mesh = sp; ei.material_override = em
+		ei.position = c if OS.get_environment("FT_EYEPOS") != "" else Vector3.ZERO
 		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em)
 	return f
 

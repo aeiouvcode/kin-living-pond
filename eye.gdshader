@@ -5,6 +5,7 @@ uniform vec3 uLook = vec3(0.0,0.0,1.0);
 uniform vec3 uOut = vec3(0.0,0.0,1.0);
 uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
+uniform float uEyeVal = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
 float spine(float s, float ph, float amp, float bend){
@@ -34,6 +35,13 @@ void fragment(){
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(0.62, 0.72, ang));
 	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.19, 0.235, ang));
 	col = mix(col, col*0.3, uDark*0.3);
+	// THE EYE HAS TO READ AGAINST A NEAR-BLACK HEAD (Dec 13 14:0x). A dark eye on a black head has nothing to read against,
+	// so the catchlight was the only contrast and a catchlight alone is a speck. This lifts the sclera and the iris on the
+	// dark fish so the eye is legible as a SHAPE - a bright ring around a dark pupil - rather than as a highlight.
+	if (uEyeVal > 0.5) {
+		float ring = 1.0 - smoothstep(0.55, 0.95, ang);
+		col = mix(col, mix(vec3(0.30,0.26,0.20), iris*1.5, 1.0 - smoothstep(0.55, 0.75, ang)), ring * uDark);
+	}
 	// emissive rim and wet catchlights that stay in view space
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	vec3 n = normalize(NORMAL);
