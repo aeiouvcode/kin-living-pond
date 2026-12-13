@@ -245,6 +245,14 @@ void fragment(){
 		// scatters light as well as passing it, so the membrane needs its own brightness in the gaps between the
 		// rays, and the rays stay dark. Both terms are gated on (1-ray2) so the two materials stay separate.
 		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * 0.55 * step(vFid, 1.5), uDark);
+		// THE RIB CARRIES ITS OWN LIGHT, ADDITIVELY (Dec 13 07:1x). Contrast at a given vB is rib_alpha * (rib
+		// colour - backdrop), so a dark rib against the dark body reads 0.020 at the base while the same rib against
+		// pale water reads 0.232 at the margin: the ribs are not fading, they are the same ribs against two
+		// backdrops, and no alpha change can make a dark rib visible against a dark body by darkening it further.
+		// An ADDITIVE term is backdrop-independent by construction because it adds rather than blocks.
+		// TARGET: FLATNESS, not a ratio between fins. The margin's rib-to-membrane contrast should sit within a
+		// factor of two of the base's. On the dorsal that is 0.019 at the base, so the margin must come under 0.038.
+		emis += mix(vec3(0.0), vec3(0.58,0.56,0.62) * ray2 * smoothstep(0.40, 1.0, vB) * 0.90, uDark);
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin

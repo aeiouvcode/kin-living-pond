@@ -4804,3 +4804,23 @@ alpha does not lighten them the way it lightens the caudal's ribs against water.
 comparing a fin whose backdrop is the body with one whose backdrop is water compares two different measurements.
 Getting the dorsal to the caudal's 3.70 needs a mechanism that accounts for its backdrop, not the caudal's lever
 applied again.
+
+### Dec 13 07:2x - additive rib light: works on the caudal, does nothing for the dorsal
+
+THE ARITHMETIC, which is why the previous pass failed. Contrast between rib and membrane at a given vB is
+rib_alpha * (rib colour - backdrop). At the base the backdrop is the dark body, so a dark rib reads 0.020; at the
+margin the backdrop is pale water and the same rib reads 0.232. The ribs are not fading - they are the same ribs seen
+against two backdrops, and no alpha change can make a dark rib visible against a dark body by darkening it further.
+An ADDITIVE term is backdrop-independent by construction, and a ray catching light along its length is what a real fin
+looks like.
+  emis += vec3(0.58,0.56,0.62) * ray2 * smoothstep(0.40, 1.0, vB) * 0.90     (uDark arm only)
+TARGET, as flatness rather than a ratio between fins: the margin's rib-to-membrane contrast within a factor of two of
+the base's.
+MEASURED:
+  caudal   inner 0.055  outer 0.204 -> 0.148   RATIO 3.70 -> 2.73     IMPROVED
+  dorsal   inner 0.023  outer 0.232 -> 0.255   RATIO 11.46 -> 11.10   NO CHANGE, and the outer contrast rose
+LOOKED AT IT: the caudal's rays now carry light along their length and dissolve into the veil at the margin, the
+closest this fin has come to the reference's lit, silky membrane.
+THE DORSAL IS UNEXPLAINED AND IS RECORDED AS UNEXPLAINED. Its outer contrast rose by 0.023 while its rib luma rose, so
+something else in its path rose faster, and the caudal's scattering term is gated to vFid < 1.5 so it cannot be that.
+Until it is found, the dorsal's flatness number is not a measurement to tune against.
