@@ -7335,3 +7335,29 @@ TWO NEW DEFECTS IN VARIANT 3, both visible: the bands are dead straight and even
 than grained, and at the fan's lower edge they cut the silhouette into a fringe of separate teeth. The axis was fixed in the fish's
 local frame rather than aligned to the fan's own length, which is why the bands cross the fan awkwardly.
 NOT SHIPPED. Guard 07254da9, tree clean, all variants in the scratch build only.
+
+### Dec 14 00:5x - ALL THREE OF MAIN'S ITEMS CAME BACK NEEDING SOMETHING THE LANE DOES NOT HAVE. The peak count fails its own stability test and is withdrawn.
+
+1. THE CONVERGENCE ANGLE IS UNMEASURED. Measured the reference's grain orientation with the structure tensor over a 24 px grid of
+patches inside the fan: 20 patches pass an anisotropy of 0.5, but the circular standard deviation of their orientations is 107
+degrees, and on our own fan it is 93 and 100 for variants 3 and 4. An estimator whose spread is that large on every image is
+reading the fan's EDGES and its neighbours, not its grain. So the divergence angle was not read, and the apex distance was not set
+from a guess. What it needs is a grain-specific estimator - the structure tensor over the whole fan with the edge pixels masked out
+- which is the same mask problem again.
+2. THE FRINGE IS NOT THE CUTOUT. The cutout's threshold carried a ray2 term, so once the striations became high-frequency the edge
+was cut into teeth; that term is now removed and the edge is a function of vB alone with one slow wave. LOOKED AT THE RESULT
+(/downloads/look/fan_quad_rect_triple.png, right pane): THE FRINGE IS STILL THERE, unchanged, so the cutout was not its cause. The
+teeth must come from the mesh's own rim geometry or from the modulation envelope reaching the margin. Named, not fixed.
+3. THE PEAK COUNT FAILS ITS OWN STABILITY TEST AND IS WITHDRAWN. Four rectangles at the same relative position on the SAME image:
+  REFERENCE      samples 42-53  peaks [3, 7, 3, 3] mean 4.0   contrast 0.176-0.327
+  OURS shipped   samples 50-52  peaks [3, 2, 1, 7] mean 3.2   contrast 0.374-1.000
+  OURS variant2  samples 49-52  peaks [9, 1, 4, 9] mean 5.8   contrast 0.247-0.980
+  OURS variant3  samples 40-52  peaks [4, 1, 4, 1] mean 2.5   contrast 0.292-0.996
+  OURS variant4  samples 40-52  peaks [4, 1, 4, 1] mean 2.5   contrast 0.292-0.996
+Main's rule was explicit: if two placements of the same rectangle disagree by more than one peak, the number is not usable. On our
+own shipped frame they disagree by six. And the picture shows why: on the reference two of the four rectangles straddle the fan's
+EDGE, because the apex-and-span placement rule puts them there. So "2 against 6" was noise, and the contrast ranges are noise too.
+THE INSTRUMENT NEEDS THE MASK, not an apex and a span: rectangles placed inside a mask that is provably the fan, which is the same
+requirement as items 1 and 2. That is the finding of this unit - all three questions came back to the one thing the lane has never
+had, a mask that is actually the fan.
+NOT SHIPPED. Variant 4 exists only in the scratch build; guard 07254da9, tree clean.
