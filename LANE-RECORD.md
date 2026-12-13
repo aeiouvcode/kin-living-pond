@@ -5965,3 +5965,50 @@ TAKEN: rim 2, 3.53 per cent against the reference's 3.02, deliberately landing a
 figure is a lower bound on crispness - its frame carries compression and motion blur, both of which widen a transition.
 THE GUARD IS RE-BASELINED AGAIN, the same way: 5002dd2a74c8e405231ea453a3f642ae to 773a146b11c72935f4c69f588eab6dfd,
 named in tools/check.sh's header with the reason, and FT_RIM=0 still reproduces the previous frame.
+
+### Dec 13 12:3x - THE MAP: the whole fish against the whole reference, and a ranked list
+
+WHY THIS EXISTS: every unit since the geometry closed has been local, and the rim is now within half a percentage point
+of the reference, so the thing we have been measuring is no longer the biggest thing wrong. This is the first whole-fish
+comparison since the geometry phase, at matched scale (ours enlarged 1.397x so body widths match) and matched pose.
+IMAGES: /downloads/look/map_fish_matched.png (fish only) and /downloads/look/map_fullframes.png (whole frames).
+WHAT THE CROP SHOWS, before any number: the reference's fish fill the frame and read as one calm scene with a few large
+soft blossoms in front of the camera and many small ones behind. Ours float smaller in a lot of empty water, among
+blossoms that are all much the same size and cluster into strings. The reference's moor is matte and velvety with soft
+gradients and a faint warm cast; ours is glossy, with a hard specular highlight and a blue-cyan sheen along the
+silhouette. The reference's body is deep and compact; ours is long and shallow.
+THE MEASURED ITEMS, each with what it can and cannot say:
+  1 FISH SHARE OF THE FRAME   reference 0.0753 of the frame's area, ours 0.0355 - HALF. Both from mask area over frame
+    area on the two frames, so it is a ratio of ratios and carries no pixel-across-frame error. Clean.
+  2 BLOSSOM SIZE SPREAD       in frame-width shares, the reference's median blossom is 1.33 per cent and its largest 12.6;
+    ours is 2.72 and 10.1. So ours are bunched at about twice the reference's middle size with a smaller top end: the
+    reference's field spans a factor of 9.5 in size, ours 3.7. That is DEPTH RANGE, not simply "bigger flowers", and it
+    corrects the impression I had before measuring. Approximate: colour segmentation, blossoms over 40 px area, 53 in the
+    reference against 39 in ours.
+  3 BODY PROPORTION           length over height, ours 1.80 against the reference's 1.28. Measured on the body side of
+    the waist plane in both masks. Ours is much longer and shallower than the reference's compact deep body.
+  4 FAN/BODY AREA             ours 0.650, the reference's 0.357 - our fan is relatively LARGER by area. THIS CONTRADICTS
+    THE EYE, which reads the reference's fan as the dominant shape. Unresolved and named rather than smoothed over: the
+    reference's mask almost certainly includes the reflection below the fan, which inflates its fan area, and the split
+    at the waist plane puts everything forward of it in "body" on both. Not usable until the reflection is excluded.
+WHAT CAN ONLY BE JUDGED ON THE CROP, not measured tonight:
+  5 THE SURFACE   gloss against velvet. Ours has a hard specular highlight and a blue sheen; the reference has soft
+    gradients and a faint warm cast. No measure exists on this lane for gloss or for cast.
+  6 THE FAN'S STRUCTURE   ours still has more and narrower rays than the reference's few broad lobes, even after the ray
+    softening.
+  7 THE PALE FISH   ours is cream-white with a bushy, fairly opaque fan; the reference's is peach-orange with a long
+    translucent flowing fan.
+  8 THE TANK   the reference shows the glass edge and the water surface line; ours has a faint surface line and no glass.
+RANKED BY COST TO THE IMPRESSION, not by ease of measurement:
+  1 FISH SHARE OF THE FRAME (measured, 2x too small). Everything else is judged through it: at half the reference's size
+    our fish cannot carry the scene however right its parts are.
+  2 BODY PROPORTION (measured, 1.80 against 1.28). The silhouette a person reads first, and the largest measured fish
+    difference left.
+  3 THE SURFACE (judged). Gloss against velvet is the difference the crop keeps returning to, and it is the one no
+    instrument on this lane can currently see.
+  4 THE BLOSSOM FIELD'S DEPTH RANGE (measured, 9.5 against 3.7). Scene, not fish, but it is what makes the reference read
+    as a photograph and ours as a pattern.
+  5 THE FAN'S STRUCTURE (judged, partly measured).
+  6 THE PALE FISH (judged).
+  7 THE TANK (judged).
+THE NEXT THREE UNITS I WOULD RUN, in that order: fish share of the frame; body proportion; the surface.
