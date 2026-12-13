@@ -7108,3 +7108,40 @@ vertex list with it.
 CHECK (b), IS THE PEARL FISH DELIBERATE: yes. The user's own brief, recorded at 18:1x, asks for "a pale cream fish, large and
 close, soft milky fins". The pearl is the second fish the owner asked for, not an accident, so the fault is in my mask, not in the
 scene.
+
+### Dec 13 23:2x - MAIN'S POLYGON CHECK: THE REFERENCE TABLE DOES NOT REPRODUCE, FROM FOUR REGIONS DECLARED BEFORE ANY HISTOGRAM WAS COMPUTED. There is no trustworthy reference veil target tonight.
+
+THE VERTICES WERE NEVER SAVED, so they cannot be written out. That is the defect Main named, and it is real: the 03:2x entry records
+"a hand-placed polygon on the tail fan of f_004, read off a 50 px grid" and nothing else.
+WHAT WAS DONE INSTEAD, and in this order: four region definitions were written to tools/ref_veil_regions.json BEFORE any histogram
+was computed from them, and all four are reported, none chosen.
+  P0  hand polygon placed today by eye on the fan, 13 vertices, saved in the file
+  D1  the moor's dark component (luma < 0.25, 3x3 opening, largest component) restricted to x < 370
+  D2  D1 minus the body core, the core being dark pixels whose distance to the component's edge exceeds 35 px
+  D3  D2 eroded by 3 px
+RESULT, none reproduces the recorded table:
+  bin        P0     D1     D2     D3    RECORDED
+  0.00-0.08    2.7    7.9    8.4    7.8      1.8
+  0.08-0.17   45.3   56.3   53.0   53.9     70.3
+  0.17-0.25   32.2   35.9   38.6   38.4      0.8
+  0.25-0.33    0.8    0.0    0.0    0.0      0.6
+  0.33-0.42    0.6    0.0    0.0    0.0      0.5
+  0.42-0.50    0.5    0.0    0.0    0.0      0.6
+  0.50-0.58    0.6    0.0    0.0    0.0      0.9
+  0.58-0.67    1.1    0.0    0.0    0.0     20.9
+  0.67-0.75   10.7    0.0    0.0    0.0      3.4
+  0.75-0.83    1.7    0.0    0.0    0.0      0.0
+  0.83-0.92    3.1    0.0    0.0    0.0      0.0
+  0.92-1.01    0.6    0.0    0.0    0.0      0.0
+TWO DISCREPANCIES ARE STRUCTURAL, not placement noise. The recorded table has 0.8 per cent in 0.17-0.25 where every region tested
+has 32 to 38, and 20.9 per cent in 0.58-0.67 where no region restricted to the dark component can have anything at all, because the
+component is defined as luma below 0.25. So the recorded polygon covered a large area OUTSIDE the moor's dark component, in a
+region that is bright - the fan's light membrane - and it covered very little of the mid-dark band that every definition tested
+today picks up.
+WHAT THAT MEANS: the reference table is not reproducible from the region that claims to have produced it, so it cannot be used as
+the target. Any alpha work aimed at 70.3 / 20.9 / 3.4 would be aimed at a number of unknown provenance, which is the fourth time
+tonight a reference figure has been found to measure something other than its name says.
+NOT DONE, deliberately: no search for a polygon that reproduces the recorded numbers. Choosing the region after seeing the answer
+is the same defect from the other end. If a reference target is wanted, the rule is: state the region, save it, derive the
+histogram, and then report it - including if it disagrees with what was expected.
+NOTHING SHIPPED. Guard 07254da9, tree clean.

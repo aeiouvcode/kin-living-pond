@@ -1,0 +1,20 @@
+{
+  "note": "Region definitions for the reference veil, DECLARED BEFORE any histogram was computed from them. The 03:2x polygon's vertices were never saved, so the recorded table (70.3 / 0.8 / 20.9 / 3.4) cannot be reproduced from the region that claims to have produced it. These definitions exist to test whether ANY stated region on this fan yields that table. All are reported, none is chosen.",
+  "frame": "/tmp/ref/f_004.png",
+  "declared": "2026-12-13T23:1x",
+  "definitions": {
+    "P0": {
+      "kind": "hand polygon, placed today by eye on the fan, 13 vertices",
+      "vertices": [[140,470],[170,425],[250,410],[330,420],[360,455],[365,520],[330,560],[320,640],[300,690],[265,660],[250,600],[215,545],[170,520]]
+    },
+    "D1": {
+      "kind": "the moor's dark component (luma < 0.25, 3x3 opening, largest component) restricted to x < 370"
+    },
+    "D2": {
+      "kind": "D1 minus the body core, where the core is every dark pixel whose distance to the component's edge exceeds 35 px"
+    },
+    "D3": {
+      "kind": "D2 eroded by 3 px"
+    }
+  }
+}
