@@ -235,7 +235,16 @@ void fragment(){
 		// and the pale fish is unchanged to four decimals. WATCHED AS WELL AS MEASURED: a membrane transparent enough to reach
 		// 0.2 over pale water may read as a HOLE rather than a fin. If it does, the answer is not to back the opacity off but to
 		// check whether the reference's membrane is that transparent against a background as bright as our water.
-		alpha *= mix(1.0, 1.0 - 0.95*(1.0 - ray2), uDark * smoothstep(0.05, 1.0, vB) * step(vFid, 1.5));
+		// MEMBRANE TO 0.98, GATE WIDENED (Dec 13 07:8x). With the alpha dump as the instrument the moor's membrane sits at
+		// 0.394 and its rib at 0.788, a ratio of 0.50, which renders 0.633 against the reference's 0.2. The composite is not
+		// linear in alpha so the target is a RANGE, not a point: the membrane needs to fall to roughly 0.15-0.22 with the rib
+		// held at 0.788. At ray2 0.1 that needs the mix factor near 0.20, which the old 0.95 coefficient could not reach at
+		// any value - 1 - 0.95*0.9*0.66 is 0.436, so the coefficient was capped and the gate, not the coefficient, was the
+		// limit. Hence 0.98 with the ramp 0.05->1.0 replaced by 0.02->0.75: one mechanism, how transparent the membrane is
+		// and how soon along the fan it gets there.
+		// PREDICTION, stated before the render: moor membrane alpha 0.15-0.22 from the DUMP, rib alpha unchanged at 0.788,
+		// water-frame ray/membrane ratio 0.30-0.45, pale fish untouched to four decimals. WATCHED: holes in the membrane.
+		alpha *= mix(1.0, 1.0 - 0.98*(1.0 - ray2), uDark * smoothstep(0.02, 0.75, vB) * step(vFid, 1.5));
 		// THE RIBS LOSE OPACITY TOWARD THE MARGIN (Dec 13 07:3x, third attempt, and the only mechanism the probe
 		// left standing). Two earlier attempts failed because they changed the ray MODULATION, and the probe showed
 		// the contrast is not carried by modulation at all: the membrane reaches water brightness at 0.84 in the

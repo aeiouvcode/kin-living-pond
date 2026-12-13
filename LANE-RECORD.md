@@ -5223,3 +5223,30 @@ populations are unaffected because the bias is in the same direction for both.
 NEXT, WITH THE RIGHT INSTRUMENT: the moor's membrane is at 0.394 and its rib at 0.788. The reference's ray/membrane
 luma ratio near 0.2 needs the membrane's opacity pushed below 0.394 while the rib stays where it is, and the lever that
 does that is the same transmission term, now measurable per stage from the dump rather than inferred from a frame.
+
+### Dec 13 07:8x - the membrane to 0.279: the picture improves and the water-frame ratio barely notices, so that ratio is the wrong judge
+
+THE CHANGE. The moor's membrane transmission coefficient 0.95 -> 0.98 with the ramp 0.05->1.0 replaced by 0.02->0.75,
+after working out that the old coefficient was capped: 1 - 0.95*0.9*0.66 is 0.436 at the membrane's own ray2, so the gate
+and not the coefficient was the limit. One mechanism, how transparent the membrane is and how soon along the fan.
+PREDICTION: moor membrane alpha 0.15-0.22 from the dump, rib unchanged at 0.788, water ratio 0.30-0.45, pale untouched
+to four decimals.
+MEASURED, from the alpha dump and the water frame:
+  moor caudal   membrane alpha 0.394 -> 0.279    rib alpha 0.788 -> 0.767    water ratio 0.609 -> 0.574
+  pale caudal   alpha 0.513/0.400 unchanged to three decimals, water 1.021 -> 1.021
+  pale dorsal   alpha 0.770/0.530 unchanged, water 1.080 -> 1.080
+  moor dorsal   unchanged, water 0.908 -> 0.908
+TWO OF FOUR MET. The pale fish and the dorsal are untouched, which is the scoping control again. The membrane reached
+0.279 against a predicted 0.15-0.22, and the water ratio reached 0.574 against a predicted 0.30-0.45.
+THE NUMBER THAT MATTERS HERE IS THE INSENSITIVITY. Cutting the membrane's opacity by 29 per cent bought 0.035 of water
+ratio. The water-frame luma ratio is therefore nearly independent of the membrane's alpha, and it cannot be the
+instrument that guides the next step - a 29 per cent change in the quantity under test moving the metric by 6 per cent of
+its distance to target is the definition of a metric that is not measuring the thing.
+THE PICTURE DID IMPROVE. At 4x the rays separate more cleanly from the membrane than before the change and there are no
+holes, which was the risk named in the prediction. So the change is kept: it is better in the frame and neutral in the
+number.
+WHAT THAT SAYS ABOUT WHERE THE CONTRAST COMES FROM. If the membrane's own opacity barely moves the composite ratio, the
+ratio is being set on the RIB side and by the local backdrop behind the fin - the water is bright enough that a
+transparent gap still returns most of the frame's luma, so the gap cannot get much brighter however transparent it is,
+and the only way down is for the rib to be darker or more opaque than it is. That is a different next step from the one
+this entry took, and it should be predicted from the dump, not from the water ratio.
