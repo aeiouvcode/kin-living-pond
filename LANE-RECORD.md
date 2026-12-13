@@ -7487,3 +7487,22 @@ f.sc = m["fs"]/0.15*FISH_SCALE), so there is no per-fish size, and the swim path
 given per fish rather than set once. The change is a per-fish scale and a per-fish depth station for the pale fish, then a look at
 the result. Not started, because a scene change that has not been rendered is not a change.
 NOTHING CHANGED. Guard 07254da9, tree clean.
+
+### Dec 14 02:0x - PALE FISH GIVEN A PER-FISH STATION AND SCALE. In the frame now, still far short of the share target. One timestamp of the three needed.
+
+THE CHANGE, scratch build only: the pale fish gets its own station and scale after the shared assignment -
+f.pos = Vector3(-0.30, 0.55, NEAR_Z + 1.05) and f.sc *= 1.45, i.e. in FRONT of the station the moor uses, because "large and close" is
+a depth statement and depth gives size, softness and separation at once.
+MEASURED at t = 27.67, /downloads/look/pale_station_t27.png:
+  moor dark component   19,406 px
+  pale fish warm mass    3,208 px at x184-263 y563-651
+  share of fish pixels  14 per cent, against the 40-60 per cent target and 17 per cent before the change
+  and it sits BEHIND the moor's lower right rather than at the frame's edge
+So the change moved it from "a fan at the left edge" to "a body visible behind the moor", which is progress and not the target.
+THE FRAME ALSO CONFIRMS THE BLOSSOM FINDING BY EYE: hundreds of small specks spread evenly across the whole frame, where the reference
+has about a dozen large individually readable flowers clustered toward the surface.
+THE TIME-SERIES CHECK MAIN ASKED FOR IS POSSIBLE BUT SLOW. FT_SHOTS takes FRAME NUMBERS, not seconds - each entry triggers a capture
+when the frame counter reaches it - and a capture at frame 360 lands at t = 27.67 because headless runs at roughly 1.4 fps. So one
+timestamp costs about 50 seconds of render and a three-timestamp check needs three separate render windows. One timestamp exists; two
+more are the next run's first job, before any further change to the station.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
