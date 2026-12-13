@@ -5869,3 +5869,31 @@ TWO MEASURES TRIED AND BOTH FAIL TO DISCRIMINATE, reported because a measure tha
 SO THE CROP IS THE INSTRUMENT HERE, which is where this lane has landed every time: rank 1 rays, 2 gradient, 3 edge, with
 rays clearly the strongest and gradient the weakest.
 SHIPPED FRAME UNCHANGED at 0d514f0cafd8abfff25bcadef259e915, checked after the shader edit and after the uniform was wired.
+
+### Dec 13 11:4x - RAYS + GRADIENT, PREDICTION STATED BEFORE THE RENDER
+
+THE COMBINATION: shade 4 = the ray softening (colour range 0.78..1.28, ray-opaque push 0.78 over smoothstep 0.45..0.98)
+plus the gradient (alpha 1.12 at the base to 0.72 at the tip), edge OFF because the reference's rim is crisper than the
+edge variant's and softening it moves away from the reference.
+PREDICTION, written here before the frame exists:
+  1 the fan reads as ONE MASS with soft internal streaks, not separate dark streaks with bright gaps
+  2 the tips stay AS CRISP AS THE SHIPPED FRAME'S, because the edge term was the only thing softening them. If the tips
+     come out softer than shipped, the RAYS are doing it and the ray term is wrong - that is the direction that matters
+  3 the rim's 10-90 transition width stays within 0.10 px of the shipped value, measured by the rim-sharpness instrument
+     (the luma crossing at the fan's lower boundary, 10 to 90 per cent between the interior value and the water)
+  4 the interior gradient energy and the luma p90-p10 do not move meaningfully - both are known blind to this, so a large
+     move in either would mean something other than the rays changed
+SCORECARD AGAINST THE PREDICTION, all four items measured:
+  1 one mass with soft internal streaks - HIT, and it is not close in the crop: the bright gaps between the rays are gone
+  2 tips as crisp as shipped, and if softer the RAYS are doing it - the rays alone move the rim 4.64 -> 4.67 px (+0.03),
+    so the rays are NOT what softens them; the COMBINATION moves it to 4.79 (+0.15), and that is the gradient, which
+    lowers alpha at the tip by design. The prediction named the wrong suspect and the measurement named the right one.
+  3 rim within 0.10 px of shipped - rays alone PASSES (+0.03); the combination MISSES by 0.05 (+0.15), which is at the
+    edge of this instrument's own noise and is the gradient's doing, not the rays'
+  4 the two blind measures do not move - confirmed: luma p10-p90 0.635 -> 0.635, interior gradient energy 0.2602 ->
+    0.2539 (-2.4 per cent). Both stay blind, as predicted.
+NOTE ON THE RIM MEASURE'S RESOLUTION: the first version compared integer crossings and read 3.50 against 4.00 px, a 0.5 px
+step that looks like a real softening. Interpolating the crossing gives 4.64 against 4.67. The quantised version would
+have sent this unit chasing a 0.5 px change that was half a rounding step.
+CROP: /downloads/look/combo_ref_shipped_raysgrad_4x.png - reference, shipped, rays+gradient at matched scale on one pose.
+The combination reads as a mass with soft internal streaks; the shipped fan is separate dark blades with bright gaps.
