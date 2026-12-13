@@ -5157,3 +5157,34 @@ starts there, with the alpha-by-decile curve as its instrument, since it can see
 cannot.
 KEPT: the change is a 24-thousandths move in the right direction with the pale fish untouched, and the record now says
 what it does not do.
+
+### Dec 13 07:6x - two hypotheses tested and both refuted: the membrane's alpha is not eaten later and the fin is not two layers
+
+HYPOTHESIS 1, a later alpha term eating the transmission term. REFUTED BY READING THE CHAIN: for the membrane
+(ray2 < 0.15) every term after the transmission term multiplies by exactly 1. The rib-margin term is scoped to the pale
+fish, the k=0.30 widening is scoped to the pale fish, and the moor's mix(alpha, 0.90, smoothstep(0.60, 0.90, ray2)) is
+zero below ray2 0.60. There is nothing after it for the membrane. Moving the term last would change nothing.
+HYPOTHESIS 2, the fin is two coincident layers because the shader is cull_disabled, so the apparent alpha is
+1-(1-a)^2 and the single-face alpha is about half what the frame reports. TESTED with a cull_back diagnostic build:
+  pale caudal  alpha 0.666/0.652 -> 0.666/0.652   IDENTICAL
+  moor caudal  alpha 0.923/0.755 -> 0.006/0.007   the fin leaves the frame
+The pale fish's alpha does not move by a thousandth when one face is removed, so the fin is a single sheet and there is
+no second layer to compound. The moor's collapse is the diagnostic working as a control: its visible face points away
+from the camera, so cull_back removes the fin entirely, which is why its numbers there are water and not a fin.
+BOTH REFUTED, and the moor's row is why the test needed a control rather than one fish.
+
+WHAT IS LEFT, AND IT IS NOW THE QUESTION: the frame-derived alpha disagrees with the shader's own arithmetic by about a
+factor of two. At the membrane's mean ray2 and vB the chain computes alpha near 0.34 and the frame reports 0.68 to 0.79.
+Two of the obvious explanations are gone. Candidates remaining, in the order I would test them:
+  1. The post pass. It is a full-screen canvas_item reading hint_screen_texture, with a multiplicative grade of about
+     0.925 and several ADDITIVE terms. Additive terms cancel in a difference of two frames and the grade only scales
+     (1-alpha) by 0.925, so on paper it cannot account for a factor of two - but on paper is not measured, and the
+     refraction offset means the two frames are sampled at a displaced coordinate, which is only exact if the
+     displacement is identical in both. It should be, and it should be checked rather than assumed.
+  2. depth_prepass_alpha interacting with the alpha the shader writes: the prepass may clip or threshold the fin's
+     coverage, and what reaches the colour pass is then not the alpha the shader computed.
+  3. The membrane population's own vB: the transmission gate smoothstep(0.05, 1.0, vB) is small near the base, and if
+     the membrane's pixel mass sits there the population mean is dominated by pixels the term barely touches. The
+     decile curve already shows the membrane's mean vB at 0.61 to 0.66, which argues against this, so it is third.
+UNTIL THAT IS ANSWERED, no coefficient in the transmission line is worth changing: the last change moved the water
+ratio by 0.024 where the arithmetic said it should move it by a third.
