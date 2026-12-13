@@ -7595,3 +7595,25 @@ STILL OPEN: the pale fish's fan is a pleated scallop with hard even pleats, and 
 arm of the colour mix is already low contrast (0.90 + 0.14*ray2), so the pleats are GEOMETRIC - the fan mesh's own folds - and
 softening them is a mesh change, not a shader one. Not started.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 14 03:1x - DEPTH AS THE LEVER. It bought the projection it should have and it cost the upper-third test, because my arithmetic for the new station was wrong.
+
+THE CHANGE: the pale fish moved from z = -1.85 to z = -0.3, which is 2.6 world units nearer the camera than the moor and a 1.44x
+projection gain before any scale change. The region centre was recomputed for the new station: at z = -0.3 the visible half-height is
+1.595, so y = 0.72 should have put the centre about a third of the way down from the top.
+THREE TIMESTAMPS:
+  t=22.42  moor c(192,656) 231x217 | pale c(226,410) 173x148 | share 0.55 | overlap False | upper-third FALSE
+  t=22.83  moor c(198,644) 216x193 | pale c(184,408)  86x126 | share 0.35 | overlap False | upper-third FALSE
+  t=23.83  moor c(192,644) 223x216 | pale c(182,404)  78x136 | share 0.25 | overlap False | upper-third FALSE
+WHAT DEPTH BOUGHT: the share rose from 0.31 / 0.24 / 0.15 to 0.55 / 0.35 / 0.25, close to the predicted 1.44x, so depth is the right
+lever and it behaves as calculated.
+WHAT DEPTH COST: the pale fish's centre left the upper third. It sits at y about 405 against a 305 line, where the previous build had
+it at 206 to 280. My arithmetic predicted 251 for the new station and the measurement says 405, so the prediction was wrong by about
+150 px. The reason is that the measured centre is the BOX centre of the warm mass, which is dominated by the fan rather than by the
+fish's world position, and the fan's extent changes with the attitude and the depth. The world-to-frame arithmetic I used treats the
+fish as a point.
+WHERE DEPTH TOPS OUT: even at 1.44x the share is 0.25 to 0.55, straddling the band rather than sitting in it. Pushing the pale fish
+closer than z = -0.3 would put it in front of the water and fog layer, which would change its material response as well as its size.
+So depth alone does not reach the band at every timestamp, and the next lever is scale - stated rather than applied, because applying
+it without saying which lever did the work is exactly what Main asked me not to do.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
