@@ -6141,3 +6141,16 @@ WHERE THE BLUE IS NOT, each eliminated by a test rather than an argument:
   The remaining suspects are the scene's own light colour and RIM_TINT, and neither has been tested.
 NOTHING IS TAKEN from this unit: neither variant moves a measured number, and the one that narrows the range does so by
   0.000. The guard is untouched at d77bbb7e98df8c8607ce0f3a8f853a34.
+THE TWO REMAINING SUSPECTS, tested single-variable on the fixed pose:
+  light colour white          R-B -0.0522 -> -0.0522
+  light AND ambient white     R-B -0.0522 -> -0.0510
+  RIM_TINT 0.0                R-B -0.0522 -> -0.0522
+Neither moves it. Seven single-variable tests in total - albedo, backlight, rim, roughness, water, post, ambient, light
+colour, RIM_TINT - and none moves the body's R-B by more than 0.006. THE CAST IS IN SOMETHING NEITHER OF US HAS NAMED, and
+per instruction it stays recorded rather than tuned: the moor runs at -0.0522 against a reference of -0.0134, a measured
+gap of 0.039, with no shader change made to close it.
+ONE CANDIDATE FOR THAT GAP IS THE REFERENCE'S OWN MASK: its body region is everything dark on the head side of x 338, and
+that includes neutral dark background and tank pixels, which pull its mean R-B toward zero. If so the true gap is smaller
+than 0.039 and may not be a gap at all. Not tested, and named so the next person does not spend a unit on a number that may
+be the mask's.
+NOTHING TAKEN. Guard untouched at d77bbb7e98df8c8607ce0f3a8f853a34.

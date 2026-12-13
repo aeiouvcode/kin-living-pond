@@ -165,6 +165,13 @@ func _ready():
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
+	# THE CAST TESTS (Dec 13 13:2x). The body's R-B sits at -0.0522 against the reference's -0.0134 and five single-variable
+	# tests have eliminated the albedo, the backlight, the rim, the roughness, the water, the post and the ambient. These two
+	# are what is left: the scene's own light colour, and RIM_TINT.
+	if OS.get_environment("FT_LIGHTW") != "": l.light_color = Color(1, 1, 1)
+	if OS.get_environment("FT_LIGHTW2") != "":
+		l.light_color = Color(1, 1, 1)
+		e.ambient_light_color = Color(0.5, 0.5, 0.5)
 	if OS.get_environment("FT_NOLIGHT") != "": l.light_energy = 0.0   # TEST B2: the directional light as well
 	_build_water()
 	_load_model()
@@ -1154,6 +1161,7 @@ func _make_model_fish(kind: String) -> Fish:
 	# against 0.379. FT_SURF=0 restores the old frame.
 	sm.set_shader_parameter("uSurf", float(OS.get_environment("FT_SURF")) if OS.get_environment("FT_SURF") != "" else 1.0)
 	sm.set_shader_parameter("uHl", float(OS.get_environment("FT_HL")) if OS.get_environment("FT_HL") != "" else 0.0)
+	sm.set_shader_parameter("uRimT", float(OS.get_environment("FT_RIMT")) if OS.get_environment("FT_RIMT") != "" else -1.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0

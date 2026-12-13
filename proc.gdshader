@@ -17,7 +17,8 @@ varying float vB;
 uniform float uShade = 0.0;
 uniform float uRim = 0.0;
 uniform float uSurf = 0.0;
-uniform float uHl = 0.0;       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
+uniform float uHl = 0.0;
+uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -178,6 +179,7 @@ void fragment(){
 		// that decides how much of that reflection reaches the eye.
 		if (uHl > 1.5) { ROUGHNESS = mix(0.45, 0.85, uDark); SPECULAR = mix(0.4, 0.02, uDark); }
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
+		if (uRimT >= 0.0) RIM_TINT = uRimT;
 		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);
 		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
 		if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark);
