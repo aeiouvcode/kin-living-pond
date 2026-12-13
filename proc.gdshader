@@ -95,7 +95,16 @@ float scale_h(vec2 uv, out float edge){
 void fragment(){
 	float fin = step(0.5, vFid);
 	vec3 col; float alpha = 1.0; vec3 emis = vec3(0.0);
+	// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x), HOISTED to the top of fragment() so the ray dump
+	// can report the same ray2 the shading uses. The values are unchanged; only the scope moved.
+	float rf = (vFid < 1.5) ? 70.0 : 36.0;
+	float warp = 0.22*rf*(0.6*sin(vA*2.0 + vFid*1.7) + 0.4*sin(vA*4.7 + vFid*2.9));
+	float rayA = 0.5 + 0.5*sin(vA*rf + warp + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
+	float rayB = 0.5 + 0.5*sin(vA*rf*2.0 + warp*2.0 + 1.9*sin(vA*13.0 + vFid) + vFid*1.3);
+	float ray = mix(rayA, 0.55*rayA + 0.45*rayB, smoothstep(0.60, 1.0, vB));
+	float ray2 = smoothstep(0.35, 0.9, ray);
 	if (fin < 0.5) {
+
 		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
 		float h = st.a; float edge = 1.0 - st.b;
 		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22);
@@ -158,12 +167,8 @@ void fragment(){
 		// the fan, so no two gaps are equal. And past two thirds of the way out a second component at double the
 		// frequency fades in, which reads as rays bifurcating toward the tip - the one feature of a betta's fin
 		// this build had none of.
-		float rf = (vFid < 1.5) ? 70.0 : 36.0;
-		float warp = 0.22*rf*(0.6*sin(vA*2.0 + vFid*1.7) + 0.4*sin(vA*4.7 + vFid*2.9));
-		float rayA = 0.5 + 0.5*sin(vA*rf + warp + 2.2*sin(vA*9.0 + vFid*3.0) + vFid) * (0.75 + 0.25*sin(vA*23.0 + vB*2.0));
-		float rayB = 0.5 + 0.5*sin(vA*rf*2.0 + warp*2.0 + 1.9*sin(vA*13.0 + vFid) + vFid*1.3);
-		float ray = mix(rayA, 0.55*rayA + 0.45*rayB, smoothstep(0.60, 1.0, vB));
-		float ray2 = smoothstep(0.35, 0.9, ray);
+	// ray2 is computed ABOVE the body/fin split, not inside it, so the ray dump reads the SAME ray2 the
+	// render uses. A dump that recomputed the formula could not measure the formula's drift from its replica.
 		vec3 tipc = mix(vec3(1.0, 0.76, 0.64), vec3(1.0, 0.93, 0.80), clamp(uFanVal, 0.0, 1.0));   // one constant: 0 = old value fall, 1 = value held
 		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, smoothstep(0.1, 0.95, vB));
 		// MOOR VALUE (Dec 12 14:37): the dark fish's rendered interior measured 0.234 luminance against the
@@ -289,7 +294,18 @@ void fragment(){
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
 	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
-	if (uDbg > 5.5) {
+	if (uDbg > 7.5) {
+		// RAY AND FISH DUMP (Dec 13 07:1x): red is the SHADER'S OWN ray2, green is fish identity (uDark, 1.0 for the
+		// moor and 0.0 for the pale fish, set per instance in main.gd). Two things this buys, both previously guesses:
+		// the Python replica of ray2 can be checked against the shader that actually draws the rays instead of being
+		// trusted at the rim, and the caudal's rib/membrane ratio can be split by fish rather than pooled over two
+		// fish that may have opposite contrasts. Opaque, like every other dump. This branch MUST come first in the
+		// chain: the fid dump's condition is uDbg > 5.5 and would swallow any larger value, which it did on the first
+		// attempt - the ray dump and the fid dump came out byte-identical.
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(ray2, uDark, 0.0);
+		ALPHA = 1.0;
+	} else if (uDbg > 5.5) {
 		// FID DUMP: each fin painted by its own id, so a band can be NAMED before it is judged.
 		vec3 code = vec3(1.0, 1.0, 1.0);
 		if (vFid > 0.5 && vFid < 1.5) code = vec3(1.0, 0.0, 0.0);
@@ -309,7 +325,13 @@ void fragment(){
 		EMISSION = vec3(0.0);
 		ALPHA = alpha;
 	} else if (uDbg > 0.5) {
-		ALBEDO = vec3(vUV.x, vUV.y, 0.0);
+		// RAY COORDINATES, NOT MESH UV (Dec 13 07:2x). This dump wrote (vUV.x, vUV.y) until now, and the ray pattern
+		// does not read vUV at all: vertex() sets vA = COLOR.g and vB = COLOR.r, which procfish.gd fills with the
+		// parametric grid coordinates (a, b), while vUV = UV is a separate parametrisation used for texture lookups.
+		// So every split computed from this dump was computed from the wrong pair of numbers, and the mean error of
+		// the Python replica against the shader's own ray2 was 0.36 out of 1.00 - which is what a wrong pair looks
+		// like. Blue carries fish identity (uDark, per instance in main.gd) so one dump says which fish a pixel is.
+		ALBEDO = vec3(vA, vB, uDark);
 		EMISSION = vec3(0.0);
 		// ALPHA FORCED TO 1 (Dec 13 07:6x). With ALPHA = alpha the background shows through wherever the fin is
 		// transparent, so the UV of exactly the MEMBRANE pixels - the ones a rib-versus-membrane split needs most -

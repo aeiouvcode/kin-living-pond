@@ -4920,3 +4920,46 @@ a dark one; the per-fish split is not in this entry. (2) About 20 per cent of fi
 and are in neither set. (3) The replicated ray formula is least trustworthy at the rim - the mask's outer band is not
 stripe-shaped there - so the dorsal's outer-two-band numbers are the ones most exposed to formula drift. (4) Rib share
 lands at 28 per cent, inside the 25 to 45 guard band but at its low end.
+
+### Dec 13 07:2x - the split is now the shader's own ray2, per fish; the pooled number was not hiding an opposite pair
+
+THE REPLICA IS RETIRED AND THE EARLIER SPLIT IS WITHDRAWN A SECOND TIME. Two independent faults, both measured.
+  1. vertex() sets vA = COLOR.g and vB = COLOR.r, and procfish fills those with the parametric grid (a, b). vUV = UV
+     is a DIFFERENT parametrisation used for texture lookups. The dump the first split read was (vUV.x, vUV.y), so the
+     replica was computing the ray pattern from the wrong pair of numbers. That is why the mask looked like stripes and
+     was not the ribs: a wrong pair of smooth coordinates still produces a stripe pattern.
+  2. With the dump corrected to (vA, vB) the replica still failed against the shader: mean error 0.36 out of 1.00,
+     correlation 0.16. Cause: vA is dumped as an 8-bit channel, and rf = 70 means 256 levels over 70 ray cycles, which
+     is 3.7 samples per cycle. The dump cannot carry vA. The formula cannot be validated from it and does not need to
+     be - the shader can simply be asked.
+
+THE INSTRUMENT NOW. FT_RAYDBG renders red = ray2 (the same variable that shades the fin) and green = uDark, the per
+instance fish identity. RIB is ray2 >= 0.5, GAP is ray2 < 0.5, both named by numbers the renderer computed. Two splits
+are reported side by side and neither is preferred: HARD puts each pixel in one population, SOFT weights it by ray2 and
+1 - ray2 so the intermediate pixels count instead of being dropped. The ray2 dump is byte-identical between a build
+with the caudal additive light at 0.90 and one at 0.00, and the masks hash identically across them:
+  caudal  pale rib c67586175bf6 gap 008b4422e2a6   moor rib c9559954331a gap cee1a0059366
+  dorsal  pale rib 6933189b1839 gap 2bf8b42ea9c5   moor rib e7f24e68aae2 gap d72e3187bd2e
+No lighting uniform enters either mask, which is why it cannot move when a shading term changes.
+
+THE POOLED NUMBER WAS NOT HIDING AN OPPOSITE PAIR. Main's concern was that a pale fish at 1.4 and a dark one at 0.7
+would pool to about 1.02 and read as no contrast. Measured per fish, frame f_15.10, rib/gap luma ratio:
+  caudal   pale 4443 px rib 40%  HARD 1.013  SOFT 1.012      moor 9659 px rib 37%  HARD 0.937  SOFT 0.953
+  dorsal   pale  556 px rib 36%  HARD 1.066  SOFT 1.048      moor 1223 px rib 36%  HARD 0.932  SOFT 0.972
+Both fish are within 7 per cent of parity on the caudal, in the same direction, and the two splits agree to 0.016. The
+caudal has no rib contrast; it does not have two opposite contrasts cancelling.
+BANDS, caudal, HARD / SOFT, denominators 532 1338 2099 2916 3886 3202 px:
+  1.004/0.995  0.955/0.982  1.086/1.066  1.056/1.058  1.091/1.084  1.006/0.998
+The largest disagreement between the splits is 0.031, so the contrast does not live in the intermediate pixels either.
+
+THE DORSAL STILL HAS STRUCTURE AND STILL INVERTS. Bands, HARD / SOFT, denominators 181 340 397 380 319 161 px:
+  1.067/1.135  1.068/1.165  1.027/1.133  1.366/1.244  0.951/0.921  0.675/0.854
+Peak 1.366 at vB 0.50-0.67, then below parity at 0.67-0.83 and 0.83-1.00 in BOTH splits. The outer third of the dorsal
+is where the gap between ribs is brighter than the rib, and that is the first statement in this lane about the dorsal
+that is made of the same pixels the shading acts on.
+
+WHAT COULD STILL MAKE THESE NUMBERS FAIL. The masks are a threshold on an 8-bit ray2, so pixels within 1/255 of 0.5
+could fall either way; the caudal has 14102 px and 40 per cent rib, so that is a boundary effect and not a population
+effect, but it is not zero. The dorsal's outer band has 161 px, the smallest denominator in this entry. The luma is a
+composite over the water backdrop, so a ratio near 1.00 says the two populations are equally bright AGAINST THIS
+BACKDROP and not that they are equal in the material.

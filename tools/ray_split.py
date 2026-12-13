@@ -1,30 +1,37 @@
-"""RIB AND MEMBRANE SPLIT FROM THE FIN'S OWN UV GEOMETRY, with a mask hash that must not move.
+"""RIB AND GAP SPLIT READ FROM THE SHADER'S OWN ray2, per fin AND per fish, with a mask hash that must not move.
 
-WHY THIS EXISTS. The probe this replaces called the "membrane" the 85th percentile of the same luma field the term under
-test was adding to. A term that lifts the ribs lifts that percentile too, so on the dorsal the additive light steepened
-the very profile the probe reported, and two attempts were judged against a statistic that could not see them.
+WHAT IT REPLACES, TWICE OVER.
+1. The p85 probe called the "membrane" the 85th percentile of the same luma field the term under test was adding to.
+   A term that lifts the ribs lifts that percentile too, so two dorsal attempts were judged by a statistic that could
+   not see them.
+2. A Python replica of the shader's ray2, fed from a dump of the mesh UV. That replica is retired: vertex() sets
+   vA = COLOR.g and vB = COLOR.r while vUV = UV is a different parametrisation, so the replica was computing a pattern
+   from the wrong pair of numbers, and once the dump was corrected to vA, vB the replica still could not be validated
+   - vA is dumped as an 8-bit channel, and rf = 70 means 256 levels over 70 ray cycles is 3.7 samples per cycle. Its
+   mean error against the shader's own ray2 was 0.36 out of 1.00 with correlation 0.16, which is what under-sampling
+   looks like. The formula is not needed: the shader can just be asked.
 
-THE SPLIT. Every fin pixel carries (vA, vB) from the FT_UVDBG render and its fin id from FT_FIDDBG. The ray pattern is
-a pure function of (vA, vB, fid) - the shader's own constants, replicated here - so a pixel can be called RIB or
-MEMBRANE from geometry alone, before any luma is looked at. Nothing the lighting does can move which pixels are which.
+WHAT THE MASKS ARE NOW. FT_RAYDBG renders, per pixel, red = ray2 (the shader's own, the same variable that shades the
+fin) and green = uDark (1.0 for the moor, 0.0 for the pale fish, set per instance in main.gd). FT_FIDDBG gives the fin
+id. So RIB is ray2 >= 0.5 and GAP is ray2 < 0.5, and the two populations are named by quantities the renderer itself
+computed. No lighting uniform enters either mask, which is why the masks cannot move when a shading term changes.
 
-WHICH SIDE IS THE RIB. ray2 near 1 is the RIB, not the gap. Established by an alpha dump, not by assumption: with the
-UV dump forced opaque, mean alpha where ray2 > 0.75 is 0.546 against 0.468 where ray2 < 0.25 on the caudal, and 0.828
-against 0.767 on the dorsal - higher where ray2 is high, matching the shader's own alpha, mix((0.78 + 0.22*ray2), ...).
-THE FIRST RUN OF THIS TOOL SAID THE OPPOSITE, and the reason was the dump rather than the formula: FT_UVDBG wrote
-ALPHA = alpha, so wherever the fin was transparent the water showed through and the UV of exactly the membrane pixels
-arrived mixed with the backdrop's colour. A UV dump must be opaque to be a UV dump. That is now fixed in the shader.
+THE HASH. The pixel sets are hashed and printed per fin and per fish. Run it on a before and an after frame: identical
+hashes mean the populations did not move. WHAT THE HASH DOES NOT PROVE is that the populations are the RIGHT ones. A
+wrong mask hashes identically twice; this lane has already done that once, and the independent check that settles it is
+the alpha dump (mean alpha 0.546 where ray2 > 0.75 against 0.468 where ray2 < 0.25 on the caudal, 0.828 against 0.767
+on the dorsal: higher alpha where ray2 is high, so ray2 near 1 is the rib).
 
-THE HASH. The two pixel sets are hashed and printed. Run it on a before and an after frame and the hashes MUST be
-identical; if they differ the populations moved and the comparison is void, whatever the numbers say.
-WHAT THE HASH DOES NOT PROVE: that the populations are the RIGHT ones. The corrupted UV dump above also hashed
-identically on both builds, because it was corrupted the same way twice. Invariance is necessary, not sufficient, and a
-definition has to be checked against an independent physical quantity (here: alpha) before its numbers count.
+TWO SPLITS, REPORTED SIDE BY SIDE, because they answer different questions and may disagree. HARD puts every pixel in
+one population at 0.5. SOFT weights each pixel by ray2 and by 1 - ray2, so the intermediate pixels contribute to both
+instead of being dropped. A disagreement between them is the finding: it means the contrast lives in the intermediate
+pixels, which is a different statement about the fin than either number alone.
 
-WHAT WOULD MAKE IT FAIL. The replicated ray formula drifting from the shader's: if the shader's rf, warp or branch
-constants change, this file must change with them, and the guard is that the RIB and MEMBRANE shares stay in a sane
-band (roughly 25 to 45 per cent ribs for these fins) rather than collapsing to nothing. A fin whose UVs are degenerate
-would also collapse the split, and it declines rather than reporting.
+BANDING is by vB, the fin's own length coordinate, from the FT_UVDBG dump (red = vA, green = vB, blue = uDark).
+WHAT WOULD MAKE IT FAIL. A dump whose channels are not what they claim: the first ray dump was byte-identical to the
+fid dump because the fid branch's condition (uDbg > 5.5) swallowed the new value, so the ray branch is first in the
+chain and this file prints the mean of ray2 and its spread, which collapse if the dump is not a ray pattern. Declines
+rather than reporting when a fin or fish has too few pixels.
 """
 import hashlib
 import sys
@@ -46,7 +53,8 @@ def smoothstep(a, b, x):
 
 
 def ray2_of(vA, vB, fid):
-    """The shader's ray2, replicated. RIB is ray2 near 1; the gaps between ribs are ray2 near 0."""
+    """The shader's ray2 in Python. KEPT ONLY AS A CROSS-CHECK, and not usable from an 8-bit vA dump: rf = 70 over 256
+    levels is 3.7 samples per ray cycle. Prefer the FT_RAYDBG dump, which is the shader's own value."""
     rf = RF.get(int(round(fid)), 36.0)
     warp = 0.22 * rf * (0.6 * np.sin(vA * 2.0 + fid * 1.7) + 0.4 * np.sin(vA * 4.7 + fid * 2.9))
     rayA = 0.5 + 0.5 * np.sin(vA * rf + warp + 2.2 * np.sin(vA * 9.0 + fid * 3.0) + fid) * (0.75 + 0.25 * np.sin(vA * 23.0 + vB * 2.0))
@@ -55,60 +63,70 @@ def ray2_of(vA, vB, fid):
     return smoothstep(0.35, 0.9, ray)
 
 
-def masks(fidp, uvp, fin_id, rib_thr=0.75, mem_thr=0.25):
+def masks(fidp, rayp, uvp, fin_id):
     fid = load(fidp)
+    ray = load(rayp)
     uv = load(uvp)
     code = np.array(CODES[fin_id])
     m = np.all((fid > 0.5) == (code > 0.5), axis=2)
     if m.sum() < 400:
         return None
     ys, xs = np.nonzero(m)
-    vA = uv[:, :, 0][ys, xs]
-    vB = uv[:, :, 1][ys, xs]
-    r2 = ray2_of(vA, vB, float(fin_id))
-    rib = r2 > rib_thr
-    mem = r2 < mem_thr
-    if rib.sum() < 80 or mem.sum() < 80:
+    v = ray[:, :, 0][ys, xs]
+    if v.std() < 0.05:
+        print(f"fid {fin_id}: ray2 has almost no spread (sd {v.std():.3f}) - the dump is probably not a ray pattern")
         return None
-    hs = lambda s: hashlib.sha256(np.sort(ys[s] * 4096 + xs[s]).astype(np.int64).tobytes()).hexdigest()[:16]
-    return dict(ys=ys, xs=xs, vB=vB, rib=rib, mem=mem, hrib=hs(rib), hmem=hs(mem))
+    return dict(ys=ys, xs=xs, ray2=v, vB=uv[:, :, 1][ys, xs], fish=ray[:, :, 1][ys, xs] > 0.5)
 
 
-def report(fidp, uvp, beauty, fin_id, nbins=6):
-    k = masks(fidp, uvp, fin_id)
+def _h(ys, xs, sel):
+    return hashlib.sha256(np.sort(ys[sel] * 4096 + xs[sel]).astype(np.int64).tobytes()).hexdigest()[:12]
+
+
+def _ratio(l, v, hard):
+    """l and v are already restricted to the population under test."""
+    if hard:
+        rib = v >= 0.5
+        if rib.sum() < 10 or (~rib).sum() < 10:
+            return float('nan')
+        return float(l[rib].mean() / l[~rib].mean())
+    return float((l * v).sum() / v.sum() / ((l * (1.0 - v)).sum() / (1.0 - v).sum()))
+
+
+def report(fidp, rayp, uvp, beauty, fin_id, nbins=6):
+    k = masks(fidp, rayp, uvp, fin_id)
     if k is None:
-        print(f"fid {fin_id}: split collapsed or too few pixels, declined")
+        print(f"fid {fin_id}: declined")
         return None
-    ys, xs, vB, rib, mem = k['ys'], k['xs'], k['vB'], k['rib'], k['mem']
     a = load(beauty)
-    L = 0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]
-    print(f"fid {fin_id}: {len(ys)} px, rib {int(rib.sum())} ({100.0*rib.mean():.1f}%), membrane {int(mem.sum())} ({100.0*mem.mean():.1f}%)")
-    print(f"   MASK HASH rib {k['hrib']}  membrane {k['hmem']}")
-    rl = float(L[ys[rib], xs[rib]].mean()); ml = float(L[ys[mem], xs[mem]].mean())
-    print(f"   all bands  rib {rl:.4f}  membrane {ml:.4f}  ratio {rl/ml:.3f}")
-    rows = []
+    lum_all = 0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]
+    lum = lum_all[k['ys'], k['xs']]
+    v, vB, fish = k['ray2'], k['vB'], k['fish']
+    print(f"fid {fin_id}: {len(v)} px, shader ray2 mean {v.mean():.3f} sd {v.std():.3f}")
+    for name, sel in (("pale", ~fish), ("moor", fish)):
+        if sel.sum() < 50:
+            print(f"   {name}: only {int(sel.sum())} px, declined")
+            continue
+        rib = sel & (v >= 0.5)
+        print(f"   {name}: {int(sel.sum())} px  rib {int(rib.sum())} ({100.0*rib.sum()/sel.sum():.0f}%)  "
+              f"HARD {_ratio(lum[sel], v[sel], True):.3f}  SOFT {_ratio(lum[sel], v[sel], False):.3f}  "
+              f"hash rib {_h(k['ys'], k['xs'], rib)} gap {_h(k['ys'], k['xs'], sel & (v < 0.5))}")
     edges = np.linspace(0.0, 1.0, nbins + 1)
+    print("   vB band      n    HARD   SOFT   rib%")
     for i in range(nbins):
         sel = (vB >= edges[i]) & (vB < edges[i + 1])
-        sr = sel & rib; sm = sel & mem
-        if sr.sum() < 20 or sm.sum() < 20:
+        if sel.sum() < 50:
             continue
-        r = float(L[ys[sr], xs[sr]].mean()); m2 = float(L[ys[sm], xs[sm]].mean())
-        rows.append((edges[i], r, m2, r / m2))
-        print(f"   vB {edges[i]:.2f}-{edges[i+1]:.2f}  rib {r:.4f}  membrane {m2:.4f}  ratio {r/m2:.3f}")
-    if rows:
-        arr = np.array(rows)
-        inner = arr[arr[:, 0] < 0.5]; outer = arr[arr[:, 0] >= 0.6]
-        if len(inner) and len(outer):
-            print(f"   FLATNESS rib/mem ratio inner {inner[:,3].mean():.3f}  outer {outer[:,3].mean():.3f}  change {outer[:,3].mean()-inner[:,3].mean():+.3f}")
+        print(f"   {edges[i]:.2f}-{edges[i+1]:.2f} {sel.sum():6d}   {_ratio(lum[sel], v[sel], True):.3f}  "
+              f"{_ratio(lum[sel], v[sel], False):.3f}   {100.0*(v[sel]>=0.5).mean():.0f}")
     return k
 
 
 if __name__ == "__main__":
-    fidp, uvp = sys.argv[1], sys.argv[2]
-    fins = [int(x) for x in sys.argv[3].split(',')]
-    for beauty in sys.argv[4:]:
+    fidp, rayp, uvp = sys.argv[1], sys.argv[2], sys.argv[3]
+    fins = [int(x) for x in sys.argv[4].split(',')]
+    for beauty in sys.argv[5:]:
         print(f"== {beauty}")
         for f in fins:
-            report(fidp, uvp, beauty, f)
+            report(fidp, rayp, uvp, beauty, f)
         print()
