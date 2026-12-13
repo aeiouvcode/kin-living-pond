@@ -6346,3 +6346,26 @@ So ours is 0.57 of the reference's relative size and needs about 1.75x more radi
 is larger than the head's own half-height of 0.145 and should be looked at before it is believed.
 THE SOCKET IS NOT NEEDED FOR THE REASON I GAVE. The cap cut at 1.05 rad stays because it costs nothing and stops the sphere
 standing proud, but it is not fixing a back-facing defect, because there was not one.
+
+### Dec 13 15:0x - THE HEAD-TO-BODY TEST. The heads do not match, and ours is the bigger one.
+
+RULE, THE SAME ON BOTH: the whole fish's silhouette, principal axis through it, LENGTH = extent along that axis, and the head's
+perpendicular extent in a 2 px slab through the eye's centre. Reference f_030 (960x720): LENGTH 705 px, head 60 px,
+HEAD/LENGTH = 0.085. Ours at warp 890 with the blossoms off (412x915): LENGTH 224 px, head 55 px, HEAD/LENGTH = 0.247.
+OURS IS 2.9 TIMES THE REFERENCE'S, AND IT IS AN UPPER BOUND: our pose is rolled, so our body is foreshortened and the ratio
+is inflated. The gap is large enough to survive that, but the number is not the figure to tune to.
+THE EYE AGAINST THE BODY, same rule: reference 45/705 = 0.064; ours 28/224 = 0.125. OUR EYE IS TWICE AS BIG relative to the
+body while being 0.57 of the reference's size relative to the head.
+BOTH ARE TRUE AT ONCE, AND THAT IS THE ANSWER: our head is proportionally too big, so any eye judged against it reads small
+and any eye scaled to it comes out oversized against the body. Main's test was right to suspect one of the two figures was
+not measuring the same thing on both fish; the figure that is wrong is the head.
+THE MASK CAVEAT: the reference's mask is darkness (its fish is uniformly dark, its white bubbles excluded), ours is
+not-water with the blossoms hidden (our fan is pale cream). Both are the whole fish including its fan; the masks differ
+because the fish do, and the same semantic region was taken on both.
+
+MATCHED-HEAD-HEIGHT CROP, /downloads/look/eye_matched_headheight.png: each crop is anchored on its eye and sized to the same
+number of head heights, so the scale is the head's own, not the frame's. What it shows, before any number: the reference's
+eye is a DARK DOME bulging out of the head with a thin gold arc at its front and a small blue sheen. Ours is a thin gold
+RING around a PALE interior carrying two big white speculars. The interior is not dark, and the reason is in the material:
+ROUGHNESS 0.05 with SPECULAR 1.0 makes the eye a mirror, and a mirror pointed at a bright tank reflects the tank. The albedo
+underneath is already dark; the reflection is what is pale. So the value structure is not finished even though the albedo is.
