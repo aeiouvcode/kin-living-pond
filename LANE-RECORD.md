@@ -5604,3 +5604,79 @@ BOTH RATIOS, FINAL STATE:
   fan over waist     ours 1.799   reference 1.596   clean on both sides, chord medians, spreads 7.3 and 8.3
 OUR FISH IS SLIGHTLY THICKER AT THE PEDUNCLE AND SLIGHTLY WIDER IN THE FAN than the reference, by 16 and 13 per cent. Those
 are the two numbers the shape work now has, and they are the first pair on this lane that can be read against each other.
+
+### Dec 13 09:4x - THE SHOULDER, prediction stated before the render
+
+WHAT I SEE IN THE CROP BEFORE CHANGING ANYTHING: our fan leaves the peduncle and widens steadily the whole length of its
+base, so its widest place is at the far end of the base line and its silhouette is a cone. The reference's fan reaches
+most of its span within roughly a third of its base and then runs out to the tips, so its silhouette is a wedge with a
+blunt shoulder near the body. Both instruments are clean and say our fan is 13 per cent WIDER, so this is not a width
+difference and I am not touching width.
+
+THE CHANGE, one thing only: the direction sweep and the length profile complete by a = 0.50 through a smoothstep instead
+of running linearly to a = 1.0, plus a small extra length past a = 0.70 so the trailing edge still runs out. Width, base
+position, peduncle, layer count, membrane and edge alpha are all untouched. Behind FT_SH so the shipped build is
+byte-identical when the flag is absent.
+
+PREDICTION, stated before the render:
+  1. the fan's widest place moves from the far end of the base toward its middle, and the crop shows a shoulder
+  2. the chord distribution becomes FLATTER: spread max/min falls below our current 7.3
+  3. the chord MEDIAN rises, because more of the fan now sits near full breadth, so fan over waist goes UP from 1.799,
+     away from the reference's 1.596 - a shape change that moves the number the wrong way and is judged on the crop
+  4. waist over body unchanged at 0.491, since the peduncle is not touched
+  5. if it reads as a fan snapped off square rather than a fan that runs out, the change fails
+
+### Dec 13 09:5x - THE SHOULDER: five variants, all fail, and the profiles say why
+
+FIRST, A WITHDRAWAL ON THE PAIR I REPORTED AN HOUR AGO. The 1.799 against 1.596 was measured with TWO DIFFERENT REGION
+RULES: ours over the whole caudal material code, the reference over the region beyond its waist plane. The spread test
+passed (7.3 against 8.3) and I read that as proof the two regions were the same kind, but a spread can agree while the
+regions differ. Measured with the SAME rule on both sides - the silhouette beyond the waist plane - the pair is:
+  OURS       waist 38.2 px, fan region 5486 px, chord median 74.9, spread 3.9   fan/waist on the median 1.961
+  REFERENCE  waist 46.0 px, fan region 13719 px, chord median 73.4, spread 8.3  fan/waist on the median 1.596
+So our fan is 23 per cent wider, not 13. The correction runs against us and it stands. The 1.799 and the 1.596 are both
+retired; they were never the same measurement.
+WHAT THE SAME-RULE PROFILES SHOW, which is the whole finding of this unit:
+  OURS (shipped)   0.02:45 0.06:56 0.10:65 0.15:73 0.19:77 0.23:82 0.27:85 0.31:93 0.35:100 0.40:107 0.44:112 | 0.48:50 0.52:43 0.56:29
+  REFERENCE        0.02:16 0.06:39 0.10:56 0.15:68 0.19:84 0.23:102 0.27:118 0.31:127 0.35:123 0.40:120 0.44:118 0.48:113
+                   0.52:107 0.56:101 0.60:92 0.65:79 0.69:63 0.73:62 0.77:59 0.81:41 0.85:36 0.90:32 0.94:23 0.98:15
+  ours reaches 90 per cent of its own widest at 0.40 of its length and is GONE by 0.56 - a cliff
+  the reference reaches it at 0.27 and runs out over the next 0.65 of its length - a taper
+Ours is a fan whose sheets all end at the same place, so the free edge is one straight cut. The reference's sheets end at
+different places, so its free edge is a stagger. THE SHOULDER AND THE FRAYING ARE THE SAME DEFECT, which is why the five
+variants below cannot fix the shoulder without touching where the sheets end.
+
+THE FIVE VARIANTS, all behind FT_SH, all measured, all recorded rather than deleted:
+  FT_SH=1  direction sweep and length both complete by a = 0.50
+           waist COLLAPSES to 2.0 px at index 39, caudal 9634 -> 7700 px, chord max 112.0 -> 71.7, spread 22.8,
+           shoulder 0.40 -> 0.23. The sheets stack in one direction and overlap, so the fan folds onto itself and the
+           skeleton finds a pinch where the fold is. FAIL - it pinches the peduncle it was meant to preserve.
+  FT_SH=3  sweep completes by a = 0.75 instead of 0.50
+           body 2444 -> 1589 px, caudal -> 4856 px, waist 2.0 px. The whole animal shrinks. FAIL, same mechanism.
+  FT_SH=2  LENGTH completes by a = 0.50, sweep left linear
+           body 2453, caudal 10312, waist 44.4 px (waist/body 0.522 against 0.491), chord median 78.0, spread 2.8,
+           fan/waist 1.756, shoulder UNCHANGED at 0.40. The ratio moves toward the reference and the shoulder does not
+           move at all, and the peduncle gets 16 per cent thicker. FAIL - a ratio change with no shape change is the
+           instrument again.
+  FT_SH=4  terminal sweep angle -68 -> -95 degrees
+           the profile finally extends (peak at 0.52, run-out to 0.81) but the waist goes to 60.8 px, 0.79 of body
+           width: the fan curls back and merges into the body. The peduncle is destroyed. FAIL.
+  FT_SH=5  terminal angle -85 degrees
+           same: waist 56.5 px of 69.4 body = 0.81. FAIL.
+WHAT I PREDICTED AND HOW IT SCORED: predicted the widest place moves toward the middle, the spread flattens below 7.3,
+the median ratio rises above 1.799, the waist stays 0.491, and that a fan snapped off square fails the crop. The spread
+did flatten (3.9 at baseline, 2.8 at FT_SH=2) and the ratio did move - but only by making the peduncle thicker, not by
+reshaping the fan, and every variant that actually moved the shoulder destroyed the waist. The prediction that a variant
+could do the first without the second was wrong, and that is the finding: with this sweep, breadth earlier and peduncle
+intact are not independently settable.
+
+THE CROP, at matched scale (ours body 77.8 px against reference 108.7, so ours enlarged 1.397x, 200 reference-px window
+centred on each waist): /downloads/look/shoulder_ref_ours_m2_3x.png. It shows what the numbers cannot - the reference's fan
+is a smooth graded mass with soft internal streaks, ours is a layered sheet with crisp bright ray structure, and the
+reference's edge against the water is a CONTINUOUS curve with a soft 2-3 px transition.
+THE FRAYING PREMISE, CHECKED AT 4x: /downloads/look/ref_freeedge_4x.png. The reference's free edge is NOT a comb of
+separate tips. It is one continuous boundary that breaks into TWO OR THREE BLUNT POINTS at the trailing corner, spaced
+about 30 reference px apart, with a notch between them. So the next unit is not a fine fringe - it is a few large points
+at the trailing corner, which is the same stagger the shoulder profiles ask for.
+SHIPPED BUILD UNCHANGED: with FT_SH unset the frame is byte-identical to /tmp/WY (md5 0d514f0cafd8abfff25bcadef259e915).
+Nothing is kept from this unit. The variants stay in the tree behind the flag so the next unit starts from evidence.

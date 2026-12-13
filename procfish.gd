@@ -107,11 +107,33 @@ static func build() -> ArrayMesh:
 		# passing, and the crop shows the fan growing out of the body with no stalk. If it reads as a neck, the fix is the
 		# taper rather than the width.
 		var bf := func(a: float) -> Vector3: return Vector3(0.02, lerpf(0.10, -0.09, a), z0 * 0.4)
+		# THE SHOULDER (Dec 13 09:4x). Both instruments are now clean and they say our fan is 13 per cent WIDER than the
+		# reference's while the reference still reads as the more angular of the two. So the difference is not width, and
+		# widening further goes the wrong way. What differs is WHERE the breadth sits along the base: our length profile
+		# 0.52 + 0.14 sin(pi a) + 0.26 a^2 and our direction sweep 30 to -68 degrees, both linear in a, only reach the full
+		# span at the very end of the base line, so the fan opens gradually. The reference reaches most of its span soon
+		# after the peduncle and then runs out. FT_SH=1 selects the hard-shoulder profile: the direction sweep and the
+		# length both complete by a = 0.50 through a smoothstep, and the tip keeps a small extra length so the trailing
+		# edge still runs out instead of ending square. Unset, the code is the shipped profile to the digit.
+		var mode := OS.get_environment("FT_SH")
 		var df := func(a: float) -> Vector3:
-			var ang := lerpf(deg_to_rad(30.0), deg_to_rad(-68.0), a)
+			var av := a
+			if mode == "1": av = smoothstep(0.0, 0.50, a)
+			elif mode == "3": av = smoothstep(0.0, 0.75, a)
+			var end := -68.0
+			if mode == "4": end = -95.0
+			elif mode == "5": end = -85.0
+			var ang := lerpf(deg_to_rad(30.0), deg_to_rad(end), av)
 			return Vector3(cos(ang), sin(ang), z0 * 1.2).normalized()
 		var lf := func(a: float) -> float:
-			return (0.52 + 0.14 * sin(PI * a) + 0.26 * a * a) * (0.90 + 0.10 * kk / 3.0)
+			var lv: float
+			if mode == "1":
+				lv = 0.52 + 0.26 * smoothstep(0.0, 0.50, a) + 0.10 * maxf(0.0, a - 0.70)
+			elif mode == "2":
+				lv = 0.52 + 0.26 * smoothstep(0.0, 0.50, a) + 0.10 * maxf(0.0, a - 0.70)
+			else:
+				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a
+			return lv * (0.90 + 0.10 * kk / 3.0)
 		var g := fin_grid(1.0, 30, 14, bf, df, lf, 0.035 + 0.01 * kk, 9.0 + kk * 1.3, zax, ph)
 		bi = emit_grid(st, g, bi)
 	# dorsal fin
