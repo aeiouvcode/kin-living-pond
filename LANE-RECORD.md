@@ -5069,3 +5069,35 @@ one layer between camera and fin: it contributes behind the fin and in front of 
 own rib/gap contrast is 1.700 and the contrast that reaches the camera through the scene is 0.900. The two numbers are
 both real and they are not convertible into each other by subtraction, and the earlier note that the water in front
 "attenuates by 12x" is withdrawn as an over-simplification.
+
+### Dec 13 07:5x - C per population per fish, against each fish's own reference
+
+THE INSTRUMENT Main asked for, and it should have come before any opacity change: divide the black-backdrop frame by the
+(1-alpha) that the white-minus-black subtraction gives, per population, per fish. C is the fin's own colour and the
+population comparison is a sign, not a level.
+  fin    fish   alpha rib/gap    C_rib    C_gap    C ratio
+  caudal pale   0.666/0.652      0.9096   0.8410   1.082    rays brighter
+  caudal moor   0.902/0.787      0.0716   0.0483   1.483    rays brighter
+  dorsal pale   0.778/0.562      0.9518   0.8422   1.130    rays brighter
+  dorsal moor   0.952/0.940      0.0050   0.0038   1.291    rays brighter, on numbers near zero
+THE MOOR'S DORSAL NUMBERS ARE NOT USABLE AS A SIGN: C is 0.005 against 0.004, which is 8-bit quantisation territory, and
+the ratio is the ratio of two near-zero values. It is recorded and not acted on.
+
+AGAINST EACH FISH'S OWN REFERENCE, which is the test that decides where emission comes off and where it stays.
+  THE MOOR: the reference's tail has rays at 0.08-0.17 luma against membrane at 0.58-0.75, so the rays are the DARK side
+  and ours are the bright side at 1.483. The sign is wrong and the emission on the moor's ribs is why.
+  THE PALE FISH: in f_004 its caudal reads as a near-uniform cream veil with no visible striping at all - a soft
+  translucent sheet, slightly brighter toward the free edge. Ours is at 1.082, which is 8 per cent of striping and
+  therefore about right, arguably still slightly too much. The pale fish should not be pushed further; its rays catching
+  a little light is what the reference shows.
+SO THE NEXT CHANGE IS SCOPED TO THE MOOR ALONE, and it is a removal rather than a reduction: the caudal's additive rib
+light (0.58*ray2*0.90, moor caudal only) and the moor arm's own 4.0*ray2 factor in the main emission are both lights
+that scale UP with ray2, which is the wrong sign for that fish. A reduced emission would leave the sign wrong with a
+smaller number, and the measurement would then be about whether the residual is small enough instead of whether the
+order is fixed.
+PREDICTION FOR THAT CHANGE, before it is made: the moor's caudal C ratio falls from 1.483 to below 1.00, its water-frame
+ray/membrane ratio falls from 0.900 toward 0.35-0.55, and the pale fish is unchanged to four decimals because the change
+is scoped by uDark.
+NOT CLAIMED: that the C numbers are exact. C is alpha*C divided by an alpha obtained by subtracting two renders, so any
+error in (1-alpha) propagates straight into C. The SIGN comparison between two populations measured the same way is
+what is being used here, and the levels are not.
