@@ -7001,3 +7001,45 @@ proportion, to be solved by ray width or count and NOT by darkening the membrane
 1a00503, RECORDED PLAINLY AND CLOSED: it is the EYE's gold arc leading edge, not a fan term. No fan term was ever added on an
 unmeasured reading and the caveat is closed rather than left open.
 NOT TAKEN: no amplitude change, no mask change yet. Guard still 07254da9, tree clean, the debug pass lives only in the scratch build.
+
+### Dec 13 22:2x - THE MASK IS SHARPENED, AND THE TROUGH DOES NOT CLOSE. Two variants, both predictions MISSED, and the arithmetic that says where the trough actually comes from.
+
+DERIVED, NOT CHOSEN: a 0.04-wide window in ray2 centred at 0.490 holds 3.37 per cent of the veil's pixels, which is the
+reference's 3.4 per cent trough share. ray2 inside the veil is itself a smooth field (deciles 0.012 to 1.000, a 24.4 per cent
+pile at 0.0-0.1 and roughly 8 per cent in every other decile).
+VARIANT 2, sharpen the mask only. membSel = 1 - smoothstep(0.470, 0.510, ray2) replacing (1-ray2) in the membrane emission, in
+the membrane's transparency term and, as its complement, in the ray-opacity mix. Both masks sharpened together, as ordered.
+  PREDICTED: trough 24.4 -> under 10 per cent; membrane stays 0.83-0.92; alpha develops a gap.
+  MEASURED: trough 24.4 -> 26.3 per cent, i.e. it ROSE. Membrane unchanged. Alpha deciles barely moved.
+  PREDICTION MISSED, and the fallback clause in the prediction was the right one: the mask is not what fills the trough.
+VARIANT 3, the ramp instead of the mask. The membrane's transparency ramp smoothstep(0.15,1,vB) spans 85 per cent of the fin's
+length, so even a binary mask leaves alpha a smooth function of position. Narrowed to smoothstep(0.80,1.0,vB).
+  PREDICTED: alpha trough (0.30-0.60) under 10 per cent; luma trough under 12 per cent; light population unchanged.
+  MEASURED: alpha trough 34.1 -> 17.3 per cent; luma trough 24.4 -> 14.8 per cent; light 35.0 -> 34.1 per cent.
+  DIRECTION RIGHT, BOTH NUMBERS MISSED. What did change is a population that did not exist before: alpha 0.9-1.0 went from
+  0.0 to 19.6 per cent, so the rays are now genuinely opaque and the membrane genuinely transparent, with a smaller middle.
+  Full bins, ours against the reference:
+    bin          BEFORE%   V3%      REF%
+    0.00-0.08     17.2     20.8      1.8
+    0.08-0.17     23.4     30.3     70.3
+    0.17-0.25     10.1      6.3      0.8
+    0.25-0.33      4.9      3.0      0.6
+    0.33-0.42      6.4      3.2      0.5
+    0.42-0.50      2.1      1.3      0.6
+    0.50-0.58      1.1      1.0      0.9
+    0.58-0.67      1.6      1.3     20.9
+    0.67-0.75      9.9      9.5      3.4
+    0.75-0.83      4.1      3.9      0.0
+    0.83-0.92     16.6     16.5      0.0
+    0.92-1.01      2.8      2.8      0.0
+  mean ratio 0.578 -> 0.540.
+THE ARITHMETIC THAT MAKES THIS PREDICTABLE NEXT TIME. For the moor the fin's own colour C is near-black, so the composite is
+display = alpha*C + (1-alpha)*B and luma is very nearly 0.68*(1-alpha). A luma histogram of this fan IS the alpha histogram
+mirrored - which is why variant 2 could not move it and why variant 3 moved it exactly as far as the alpha moved. Any future
+target on the fan's luma is a target on alpha, and should be stated that way first.
+WHAT STILL FILLS THE TROUGH, named rather than guessed: the free-edge fade at vB (alpha *= mix(1, rfloor, smoothstep(r0,r1,vB))),
+the striation alpha cutout at vB, and the base-to-tip alpha mix at line 249. Each is a smooth function of position along the
+fin, and each contributes a gradient to alpha independently of the material.
+NOT SHIPPED. Both variants live only in the scratch build; the diff is saved at
+tools/variants/2026-12-13-mask-sharpen-v2-v3.patch so neither is deleted. The shipped shader, the guard and the tree are
+untouched, and neither variant has been looked at as an image yet - the numbers alone do not clear Main's bar.

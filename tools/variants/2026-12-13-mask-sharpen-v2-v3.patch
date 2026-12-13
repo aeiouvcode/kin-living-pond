@@ -1,0 +1,80 @@
+--- proc.gdshader	2026-12-13 08:14:56.801885496 +0530
++++ /tmp/wF/proc.gdshader	2026-12-13 10:57:24.720565038 +0530
+@@ -114,6 +114,16 @@
+ 	// SOFT PROFILE (Dec 13 08:0x): 0.35-0.9 was a near-step, and a step gives a hard edge, and a hard edge is what makes a
+ 	// finger. 0.20-0.95 is a gradient over most of the spacing, which is what the reference's fold-to-membrane transition is.
+ 	float ray2 = smoothstep(0.20, 0.95, ray);
++	// THE MASK IS SHARPENED BEFORE THE AMPLITUDE IS TOUCHED (Dec 13 22:0x). The term's own dump showed a FLAT
++	// field - 77.3 per cent of the veil between 0.10 and 0.90 in ten near-equal bins - so (1-ray2) was a blend, not a
++	// mask, and a blend cannot produce the reference's 3.4 per cent trough. This selector is derived, not chosen: a
++	// 0.04-wide window in ray2 centred at 0.490 holds 3.37 per cent of the veil's pixels, which is the reference's
++	// trough share - wide enough to antialias a ray edge at this pixel size, narrow enough to be a gap.
++	// PREDICTION, stated before the render: the trough (0.17-0.58 luma) falls from 24.4 to under 10 per cent, the
++	// membrane population stays at 0.83-0.92, i.e. still too bright - a better failure than one smeared population -
++	// and the alpha deciles develop a gap at the same place. If the trough stays filled, the mask is not the cause
++	// and the smoothstep at vB is.
++	float membSel = 1.0 - smoothstep(0.470, 0.510, ray2);
+ 	if (fin < 0.5) {
+ 
+ 		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
+@@ -273,7 +283,15 @@
+ 		// between the rays read as gaps you can see the backdrop through, and the fan reads as a comb of separate strands,
+ 		// where the reference is a continuous soft sheet with gentle folds. The number improved and the object did not, which
+ 		// is the second time in one run that a composite ratio pointed away from the reference. The crop is the judge.
+-		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB) * step(vFid, 1.5));
++		// VARIANT 3 (Dec 13 22:2x). Variant 2 sharpened the ray/membrane mask and the luma trough did not move - 24.4 to
++		// 26.3 per cent against a predicted fall under 10 - so the mask is not what fills the trough. The arithmetic says why:
++		// for the moor the fin's colour is near-black, so display = alpha*C + (1-alpha)*B is very nearly luma = 0.68*(1-alpha),
++		// and a luma histogram is then just the ALPHA histogram mirrored. The alpha's spread comes from THIS ramp - a
++		// smoothstep over 85 per cent of the fin's length - not from the mask, so the ramp is what fills the trough.
++		// PREDICTION, stated before the render: the alpha becomes bimodal with a trough (0.30-0.60 share falling below 10
++		// per cent), the luma trough (0.17-0.58) falls below 12 per cent, and the light population stays where it is at
++		// 0.83-0.92, still too bright. If the alpha stays smooth, the ramp is not the cause either and the free-edge fade is.
++		alpha *= mix(1.0, 1.0 - 0.80*membSel, uDark * smoothstep(0.80, 1.0, vB) * step(vFid, 1.5));
+ 		// THE RIBS LOSE OPACITY TOWARD THE MARGIN (Dec 13 07:3x, third attempt, and the only mechanism the probe
+ 		// left standing). Two earlier attempts failed because they changed the ray MODULATION, and the probe showed
+ 		// the contrast is not carried by modulation at all: the membrane reaches water brightness at 0.84 in the
+@@ -315,7 +333,7 @@
+ 		// stays within 1.00-1.05 since both changes are scoped away from it.
+ 		float rayOpaque = 0.90; float rayEdge0 = 0.60; float rayEdge1 = 0.90;
+ 		if (shade == 1 || shade == 4 || shade == 5) { rayOpaque = 0.78; rayEdge0 = 0.45; rayEdge1 = 0.98; }
+-		alpha = mix(alpha, rayOpaque, smoothstep(rayEdge0, rayEdge1, ray2) * uDark);
++		alpha = mix(alpha, rayOpaque, (1.0 - membSel) * uDark);
+ 		// FADE AT THE FREE EDGE (Dec 13 08:0x). The reference's fan dissolves into translucency at the margin; ours stopped with
+ 		// rounded tips, which is the difference between a fin that ends and a fin that thins out. A ramp over the last quarter of
+ 		// the fan's length, moor only, so the pale fish is untouched.
+@@ -388,8 +406,18 @@
+ 		// lit veil rather than velvet. FT_SURF=1 cuts it to a quarter; 2 also warms the moor's cast, ours R-B -0.0416
+ 		// against the reference's -0.0226.
+ 		float memK = 0.55;
++		// THE MASK IS SHARPENED BEFORE THE AMPLITUDE IS TOUCHED (Dec 13 22:0x). The term's own dump showed a
++		// FLAT field - 77.3 per cent of the veil between 0.10 and 0.90 in ten near-equal bins - so (1-ray2) was a
++		// blend, not a mask, and a blend cannot produce the reference's 3.4 per cent trough. This selector is derived,
++		// not chosen: a 0.04-wide window in ray2 centred at 0.490 holds 3.37 per cent of the veil's pixels, which is
++		// the reference's trough share. Wide enough to antialias a ray edge at this pixel size, narrow enough to be a gap.
++		// PREDICTION, stated before the render: the trough (0.17-0.58 luma) falls from 24.4 to under 10 per cent,
++		// the membrane population stays at 0.83-0.92, i.e. still too bright - a better failure than one smeared
++		// population - and the alpha deciles develop a gap at the same place. If the trough stays filled, the mask
++		// is not the cause and the smoothstep at vB is.
++		float membSel = 1.0 - smoothstep(0.470, 0.510, ray2);
+ 		if (uSurf > 0.5) memK = 0.14;
+-		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * memK * step(vFid, 1.5), uDark);
++		emis += mix(vec3(0.0), vec3(0.62,0.60,0.66) * membSel * smoothstep(0.20, 1.0, vB) * memK * step(vFid, 1.5), uDark);
+ 		// THE RIB CARRIES ITS OWN LIGHT, ADDITIVELY (Dec 13 07:1x). Contrast at a given vB is rib_alpha * (rib
+ 		// colour - backdrop), so a dark rib against the dark body reads 0.020 at the base while the same rib against
+ 		// pale water reads 0.232 at the margin: the ribs are not fading, they are the same ribs against two
+@@ -416,7 +444,13 @@
+ 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
+ 	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix
+ 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
+-	if (uDbg > 7.5) {
++	if (uDbg > 8.5) {
++		// MEMBRANE TERM DUMP: the term Main named, printed on its own so its DISTRIBUTION is judged before any
++		// amplitude is touched. mterm = (1-ray2)*smoothstep(0.20,1,vB)*step(vFid,1.5); memK is deliberately left out
++		// so the dump shows the SHAPE of the field and not its scale.
++		float m = (1.0 - ray2) * smoothstep(0.20, 1.0, vB) * step(vFid, 1.5);
++		ALBEDO = vec3(0.0); EMISSION = vec3(m); ALPHA = 1.0;
++	} else if (uDbg > 7.5) {
+ 		// RAY AND FISH DUMP (Dec 13 07:1x): red is the SHADER'S OWN ray2, green is fish identity (uDark, 1.0 for the
+ 		// moor and 0.0 for the pale fish, set per instance in main.gd). Two things this buys, both previously guesses:
+ 		// the Python replica of ray2 can be checked against the shader that actually draws the rays instead of being
