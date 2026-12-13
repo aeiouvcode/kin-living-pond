@@ -5517,3 +5517,21 @@ upper bound.
 CARRIED FORWARD, unchanged and still true: the peduncle change is approved by the crop at matched scale, waist over body
 0.437 against the reference's 0.423 measured on the closing mask. That number keeps its caveat; the change keeps its
 approval, which came from the crop.
+
+### Dec 13 09:0x - the prepass-off diagnostic FAILS its own condition: the visible frame moves
+
+THE BUILD. depth_prepass_alpha removed from render_mode in a copy of the tree, nothing else changed.
+THE TEST MAIN SET, run before any measurement: render the normal frame from the diagnostic build and compare it with the
+shipped build's frame. If the visible frame moves, the diagnostic is not diagnostic.
+  prepass off vs shipped: mean absolute difference 0.00068, maximum 0.85, and 2531 pixels of 376980 differ by more than
+  2/255 - so the frame MOVES, in 0.67 per cent of the image, exactly where the fins overlap.
+THE DIAGNOSTIC IS REJECTED ON ITS OWN TERMS. depth_prepass_alpha is not a rendering convenience that can be dropped for a
+dump; it decides how the translucent fins composite against each other, so a prepass-off build renders a different animal
+from the one that ships and any mask measured on it would describe that other animal.
+WHAT THAT MEANS FOR THE INSTRUMENT. The dump fragmentation cannot be fixed by turning the prepass off, so the next route
+has to leave the shipped material alone: a separate debug material or a second mesh drawn with an unshaded, opaque,
+prepass-free shader that reads the same vertex colours, so the dump is painted by something other than the material under
+test. That is a bigger change than a render_mode edit and it is the next unit's design decision, not this one's.
+NOT MEASURED THIS UNIT: no census, no component count, no waist, no ratios - the build that would have produced them
+failed the test that gates them, so none of the numbers were taken and none of the caveats are lifted. The peduncle change
+keeps its crop approval and its 0.437 keeps its caveat.
