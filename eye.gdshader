@@ -5,7 +5,7 @@ uniform vec3 uLook = vec3(0.0,0.0,1.0);
 uniform vec3 uOut = vec3(0.0,0.0,1.0);
 uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
-uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0;   // the eye's value structure: a bright sclera ring against a near-black head
+uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0; uniform float uEyeArc = 1.5; uniform float uEyeArcC = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
 float spine(float s, float ph, float amp, float bend){
@@ -51,6 +51,16 @@ void fragment(){
 	if (uEyeVal > 0.5) {
 		if (ang > uEyeCut) discard;
 		float band = smoothstep(0.60, 0.66, ang) * (1.0 - smoothstep(0.90, 0.96, ang));
+		// THE GOLD IS AN ARC, NOT A RING (Dec 13 17:1x). The reference's gold runs from about ten o'clock to four o'clock and
+		// stops, thickest where the light meets the leading edge and absent at the back. A closed ring around a disc reads as
+		// an iris drawn on a cartoon eye; a partial arc reads as a real iris catching the light. The band is limited in
+		// AZIMUTH around the pupil axis, measured from the direction facing the camera, so the gold falls away toward the
+		// back of the eye rather than closing on itself.
+		vec3 e1 = normalize(VIEW - pdir * dot(VIEW, pdir));
+		vec3 e2 = cross(pdir, e1);
+		vec3 dt = vL - pdir * dot(vL, pdir);
+		float phi = atan(dot(dt, e2), dot(dt, e1));
+		band *= smoothstep(uEyeArc, uEyeArc * 0.65, abs(phi - uEyeArcC));
 		col = mix(vec3(0.035, 0.030, 0.030), vec3(0.52, 0.42, 0.28), band);
 		emit_tint = vec3(0.52, 0.42, 0.28);
 		emit_face = band;

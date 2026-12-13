@@ -6606,3 +6606,20 @@ thirds the reference's size at matched scale.
 THIRD WRONG CAUSE IN THIS LANE, all three from reading a single crop and generalising. The crops have overruled five numbers
 and they have now also produced three wrong causes; the difference is that a wrong cause survives a crop unless the
 arithmetic is checked first, which is what caught this one.
+
+### Dec 13 17:2x - THE ARC. The gold stops before the back of the eye, and the eye stops reading as a cartoon iris.
+
+CHANGE: the gold band is now limited in AZIMUTH around the pupil axis as well as in polar angle, measured from the direction
+facing the camera, so it falls away toward the back of the eye instead of closing on itself. One new term, gated by uEyeVal,
+defaults uEyeArc = 1.5 rad half-width and uEyeArcC = 0.
+CROP, /downloads/look/eye_arc_sweep.png, four panels at the same 92 px window: reference, the closed ring, arc centred 0.0,
+arc centred 0.9.
+  - the closed ring reads as an iris DRAWN on a disc, gold all the way round.
+  - arc centred 0.0 puts the gold on the front-right and takes it off the back, which is the reference's arrangement.
+  - arc centred 0.9 swings the gold to the bottom-right and is further from the reference.
+TAKEN: centred 0.0, half-width 1.5. The arc's angular position is close to the reference's but not identical - the reference's
+runs from about ten o'clock to four, ours from about one to seven - so the phase may want a small negative offset later. Not
+tuned now: one change, and this one is a clear improvement on the crop.
+ALSO VISIBLE AND NOT THIS UNIT: the reference's arc is THICKEST where the light meets the leading edge and fades toward the
+ends; ours is uniform along its length. And the two white blobs are still two white blobs.
+NOTHING SHIPPED. Guard still matches 07254da9.
