@@ -1229,6 +1229,7 @@ func _make_model_fish(kind: String) -> Fish:
 		# THE EYES HAVE BEEN AT THE FISH'S ORIGIN, NOT ON ITS HEAD. ei.position was Vector3.ZERO and uCenter only drives the
 		# shader's iris direction, so both spheres sat inside the body at the pivot and nothing placed them at the head. That
 		# is why radius and z offset did nothing to what the camera sees. FT_EYEPOS puts them where uCenter says they are.
+		if OS.get_environment("FT_NOEYES") != "": continue
 		var ei := MeshInstance3D.new(); ei.mesh = sp; ei.material_override = em
 		ei.position = c if OS.get_environment("FT_EYEPOS") != "" else Vector3.ZERO
 		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em)

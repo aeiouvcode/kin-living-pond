@@ -6547,3 +6547,27 @@ NOTHING SHIPPED. FT_HEADE and FT_EYEX are both flags; the defaults leave the shi
 still matches 07254da9.
 NEXT: the eye's size is now the binding constraint. Its sphere must be small enough that the head's snout remains the
 fish's tip, which also unblocks the station measurement.
+
+### Dec 13 16:5x - THE THREE DEFINITIONS, WRITTEN DOWN, AND WHAT THEY SHOW WHEN THE EYE MOVES.
+
+HEAD DEPTH: the silhouette's extent perpendicular to the fish's principal axis, in a 2 px slab through the eye's centre,
+divided by the fish's total length along that axis. It is not a length; the name is "head depth at the eye's station".
+HEAD LENGTH: not measured directly. head/length uses the same head depth as its numerator, so "head/length" is a DEPTH over
+a LENGTH and the two stations in it are different - the depth at the eye, the length over the whole fish.
+EYE DIAMETER: the gold ring's larger bounding-box dimension in our render; on the reference, the gold iris's outer extent.
+Both are the ring, not the dome, so both understate the eye by the same kind of amount.
+WHAT THE DEFINITIONS EXPOSE, and this is the finding: HEAD DEPTH INCLUDES THE EYEBALL'S OWN PROTRUSION, because the slab runs
+through the eye and the sphere stands proud of the head. So head/length moves when the EYE changes size, with the head
+untouched:
+  k=3.0, x=-0.457: head/length 0.114, eye/head 0.662, station 0.093, ring/length 0.075
+  k=1.4, x=-0.457: head/length 0.054, eye/head 0.308, station 0.011, ring/length 0.017
+  reference:       head/length 0.085, eye/head 0.75,  station 0.017, ring/length 0.063
+Head/length nearly halves when the eye shrinks and nothing else changes. That number is a joint measure of the head and the
+eye, and it cannot be used to size either until the eye is out of it.
+AND THE COUPLING RESOLVES THE WAY MAIN PREDICTED: shrinking the eye moves eye/head the WRONG WAY, 0.662 to 0.308. On our
+head, the reference's eye-to-body size (ring/length 0.063) gives an eye far too small against the head, so the head is the
+thing out of proportion, not the eye.
+A FLAG ADDED AND ITS FIRST RESULT REJECTED: FT_NOEYES hides the eye meshes so the head can be measured alone, which is the
+right instrument. Its first render gives a profile of 0.177, 0.439, 0.491 at stations 0.02, 0.04, 0.06, which is not a head -
+removing the eye changed the silhouette's principal axis and the mask is picking up something else. NOT USED and recorded as
+failed rather than quietly dropped.
