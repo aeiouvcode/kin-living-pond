@@ -7950,3 +7950,36 @@ would measure nothing. A placement needs a LOCATOR first - the largest warm comp
 on the head - and only then a crop centred on it. Reading coordinates off a montage is not a locator.
 
 So the reference half is unstarted rather than half-done, and the next run's first step is the locator, not the placement.
+
+### THE GRADIENT'S SIGN IS INVERTED, MEASURED ON A PLACEMENT THAT PASSES THE 8x CHECK (Dec 13 18:5x)
+
+A locator first, as it should have been from the start: the largest warm-and-bright component that does not touch the frame border.
+It puts the pale fish in f_020 at bbox x 212..605 y 130..425, centroid (418,265) - which is 200 to 300 px from where I had been
+aiming by eye off a contact sheet, and that is why two earlier crops landed on water and on the caudal fan.
+
+The placement on f_020, made on the located crop and then checked at 5x (/downloads/look/ref_f020_placed_5x.png): station x=460,
+dorsal ridge y=190, belly y=338, height 147 px. Both stations land inside the body - the upper one in the warm orange dorsal band,
+the lower in the pale flank - so the ACCURACY check passes.
+
+  station    y     R     G     B     luma    R-B     R-G
+  0.15      212  0.698 0.525 0.486  0.573   +0.212  +0.173
+  0.50      264  0.816 0.655 0.624  0.699   +0.192  +0.161
+  0.85      316  0.898 0.784 0.757  0.815   +0.141  +0.114
+  bodyRange = 0.573 - 0.815 = -0.243
+
+THE REFERENCE'S BODY IS DARKER ON THE BACK AND BRIGHTER AT THE BELLY. Ours, from the part-id mask, is +0.190..+0.344 with mean
++0.232 - BRIGHTER ON THE BACK AND DARKER AT THE BELLY. The signs are opposite, and the magnitudes are comparable, so this is not a
+shortfall in range: our body's luminance gradient is INVERTED relative to the reference's.
+
+That also re-reads the colour data in the same station: the reference's back is the most saturated warm point (R-B +0.212) and it
+gets paler and brighter toward the belly (R-B +0.141). Orange on the back, white at the belly, and the belly is the BRIGHT end.
+Our fish has the pale bright end at the top.
+
+ONE PLACEMENT, ONE FRAME - so this is a direction, not a target, and it is stated as such. But the sign is large compared with any
+placement error I could make without putting the stations outside the fish, and the 5x check confirms both stations are inside the
+body. What it does NOT yet establish is the size of the reference's gradient across frames, which is what three blind placements on
+three frames will give.
+
+WHAT THIS MEANS FOR THE COLOUR UNIT, and it is a different job than "give the body more range": our fish is lit and ramped as a
+top-lit object, and the reference's reads as a body whose bright end is the belly. Reversing that is a change to the ramp's
+direction and probably to which end carries the warm stop - not a tint and not a contrast increase.
