@@ -293,7 +293,7 @@ void fragment(){
 		// EMITTED, which bypasses the lighting that the dimming removed. Pale fish untouched: the dark arm is
 		// its own term.
 		emis = mix(vec3(1.0,0.80,0.68) * (0.05 + 0.18*vB + 0.2*fres) * (0.6 + 0.8*ray2),
-		           vec3(0.10,0.09,0.14) * (0.012 + 0.09*vB) * (4.0*ray2), uDark);
+		           vec3(0.10,0.09,0.14) * (0.012 + 0.09*vB), uDark);   // ray2 factor removed, see the note above: it was the second rib light
 		// THE MEMBRANE SCATTERS AS WELL AS TRANSMITS (Dec 13 07:0x). Transmission alone was the wrong model and
 		// the measurement said so: the reference's membrane transmits only 0.22 to 0.44 of the background yet
 		// sits at 0.58 to 0.75 luma, brighter than a 0.44 transmission of 0.70 water could ever be. A thin fin
@@ -312,7 +312,11 @@ void fragment(){
 		// shader reads the multiplied vFid and all of them are correct - it is that THIS LINE HAD NO GATE AT ALL.
 		// It is now scoped to the caudal, where it was measured to help (3.70 to 2.73), and the dorsal keeps its
 		// previous state until its own coefficient is measured rather than inherited.
-		emis += mix(vec3(0.0), vec3(0.58,0.56,0.62) * ray2 * smoothstep(0.40, 1.0, vB) * 0.90 * step(vFid, 1.5), uDark);
+		// REMOVED (Dec 13 07:5x): the moor's additive rib light, emis += 0.58*ray2*smoothstep(0.40,1,vB)*0.90 on the caudal.
+		// It was a light that scaled UP with ray2 on the one fish whose reference has the RAYS as the dark side (rays 0.08-0.17
+		// luma against membrane 0.58-0.75 in f_004). Measured C on the moor's caudal was 0.0716 on the ribs against 0.0483 in
+		// the gaps, 1.483, the wrong sign. Removed rather than reduced: a smaller wrong sign is still a wrong sign, and the
+		// measurement would then be about whether the residual is small enough instead of whether the order is right.
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin

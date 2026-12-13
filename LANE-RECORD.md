@@ -5101,3 +5101,31 @@ is scoped by uDark.
 NOT CLAIMED: that the C numbers are exact. C is alpha*C divided by an alpha obtained by subtracting two renders, so any
 error in (1-alpha) propagates straight into C. The SIGN comparison between two populations measured the same way is
 what is being used here, and the levels are not.
+
+### Dec 13 07:5x - the moor's rib lights removed: the rays become visible, and the removal exposed an albedo contrast that was already right
+
+THE CHANGE, scoped to the moor by uDark and made as a removal: the caudal's additive rib light (0.58*ray2*0.90) deleted,
+and the ray2 factor taken out of the moor's main emission arm (0.10*(0.012+0.09*vB)*4.0*ray2 became 0.10*(0.012+0.09*vB)).
+PREDICTION: moor caudal C ratio 0.95-1.05 (written as a number, not "below 1"), water-frame ratio 0.60-0.75, pale
+unchanged to four decimals.
+MEASURED:
+  moor caudal   water 0.900 -> 0.633    C ratio 1.483 -> 0.420    alpha 0.927/0.801
+  moor dorsal   water 0.951 -> 0.908    C ratio 1.291 -> 1.111 (still quantisation territory, not a sign)
+  pale caudal   water 1.021 -> 1.021    C ratio 1.082 -> 1.082    IDENTICAL to four decimals
+  pale dorsal   water 1.080 -> 1.080    C ratio 1.130 -> 1.130
+ONE OF TWO MET. The water ratio landed at 0.633, inside the predicted 0.60-0.75. The C ratio landed at 0.420, far below
+the predicted 0.95-1.05, and that miss is the finding: I predicted that removing the rib light would bring C to parity.
+It went to 0.420 because the rib's ALBEDO is already half the gap's - C_rib 0.0087 against C_gap 0.0207 - so the emission
+had been masking an albedo contrast that already had the right sign, and removing it exposed the sign rather than
+creating it. A predicted 0.95 would have been the signature of a different and less interesting world.
+THE PICTURE MOVED. At 4x the moor's caudal before the change is a soft grey cloud with no readable rays; after it the
+rays are distinct dark lines from the base with a lighter membrane between them, which is the reference's structure. This
+is the first change in this lane that is visible in the frame rather than only in a number.
+WHAT REMAINS. The reference's ray/membrane ratio is near 0.2 and ours is 0.633, so the pattern is present and too weak.
+The rib's alpha is already 0.927; the gap's is 0.801, and the reference's membrane transmits 0.22-0.44 of what is behind
+it, which means the next lever is the GAP's opacity, not the rib's. That is the opposite end of the same term from the
+one this entry moved.
+METHOD RANGE, recorded so the next person does not quote the dorsal: C is the black frame divided by alpha, and alpha is
+one minus a difference of two renders, so as alpha approaches 1 the relative error blows up and C becomes noise over
+noise. The moor's dorsal sits at alpha 0.952 and 0.940 and its C 0.0044 against 0.0040 is quantisation. The method is
+usable below about alpha 0.9 and its ratios mean nothing above it.
