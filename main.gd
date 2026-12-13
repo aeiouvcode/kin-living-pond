@@ -196,6 +196,10 @@ func _ready():
 	var pl := CanvasLayer.new(); pl.layer = 5; add_child(pl)
 	var cr := ColorRect.new(); cr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	post_mat = ShaderMaterial.new(); post_mat.shader = load("res://post.gdshader"); cr.material = post_mat; pl.add_child(cr)
+	# FT_NOPOST (Dec 13 07:7x): hide the full-screen post pass. It reads hint_screen_texture and applies a multiplicative
+	# grade plus additive terms, so it is a candidate for the factor-of-two disagreement between the alpha the shader
+	# computes and the alpha recovered from a black-versus-white frame pair. Toggle rather than reason about it.
+	if OS.get_environment("FT_NOPOST") != "": cr.visible = false
 	var cl := CanvasLayer.new(); cl.layer = 20; add_child(cl)
 	label = Label.new(); label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)

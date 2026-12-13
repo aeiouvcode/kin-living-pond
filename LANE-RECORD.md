@@ -5188,3 +5188,38 @@ Two of the obvious explanations are gone. Candidates remaining, in the order I w
      decile curve already shows the membrane's mean vB at 0.61 to 0.66, which argues against this, so it is third.
 UNTIL THAT IS ANSWERED, no coefficient in the transmission line is worth changing: the last change moved the water
 ratio by 0.024 where the arithmetic said it should move it by a third.
+
+### Dec 13 07:7x - the factor of two was the instrument, not the shader: the alpha dump settles it
+
+FOUR CANDIDATES TOGGLED, ALL REFUTED, EACH IN ONE RENDER RATHER THAN AN ARGUMENT:
+  post pass disabled (FT_NOPOST)      moor caudal gap alpha 0.755 -> 0.751   no
+  depth_prepass_alpha removed         identical to three decimals            no
+  cull_back, front face only          pale fin leaves the frame, moor unchanged - each fish presents ONE face, so there
+                                      is no second layer to compound the alpha
+  cull_front, back face only          moor unchanged, pale fin leaves the frame - same conclusion from the other side
+So neither the post pass, nor the prepass, nor a second face is the factor of two.
+
+THE ALPHA DUMP ANSWERS IT. FT_ALPHADBG writes the shader's own alpha to EMISSION, which is the number that matters and
+which nothing in the frame can contaminate:
+  fin    fish   alpha rib / gap      frame-derived rib / gap      overestimate
+  caudal pale   0.513 / 0.400        0.666 / 0.652                 +0.15 / +0.25
+  caudal moor   0.788 / 0.394        0.923 / 0.755                 +0.14 / +0.36
+  dorsal pale   0.770 / 0.530        0.778 / 0.562                 +0.01 / +0.03
+  dorsal moor   0.867 / 0.849        0.952 / 0.940                 +0.09 / +0.09
+THE TWO-FRAME DERIVATION OVERSTATES ALPHA, by 0.36 in the worst cell and by 0.01 in the best, and it does so
+differently for each population - which is why the derived alpha looked like it disagreed with the shader's arithmetic
+by a factor of two: the arithmetic was right and the derivation was wrong. The chain's own prediction for the moor's
+membrane, worked through term by term, was 0.40; the dump says 0.394. That is a match to two thousandths and the
+derivation is the thing to distrust.
+WHAT THE DUMP ALSO SHOWS, AND IT IS THE GOOD NEWS: the rib/gap alpha ratio on the moor's caudal is 0.788/0.394, so the
+membrane is at HALF the rib's opacity. The transmission term has been working the whole time. The frame-derived 0.755
+was an artefact that made a working term look flat, and the 0.024 move in the water ratio was a real small move rather
+than evidence that the term did nothing.
+CONSEQUENCE FOR THE METHOD. The two-backdrop pair is still the right instrument for C and for the composite question -
+the body control and the white/black subtraction stand - but its ALPHA estimate is not usable, and any future number
+that needs alpha must come from FT_ALPHADBG. The earlier entries in this record that quote alpha from the two-frame
+subtraction are superseded on that column and their C values inherit the error; the SIGN comparisons between
+populations are unaffected because the bias is in the same direction for both.
+NEXT, WITH THE RIGHT INSTRUMENT: the moor's membrane is at 0.394 and its rib at 0.788. The reference's ray/membrane
+luma ratio near 0.2 needs the membrane's opacity pushed below 0.394 while the rib stays where it is, and the lever that
+does that is the same transmission term, now measurable per stage from the dump rather than inferred from a frame.
