@@ -1251,6 +1251,7 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uNoFog", 1.0 if OS.get_environment("FT_NOFOG") != "" else 0.0)
 	sm.set_shader_parameter("uFanVal", float(OS.get_environment("FT_FANVAL")) if OS.get_environment("FT_FANVAL") != "" else 0.0)
 	sm.set_shader_parameter("uHideBody", 1.0 if OS.get_environment("FT_HIDEBODY") != "" else 0.0)
+	sm.set_shader_parameter("uHideFins", 1.0 if OS.get_environment("FT_HIDEFINS") != "" else 0.0)
 	sm.set_shader_parameter("uNoCut", 1.0 if OS.get_environment("FT_NOCUT") != "" else 0.0)
 	sm.set_shader_parameter("uAFade", float(OS.get_environment("FT_AFADE")) if OS.get_environment("FT_AFADE") != "" else 0.55)
 	sm.set_shader_parameter("uDbg", dbg)

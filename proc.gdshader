@@ -4,7 +4,8 @@ uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
 uniform float uNoFog = 0.0;
 uniform float uFanVal = 0.0;   // 1: base-to-tip gradient moves CHROMA at constant luminance instead of losing value
-uniform float uHideBody = 0.0;   // 1 hides the body so fin codes are pure against the water
+uniform float uHideBody = 0.0;
+uniform float uHideFins = 0.0;   // 1 hides every fin so the body can be judged alone, in the REAL material   // 1 hides the body so fin codes are pure against the water
 uniform float uNoCut = 0.0;   // 1 disables the striation alpha cutout that erodes the fan rim
 uniform float uAFade = 0.55;   // alpha at the fan's free edge; the reference stays solid there
 uniform float uScale = 1.0;
@@ -434,6 +435,7 @@ void fragment(){
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
 		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
+		if (uHideFins > 0.5) { alpha = 0.0; }          // BODY ALONE: the whole fin sheet drops out of the real material
 	}
 	float cf = wcau(vWP.xy * 2.4 + vec2(vWP.z * 0.7), uT);
 	float topf = smoothstep(-0.9, 0.9, vWP.y);

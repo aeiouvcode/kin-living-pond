@@ -46,12 +46,21 @@ static func head_bell(u: float) -> float:
 # against 5 per cent for the shipped cone. MOUTH dips the centre line just behind the snout, which is the downturned mouth.
 # Both default to 0, which leaves the shipped profile to the digit.
 static var BEXP := 0.82
+static var BLEND_W := 0.12
 static var HEAD_W := 0.0
 static var MOUTH := 0.0
 
 static func rprof(u: float) -> float:
+	# THE JUNCTION WAS A KINK RING (Dec 14 05:1x). rprof switched from the front taper to 1.0 at exactly u = HEAD_A, so the
+	# surface's slope jumped there and the ring it draws is the straight soft-edged band across the flank. Found by wiring
+	# FT_HEADA, which had been named in a comment and read nowhere, and watching the band MOVE with it. The taper now blends into
+	# the body through a smoothstep window of half-width BLEND_W, whose derivative is zero at both ends, so the surface is smooth
+	# across the junction rather than merely continuous.
 	var base := 1.0
-	if u < HEAD_A:
+	if HEAD_W > 0.0 and u < HEAD_A + BLEND_W:
+		var taper := pow(clampf(u / HEAD_A, 0.0, 1.0), HEAD_W)
+		base = lerpf(taper, 1.0, smoothstep(HEAD_A - BLEND_W, HEAD_A + BLEND_W, u))
+	elif u < HEAD_A:
 		if HEAD_W > 0.0:
 			base = pow(clampf(u / HEAD_A, 0.0, 1.0), HEAD_W)
 		elif HEAD_E < 0.999:
@@ -216,6 +225,15 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	if hk != "": HEAD_K = float(hk)
 	var he := OS.get_environment("FT_HEADE")
 	if he != "": HEAD_E = float(he)
+	# FT_HEADA AND FT_HEADP WERE NEVER WIRED (Dec 14 05:1x). A comment named them as the flags that move the taper, and they were
+	# read nowhere, so two frames taken with them came back identical and I read "the band does not move" as evidence that it is
+	# not the taper junction. A flag that does nothing is worse than no flag: it manufactures a negative result.
+	var ha := OS.get_environment("FT_HEADA")
+	if ha != "": HEAD_A = float(ha)
+	var hp := OS.get_environment("FT_HEADP")
+	if hp != "": HEAD_P = float(hp)
+	var bw := OS.get_environment("FT_BLENDW")
+	if bw != "": BLEND_W = float(bw)
 	var bx := OS.get_environment("FT_BEXP")
 	if bx != "": BEXP = float(bx)
 	var hw2 := OS.get_environment("FT_HEADW")

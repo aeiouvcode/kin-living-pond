@@ -7888,3 +7888,23 @@ frame's own edge, so the fan was 75 px above the waterline rather than the 23 to
 THE BOX CENTRES AND EVERY SHARE WERE PRINTED RAW and are unaffected, so the composition findings, the share medians and the
 region read-backs all stand as reported.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 05:1x - BODY ALONE SETTLES IT: THE BAND IS THE BODY. AND FT_HEADA WAS NEVER WIRED.
+
+Main's one-frame-first instruction was right and it removed half the problem in one capture: with every fin hidden in the REAL
+material (uHideFins, not the flat debug pass) the band is still there, so it is the body's own surface and the fin-by-fin
+deletion sweep is unnecessary.
+
+A SECOND SILENT INSTRUMENT, AND THIS ONE MANUFACTURED A NEGATIVE RESULT. FT_HEADA and FT_HEADP were named in a comment as the
+flags that move the front taper and were read NOWHERE in the code. The two frames I took with HEAD_A at 0.25 and 0.60 came back
+identical, and I recorded "the band does not move, so it is not the taper junction" as evidence. It was not evidence; the flag
+did nothing. Same family as the wireframe flag that renders identically to the baseline and the harness that quits after one
+capture: an instrument that is silent, whose silence is then counted as a measurement.
+WITH THE FLAG WIRED, THE BAND DOES MOVE with HEAD_A, which puts the taper junction back in play, and the earlier exclusion is
+withdrawn.
+THE BLEND DID NOT FIX IT: rprof now blends from the taper to the body through a smoothstep window of half-width 0.12, so the
+profile's slope is continuous across the junction, and the band survives with only a slight change in length. So either the
+discontinuity is not in rprof's value and slope but in something else that tracks HEAD_A, or the band has a second cause that
+also tracks the head's shape. NOT IDENTIFIED, and the narrowed field is now: the body's own surface, dependent on the head's
+shape, surviving every material switch, every UV change and the smooth profile blend.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
