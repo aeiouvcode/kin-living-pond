@@ -1145,7 +1145,11 @@ func _set_mode(i: int):
 	balls.clear()
 	for j in m["balls"]:
 		var rr: float = [0.05, 0.08, 0.11, 0.16, 0.21][int(pow(rng.randf(), 1.3) * 5)] * UU * (1.15 if m["dark"] > 0.5 else 1.0) * (0.7 if m.get("bowl", false) else 1.0)
-		var white: bool = true if m["dark"] > 0.5 else rng.randf() < 0.6
+		# NO BLACK SPHERES (Dec 14 04:3x). 40 per cent of the balls were drawn near-black - uCol (0.08,0.08,0.12) - and an opaque
+		# black sphere in a tank reads as an eye and nothing else. Main's ruling: remove them or restyle them as pale translucent
+		# bubbles. They are pale now in every mode, which is also what the reference's bubbles look like: paler than the water,
+		# soft-edged, never darker than the medium they sit in.
+		var white: bool = true
 		var z := rng.randf_range(-0.25, 0.3) * UU
 		var lim: float = bowl_r * 0.7 if m.get("bowl", false) else hw * 0.7
 		var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(rr * 2, rr * 2); mi.mesh = qm
@@ -1308,7 +1312,11 @@ func _make_model_fish(kind: String) -> Fish:
 		# spheres sat inside the body at the fish's own origin, and what the frame showed as a detached eye was the eye ball in
 		# the wrong place - the body extends to the right of its origin, so the eye hung in clear water to its left. The eyes are
 		# already children of the pivot, which is the body's local frame, so the fix is the position rather than the parenting.
-		ei.position = c
+		# THE EYE IS PLACED BY THE SHADER, NOT BY THE NODE (Dec 14 04:3x). eye.gdshader's vertex() rebuilds every vertex around
+		# uCenter - it places the sphere at uCenter in the MESH's own space. Setting the node's position to the same uCenter
+		# therefore adds a SECOND offset and puts the eye at 2*c, past the snout and in open water. That doubled offset is the
+		# black disc beside the pale fish, and it was my change, not a decorative ball. The node stays at the origin.
+		ei.position = Vector3.ZERO
 		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em); f.eye_nodes.append(ei)
 	return f
 

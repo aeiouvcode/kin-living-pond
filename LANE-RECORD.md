@@ -7785,3 +7785,31 @@ back correctly can still be invisible.
 ALSO NOT ESTABLISHED: what the black disc beside the pale fish in the previous frame was. It is not at the eye's printed
 position in this build, and the scene carries decorative balls, so I am not claiming it was the eye.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 04:3x - THE BLACK BALL WAS MY OWN BUG, AND THE EYE CANNOT BE SEATED UNTIL THE HEAD HAS A SHAPE.
+
+Main read the black disc beside the pale fish as a decorative ball and ordered the balls removed or restyled. Both halves of
+that turned out to be worth doing and neither was the cause.
+
+THE BLACK DISC WAS THE EYE AT TWICE ITS OFFSET. eye.gdshader's vertex() rebuilds every vertex around uCenter - it places the
+sphere at uCenter in the MESH's own space - so setting the eye node's position to that same uCenter adds a second offset and
+puts the eye at 2*c. That was my change from the previous unit, and the "detached eye" it produced is the disc Main saw. The
+node is back at the origin and uCenter does the placing. Confirmed by pixels: the dark blob that was at x 347..380, y 571..602
+is now at x 367..384, y 354..370, i.e. it moved from beside the fish's belly to beyond its snout, and it grows with FT_EYE, so
+it is the eye and not scenery.
+THE BALLS WERE ALSO REAL AND ARE FIXED. 40 per cent of them were drawn near-black, uCol (0.08,0.08,0.12), and an opaque black
+sphere in a tank reads as an eye and nothing else. They are all pale now. Verified in mode 3, which carries nine of them: the
+frame holds exactly ONE dark blob over 60 px, and it is the moor at x 89..263, y 539..638.
+
+THE EYE STILL CANNOT BE SEATED, AND THE REASON IS THE HEAD, NOT THE OFFSET. Swept uCenter.x on the shipped head:
+  x = -0.457  eye at frame (367..384, 354..370)   ~104 px beyond the body's right edge
+  x = -0.340  eye at frame (341..358, 335..351)    ~78 px beyond it
+  x = -0.220  no eye in the frame at all - swallowed by the body
+The pale fish's box is x 96..271, y 147..299. So across the whole head there is no value that puts the eye ON the silhouette:
+it is either proud of the edge or inside the body. The 4x crop shows why: the body's front end is a BLUNT ROUNDED WALL with no
+snout, so there is no surface for an eye to sit on, and the eye reads as a ball floating beside it however it is placed. Main's
+item 3 said the same thing in advance - give the head a wedge for the eye to sit in - so the order he set (eye proud, then body
+and head) cannot be done in that order: the eye needs the head first.
+ALSO CONFIRMED FROM THE SAME CROP: the scale texture is crisp hexagonal plates with hard edges, evenly lit, exactly the ceramic
+tile Main described, and it is what makes the body read as a made object.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
