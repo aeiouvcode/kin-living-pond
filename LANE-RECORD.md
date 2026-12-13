@@ -6869,3 +6869,43 @@ to raise uAFade, which is the opposite of where the withdrawn 0.16 pointed.
 WHAT IT WOULD TAKE: a part mask from the build - the fan and the body are separate meshes with separate fin ids, so the build
 can say which pixels are which, and Main has already allowed that as a legitimate small build. Guessing from luma will not do
 it, as this attempt shows.
+
+### Dec 13 20:5x - THE VEIL, BY A PART MASK FROM THE BUILD. Main's subtraction check closed the door on luma, and the build already had the mask.
+
+MAIN'S CHECK FIRST, because it decides everything else: do the two luma halves sum to the component? YES, exactly - 12635 + 12702
+= 25337 = the component total, remainder ZERO. So the fan was not hiding in an unclassified remainder; the split was exhaustive by
+construction. The fan was outside the component entirely, because the component is defined as L<0.45 and the fan is pale. That is
+the same defect as the gold mask that could not see gold at its brightest.
+THE PART MASK EXISTS AND IS BUILD-NATIVE. proc.gdshader's FID DUMP (uDbg 6) paints each fin by its own id: vFid 1 = the caudal
+fin, painted red. Rendering it gives the fan's exact projected area with no luma reasoning at all. The body comes from the
+debug-mesh body-only pass (FT_DEBUGMESH=1 FT_BODYONLY=1), which draws the body alone. VEIL = caudal minus dilated body, which
+removes only the fan pixels actually hidden behind the opaque body.
+  caudal 18467 px | body 8570 px | VEIL 16730 px | whole silhouette 28414 px | water ring 23013 px
+THE MASK IS THE RIGHT SUBJECT, checked against a quantity that is not luma: the ALPHA DUMP (uDbg 4) prints each pixel's own fin
+alpha. Inside the veil mask the alpha is mean 0.415 median 0.403; inside the body mask it is mean 0.940 median 1.000. The two masks
+are a translucent surface and an opaque one, so this is a part split, not a brightness split. Overlay: /downloads/look/veil_partmask.png.
+WATER: the ring 5-25 px outside the 28414 px silhouette, 23013 px, median luma 0.6832 mean 0.6573 - beside the fish at its own depth.
+THE TWO NUMBERS, SIDE BY SIDE, which is what Main asked for:
+  VEIL   mean luma 0.3946 / water 0.6832 = 0.578     median 0.2429 = 0.356
+  BODY   mean luma 0.1119 / water        = 0.164     median 0.1069 = 0.157
+  reference veil 0.202 (range 0.120 to 0.262) / water 0.668 = 0.302
+AND THE WHOLE-FISH NUMBER IS WITHDRAWN TOO. The earlier 0.190 used the L<0.45 component, 25337 px, which cannot contain the fish's
+bright 23 per cent. On the true 28414 px silhouette the whole fish reads mean 0.2791 = 0.409 of the water, median 0.1431 = 0.210.
+0.190 was a mean over the fish's dark pixels and it was never the fish. It is withdrawn.
+THE FINDING IS THE DISTRIBUTION, NOT THE LEVEL. Our veil is bimodal:
+  0.00-0.15  6114 px (36.5%)  mean 0.086 = 0.13 of water   near-black core
+  0.15-0.30  2897 px (17.3%)  mean 0.207 = 0.30 of water
+  0.30-0.50  1691 px (10.1%)  mean 0.380 = 0.56 of water
+  0.50-0.75  2096 px (12.5%)  mean 0.676 = 0.99 of water
+  0.75-1.01  3932 px (23.5%)  mean 0.869 = 1.27 of water   near-white margin, R-B +0.045, i.e. warm white
+The reference's veil is ONE NARROW BAND, 0.120 to 0.262, a spread of 0.14. Ours spans 0.048 to 0.904, a spread of 0.86 - six times
+wider - with a third of the fan nearly black and a quarter of it brighter than the water it hangs in. Neither the mean nor the median
+describes a bimodal surface, so 0.578 and 0.356 are both reported and neither is the target to hit.
+DIRECTION: the dark third is too dark AND the bright quarter is too bright. Raising uAFade alone cannot fix this, because uAFade sets
+alpha at the free edge - the bright margin - and the margin is already past the water's luma. The range has to come down, not the level.
+NOT TAKEN: no uAFade change. The bright margin may be the near-white leading edge landed at 1a00503, in which case part of the
+over-brightness is a term I added on a reference reading rather than a defect in the fade.
+DEAD PATHS FOUND THIS RUN: FT_HIDEBODY=1 alone changes nothing, because uHideBody is read in exactly one place, inside the fid-dump
+branch of proc.gdshader - it only means something alongside FT_FIDDBG. FT_HIDEFISH2=1 also gives zero differing pixels, consistent
+with the standing finding that the pearl fish does not render in this shot, which is also why the bright veil pixels are not the pearl.
+FLAGS PROVEN LIVE THIS RUN: FT_FIDDBG, FT_ALPHADBG, FT_DEBUGMESH, FT_BODYONLY (under FT_DEBUGMESH - it does draw the body alone).
