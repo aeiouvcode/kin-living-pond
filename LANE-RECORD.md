@@ -4684,3 +4684,38 @@ which none of these statistics captures. The claim that the period is broken the
 crop, not on a number, and is recorded that way.
 WHAT A VALID MEASURE WOULD NEED: the ray contrast sampled perpendicular to each ray, inside the fan only with the
 fan's own mask defining the domain, and a statistic on ray WIDTH and DEPTH rather than on gap positions.
+### Dec 13 07:2x - the geometry-based ray probe, the dorsal that is not there, and two contrast attempts reverted
+
+THE INSTRUMENT, tools/ray_probe.py, built before any further fin change. Its domain comes from the GEOMETRY, not from
+a luma threshold: FT_FIDDBG paints each fin by id with alpha forced to 1, and FT_UVDBG writes (vA, vB) to red and
+green, so every fin pixel carries the fin it belongs to and its own position along the fin and out from the base. The
+probe bins pixels by vB and reads luma against vA inside each bin, reporting ray width and ray-to-membrane contrast
+per decile of vB. The render commands are in the docstring.
+
+WHAT IT SAYS ABOUT THE CURRENT CAUDAL (vB deciles, contrast = membrane p85 minus mean ray luma):
+  0.00-0.12  0.024     0.12-0.25  0.091     0.25-0.38  0.058     0.38-0.50  0.040
+  0.50-0.62  0.096     0.62-0.75  0.188     0.75-0.88  0.308     0.88-1.00  0.445
+  inner (vB<0.5) 0.054   outer (vB>=0.6) 0.314   RATIO 5.82
+  ray width 0.0266 vA units inner, 0.0130 outer
+So our contrast RISES outward by 5.8x. That is the number behind "black blades on a pale ground", and it is the thing
+the build has to change if the fin is to read as a sheet with ribs.
+
+THE DORSAL FIN IS NOT IN THE RENDER AT ALL. In the FT_FIDDBG frame the caudal carries 16,318 px, the pectoral 576, the
+anal 461, the pelvic 165 and the DORSAL ZERO. procfish.gd builds a dorsal at fid 2 with a real grid, so the mesh
+exists; it is not reaching the frame, and the comb above the moor's back is the caudal fan's upper sheet, painted red
+in the same dump. Two consequences: the worst comb in the picture is the caudal's own upper sweep and is treated by
+the same terms as the rest of the fan, and a dorsal fin the build believes it has is invisible - which is a separate
+defect worth its own unit.
+
+TWO CONTRAST ATTEMPTS, BOTH REVERTED.
+  attempt 1: pull ray2 toward mid-grey with vB, prediction outer contrast below 0.12 and ratio below 2.
+             result outer 0.314 -> 0.261, ratio 5.82 -> 4.89. FAILED.
+  attempt 2: add emission to the ribs toward the tip, prediction outer below 0.12, ratio below 2.5.
+             result outer 0.261 -> 0.224, ratio 4.89 -> 4.19. FAILED.
+  WHY, and it is the useful part: the contrast is not carried by the ray modulation. It is carried by the membrane
+  reaching water brightness (0.84 at the outermost decile) while the ribs stay opaque, and no modulation depth change
+  can close a gap whose two ends are "transparent" and "opaque black". Closing it needs the ribs themselves to lose
+  opacity toward the margin, which is a different mechanism from either attempt.
+AND THERE IS NO REFERENCE CURVE TO COMPARE IT TO. A photograph has no (vA, vB), so the same probe cannot be run on
+f_004: the reference's per-decile contrast is unmeasured, and "the ribs should fade by the outer third" is design
+intent read off the picture rather than a number this lane holds.
