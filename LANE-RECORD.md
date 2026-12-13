@@ -4777,3 +4777,30 @@ AND THE DORSAL IS THE WORST COMB, now measurable on its own terms:
   dorsal   inner contrast 0.020  outer 0.232  RATIO 11.46  ray width 0.0405 -> 0.0208
 The dorsal's ribs go from nearly invisible at the base to 0.23 of contrast at the margin - a harder comb than the
 caudal ever was, and it now has its own number to be held to.
+
+### Dec 13 07:1x - the encoding rule, the invalidation, and a dorsal attempt that failed and was reverted
+
+RULE, WHERE THE ENCODING LIVES AND HERE: ANY VALUE ENCODED INTO AN 8-BIT CHANNEL MUST HAVE ITS RANGE ASSERTED AFTER
+UPLOAD, BEFORE ANY MEASUREMENT IS TRUSTED. procfish.gd now checks the mesh's ARRAY_COLOR blue channel on every build
+and pushes an error if it leaves 0..1, printing "FIN ID RANGE OK: blue 0 to 0.625 over 5052 vertices" when it is
+right. That is the one-line check that would have caught the fin-id defect on the day it was written.
+
+EVERY PER-FIN NUMBER MEASURED BEFORE 8b3f06c IS MARKED INVALID, kept rather than deleted, and the reason is the same
+for all of them: every fin was arriving in the shader as vFid 1.0, so any statement about a fin's ray frequency, rim
+cut, contrast or scope before that commit is a statement about the CAUDAL APPLIED TO a fin. This covers:
+  - the dorsal "carries zero pixels in the fid dump" and every conclusion drawn from it
+  - the pelvic and pectoral combs attributed to the transmission term, and the vFid < 1.5 scope that was a no-op
+  - the ray_probe's "caudal" numbers before 8b3f06c: they are the caudal's only because the caudal is what everything
+    was painted as. They survive the fix (3.76 to 3.70) and that is the control.
+WHAT SURVIVES UNCHANGED: the caudal's own probe numbers, the transmission measurement on f_004, the rim roughness and
+sharpness work, and every blossom measurement - none of those depend on vFid.
+
+THE DORSAL'S RIB FADE WAS TRIED AND FAILED, and the reason is a mechanism worth keeping. Extending the caudal's rib
+alpha fade to the dorsal was predicted to bring its outer contrast below 0.10 and its ratio below 4. Measured: rib luma
+rose 0.179 to 0.237 in the 0.75-0.88 decile, the membrane rose 0.482 to 0.525 with it, and the ratio went 11.46 to
+12.61 - slightly WORSE. Reverted.
+WHY: the dorsal's ribs sit against the DARK BODY at their base and against water only at the margin, so reducing their
+alpha does not lighten them the way it lightens the caudal's ribs against water. The ratio is backdrop-dependent, and
+comparing a fin whose backdrop is the body with one whose backdrop is water compares two different measurements.
+Getting the dorsal to the caudal's 3.70 needs a mechanism that accounts for its backdrop, not the caudal's lever
+applied again.

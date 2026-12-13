@@ -139,5 +139,22 @@ static func build() -> ArrayMesh:
 	var lfa := func(a: float) -> float: return 0.15 * (0.8 + 0.2 * sin(PI * a))
 	var ga := fin_grid(5.0, 12, 8, bfa, dfa, lfa, 0.02, 8.0, Vector3(0, 0, 1), 0.3)
 	bi = emit_grid(st, ga, bi)
+	# RANGE ASSERTION ON THE ENCODED FIN ID (Dec 13 07:1x). An 8-bit vertex colour CLAMPS AT 1.0, so writing the id
+	# directly (2.0 dorsal, 3.0 pectoral, 4.0 pelvic, 5.0 anal) meant every fin arrived in the shader as vFid = 1.0 -
+	# the caudal - and every per-fin term in proc.gdshader was dead for as long as that encoding existed. The id is
+	# now carried as fid/8 in 0..1 and the shader multiplies it back. This check is the one line that would have
+	# caught the original defect on day one, and it runs on every build: if the blue channel leaves 0..1 the encoding
+	# is wrong and NO measurement taken from a fid dump can be trusted until it is fixed.
 	st.generate_normals()
-	return st.commit()
+	var mesh := st.commit()
+	var cols: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var lo := 9.0
+	var hi := -9.0
+	for c in cols:
+		lo = min(lo, c.b)
+		hi = max(hi, c.b)
+	if cols.size() == 0 or lo < 0.0 or hi > 1.0:
+		push_error("FIN ID RANGE: blue channel runs " + str(lo) + " to " + str(hi) + " - the id must stay inside 0..1 or every fin reads as the caudal")
+	else:
+		print("FIN ID RANGE OK: blue ", lo, " to ", hi, " over ", cols.size(), " vertices")
+	return mesh
