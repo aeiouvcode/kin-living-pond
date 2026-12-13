@@ -2,6 +2,12 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 uniform float uDbg = 0.0;
+// THE PALE FIN'S ALBEDO STRIATION DEPTH (Dec 14 05:1x). The shipped pale-fin albedo was base*(0.90 + 0.14*ray2). Written as
+// base*(0.956 + uRayMod*0.14*(ray2-0.40)) it is identical at uRayMod = 1.0, because 0.956 - 0.14*0.40 = 0.90 and the
+// population mean of ray2 is 0.40, so the mean is held by construction while the striation amplitude scales. THE EMISSION
+// TERM WAS TRIED FIRST AND IS A DEAD LEVER: scaling (0.6 + 0.8*ray2) down to 0.3 returned a BIT-IDENTICAL frame
+// (bf3f31cb8942), so the pale fin's visible structure is albedo, not emission.
+uniform float uRayMod = 1.0;
 uniform float uNoFog = 0.0;
 uniform float uFanVal = 0.0;   // 1: base-to-tip gradient moves CHROMA at constant luminance instead of losing value
 uniform float uHideBody = 0.0;
@@ -278,7 +284,7 @@ void fragment(){
 		// reference's streaks are internal variation inside a mass. Under shade 1 the range narrows to 0.78..1.28.
 		float mB = 0.60; float mK = 0.96;
 		if (shade == 1 || shade == 4 || shade == 5) { mB = 0.78; mK = 0.50; }
-		col = mix(base * (0.90 + 0.14*ray2), mbase * (mB + mK*ray2), uDark);
+		col = mix(base * (0.956 + uRayMod*0.14*(ray2 - 0.40)), mbase * (mB + mK*ray2), uDark);   // uRayMod scales the pale fin's ray striation; 1.0 is the shipped 0.90 + 0.14*ray2
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
 		// picks up the water's colour and loses little brightness. So mix toward the water colour with

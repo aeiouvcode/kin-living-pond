@@ -1259,6 +1259,10 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uHideFins", 1.0 if OS.get_environment("FT_HIDEFINS") != "" else 0.0)
 	sm.set_shader_parameter("uNoCut", 1.0 if OS.get_environment("FT_NOCUT") != "" else 0.0)
 	sm.set_shader_parameter("uAFade", float(OS.get_environment("FT_AFADE")) if OS.get_environment("FT_AFADE") != "" else 0.55)
+	# THE PALE FIN'S ALBEDO STRIATION DEPTH. THIS is the material the fish mesh actually carries (FT_DUMP=1: every fish mesh
+	# is one proc.gdshader surface plus two eye.gdshader meshes, and nothing carries fin.gdshader). Setting it on the fin-material
+	# block near line 1370 reaches no mesh, which is why two renders with it there came back bit-identical.
+	sm.set_shader_parameter("uRayMod", float(OS.get_environment("FT_RAYMOD")) if OS.get_environment("FT_RAYMOD") != "" else 1.0)
 	sm.set_shader_parameter("uDbg", dbg)
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
@@ -1367,6 +1371,8 @@ func _make_fish(kind: String) -> Fish:
 				sm.set_shader_parameter("uCol", K["fin"]); sm.set_shader_parameter("uEdge", K["edge"]); sm.set_shader_parameter("uVein", K["vein"])
 			sm.set_shader_parameter("uAlpha", K["alpha"] * P[4]); sm.set_shader_parameter("uK", P[0]); sm.set_shader_parameter("uFlap", P[1])
 			sm.set_shader_parameter("uFlow", P[2]); sm.set_shader_parameter("uRayN", float(P[3])); sm.set_shader_parameter("uShim", 0.2)
+			# THE PALE FIN'S ALBEDO STRIATION DEPTH, default 1.0 = the shipped expression. See proc.gdshader's uRayMod note.
+			sm.set_shader_parameter("uRayMod", float(OS.get_environment("FT_RAYMOD")) if OS.get_environment("FT_RAYMOD") != "" else 1.0)
 			sm.render_priority = fin_i % 3
 			mi.material_override = sm; f.mats.append(sm)
 		elif first:
