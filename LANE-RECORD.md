@@ -7632,3 +7632,41 @@ fingerprint field and on these reference frames with this hand-seeded method.
 
 The body ramp gets the same treatment in the colour unit, with the number of frames stated and the spread across them reported
 beside the fitted ramp.
+
+### THE EYE, BOTH WAYS: THE HIGHLIGHT EXCLUSION MOVES ALMOST NOTHING, AND THE TWO FRAMES DISAGREE (Dec 13 15:3x)
+
+Main's read of the 8x strip was that the brightest part of the ring is a specular highlight rather than the fish's colour, and
+that a highlight would drag the ring mean pale and inflate B. Tested on the two clean frames, in both bands, with and without
+the top 5 per cent of luminance inside the annulus dropped:
+
+  frame   band        top 5%   iris                R-B      pupil radius   px
+  f_004   1.10-1.60   kept     0.588 0.535 0.570    +0.018   10.0           429
+  f_004   1.10-1.60   dropped  0.578 0.526 0.564    +0.014   10.0           407
+  f_004   1.05-1.30   kept     0.510 0.491 0.548    -0.038   10.0           199
+  f_004   1.05-1.30   dropped  0.499 0.481 0.538    -0.039   10.0           189
+  f_012   1.10-1.60   kept     0.605 0.629 0.762    -0.157   10.1           440
+  f_012   1.10-1.60   dropped  0.586 0.611 0.750    -0.165   10.1           419
+  f_012   1.05-1.30   kept     0.489 0.553 0.714    -0.225   10.1           198
+  f_012   1.05-1.30   dropped  0.477 0.540 0.704    -0.227   10.1           188
+
+THE HIGHLIGHT HYPOTHESIS IS NOT SUPPORTED: dropping the top 5 per cent of luminance moves R-B by 0.004 to 0.008, which is a
+quarter of the tolerance I set on this field. The highlight is bright but small in area, so it cannot carry the ring's mean.
+Reported rather than dropped, because a hypothesis that fails on the first measurement is worth as much as one that holds.
+
+THE INNER BAND IS WHERE THE BLUE IS: on f_012, R-B goes from -0.157 in 1.10..1.60 to -0.225 in 1.05..1.30, so the outer annulus
+is diluting the ring with pale surround exactly as the caveat said. The inner band is the one to target.
+
+AND THE TWO FRAMES DISAGREE, which is the number that matters for the acceptance: f_004 is essentially NEUTRAL (+0.018 in the
+outer band, -0.038 in the inner) while f_012 is clearly B-dominant (-0.157 / -0.225). Same pupil radius within 0.1 px, so this
+is not a dilution artefact - the fish's eye reads pale lavender in f_004 and steel blue in f_012. So the reference does not have
+one eye colour, it has a range, and an acceptance written to a single number would be fitting to whichever frame was picked.
+
+ACCEPTANCE, revised to what the footage supports: ours must move from R-B +0.543 to a ring that is B-dominant by at least 0.15
+in the cleanest frames, with the pupil below 0.05, and the target is the INNER band 1.05..1.30 of the pupil radius. A strong
+saturated blue would overshoot the footage in the same way the amber overshoots it now.
+
+COLOUR UNIT, two constraints recorded from Main's read of the same strip, to be applied when the ramp is fitted:
+  1. The head is PALE PINK in both clean frames, not orange. The orange lives on the back and shoulders, so the back-to-belly ramp
+     must be sampled at the MID-BODY back, from the dorsal ridge down - sampling near the head would measure pale pink, conclude
+     the fish has no orange, and fit the ramp to the wrong thing.
+  2. Report the ramp's spread across frames beside the fitted ramp, and state how many frames it is fitted from.
