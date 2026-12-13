@@ -7670,3 +7670,35 @@ COLOUR UNIT, two constraints recorded from Main's read of the same strip, to be 
      must be sampled at the MID-BODY back, from the dorsal ridge down - sampling near the head would measure pale pink, conclude
      the fish has no orange, and fit the ramp to the wrong thing.
   2. Report the ramp's spread across frames beside the fitted ramp, and state how many frames it is fitted from.
+
+### EXTENDING THE EYE BASE: THREE SEEDS, ONE REAL EYE, AND THE METHOD'S SIZE FLOOR (Dec 13 15:3x)
+
+Main asked for more frames and a count, with the contingency that a third or fourth frame coming in neutral would mean the
+honest target is dominance with no magnitude. Five seeds placed in total, three eyes found and checked at 8x, two rejected:
+
+  f_004   iris 0.510 0.491 0.548   R-B -0.038   pupil r 10.0 px   annulus 199 px   CLEAN
+  f_012   iris 0.489 0.553 0.714   R-B -0.225   pupil r 10.1 px   annulus 198 px   CLEAN, the only clearly-blue frame
+  f_036   iris 0.530 0.465 0.451   R-B +0.078   pupil r  7.6 px   annulus 109 px   REAL EYE, CONTAMINATED (see below)
+  f_040   NOT FOUND   the pale fish's eye is too small at this distance to give a pupil blob
+  f_048   NOT FOUND   the eye is turned away from the camera
+  f_020   rejected earlier: occluded at that angle
+  f_024   rejected earlier: false hit on a fin edge
+
+f_036 IS A REAL EYE AND STILL NOT A CLEAN MEASUREMENT. The 8x check shows a black pupil with a blue-grey ring on the upper left
+and peachy face on the right, seen from the front. At a pupil radius of 7.6 px the annulus at 1.05..1.30 is about 2 px wide, so
+it takes in the face as well as the ring, and it comes out warm at +0.078. That is the instrument's SIZE FLOOR, not the fish:
+below roughly 9 px of pupil radius this method cannot separate ring from surround.
+
+WHAT THAT DOES TO THE ACCEPTANCE, stated as Main framed it: with one clearly-blue frame, one neutral frame, and a third that is
+real but contaminated, the footage supports DOMINANCE and not a magnitude. The working acceptance is therefore R-B NEGATIVE in
+the inner band 1.05..1.30 with the pupil below 0.05 - B above R, no threshold - and it stays PROVISIONAL until a fourth clean
+large frontal eye turns up. The magnitude of 0.15 is withdrawn as unsupported: it came from a single frame.
+
+Ours remains R-B +0.543, so the direction of the fix is unambiguous and only its size is uncertain, which is the right thing to
+be uncertain about.
+
+WHAT A CLEANER INSTRUMENT WOULD NEED, for the colour unit to consider rather than to build now: the ring cannot be separated
+from the face by fixed radial bands when the eye is small or angled. Either restrict to eyes above ~9 px pupil radius (which
+means the base grows slowly, at the frames where the fish is close), or fit the ring as a shape rather than a band - a thin
+annulus whose radius follows the pupil's own edge, weighted by how far each pixel is from the face's colour. The first is
+honest and slow; the second is a project.
