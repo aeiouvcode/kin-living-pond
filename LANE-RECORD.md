@@ -5737,3 +5737,32 @@ CAVEAT ON THE RATIO: the instrument reports body widest 106.7 px for FT_SH=8 aga
 WHAT IS ESTABLISHED FOR THE NEXT UNIT: the outline can be an input without touching the base. What remains is to specify
   it in the fan's own axis coordinates and make it smaller - 1.961 already against 1.596, and this polygon came out wider
   again. The two notches need to be deep enough to read at 390 px, since at this scale they vanished.
+
+### Dec 13 10:2x - THE ANCHOR IS BUILT, AND IT FOUND SOMETHING BIGGER THAN THE ANCHOR
+
+THE ANCHOR. dbg.gdshader gains uBodyOnly: under FT_BODYONLY it discards every fin, so the body's own silhouette is
+rendered alone and its width cannot move with any fin. That is the denominator you asked for, and it works.
+WHAT IT FOUND. The body mesh is identical in every build, so its silhouette should be identical too. It is not:
+  SHIPPED          body-only 2340 px, bbox 159 x 74, centroid (277,427), widest 41.2 px
+  OUTLINE x1.00    body-only 2986 px, bbox 124 x 66, centroid (230,419), widest 52.2 px
+  OUTLINE x0.62    body-only 2545 px, bbox 150 x 79, centroid (272,415), widest 22.8 px
+The body changes size, shape and place when the FAN changes. The change is not in the body mesh, so it is in the pose.
+THE CAMERA IS NOT THE CAUSE, and that is measured rather than assumed: comparing the shipped frame against the outline
+build's shipped frame, the top band of the image (y < 200, 82400 px of blossom field and water) is BYTE-IDENTICAL, 0
+pixels differ. The camera did not move. THE FISH DID.
+SO: THE CAUDAL'S GEOMETRY FEEDS BACK INTO THE FISH'S OWN POSE. A fan change moves the animal in the frame, and every
+number that compares one build against another tonight - 0.491 against 0.423, 1.961 against 1.596, the chord profiles -
+was taken on animals in different poses. Within one build a ratio is still a property of that build; across builds it is
+not a comparison, and I am withdrawing the cross-build use of all of them, including the 23 per cent.
+THE WAIST INSTRUMENT IS ALSO NOT SOUND IN ITS CURRENT FORM. The medial path runs on into the fan and reaches a 2 px
+strand there, so any rule that takes a minimum "between the body's centre and the fan's centre" lands on that strand -
+which is what my first anchor attempt did on both builds. The only waist rule that has produced a number a crop agreed
+with is the original one: the minimum between the body's widest and the fan's widest along the path. It is restored as
+the waist rule, and the anchor fix applies only to the body width.
+THE OUTLINE POLYGON, for the record: built and working (FT_SH=8, scale behind FT_OS), the peduncle survives at 40.0 px
+against the shipped 38.2, and it is still drawn in the base-sweep coordinate rather than the fan's axis coordinate, so
+the profile stays monotone. At FT_OS=0.62 the fan comes in and the body moves again. Nothing kept.
+WHAT HAS TO HAPPEN BEFORE ANY MORE GEOMETRY NUMBERS: a measurement mode that PINS the fish's transform - position,
+rotation and the animation phase - so the body's silhouette is identical in every build and a fan change is the only
+difference in the frame. Without it this lane cannot tell a shape change from a pose change, and tonight it has been
+reading both as shape.

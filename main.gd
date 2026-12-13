@@ -1162,6 +1162,7 @@ func _make_model_fish(kind: String) -> Fish:
 		var dm := ShaderMaterial.new(); dm.shader = load("res://dbg.gdshader")
 		dm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 		dm.set_shader_parameter("uSel", float(OS.get_environment("FT_FISHSEL")) if OS.get_environment("FT_FISHSEL") != "" else -1.0)
+		dm.set_shader_parameter("uBodyOnly", 1.0 if OS.get_environment("FT_BODYONLY") != "" else 0.0)
 		mi.material_override = dm
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")

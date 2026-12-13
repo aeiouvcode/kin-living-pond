@@ -7,11 +7,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform float uDark = 0.0;
-uniform float uSel = -1.0;      // -1 draws every fish; 0.0 draws the pale fish only; 1.0 the moor only
+uniform float uSel = -1.0;
+uniform float uBodyOnly = 0.0;   // 1.0 discards every fin: the body's own silhouette, so its width is an anchor no fin change can move      // -1 draws every fish; 0.0 draws the pale fish only; 1.0 the moor only
 varying float vFid;
 void vertex() { vFid = COLOR.b * 8.0; }
 void fragment() {
 	if (uSel >= 0.0 && abs(uDark - uSel) > 0.25) { discard; }
+	if (uBodyOnly > 0.5 && vFid > 0.5) { discard; }
 	vec3 code = vec3(1.0, 1.0, 1.0);
 	if (vFid > 0.5 && vFid < 1.5) code = vec3(1.0, 0.0, 0.0);
 	else if (vFid > 1.5 && vFid < 2.5) code = vec3(0.0, 1.0, 0.0);
