@@ -6718,3 +6718,17 @@ REVERTED: the dead-path edit is gone, the tree is clean, the guard still matches
 ALSO ON THE RECORD, from Main: the pearl fish is part of the brief and should be measured as a subject in its own right rather
 than only appearing as a bright object that confuses a comparison. The lane has spent a night on the moor and the owner asked
 for two fish.
+
+### Dec 13 18:3x - uAFade DOES WORK, AND IT EXPOSED THAT THE FAN'S SUBJECT IS NOT ESTABLISHED.
+
+uAFade swept 0.55, 0.35, 0.20: the two sample discs I called "the moor's fan" did not move - 0.106 and 0.116 at every value -
+but a frame diff between 0.55 and 0.20 gives 4907 differing pixels in bbox x 46..186, y 383..504, at a mean luma of 210 before
+and 194 after. So uAFade is live, it acts on the fan's free edge, and THE PIXELS IT CHANGES ARE THE BRIGHT ONES.
+THAT MEANS MY SAMPLE DISCS ARE NOT ON THE MOOR'S FAN. The bright pixels in that bbox are the pale cream fan - the pearl fish's -
+so at least part of what I measured as "the moor's fan" is the pearl fish's fan, and the 0.16 ratio may be measuring the wrong
+fish entirely. The reference's 0.30 is a moor's veil; ours may be a blend of two fish.
+SO THE FAN'S SUBJECT HAS TO BE ISOLATED BEFORE ANY FAN NUMBER IS QUOTED. That is the same rule as the two-panel one: a
+measurement is only valid on a stated subject, and "the fan" in a frame with two fish is ambiguous.
+NO FAN CHANGE TAKEN. Nothing shipped, guard still 07254da9, tree clean.
+NEXT: isolate the moor (a flag that renders one fish, or a frame where the pearl fish is out of shot), then re-measure the
+veil's luma against the water in that frame, then set uAFade from that number.
