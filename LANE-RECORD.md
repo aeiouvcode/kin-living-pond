@@ -7879,3 +7879,21 @@ WHAT THIS COSTS AND WHAT IT TEACHES: the unit's headline finding is gone, and it
 extent on an image full of pale petals. That is the fourth time on this lane that a boundary was inferred by a rule instead of
 known - the scale lattice, the eye annulus, our body extent, and now the reference's - and it is the reason the part-id mask is the
 right instrument on our side and hand placement validated at 8x is the only instrument on the reference's.
+
+### HOW THE REFERENCE'S PLACEMENT WILL BE MEASURED: PRECISION AND ACCURACY ARE SEPARATE CHECKS (Dec 13 15:4x)
+
+Main's refinement, recorded before the next run starts so the method is not improvised:
+
+  THREE BLIND PLACEMENTS give the SPREAD, which is the PRECISION floor and the number the target's tolerance is built from. Blind
+  means: do not look at the previous placement before making the next, and do not nudge a line toward the one before it. A placement
+  adjusted to agree with the last one measures nothing.
+  THE 8x CONFIRMATION that each extent lands on the fish is the ACCURACY check, and it is the one that catches a systematic
+  misreading.
+
+Both, because they catch different failures. Three placements by one person on one afternoon will agree with each other and can all
+be wrong in the same direction - which is exactly what f_004 did: the line was confidently on a petal from the start, so
+self-consistency would have come back tight and said nothing about it. Precision without accuracy is a confident measurement of the
+wrong thing, and this lane has produced several.
+
+The falsifier, stated in advance: if the three placements disagree by more than the shortfall being chased, the shortfall is not a
+finding, and saying so is a result rather than a failure.
