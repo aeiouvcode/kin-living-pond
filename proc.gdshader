@@ -200,6 +200,18 @@ void fragment(){
 		// alpha of 0.2 is see-through. That was a regression introduced by this term and it is fixed by scoping it
 		// to vFid < 1.5, the caudal fan, which is the only fin the transmission measurement was taken on.
 		alpha *= mix(1.0, 1.0 - 0.80*(1.0 - ray2), uDark * smoothstep(0.15, 1.0, vB) * step(vFid, 1.5));
+		// THE RIBS LOSE OPACITY TOWARD THE MARGIN (Dec 13 07:3x, third attempt, and the only mechanism the probe
+		// left standing). Two earlier attempts failed because they changed the ray MODULATION, and the probe showed
+		// the contrast is not carried by modulation at all: the membrane reaches water brightness at 0.84 in the
+		// outermost decile while the ribs stay opaque, so the gap has one transparent end and one black one. The
+		// only way to close it is for the ribs themselves to become translucent toward the rim.
+		// TARGET, stated as intent because no reference curve exists: outer contrast no greater than inner, ratio
+		// below 1; below 2 counts as progress.
+		// Rib alpha to 0.30 took the outer contrast only to 0.232 and the ratio to 4.34, because the membrane at
+		// 0.856 is essentially the water while a rib at alpha 0.30 still composites to 0.57. For the outer contrast
+		// to fall under the inner 0.053 the rib has to sit within about 0.11 of the membrane, which means a very
+		// faint rib - which is what a ray thinning to nothing at the margin is.
+		alpha *= mix(1.0, 0.10, ray2 * smoothstep(0.45, 1.0, vB) * step(vFid, 1.5));
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's

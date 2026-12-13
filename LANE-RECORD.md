@@ -4719,3 +4719,35 @@ TWO CONTRAST ATTEMPTS, BOTH REVERTED.
 AND THERE IS NO REFERENCE CURVE TO COMPARE IT TO. A photograph has no (vA, vB), so the same probe cannot be run on
 f_004: the reference's per-decile contrast is unmeasured, and "the ribs should fade by the outer third" is design
 intent read off the picture rather than a number this lane holds.
+### Dec 13 07:3x - rib alpha fades toward the margin (ratio 5.82 to 3.76, short of the target) and the dorsal: cause not found
+
+THE MECHANISM THE PROBE LEFT STANDING. Contrast is not carried by the ray modulation; it is carried by the membrane
+reaching water brightness while the ribs stay opaque. So the ribs themselves lose alpha toward the margin:
+  alpha *= mix(1.0, 0.10, ray2 * smoothstep(0.45, 1.0, vB) * step(vFid, 1.5))
+MEASURED WITH tools/ray_probe.py, same seed and frame:
+  rib alpha      outer contrast   ratio to inner (0.053)   outermost membrane   outermost rib
+  none                  0.314             5.82                   0.835               0.390
+  0.30                  0.232             4.34                   0.856               0.572
+  0.10                  0.200             3.76                   0.864               0.620
+THE TARGET WAS A RATIO BELOW 2 AND IT IS NOT MET. What the numbers say about why: the membrane in the outermost decile
+sits at 0.86, which is BRIGHTER than the open water at about 0.70, so the ribs would have to glow to close a gap whose
+membrane end is above the background. A fourth attempt reduced the scattering emission from 0.55 to 0.30 to bring the
+membrane back into the reference's measured 0.58-0.75 band and the membrane did not move - 0.863 - so its brightness is
+not coming from that term at all, and that attempt was reverted as inert.
+WHAT THAT LEAVES: the outer membrane's brightness comes from the transmission alpha plus the four layered fan sheets
+compositing through each other, not from the scattering term. Chasing the ratio further means attacking the sheet
+stack, not the ribs, and that is the next question rather than another parameter.
+
+THE DORSAL FIN: THREE HYPOTHESES ELIMINATED, NO CAUSE FOUND, and it is recorded as unresolved rather than guessed.
+  the mesh exists - procfish.gd builds it at fid 2 and a bounds print gives lo (-0.28, 0.0995, -0.036) hi
+  (0.143, 0.389, 0.036) with 231 vertices per sheet, and the whole-fish AABB (1.30 x 1.16 x 0.44) contains it
+  it is not hidden by the body - hiding the body with FT_HIDEBODY leaves zero green pixels
+  it is not hidden by the caudal fan - disabling the fan's four sheets leaves zero green pixels
+  moving it to z +0.12 and to z -0.12 changes nothing
+  and the FT_FIDDBG dump paints zero pixels green, while an encoding of vFid as a red LEVEL finds about 1,100 px
+  somewhere in the 2.0-2.5 band, which I could not localise because the post layer's own colour contaminates the
+  level read
+So the honest statement is that the dorsal's pixels do not appear where the dump says they should and I have not
+established why. What is certain is that the comb above the moor's back, the one that reads as the worst in the
+frame, is the CAUDAL fan's upper sheet - it is painted red in the same dump - and is therefore already covered by the
+caudal terms.
