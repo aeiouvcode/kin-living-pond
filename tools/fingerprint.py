@@ -36,6 +36,14 @@ Because the geometries differ, the two figures are NOT comparable numerically. O
 R-B. That is what the acceptance rests on, and it is why the acceptance is dominance and not a magnitude.
 
 Tolerances: front +-3 px, bodyMed +-0.020, bodyPx +-4 per cent, eyeIris +-0.05 per channel, eyePupil +-0.04.
+
+THE EYE ACCEPTANCE, in the same sentence as its own caveat so the two cannot be read apart: our eyeIris must stop being R-dominant
+and become B-dominant - the SIGN of R-B goes from positive to negative - with the pupil below 0.05. ONLY THE SIGN IS COMPARABLE
+between our figure and the reference's, because the two annuli are defined against different radii: ours inside the amber blob at
+0.6..0.9 of that blob's radius, the reference's outside the pupil at 1.05..1.30 of the pupil radius. A future run that compares
+our +0.543 against the reference's -0.225 and concludes anything about overshoot is comparing two different measurements.
+The reference's clean base is two frames and both are B-dominant (-0.038 and -0.225), so dominance is supported by 2 of 2; no
+magnitude is supported, and none should be fitted.
 A change outside a tolerance is a change to that property and has to be explained in LANE-RECORD, not absorbed.
 
 Usage: python3 tools/fingerprint.py <frame dir>   (frames named f_<t>.png from FT_SHOTS=45,70,90,110,130,150)

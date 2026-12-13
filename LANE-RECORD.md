@@ -7729,3 +7729,18 @@ eyeRad is printed in every row so the scale of the measurement is visible instea
 CONSEQUENCE FOR THE ACCEPTANCE, stated because it is the whole basis of it: because the geometries differ, our eyeIris and the
 reference's annulus figure are NOT comparable numerically. Only the SIGN of R-B is comparable. That is why the acceptance is
 dominance and not a magnitude, and the misplaced floor is the reason to say so out loud rather than leave it implied.
+
+### THE EYE ACCEPTANCE, STATED ONCE AND WITH ITS CAVEAT IN THE SAME BREATH (Dec 13 15:3x)
+
+The failure this guards against is a run six weeks from now comparing our eyeIris against the reference's annulus figure as if
+they were the same measurement and concluding the fix overshot by 0.32. So the acceptance is written here and in the header of
+tools/fingerprint.py, in one sentence with its caveat attached:
+
+  our eyeIris must stop being R-dominant and become B-dominant - the SIGN of R-B goes from positive to negative - with the pupil
+  below 0.05; ONLY THE SIGN IS COMPARABLE between our figure and the reference's, because ours is measured inside the amber blob
+  at 0.6..0.9 of that blob's radius and the reference's outside the pupil at 1.05..1.30 of the pupil radius.
+
+CORRECTION TO MY OWN FRAMING: I described f_004 at R-B -0.038 as "essentially neutral" and that understated the evidence. A
+negative R-B is B-dominant whatever its size, so the clean base is TWO OF TWO B-DOMINANT, at -0.038 and -0.225, and the only
+positive reading in the whole set is the f_036 measurement that the size floor excludes. Two clean frames agreeing on a sign is a
+uniform base and dominance rests on it cleanly. What is not supported is a magnitude, and no magnitude is now fitted anywhere.
