@@ -8589,3 +8589,17 @@ THE RULE, recorded here because it is record integrity and outranks ordinary not
 origin` printing a github.com URL, a `git push` exit 0, and `git ls-remote origin <ref>` printing the commit hash, all in one turn,
 with the hash quoted verbatim. Anything less is "attachment only, not on a remote". And never infer either direction from a
 remote-tracking ref.
+
+### BUNDLE CADENCE, AND THE DEPLOY PATH RECORDED AS DEAD (Dec 14 03:1x, from Main)
+
+BUNDLES: one per UNIT OF WORK, not one per record entry. The standing instruction to cut a bundle as the last action of every run is
+narrowed by this. A unit of work is a measurement or a build step that lands; a wording correction to an existing entry is not one,
+and the next unit's bundle carries it anyway, because a bundle carries the whole history. Tonight's noise-floor cut and tally cut
+were two units and are already mirrored; the record-wording and remote-claim entries after them were folded into the remote-claim
+cut and need no further one.
+
+DEPLOY, AS A HARD FACT rather than a pending item: `deploy.sh` requires the token at
+/home/sandbox/.vault/github-push-token-aeiouvcode-7140cf/password, which does not exist, so it exits 1 at its fourth line before it
+exports anything. The deploy path is dead from this sandbox and is reported as dead, not retried. Serving is off for the Pages site
+(no content to a crawler, consistent with Pages disabled), and that is an account action belonging to the user rather than something
+this lane works around.
