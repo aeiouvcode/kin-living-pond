@@ -14,6 +14,7 @@ uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLi
 uniform float uChain[14];
 varying float vFid;
 varying float vB;
+uniform float uShade = 0.0;   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -189,7 +190,15 @@ void fragment(){
 		// fan read as a solid black mass. Relative contrast rose, absolute contrast fell, and the eye reads
 		// absolute. The modulation is therefore split from the level: the dark fin keeps its mean and gains a
 		// 3.2x wider ray-vs-gap range, which is the same mean-preserving trick as a contrast stretch.
-		col = mix(base * (0.90 + 0.14*ray2), mbase * (0.60 + 0.96*ray2), uDark);
+		// THE SHADING UNIT (Dec 13 11:2x). Three cues separate the reference's smooth graded mass from our layered sheet with
+		// crisp bright rays, and they are switched separately by FT_SHADE so each can be shot on its own: 1 the rays, 2 the
+		// gradient from the base outward, 3 the softness of the free edge. Unset, every value below is the shipped one.
+		int shade = int(uShade + 0.5);
+		// 1. THE RAYS. The moor's colour runs 0.60..1.56 with ray2, which is a hard bright/dark line between sheets; the
+		// reference's streaks are internal variation inside a mass. Under shade 1 the range narrows to 0.78..1.28.
+		float mB = 0.60; float mK = 0.96;
+		if (shade == 1) { mB = 0.78; mK = 0.50; }
+		col = mix(base * (0.90 + 0.14*ray2), mbase * (mB + mK*ray2), uDark);
 		// THE FAN'S VARIATION IS HUE, NOT VALUE. Reference base-to-tip value falloff is 0.044 and ours
 		// was 0.150, while the reference's tip R-B is -0.196 and ours -0.113: light through a thin fin
 		// picks up the water's colour and loses little brightness. So mix toward the water colour with
@@ -277,10 +286,18 @@ void fragment(){
 		// PREDICTION, stated before the render: the moor's caudal water-frame ray/membrane ratio lands between 0.15 and 0.35
 		// (the reference's own value is near 0.2), its black-backdrop ratio rises above 1.6, and the PALE fish's water ratio
 		// stays within 1.00-1.05 since both changes are scoped away from it.
-		alpha = mix(alpha, 0.90, smoothstep(0.60, 0.90, ray2) * uDark);
+		float rayOpaque = 0.90; float rayEdge0 = 0.60; float rayEdge1 = 0.90;
+		if (shade == 1) { rayOpaque = 0.78; rayEdge0 = 0.45; rayEdge1 = 0.98; }
+		alpha = mix(alpha, rayOpaque, smoothstep(rayEdge0, rayEdge1, ray2) * uDark);
 		// FADE AT THE FREE EDGE (Dec 13 08:0x). The reference's fan dissolves into translucency at the margin; ours stopped with
 		// rounded tips, which is the difference between a fin that ends and a fin that thins out. A ramp over the last quarter of
 		// the fan's length, moor only, so the pale fish is untouched.
+		// 2. THE GRADIENT. Denser at the base, thinner at the tip, so the fan reads as one object with depth instead of a
+		// stack of sheets at one opacity.
+		if (shade == 2) alpha *= mix(1.0, mix(1.12, 0.72, smoothstep(0.05, 1.0, vB)), uDark);
+		// 3. THE EDGE. A further fade over the last fifth, narrow on purpose: the shipped fan was called a smudge when a
+		// wide blur was tried, so this narrows the transition rather than widening it.
+		if (shade == 3) alpha *= mix(1.0, mix(0.60, 0.12, smoothstep(0.82, 1.0, vB)), uDark);
 		alpha *= mix(1.0, 0.35, smoothstep(0.72, 1.0, vB) * uDark);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1

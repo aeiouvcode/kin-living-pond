@@ -1135,6 +1135,7 @@ func _make_model_fish(kind: String) -> Fish:
 	var mi := MeshInstance3D.new(); mi.mesh = model_mesh; mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+	sm.set_shader_parameter("uShade", float(OS.get_environment("FT_SHADE")) if OS.get_environment("FT_SHADE") != "" else 0.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0

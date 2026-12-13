@@ -5840,3 +5840,32 @@ THE GEOMETRY STOPS HERE, as instructed. The state it stops in:
   the trailing corner is a wisp and the notches are scallops, and neither is the radius table's to fix
 WHAT IS LEFT IS THE SHADING AXIS, which has been named twice and is now the only named difference: the reference is a
 smooth graded mass with soft internal streaks, ours a layered sheet with crisp bright rays.
+
+### Dec 13 11:3x - THE SHADING UNIT: three cues, switched separately, and the measures cannot see them
+
+A LAPSE FIRST: I did not state falsifiable predictions before this render. The shader comments say what each term is meant
+to do, but the lane's own rule is a prediction in the source before the frame, and this unit went to the render without
+one. Recorded rather than glossed.
+THE THREE, behind FT_SHADE, set as a uniform because a shader cannot read the environment (the first attempt called
+OS.get_environment inside proc.gdshader and produced "Unknown identifier in expression: 'OS'" in every run - caught by the
+shader-error count, which is why that count exists):
+  1 RAYS       the moor's colour range with ray2 narrows from 0.60..1.56 to 0.78..1.28, and the ray-opaque push goes
+               from 0.90 over smoothstep(0.60,0.90) to 0.78 over smoothstep(0.45,0.98)
+  2 GRADIENT   alpha multiplied by 1.12 at the base falling to 0.72 at the tip, so the fan is denser near the body
+  3 EDGE       a further fade over the last fifth, 0.60 to 0.12, narrow on purpose because a wide blur was called a
+               smudge two units ago
+WHAT THE CROP SHOWS, /downloads/look/shade_edge_ref_0_1_2_3_4x.png, reference then 0, 1, 2, 3 at matched scale and one pose:
+  the shipped fan is separate dark streaks with bright gaps between them, ending in rounded tips
+  RAYS      the gaps stop reading as bright lines and the fan reads as one mass - the largest of the three moves, and the
+            closest to the reference, whose surface has soft internal streaks and no visible strand edges
+  GRADIENT  subtle at this scale; the fan is slightly denser near the body and the change is not obvious beside the others
+  EDGE      the rim softens visibly; it does not read as a smudge, but the reference's edge is crisper than this variant's
+TWO MEASURES TRIED AND BOTH FAIL TO DISCRIMINATE, reported because a measure that cannot rank the variants is a finding:
+  luma p90-p10 inside the fan mask (9149 px): 0.635, 0.632, 0.634, 0.600 - the p90 is set by the background showing through
+  the gaps, not by the rays, so softening the rays does not move it
+  interior gradient energy (eroded mask, 8097 px): -2.4 per cent for rays, -3.6 for gradient, -8.2 for edge - all inside
+  the noise this instrument has shown elsewhere, and the edge number is contaminated by the rim the erosion was meant to
+  exclude
+SO THE CROP IS THE INSTRUMENT HERE, which is where this lane has landed every time: rank 1 rays, 2 gradient, 3 edge, with
+rays clearly the strongest and gradient the weakest.
+SHIPPED FRAME UNCHANGED at 0d514f0cafd8abfff25bcadef259e915, checked after the shader edit and after the uniform was wired.
