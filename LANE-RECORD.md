@@ -7908,3 +7908,33 @@ discontinuity is not in rprof's value and slope but in something else that track
 also tracks the head's shape. NOT IDENTIFIED, and the narrowed field is now: the body's own surface, dependent on the head's
 shape, surviving every material switch, every UV change and the smooth profile blend.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 05:3x - THE HASH GATE, AND IT KILLS TWO OF MY OWN EXCLUSIONS.
+
+THE DUPLICATED-RING HYPOTHESIS IS DEAD, and cleanly: the body has 57 u stations of 37 vertices each, 57 rings for 57 expected,
+so there is no doubled ring at the junction and no per-patch normal split of that kind.
+THE NORMAL DUMP, grouped by the body's own UV.x rather than by vertex index - the first version indexed vertices as i*ring + j,
+which assumes commit() preserves the order it was given and it does not, it dedupes and reorders:
+  largest turn between adjacent stations 48.65 deg at u = 0.428
+  and a chain of 29.51 at u = 0.411, 29.84 at u = 0.465, 33.86 at u = 0.482
+  against 0.1 to 5 deg everywhere else on the body
+So the normals do turn hard across u 0.41 to 0.48, which is the taper junction's own band. BUT the statistic is a RING MEAN, and a
+closed ring's normals sum to nearly zero, so its direction is dominated by the ring's asymmetry rather than by the surface. I am
+not claiming the crease is proven by it. What is robust is the ring count and the fact that the turn is localised to that band.
+THE HASH GATE IS IN, and it is the general remedy Main asked for: every capture prints its own sha256, so a discriminator's "no
+change" only counts when its hash differs from the baseline's.
+AND APPLIED RETROACTIVELY TO THIS SESSION'S OWN CAPTURES, IT FINDS TWO FALSE NEGATIVES:
+  wireframe probe      sha256 31eb0aa05e65...  == baseline, BYTE IDENTICAL, so it tested nothing
+  shadow probe         sha256 31eb0aa05e65...  == baseline, BYTE IDENTICAL, so it tested nothing
+  specular probe       59ec06fc45cc... differs - real
+  normal-map probe     a16fe2e50734... differs - real
+  no-light probe       dd4042e67eee... differs - real
+  no-texture probe     04b3779b7672... differs - real
+  no-gradients probe   2b2cf672daf8... differs - real
+  BEXP 1.0             890679ec2006... differs - real
+  HEAD_A 0.25 (wired)  9fff3579f819... differs - real
+WITHDRAWN: "the band survives shadows off" and "the band survives to wireframe". Neither run changed a byte of the frame. That is
+three instrument failures in one unit - the wireframe, the shadow flag and the unwired taper flag - and only the hash gate found
+the first two. The remaining exclusions stand on hashes that differ: specular, the scale normal map, the texture, the vLoc
+gradients, the light, the cross-section exponent, and the taper flag once it was wired.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.

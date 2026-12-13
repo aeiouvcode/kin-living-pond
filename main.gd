@@ -1565,7 +1565,13 @@ func _process(dt: float):
 		if ft_dir != "":
 			var im: Image = get_viewport().get_texture().get_image()
 			im.save_png("%s/f_%05.2f.png" % [ft_dir, t])
-			print("FT_CAPTURE t=%.3f frame=%d file=%s/f_%05.2f.png" % [t, ft_fr, ft_dir, t])
+			# THE HASH GATE (Dec 14 05:3x). Three instrument failures this session had one shape: the instrument did not act and its
+			# silence read as a measurement - a wireframe flag that renders identically, a taper flag named in a comment and read
+			# nowhere, a harness that quit after one capture. Every capture now prints its own sha256, so a discriminator's "no
+			# change" only counts when its hash differs from the baseline's. A run whose hash matches did not test anything.
+			var fh := HashingContext.new(); fh.start(HashingContext.HASH_SHA256)
+			fh.update(FileAccess.get_file_as_bytes("%s/f_%05.2f.png" % [ft_dir, t]))
+			print("FT_CAPTURE t=%.3f frame=%d file=%s/f_%05.2f.png sha256=%s" % [t, ft_fr, ft_dir, t, fh.finish().hex_encode()])
 			if ft_shots.size() > 0:
 				print("FT_SHOTS REMAINING after this capture: %s (a queue that never empties means the numbers were out of range)" % str(ft_shots))
 			if OS.get_environment("FT_FPOS") != "":

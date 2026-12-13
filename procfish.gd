@@ -377,6 +377,35 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	# is wrong and NO measurement taken from a fid dump can be trusted until it is fixed.
 	st.generate_normals()
 	var mesh := st.commit()
+	# THE NORMAL DUMP, GROUPED BY THE UV (Dec 14 05:2x). The first version indexed vertices as i*ring + j, which assumes commit()
+	# preserves the order it was given - and it does not, it dedupes and reorders. The station is carried in the body's own UV.x, so
+	# grouping by that is robust to any reordering. A duplicated ring shows as two stations at one u; a split normal shows as a
+	# large turn between adjacent stations.
+	if OS.get_environment("FT_MESHDUMP") != "":
+		var arr: Array = mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var groups := {}
+		for k3 in verts.size():
+			if k3 >= (nu + 1) * (nv + 1): continue
+			var key := snappedf(uvs[k3].x, 0.0005)
+			if not groups.has(key): groups[key] = [Vector3.ZERO, 0, 9.0, -9.0, 0.0]
+			var g3: Array = groups[key]
+			g3[0] = (g3[0] as Vector3) + norms[k3]; g3[1] = int(g3[1]) + 1
+			g3[2] = minf(g3[2], verts[k3].y); g3[3] = maxf(g3[3], verts[k3].y); g3[4] = (g3[4] as float) + verts[k3].x
+		var keys: Array = groups.keys(); keys.sort()
+		print("MESHDUMP: %d body vertices in %d distinct u stations (57 rings expected)" % [mini((nu + 1) * (nv + 1), verts.size()), keys.size()])
+		var prev := Vector3.ZERO; var first := true; var worst := 0.0; var worst_u := 0.0
+		for key in keys:
+			var g4: Array = groups[key]
+			var n: Vector3 = (g4[0] as Vector3).normalized()
+			var ang := 0.0
+			if not first: ang = rad_to_deg(acos(clampf(prev.dot(n), -1.0, 1.0)))
+			if ang > worst: worst = ang; worst_u = key
+			print("  u=%.3f n=%d xmean=%+.4f yspan=%.4f normal=(%.3f,%.3f,%.3f) turn=%.2f" % [key, g4[1], (g4[4] as float) / float(g4[1]), (g4[3] as float) - (g4[2] as float), n.x, n.y, n.z, ang])
+			prev = n; first = false
+		print("MESHDUMP: largest turn %.2f deg at u=%.3f" % [worst, worst_u])
 	var cols: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 	var lo := 9.0
 	var hi := -9.0
