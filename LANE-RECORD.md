@@ -8073,3 +8073,34 @@ from the blob's second-moment matrix and needs no new data.
 THE THIRD LANE RULE IS STRENGTHENED BY THIS AND ITS WORDING SHOULD CHANGE FROM A TEST TO A PRECONDITION: before asking whether a
 property can be a target, establish that it is being measured along the object's own axes. A property measured along the image's
 axes on a rotating object is a measurement of the rotation.
+
+### STATIONS ALONG THE FISH'S OWN PERPENDICULAR: TWO FRAMES NOW AGREE TIGHTLY, THE THIRD IS REJECTED (Dec 13 20:5x)
+
+The long axis is the located blob's principal direction from its second-moment matrix; the station runs perpendicular to it through
+the centroid; the ends are 0.15 and 0.85 of the blob's extent along that perpendicular; every station is a 9x9 patch with the top 30
+per cent of luminance excluded; and the UP end is assumed dorsal, which is the assumption Main named and which the 5x check is there
+to confirm rather than to assume.
+
+  frame  orientation                     bodyRange   R-B dorsal-minus-ventral   verdict
+  f_020  banked, head up-right             -0.022          +0.331                both stations on the body
+  f_024  side-on, level                    -0.011          +0.323                both stations on the body
+  f_013  three-quarter, angled to camera    +0.099          -0.180                REJECTED - see below
+
+THE AXIS FIX WORKS, AND THE EVIDENCE IS THE CONVERGENCE. With vertical image-space stations the same three frames gave bodyRange
+-0.234 / +0.204 / +0.387 and R-B -0.084 / -0.185 / +0.150. Along the fish's own perpendicular, the two frames that pass the 5x
+check agree to 0.011 on bodyRange and 0.008 on R-B, and both say the same thing: the dorsal side is the WARMER one by about 0.33 in
+R-B and the body's luminance gradient is essentially flat (about -0.02, dorsal slightly darker).
+
+f_013 IS REJECTED BY THE PICTURE, NOT BY ITS NUMBER. In its 5x check the perpendicular runs off the body at the lower-right end and
+the 0.85 station lands on translucent fin rather than flank - visible in /downloads/look/ref_axis_stations.png. The second-moment
+axis fixes the DIRECTION but the EXTENT still comes from the blob, and the blob includes fins. So f_013's -0.180 is a measurement of
+a fin, and it is rejected on that ground.
+
+WHAT IS STILL MISSING, named: the extent along the perpendicular must be the BODY's, and the reference has no part id. On the
+reference the only honest way is to mark the belly edge by hand at the station and confirm it at 8x - the same treatment the eye's
+placement got. That is the next step, and until it is done the reference base is TWO frames, which by the first lane rule is not
+enough to set a target on.
+
+WHAT TWO FRAMES DO SUPPORT, provisionally and stated as such: the dorsal side carries the warm colour (about +0.33 in R-B against the
+ventral side) and the body's luminance gradient is small in both. That is a DIRECTION for the albedo ramp, which is the fix Main
+identified, and it is consistent with the reference's back being its most orange region.
