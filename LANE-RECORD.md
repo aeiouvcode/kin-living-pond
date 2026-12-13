@@ -6758,3 +6758,20 @@ ALSO FOUND BY THE SAME PRINT, and it is a separate defect worth naming: FISH 2 (
 centre of the frame - at BOTH poses, while the moor is also within a few hundredths of centre. Two fish occupying the same
 place in the frame is either deliberate layering or a placement defect, and it would explain why the pale fan appears directly
 behind the moor's fan rather than somewhere else in the tank.
+
+### Dec 13 18:5x - PEARL2'S WORLD MATRIX IS IDENTITY. It was never placed.
+
+FT_FRUSTUM now prints each fish's global transform origin, basis and scale. At warp 1300:
+  fish0 moor   origin=(0, -0.026115, -2.899995)  scale 0.297344
+  fish1 pearl  origin=(-0.525725, 0.036572, -5.799816)  scale 0.297344
+  fish2 pearl  origin=(0, 0, 0)  basis_x=(1,0,0)  scale=(1,1,1)
+FISH 2'S GLOBAL TRANSFORM IS THE IDENTITY. The other two are placed in the world at scale 0.297; fish 2 is at the origin at
+unit scale, 3.4 times larger, which is why its NDC is exactly (0.000, 0.000) at every pose - a fish at the world origin is
+always at the centre of a camera that looks at the origin, whatever the camera does.
+SO IT IS NOT LAYERING AND NOT A DESIGN QUESTION: pearl2 WAS NEVER PLACED. Main's tell was right - exactly zero to three
+decimals at two different poses cannot happen to a world-placed object.
+WHAT IS NOT YET ESTABLISHED: whether it renders. At unit scale at the origin it would fill the frame, and no frame shows a
+giant fish, so something else may be hiding it - a missing mesh, a hidden node, or the body shader's own terms. Reported
+rather than chased, per Main's order: report the matrix and do not fix it in the same run.
+CONSEQUENCE FOR THE FAN: the 0.16 stays withdrawn. The pale fan in our frames is fish 1, the placed pearl at ndc -0.285, and
+the blend that spoiled the measurement was a placed moor plus a placed pearl - not the unplaced duplicate.

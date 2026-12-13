@@ -1478,7 +1478,8 @@ func _process(dt: float):
 					var sp: Vector2 = cam.unproject_position(wp)
 					var inside: bool = cam.is_position_in_frustum(wp)
 					var ndc := Vector2((sp.x / vp.x) * 2.0 - 1.0, (sp.y / vp.y) * 2.0 - 1.0)
-					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s" % [fi, f.kind, ndc.x, ndc.y, inside])
+					var xf: Transform3D = f.node.global_transform
+					print("FRUSTUM fish=%d kind=%s ndc=(%.3f,%.3f) inside=%s origin=%s basis_x=%s scale=%s" % [fi, f.kind, ndc.x, ndc.y, inside, str(xf.origin), str(xf.basis.x), str(xf.basis.get_scale())])
 		get_tree().quit()
 
 func _update_post(dt: float):
