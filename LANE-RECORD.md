@@ -7186,3 +7186,34 @@ edit was made without a commit, and the entry recorded the numbers without the i
 SO THE RECORDED REFERENCE TABLE RETIRES AS A CLAIM. There is no reference veil target. If one is adopted from here it is a NEW
 target, labelled as new, not a reproduction - and tools/ref_veil_regions.json now says exactly that in a status field.
 NOTHING SHIPPED. Guard 07254da9, tree clean.
+
+### Dec 13 23:4x - SOLID COVERAGE, MEASURED ON BOTH SIDES. Ours is 35.8 per cent against the reference's 9.0 by luma, and 0.0 per cent by its own alpha. The two disagree because luma is not a coverage measure for our fan.
+
+DEFINITION, STATED BEFORE LOOKING: a fan pixel is SOLID when the water behind it cannot be detected through it. With water at
+0.668 and a fin colour near 0.05, a 10 per cent background contribution lands the pixel at about 0.11, so SOLID is luma <= 0.11 on
+both images, with the sensitivity at 0.08 and 0.14 reported beside it.
+  OURS, moor-only fan, 12,479 px     REFERENCE, committed 4dbd815 polygon, 47,390 px
+    luma <= 0.08  23.1%                luma <= 0.08   2.5%   (body-excluded variant 2.0%)
+    luma <= 0.11  35.8%                luma <= 0.11   9.0%   (7.0%)
+    luma <= 0.14  46.3%                luma <= 0.14  23.4%   (19.9%)
+So by luma ours is 4 to 9 times the reference, and the ordering is stable across all three cuts.
+BUT OURS ALSO HAS THE DIRECT MEASURE OF THE THING BEING DEFINED. The alpha dump, inside the same mask:
+    alpha >= 0.80  11.8% ; alpha >= 0.90  0.0% ; max alpha 0.907 ; median 0.502
+OUR FAN NEVER FULLY COVERS THE WATER ANYWHERE. By the ground truth for "the water is not visible", our solid fraction is zero.
+THE TWO MEASURES DISAGREE, AND THE REGRESSION SAYS WHY. Luma against alpha over the moor's fan:
+    luma = -0.598*alpha + 0.533   corr -0.725
+    implied fin colour C = -0.065, which is impossible for a non-emissive surface
+A negative implied colour means light is being ADDED in inverse proportion to alpha - the low-alpha membrane is the emissive
+part - so the composite model luma = alpha*C + (1-alpha)*B does not hold for our fan, and LUMA IS NOT A COVERAGE MEASURE HERE.
+The same regression gives the local background behind the fan as 0.533 against the ring water's 0.683, so the fan hangs in front
+of a region about 0.15 darker than the water beside the fish.
+CONSEQUENCE, and it contradicts Main's one-sentence diagnosis as stated: our fin is not too solid. It never reaches opacity. It is
+DARKER than the reference at comparable coverage, and the darkness comes from the fin's own colour and from the background behind
+it, not from covering the water up. Fixing ray width or gap width - the geometric fix - would move a quantity that is already at
+zero.
+AND THE SAME DOUBT APPLIES TO THE REFERENCE'S 9.0 PER CENT: if the reference's fan also hangs in front of something darker than
+open water, its luma-based solid fraction is not an opacity measurement either. Both sides need the same treatment before either
+number is a target.
+NEXT MEASUREMENT, named rather than started: the local background behind each fan, and the fin's own colour-versus-emission split,
+because those two are what the luma difference is actually made of.
+NOTHING SHIPPED. Guard 07254da9, tree clean.
