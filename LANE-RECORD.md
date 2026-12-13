@@ -5680,3 +5680,30 @@ about 30 reference px apart, with a notch between them. So the next unit is not 
 at the trailing corner, which is the same stagger the shoulder profiles ask for.
 SHIPPED BUILD UNCHANGED: with FT_SH unset the frame is byte-identical to /tmp/WY (md5 0d514f0cafd8abfff25bcadef259e915).
 Nothing is kept from this unit. The variants stay in the tree behind the flag so the next unit starts from evidence.
+
+### Dec 13 10:0x - BREAKING THE SHARED TERMINAL, and the fan's base is coupled to its edge
+
+THE CONSTRUCTION CHANGE, two forms, both deterministic, both with the base untouched:
+  FT_SH=6  every sheet lengthened at its trailing end by a cubic term (0.35 a^3, no direction change) and the per-layer
+           length spread widened from 0.90..1.00 to 0.85..1.00
+  FT_SH=7  the same lengthening, and the four layers given explicit INTERLEAVED lengths 1.00 0.74 0.92 0.80 - a few long
+           among shorter, which is the structure the reference's two or three blunt points suggested
+BOTH COLLAPSE THE PEDUNCLE, and not marginally:
+  FT_SH=6  body 2444 -> 1815 px, caudal 9634 -> 8348, waist 2.0 px, chord peak 65 against the baseline's 112
+  FT_SH=7  body 2444 -> 1747 px, caudal 9634 -> 7522, waist 2.0 px, chord peak 66
+  the profile does not gain a run-out: it now peaks at 0.27 and is gone by 0.48, shorter than the baseline's 0.56
+THE CROP, matched scale, reference against shipped against FT_SH=7: /downloads/look/terminal_ref_base_m7_3x.png
+  what I see: the fan stops being a fan. It becomes a set of long thin strands hanging off the body, the body reads
+  smaller and rounder, and the join between body and fan reads as a narrow neck - the exact thing the peduncle unit
+  removed. The reference's fan is a broad smooth mass with a blunt trailing corner. Ours is a veil of separate strings.
+SO THE FINDING, stated as instructed: IN THIS GEOMETRY THE FAN'S BASE IS COUPLED TO ITS EDGE. Lengthening the sheets at
+their trailing end pulls the fan's mass up against the body's underside and fills the notch that the peduncle is made of,
+whichever way the length is varied - by sweep, by terminal angle, by a cubic, or per layer. Breadth earlier, a long
+run-out and an intact peduncle are not independently settable through this construction. That is a property of the
+construction, not a missing parameter, and no sixth parameter is tried.
+WHAT WOULD BREAK THE COUPLING, named and not attempted: the fan's base currently sits ON the body at x 0.02 with a 0.19
+spread in y, so every sheet's length is measured from a line that already touches the body. A construction in which the
+sheets are grown from an arc OFF the body and the peduncle is the gap between that arc and the body would decouple them,
+because the fan's length would no longer be anchored where the notch has to be. That is a different generator, not a
+different number.
+SHIPPED BUILD UNCHANGED: FT_SH unset byte-identical to /tmp/WY (md5 0d514f0cafd8abfff25bcadef259e915). Nothing kept.

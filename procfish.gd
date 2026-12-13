@@ -125,15 +125,25 @@ static func build() -> ArrayMesh:
 			elif mode == "5": end = -85.0
 			var ang := lerpf(deg_to_rad(30.0), deg_to_rad(end), av)
 			return Vector3(cos(ang), sin(ang), z0 * 1.2).normalized()
+		# BREAKING THE SHARED TERMINAL (Dec 13 10:0x). Every sheet ends at the same parameter, so the outline is the edge of
+		# a set that stops together - a straight cut - which is why a sweep that completes earlier shortens the whole fan
+		# instead of tapering it. FT_SH=6 lengthens the trailing end of every sheet (a cubic term, no direction change, base
+		# untouched) and widens the per-layer length spread to 0.85..1.00. FT_SH=7 keeps the lengthening and gives the four
+		# layers explicit INTERLEAVED lengths, 1.00 0.74 0.92 0.80, a few long among shorter, so the outline is the envelope
+		# of sheets of different lengths and breaks into a few blunt points rather than one line.
+		var layer_mul := [1.0, 1.0, 1.0, 1.0]
+		if mode == "7": layer_mul = [1.00, 0.74, 0.92, 0.80]
 		var lf := func(a: float) -> float:
 			var lv: float
-			if mode == "1":
+			if mode == "1" or mode == "2":
 				lv = 0.52 + 0.26 * smoothstep(0.0, 0.50, a) + 0.10 * maxf(0.0, a - 0.70)
-			elif mode == "2":
-				lv = 0.52 + 0.26 * smoothstep(0.0, 0.50, a) + 0.10 * maxf(0.0, a - 0.70)
+			elif mode == "6" or mode == "7":
+				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a + 0.35 * a * a * a
 			else:
 				lv = 0.52 + 0.14 * sin(PI * a) + 0.26 * a * a
-			return lv * (0.90 + 0.10 * kk / 3.0)
+			var lm: float = layer_mul[k]
+			if mode == "6": lm = 0.85 + 0.15 * kk / 3.0
+			return lv * lm
 		var g := fin_grid(1.0, 30, 14, bf, df, lf, 0.035 + 0.01 * kk, 9.0 + kk * 1.3, zax, ph)
 		bi = emit_grid(st, g, bi)
 	# dorsal fin
