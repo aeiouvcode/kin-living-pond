@@ -168,7 +168,24 @@ void fragment(){
 		// 0.22*0.70 = 0.17 - the measured value exactly. A black fish in water is nearly opaque to a viewer
 		// looking at it against a lit background; the pale fish is the one that should stay translucent.
 		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark);
-		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.97 - 0.10*(0.5+0.5*sin(vA*((vFid<1.5)?95.0:60.0) + vFid*2.0)) - 0.05*sin(vA*17.0); alpha *= 1.0 - smoothstep(thr-0.05, thr, vB); }
+		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
+		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
+		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's
+		// free edge is a smooth sweep with a handful of shallow scallops, 10 to 20 px on a 215 px radius, so the
+		// target depth is 0.05 to 0.09 of the fan's length with ROUNDED tips, not 0.15 with points.
+		// FIRST ATTEMPT AT THIS WAS TOO SOFT AND IS A RECORDED FAILED VARIANT. Widening the smoothstep to 0.13 did
+		// drop perimeter/hull from 1.879 to 1.649 and removed the comb, but the 4x crop shows a featureless
+		// blurred rim with no scallop structure, and the rim's own 10-90 width went 1.83 to 2.04 px (1.41 to 1.59
+		// per cent of fish width) against the reference's 0.67 per cent. The roughness metric fell because the
+		// edge was BLURRED, not because it was scalloped - the metric cannot tell those apart, which is why the
+		// sharpness instrument has to run beside it.
+		// SO THE TRANSITION IS NARROW AND THE ROUNDING COMES FROM THE FREQUENCY. A low-frequency shallow scallop
+		// cut hard is what the reference's edge is: crisp at 0.67 per cent of fish width, lobes about a tenth of
+		// the fan long.
+		// PREDICTION, stated before the render: perimeter/hull stays below 1.80, the rim's 10-90 width falls back
+		// below the 1.83 px it started at, its share of fish width falls below 1.41 per cent, and the 4x crop
+		// shows distinct shallow scallops rather than a blur.
+		if (vFid < 2.5 && uNoCut < 0.5) { float thr = 0.99 - 0.045*(0.5+0.5*sin(vA*((vFid<1.5)?28.0:22.0) + vFid*2.0)) - 0.02*sin(vA*11.0); alpha *= 1.0 - smoothstep(thr-0.025, thr, vB); }
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		// RAY EDGES MUST BE EMITTED, NOT ALBEDO-MODULATED (Dec 12 15:15). Widening the dark fin's ray modulation
 		// in albedo changed the render by nothing at all - identical to four decimal places - because at a 0.042

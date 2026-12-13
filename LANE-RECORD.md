@@ -4592,3 +4592,35 @@ TONIGHT'S FOUR WITHDRAWALS, for the pattern rather than the list: two instrument
 object (the whole-box translucency ratio and the automatic membrane mask, whose water level ran 0.789 against 0.688);
 one was a physical impossibility caught by the bound alone (a transmission slope of 1.392); and one was the sampling
 measuring the hand (the freehand free-edge profile). Every one of them would have been a plausible number.
+### Dec 13 06:5x - the tail's rim: serration to scallop, with a failed variant recorded in between
+
+WHERE THE SERRATION CAME FROM. proc.gdshader's striation cutout, one line: a threshold swinging on sin(vA*95) and
+sin(vA*17) - about 15 and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep.
+At 1:1 that is a comb of 25 to 30 small teeth along the rim, which the 4x crop shows plainly. fin.gdshader is not
+involved: the fish is ProcFish.build() and every fish mesh carries proc.gdshader, so fin.gdshader's own header
+comment saying it is unused is correct about the render even though main.gd still assigns it on the procedural path
+that the model build bypasses.
+
+TWO INSTRUMENTS BESIDE EACH OTHER, because neither alone can tell a scallop from a blur:
+  PERIMETER / HULL PERIMETER, scale-invariant edge roughness. Ours 1.879 with the comb, 1.745 with the cutout
+  switched off (FT_NOCUT), 1.579 on the reference's dark mass. The reference number is NOT a like-for-like target -
+  its mask is the dark body plus dark fin parts, not the whole fan - and is quoted only as a direction.
+  RIM 10-90 WIDTH from tools/fish_edge.py, the sharpness instrument already calibrated. Ours 1.83 px at 1.41 per cent
+  of fish width, the reference 2.26 px at 0.67 per cent. So our rim was ALREADY twice as soft as the reference's in
+  relative terms, and the rim was never the fish's problem.
+
+VARIANT 1, FAILED AND KEPT IN THE RECORD: low frequency (28 rad, about 4.5 cycles), shallow (0.065 peak to trough),
+and a WIDE 0.13 smoothstep. Roughness fell 1.879 to 1.649 as predicted, and the 4x crop shows a featureless blurred
+rim with no scallop structure at all. The rim's own 10-90 width went 1.83 to 2.04 px, 1.41 to 1.59 per cent. THE
+ROUGHNESS METRIC FELL BECAUSE THE EDGE WAS BLURRED, NOT BECAUSE IT WAS SCALLOPED - it cannot tell those apart, which
+is exactly why the sharpness instrument has to be run beside it. Reverted.
+
+VARIANT 2, KEPT: same frequency and depth, transition narrowed to 0.025 so the scallop is cut hard.
+  perimeter/hull      1.879 -> 1.686   (predicted below 1.80, held)
+  mask area           11,553 -> 12,382 px   (predicted to rise, held; the no-cut control is 13,100)
+  rim 10-90 width     1.83 -> 1.89 px, 1.41 -> 1.43 per cent of fish width   (predicted to fall below 1.83: FAILED,
+                      it rose by 0.06 px, which is inside the p25-p75 spread of both measurements)
+  LOOKED AT IT: the comb is gone, the rim is defined rather than blurred, and a broad shallow scallop shows at the
+  lower left. This is the shape class the reference trace settled.
+So two of three predictions held and the third failed inside its own spread; the visual check is what separates
+variant 2 from variant 1, and both of them satisfied the roughness number.
