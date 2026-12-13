@@ -8550,3 +8550,42 @@ The correct sentence for any later document or report: the reference's dorsal-mi
 at this instrument's resolution - the corpus cannot distinguish a consistent ramp from none - with the measurement able to resolve
 differences far smaller than the between-frame variation it found. Not "the fish disagrees", which claims a direction of its own, and
 not "unmeasurable", which claims a failure of the instrument.
+
+### REMOTE CLAIMS, CHECKED PER CLAIM AND PER REMOTE (Dec 14 03:1x, on Main's fleet correction and its two addenda)
+
+The fleet correction says pushes have not been landing and that every "pushed and verified" tonight is false. Applying it per claim
+rather than per lane, and checking the URL before trusting the read-back, because the third failure shape Main named is a clone whose
+origin is a local bundle file: `git ls-remote` then exits 0 and prints a hash off the wrong object.
+
+THE LANE HAS TWO REPOS AND THEY ARE IN DIFFERENT STATES.
+
+  ~/godot/fishp, the lane's source repo:  `git remote get-url origin` -> error: No such remote 'origin' (exit 2), and
+    `git config --get-regexp '^remote\.'` prints nothing. There is no remote and there never was. So every commit in this lane's
+    source, including tonight's, is SANDBOX-ONLY and reaches anyone only as an attached git bundle. No push claim was ever made for
+    it, and none can be.
+
+  ~/ryukin/kl, the site repo:  all three steps, in one turn:
+    1. `git remote get-url origin` -> https://github.com/aeiouvcode/kin-living-pond.git (exit 0). A github.com URL, so the
+       clone is connected to the object it claims.
+    2. `git push origin main` -> exit 128, fatal: could not read Username for 'https://github.com': terminal prompts disabled.
+       This sandbox has no credentials, so no push can happen from here now.
+    3. `git ls-remote origin refs/heads/main` -> 97b9496cec0c05a23af5c2dc740e189cb9a3913e (exit 0), equal to local HEAD, and
+       HEAD's tree cd5ebb31c4fb6bacf2164835de77d8ae5df75882 equals origin/main's tree.
+    VERDICT: the site repo's main IS on the remote, and that claim stands. It was pushed 2026-12-11 20:43 IST, when a token
+    existed, and the remote tree carries goldfish-godot-proc/g1a78340.pck and the rest of that build. This is a per-claim
+    exception to "no push has landed": verified by a live read of a github.com URL, which is the test Main set.
+
+WHAT WENT WRONG IN MY OWN READING OF IT, and it is the mirror image of the defect: `git branch -vv` said "ahead 1", because
+origin/main still held 3fad160. The remote was in fact current at 97b9496 and the LOCAL remote-tracking ref was stale, having never
+been fetched. So a cached ref can understate the remote as easily as overstate it, and the direction of the error is not knowable
+from the cached ref. One fetch moved origin/main to 97b9496 and the tree comparison then came out identical.
+
+WHAT IS NOT VERIFIED AND MUST NOT BE CLAIMED: that the proc page is served. The Pages URL returned no content to a crawler, which
+is consistent with Pages being off and with Main's earlier finding that aeiouvcode.github.io/ 404s. deploy.sh cannot run here (its
+token path does not exist, so it exits at line 4). "The files are in the repository" and "a page is served" are different claims
+and only the first is verified.
+
+THE RULE, recorded here because it is record integrity and outranks ordinary note-taking: a remote claim needs `git remote get-url
+origin` printing a github.com URL, a `git push` exit 0, and `git ls-remote origin <ref>` printing the commit hash, all in one turn,
+with the hash quoted verbatim. Anything less is "attachment only, not on a remote". And never infer either direction from a
+remote-tracking ref.

@@ -2,6 +2,21 @@
 
 State as of 2026-12-11 18:25 IST.
 
+> **CORRECTION, 2026-12-14 03:1x IST: the deploy section below cannot run from here, and its "Live is" line is a repo claim, not a
+> served-site claim.** Three checks, run in one turn against this sandbox's site clone (`~/ryukin/kl`):
+> 1. `git remote get-url origin` prints `https://github.com/aeiouvcode/kin-living-pond.git`, so the clone reads the right object.
+> 2. `git push origin main` exits **128**, `fatal: could not read Username for 'https://github.com': terminal prompts disabled`.
+>    `deploy.sh` needs the token at `/home/sandbox/.vault/github-push-token-aeiouvcode-7140cf/password`, which does not exist, so
+>    the script exits 1 at its fourth line before exporting anything. No deploy could have run tonight.
+> 3. `git ls-remote origin refs/heads/main` prints `97b9496cec0c05a23af5c2dc740e189cb9a3913e`, exit 0, equal to local HEAD, whose
+>    tree `cd5ebb31` equals the remote's. So the site repo's main IS on the remote, pushed 2026-12-11 20:43 IST when a token
+>    existed, and its tree carries `goldfish-godot-proc/g1a78340.pck` and the rest of that build.
+>
+> Read "Live is g1a78340" as "those files are in the repository", not as "a page is served": the Pages URL returned no content to
+> a crawler, consistent with Pages being off. The `origin/main` this clone showed as `3fad160` was a stale remote-tracking ref that
+> had never been fetched; one fetch moved it to `97b9496`. Never read a push's success, or a remote's state, off a
+> remote-tracking ref.
+
 ## What is ready and NOT deployed
 
 Branch `fishp`, commit **b789997**. Two fixes, both measured on the built artifact - the exported pck, Pixel portrait 412x915, seed 7, the same eight frames t 9.03 to 12.53:
