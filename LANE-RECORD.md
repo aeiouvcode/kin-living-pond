@@ -5403,3 +5403,20 @@ both a rotation and a change of width, and it is identifiable in a photograph. O
 1.287, so the fan is too WIDE and the arc should come IN, not out. But no geometry changes on this number until the crop
 agrees with it, because the crop has disagreed with a number three times tonight and been right each time.
 NOT CHANGED: nothing. The tree is where the crop approved it.
+
+### Dec 13 08:5x - the computed peduncle was attempted and did NOT produce a measurement
+
+WHAT I TRIED. The narrowest cross-section between the body's widest point and the fan's widest point, taken as the
+peduncle: bin the mask along the body-to-tip axis, measure the perpendicular extent in each bin, take the local minimum
+between the two maxima.
+WHAT CAME OUT: ours 0.595 and the reference 0.597 - two numbers agreeing to three decimals, which is the signature of the
+instrument rather than of the fish. Inspecting the bins: the "fan widest" value equalled the "waist" value on both sides,
+so the maximum was being taken over the wrong range, and our mask's perpendicular extent reached 462 px in a 412 px frame,
+which means the bin is spanning the whole fish rather than a cross-section of it.
+WHY IT FAILED, in one sentence: the body-to-tip axis is a single straight line, and a fish is not straight - the body axis
+and the fan's axis are at an angle, so binning the whole mask along one of them smears the other across every bin.
+THE FIX FOR THE NEXT UNIT, not attempted here: find the waist on the BODY's own axis and the fan's extent on the FAN's own
+axis, then join them; or fit the waist as the minimum-width cut over all directions rather than one. Either way it is a
+proper piece of work and not a last-minute addition to a long run.
+NOT USED, NOT ACTED ON: no number from this attempt enters any target, and nothing in the tree changed. The 0.848 from the
+hand-placed split stands as the last real reference figure, with the hand-placed split as its stated weakness.
