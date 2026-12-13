@@ -7439,3 +7439,31 @@ NEXT-LARGEST VISUAL DIFFERENCE between the scene and his footage, for the lane's
 moor fills roughly a third of the frame width and sits close to the camera inside a tank whose rim and glass are visible; ours is a
 small fish in a large empty frame with on-screen text over it. That is a bigger gap than anything left in the fan.
 GUARD 07254da9, tree clean, nothing shipped.
+
+### Dec 14 01:3x - COMPOSITION UNIT OPENED. Two pictures side by side, three differences in order, and one ambiguity that belongs to Main rather than to me.
+
+THE TEXT QUESTION IS SETTLED FIRST: the on-screen captions are OURS. The mode's caption list is ["Here they come", "Feed them"] and
+the only occurrence of the word RYUKIN in the source is a comment describing the reference's own captions. Nothing of his wordmark is
+in the build, so there is nothing to remove.
+THE COMPARISON, /downloads/look/composition_ref_vs_ship.png, f_004 beside the shipped build rendered WITHOUT FT_NOBLOSSOM so it shows
+what the user actually sees. Note that every earlier composition impression I formed was from frames with the blossoms hidden for
+measurement, which is itself a reason that frame was never a composition.
+Measured subject size, both frames at their own resolution:
+  reference moor bbox 335 x 404 px in 960 x 720  -> 0.349 of the width, 0.561 of the height, 0.196 of the area
+  our moor bbox       224 x 217 px in 412 x 915  -> 0.544 of the width, 0.237 of the height, 0.129 of the area
+So by width we are already LARGER than the reference and by height we are less than half. The reference's fish is tall in a landscape
+frame; ours is wide and short in a portrait one. That is pose and aspect, not simply scale.
+THREE DIFFERENCES, in the order they show:
+  1. BLOSSOM SCALE AND COUNT, the largest. The reference has roughly a dozen large, individually readable flowers with visible petals
+     and a yellow centre. Ours has hundreds of small specks, like confetti. The count is an order of magnitude too high and the size
+     an order of magnitude too low.
+  2. THE TANK ITSELF. The reference has visible glass walls at both edges, a rim and a bright waterline reflection across the top.
+     Ours has none of that: a gradient with a soft waterline and no structure, which is why it reads as a fish on a background.
+  3. SUBJECT SIZE. The reference's moor is 0.561 of the frame height against our 0.237.
+THE AMBIGUITY THAT IS MAIN'S, not mine: the footage is 4:3 LANDSCAPE and the build is 9:20 PORTRAIT, because the delivered build is a
+phone game. "Match the reference's framing" cannot be taken literally across that difference - a portrait frame cannot hold a
+landscape composition, and making the moor 0.56 of a 915 px height would put a fish 512 px tall into a 412 px wide frame. The
+honest options are (a) match the subject's share of the frame AREA rather than its height, (b) change the build's aspect to match
+the footage, or (c) keep portrait and match the reference's look rather than its composition. That is a product decision and it
+changes every downstream judgement, so it should be answered before any framing work is done.
+NOTHING CHANGED. Guard 07254da9, tree clean.
