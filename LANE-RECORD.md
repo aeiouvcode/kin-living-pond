@@ -8346,3 +8346,32 @@ STATE OF THE LANE AT THIS POINT, for whoever picks it up:
   IN AND UNVERIFIED: nothing. The reference colour ramp is a DIRECTION on two frames, not a measurement, and it is not in the shader.
   NOT MEASURED: the reference's body colour ramp at a base large enough to set a target; the waterline; the blossoms; the fan tone; the
     glass.
+
+### THE ORIENTATION TEST AT SCALE: THE SIGN DOES NOT HOLD, AND THE PLACEMENTS SAY WHY (Dec 14 02:5x)
+
+The queued test, run on the instrument the gate validated: every reference frame located, blob built, medial axis from run midpoints,
+aspect gate at 0.20, and the dorsal and ventral stations measured along the normal at mid-body.
+
+  33 of 50 frames qualified and were measured, both stations inside the blob.
+  dR-B POSITIVE (dorsal warmer) IN 15 OF 33. Not a sign that holds across orientation, and not a sign that inverts either.
+
+THE PICTURE EXPLAINS THE CORPUS BETTER THAN THE STATISTIC DOES (/downloads/look/ref_orient_check.png, six qualifying frames drawn with
+the locator's bbox, the medial axis and both stations). Two failures are visible at a glance:
+  1. THE ASPECT GATE IS NOT VALIDATED AT SCALE. Qualifying aspects run from 0.202 to 1.933. A fish's depth cannot be twice its length,
+     so for the high-aspect frames the "axis length" has collapsed - the body part of the axis is a few points long and the ratio is
+     meaningless. The gate was calibrated on three frames and it does not generalise; it passes frames whose geometry it has misread.
+  2. THE STATIONS ARE NOT ALL ON THE BODY. In f_038 and f_042 the blob's box contains fin and background and the stations land on pale
+     fin, and in f_020 one station sits at the fin edge. Both are inside the blob, which is all the on-fish check ever proved.
+
+SO THE CORPUS RESULT IS NOT AN ANSWER TO THE COLOUR QUESTION, in either direction: 15 of 33 is what a mixture of good and bad placements
+produces, and it cannot be separated into the two without checking every frame by eye. That check is the work, and it is the same
+conclusion the lane reached twice already - the automatic placement is not good enough, and the honest unit is a small number of
+verified placements, not a thousand automatic ones.
+
+WHAT THE ORIENTATION TEST NEEDS BEFORE IT CAN RUN AT SCALE: a placement that is on the body by construction on the reference as well
+as on our frames. The reference has no part id, so that means either hand-marking the body outline per frame, or an instrument that
+rejects a placement it cannot confirm - a station whose 9x9 patch straddles the silhouette edge, for instance, is refusable by
+construction, which would at least keep fin-edge samples out of the corpus and let the survivors be counted honestly.
+
+STATE: the colour question is open. The two-frame direction from last night is not contradicted and not confirmed; it remains two
+frames. Nothing is fitted to it.
