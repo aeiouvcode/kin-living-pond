@@ -4871,3 +4871,52 @@ WHAT THAT MEANS FOR THE NEXT ATTEMPT: the probe's membrane estimate is a percent
 adding to, so a term that raises the ribs cannot be evaluated by a statistic that also rises with them. Either the
 membrane needs its own definition that excludes the ribs, or the dorsal needs a mechanism that lowers its membrane
 rather than raising its ribs. Two failed attempts on the same fin say the measurement comes before the third.
+
+### Dec 13 07:0x - the split rebuilt from UV geometry: the caudal has no rib contrast at all
+
+THE OLD PROBE IS WITHDRAWN, NOT CORRECTED. It called the "membrane" the 85th percentile of the same luma field the term
+under test was adding to. The new instrument, tools/ray_split.py, calls a pixel RIB or MEMBRANE from the fin's own
+(vA, vB) and fid, using the shader's ray2 formula replicated in Python, before any luma is read. Membership is a
+function of geometry, so no lighting term can move it.
+
+WHICH SIDE IS THE RIB WAS SETTLED WITH AN ALPHA DUMP, because the first run of the split came back with the ribs
+DARKER than the membrane on both fins - the opposite of the shader's own alpha, mix((0.78 + 0.22*ray2), ...). The
+formula was not the problem; the dump was. FT_UVDBG wrote ALPHA = alpha, so wherever the fin was transparent the water
+showed through and the UV of exactly the membrane pixels arrived mixed with the backdrop. With the UV dump forced
+opaque, mean alpha where ray2 > 0.75 against where ray2 < 0.25:
+  caudal   0.546 against 0.468      dorsal   0.828 against 0.767
+Higher alpha where ray2 is high: ray2 near 1 is the rib. The dump is fixed in the shader, with a comment.
+
+MASK INVARIANCE, the check Main required before any dorsal tuning. Masks hashed from the UV dump of two separate
+builds, one with the caudal additive light at 0.90 and one at 0.00:
+  caudal  rib 6eaed03f785a93c5  membrane c11aed07cdcd5055    identical in both builds
+  dorsal  rib 01aa6da50d49a46a  membrane fd08455dd9b5dada    identical in both builds
+WHAT THE HASH DOES NOT PROVE: that the populations are the right ones. The corrupted dump above also hashed
+identically twice, because it was corrupted the same way twice. Invariance is necessary and not sufficient, and the
+definition needed the independent physical check (alpha) to be trusted.
+
+THE NUMBERS. Frame f_15.10, 412x915, FT_SEED=7 FT_MODE=0 FT_WARP=903. Caudal 14102 px (rib 28.2%), dorsal 1779 px
+(rib 28.1%). Rib/membrane luma ratio per vB band, additive light at its committed 0.90:
+  caudal  1.026  0.985  1.036  1.030  1.023  0.979    flatness inner 1.016 outer 1.001
+  dorsal  1.166  1.010  1.435  0.831  0.750  0.755    flatness inner 1.203 outer 0.752
+THE CAUDAL HAS NO RIB CONTRAST. Every band is within 2 to 4 per cent of 1.00. The ribs are in the geometry - the mask
+finds them, and the overlay shows them as clean stripes - and they carry almost no luminance difference. So the rib
+work of the last three commits (ray period warp, per-ray rim scallop, rib alpha fade "5.82 to 3.76", additive rib
+light "3.70 to 2.73") was tuned against a statistic that was tracking the fin's overall luma gradient, not its ribs.
+Those ratios are not wrong as measurements of something; they are measurements of the wrong thing, and every one of
+them is marked superseded here rather than deleted.
+THE DORSAL DOES HAVE STRUCTURE, and it INVERTS: 1.435 at mid-length where the rib is brightest, then 0.831, 0.750,
+0.755 at the outer third where the MEMBRANE is the brighter of the two. That inversion is the dorsal's visible defect
+and it is the first number in this lane that is about the ribs it names.
+
+THE ADDITIVE RIB LIGHT IS A UNIFORM BRIGHTENER, NOT A RIB LIGHT. On the caudal, 0.00 against 0.90:
+  rib 0.4992 -> 0.5347 (+0.0355)   membrane 0.5262 -> 0.5567 (+0.0305)   ratio 0.949 -> 0.960
+Both populations rise together and the ratio barely moves. Its row in the scope table calls it a "backdrop-independent
+rib light"; what it does is lift the whole caudal by about 0.03. The dorsal is unchanged to four decimals between the
+two builds, which is also the control that its gate holds and that the render is deterministic.
+
+WHAT THIS INSTRUMENT CANNOT SEE YET. (1) The caudal mask spans BOTH fish in frame, so its numbers pool a pale fish and
+a dark one; the per-fish split is not in this entry. (2) About 20 per cent of fin pixels fall between the thresholds
+and are in neither set. (3) The replicated ray formula is least trustworthy at the rim - the mask's outer band is not
+stripe-shaped there - so the dorsal's outer-two-band numbers are the ones most exposed to formula drift. (4) Rib share
+lands at 28 per cent, inside the 25 to 45 guard band but at its low end.

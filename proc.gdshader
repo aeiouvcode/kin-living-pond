@@ -311,7 +311,10 @@ void fragment(){
 	} else if (uDbg > 0.5) {
 		ALBEDO = vec3(vUV.x, vUV.y, 0.0);
 		EMISSION = vec3(0.0);
-		ALPHA = alpha;
+		// ALPHA FORCED TO 1 (Dec 13 07:6x). With ALPHA = alpha the background shows through wherever the fin is
+		// transparent, so the UV of exactly the MEMBRANE pixels - the ones a rib-versus-membrane split needs most -
+		// arrive mixed with the water's colour. A UV dump must be opaque to be a UV dump.
+		ALPHA = 1.0;
 	} else {
 		// LIGHT RESPONSE (Dec 12 15:00). The moor's interior read 0.142 display against the reference's 0.040.
 		// Decomposition, measured: ambient energy 0 moves 0.142 -> 0.123; ambient AND the directional light at 0
