@@ -6408,3 +6408,20 @@ of question. Report the crop first and the number second.
 FALSIFIER: the head/length figure on both fish by the same rule, with our pose stated, plus a matched-scale crop of the head
 alone. If the head comes down and the eye then reads correctly at a smaller k, the head was the defect; if the head comes
 down and the eye still reads small, the eye is short on its own terms and k moves last, as ordered.
+
+### Dec 13 15:4x - THE POSE QUESTION SETTLED, AND THE HEAD DEFECT SURVIVES IT.
+
+THE ASPECT-RATIO PROXY WAS THE WRONG INSTRUMENT. I picked the least-foreshortened pose by the silhouette's length/width and
+it returned warp 100 - which on looking at the frame is the fish FACING THE CAMERA, the most foreshortened body of the lot,
+with its fan spread wide behind it to inflate the ratio. A wide fan makes a head-on fish look long. Ratio abandoned.
+THE RIGHT CRITERION: the eye's own gold ring. The eye faces sideways, so its ring is widest and roundest when the fish is
+side-on at the head - the pose the reference is in. Ring width by warp: 100 23, 400 20, 700 18, 1000 21, 1300 25, 1600 19.
+WARP 1300 IS THE LEAST FORESHORTENED POSE and everything below is measured there.
+  warp 1300: LENGTH 244 px, head 56 px, HEAD/LENGTH = 0.230; eye ring 25 px, EYE/HEAD = 0.447.
+  reference: LENGTH 705 px, head 60 px, HEAD/LENGTH = 0.085; eye 45 px, EYE/HEAD = 0.75.
+SO THE FORESHORTENING BIAS WAS ONLY 7 PER CENT, 0.247 down to 0.230, not the fifth Main allowed for. THE HEAD DEFECT STANDS
+AT 2.7 TIMES.
+A CONFOUND I HAVE NOT REMOVED, and it matters before the geometry moves: the station is not matched. The eye sits 12.5 px
+from our head's tip on a 244 px fish, 0.056 of length; the reference's sits 17 px from its tip on 705, 0.024 - so our eye is
+2.3 times further back, where the head is thicker. Part of the 56 px is the station, not the head's size. The clean next
+measure is the head's MAXIMUM thickness at the gill on both, which is station-free.
