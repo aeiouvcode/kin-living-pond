@@ -52,6 +52,8 @@ class Fish:
 	var mats: Array = []
 	var body_mat: ShaderMaterial
 	var pos := Vector3.ZERO
+	var region := Vector4.ZERO   # x,y centre and z,w half-extents; z>0 means the region is enforced every frame
+	var tilt := 0.30   # how far the body axis may leave horizontal; a second attitude, not a random one
 	var dir := Vector3(1, 0, 0)
 	var quat := Quaternion.IDENTITY
 	var speed := 0.2
@@ -781,6 +783,29 @@ func _set_mode(i: int):
 				if k == 0: zst = NEAR_Z
 				elif k == 1: zst = FAR_Z
 			f.pos = Vector3(rng.randf_range(-0.6, 0.6) * b.x, rng.randf_range(b.y, b.z) * 0.6, zst); f.speed = 0.15; f.tt = 0.0; f.startle = 0.0
+			# PALE FISH GIVEN ITS OWN STATION AND SCALE (Dec 14 01:5x). Measured in the shipped frame it held 5,640 px against the
+			# moor's 28,414 and its largest visible piece was its caudal fan at the frame's LEFT EDGE, so the brief's "pale cream fish,
+			# large and close" was unmet by placement rather than by absence. NEAR_Z is the station the moor uses; the pale fish goes
+			# slightly in FRONT of it, because close is a depth statement and depth is what gives size, softness and separation at once.
+			# SEPARATION IS THE COMPOSITION (Dec 14 02:1x). Measured at 14 per cent with the pale fish behind the moor, and an
+			# occluded subject's share is a measurement of the occlusion. In the reference the two are SEPARATED - pale in the upper
+			# third, moor in the lower left, neither covering the other - so both stations are set rather than only the pale one.
+			# REGIONS, not stations: the moor keeps the lower left, the pale fish the upper third, and the two rectangles do not
+			# overlap at any y, so neither can cover the other whatever the path does.
+			if k == 0:
+				f.pos = Vector3(-0.55, -1.35, NEAR_Z)
+				f.region = Vector4(-0.55, -1.35, 0.45, 0.42)
+				f.tilt = 0.18
+			if k == 1:
+				# DEPTH FIRST (Dec 14 03:1x). The share fell because a more upright fish projects narrower, and Main's rule is that
+				# attitude wins and the share comes back from size - by depth first, because depth buys projection, softness and
+				# separation together. NEAR_Z is -2.9; this is z = -0.3, i.e. 2.6 world units nearer the camera than the moor, which
+				# is a 1.44x projection gain before any scale change. The region centre is recomputed for the new station: the visible
+				# half-height at z = -0.3 is 1.595, so y = 0.72 puts the centre about a third of the way down from the top.
+				f.pos = Vector3(0.30, 0.72, -0.3)
+				f.region = Vector4(0.30, 0.72, 0.34, 0.34)
+				f.tilt = 0.62
+				f.sc *= 1.45
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
 	for b in blossoms: b["n"].queue_free()
@@ -1478,6 +1503,9 @@ func _process(dt: float):
 		if ft_dir != "":
 			var im: Image = get_viewport().get_texture().get_image()
 			im.save_png("%s/f_%05.2f.png" % [ft_dir, t])
+			print("FT_CAPTURE t=%.3f frame=%d file=%s/f_%05.2f.png" % [t, ft_fr, ft_dir, t])
+			if ft_shots.size() > 0:
+				print("FT_SHOTS REMAINING after this capture: %s (a queue that never empties means the numbers were out of range)" % str(ft_shots))
 			if OS.get_environment("FT_FRUSTUM") != "":
 				# THE SUBJECT TEST (Dec 13 18:5x). "The pearl fish is out of shot" is a description; this prints the number
 				# that makes it a measurement - each fish's viewport position and whether it is inside the frustum.
@@ -1850,6 +1878,12 @@ func _step(f: Fish, dt: float):
 		elif ix == 1: f.pos = Vector3(0.0, -0.38, 0.0); f.dir = Vector3(1, 0, 0.0)
 		else: f.pos = Vector3(9, 9, 0)
 		f.startle = 0.0; f.speed = maxf(f.speed, 0.35); f.quat = _basis_for(f.dir).get_rotation_quaternion()
+	# PER-FISH REGION (Dec 14 02:2x). The station was an INITIAL position and _step overwrote it, which a single frame
+	# certified and a time check killed. The region is applied EVERY FRAME, after the path has had its say, so there is no
+	# frame at which the fish is outside it - the acceptance test is "never leaves its region", not "is at its centre".
+	if f.region.z > 0.0:
+		f.pos.x = clampf(f.pos.x, f.region.x - f.region.z, f.region.x + f.region.z)
+		f.pos.y = clampf(f.pos.y, f.region.y - f.region.w, f.region.y + f.region.w)
 	var desired := Vector3.ZERO
 	var want := 0.2
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
@@ -1971,6 +2005,10 @@ func _step(f: Fish, dt: float):
 	var turn_rate := 2.2 if f.startle <= 0.0 else 6.0
 	if f.act == 4 and f.startle <= 0.0: turn_rate = 4.5
 	f.dir = f.dir.lerp(desired, clampf(dt * turn_rate, 0.0, 1.0)).normalized()
+	# SIDE-ON ATTITUDE (Dec 14 02:4x). Both fish presented as VERTICAL objects because the path's desired direction can
+	# carry a large y component, and no amount of placement makes a vertical object read as the reference. The body axis is
+	# held near horizontal with a slight tilt, which is how the reference reads: a fish seen from the side, fan trailing behind.
+	f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt); f.dir = f.dir.normalized()
 	var turn := old.cross(f.dir).y / maxf(dt, 0.001)
 	f.bend = lerpf(f.bend, clampf(turn * 0.12, -0.35, 0.35), clampf(dt * 4.0, 0.0, 1.0))
 	f.speed = lerpf(f.speed, want, clampf(dt * 2.0, 0.0, 1.0))
