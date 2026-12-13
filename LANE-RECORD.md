@@ -8775,3 +8775,32 @@ SO THE EMISSION KNOB STAYS OFF until those two ends are separated from the rays.
 uDbg=4), which prints the fin's own alpha: if the 90 per cent band's contrast sits where alpha falls from 1 toward 0, it is the margin
 fade and not a rib. Same for the root band against the body junction. Only what remains after that is ray contrast, and only that is
 what the unit may move.
+
+### THE ALPHA DUMP REFUTES THE FADE EXPLANATION, AND THE FIN'S ALPHA IS A STEEP GRADIENT (Dec 14 05:1x)
+
+The control Main asked for before any knob: the fin's own alpha (FT_ALPHADBG, uDbg=4) sampled in the same five windows the contrast
+profiles use, same 29 profiles, same timestep.
+
+  position along the fin      10%     30%     50%     70%     90%
+  local contrast, median     0.103   0.027   0.030   0.070   0.200
+  alpha, median              0.827   0.773   0.653   0.467   0.236
+  alpha, p10                 0.658   0.573   0.457   0.272   0.050
+  alpha, p90                 0.873   0.817   0.784   0.784   0.645
+
+WHAT IT SETTLES: the fin's alpha is not uniform at all. It runs 0.827 at the root to 0.236 at the margin, a steady gradient across the
+whole fin, so "the membrane" is one number only in a sentence and never in the render.
+
+WHAT IT REFUTES: the fade explanation. Across all 139 windows the correlation between alpha and local contrast is r = 0.045, and windows
+with alpha under 0.25 average 0.179 contrast against 0.169 for windows above 0.60. The margin's high contrast is NOT the alpha falling
+away, and a low-alpha region is no more or less contrasty than a high-alpha one. Both ends of the fin are contrasty, one at alpha 0.83
+and one at alpha 0.24, which is the opposite of a fade.
+
+SO THE TWO ENDS REMAIN UNIDENTIFIED and the emission knob is still off, but for a better reason than before: the root band's contrast
+sits where the fin is nearly opaque and meets the body, so the candidate is the body junction; the margin band's sits where alpha is
+low and the edge is ragged, so the candidate is the scalloped edge. Neither is a rib. The controls that separate them are one render
+each: FT_HIDEBODY removes the body and the root band should lose its contrast if the junction is the cause, and an angular profile at
+fixed radius in the margin band shows whether the structure there varies with ANGLE (a scalloped edge) or with RADIUS (ribs).
+
+WHAT CANNOT BE COMPARED, stated so the gap is visible: the reference has no alpha dump and no backdrop pair that can be changed, so this
+alpha gradient is ours alone. The reference's transmission was measured once over the whole mask (mean 0.238) and cannot be resolved
+into a root-to-margin gradient by any instrument this lane has.
