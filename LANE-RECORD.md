@@ -8404,3 +8404,37 @@ confirmed - it is unmeasurable by this test until the polarity comes from the fi
 WHAT FIXES THE POLARITY: the eye is on the side of the head and the dorsal fin is opposite the belly, so either can anchor it. The
 cheapest is the eye's own position relative to the medial axis, which the eye field already finds - the dorsal side is the side away
 from the eye's vertical offset at the head end. That is the next step, and it is small.
+
+### THE COLOUR DIRECTION DOES NOT HOLD: THE POLARITY CONFOUND IS RULED OUT, AND THE SIGN IS MIXED AMONG LEVEL FISH TOO (Dec 14 02:5x)
+
+The two-frame direction from last night - warm dorsal, pale ventral - is CONTRADICTED by the larger base. With the rejection band and the
+silhouette-edge check in place, 18 frames are accepted and the sign is mixed. The obvious explanation was my own image-up polarity
+convention, which would swap the labels on a rolled fish. That explanation is now tested and it FAILS:
+
+  LEVEL fish (axis within 30 deg of horizontal), 5 frames:   dR-B positive in 2
+    f_003 -0.171, f_006 +0.185, f_014 -0.076, f_025 +0.223, f_050 -0.023
+  STEEP fish (more than 60 deg from horizontal), 7 frames:   dR-B positive in 3
+    f_007 +0.015, f_008 -0.007, f_009 -0.154, f_016 -0.109, f_027 +0.017, f_038 +0.173, f_045 +0.000
+
+If polarity were the cause, the LEVEL set - where image-up is the fish's own up - would be consistent. It is 2 of 5, with the two
+largest values of opposite sign (-0.171 and +0.223). So the reference's pale fish does NOT show a consistent dorsal-warmer ramp at this
+instrument's resolution, and the two-frame direction is withdrawn as a property of the fish.
+
+WHAT THE TWO FRAMES WERE: two placements, both with the dorsal station on the warm orange back, chosen on frames where the body was
+large and clear. They were a real measurement of two fish at two moments, and the corpus says the fish does not always look like that.
+That is the first lane rule doing its job one level down - two points agreed on a sign and the third frame and the corpus did not.
+
+WHAT THIS MEANS FOR THE COLOUR UNIT, and it is not nothing: the ramp cannot be taken from a single measured axis across frames, because
+the axis does not carry a consistent ramp. What the corpus DOES show, in every frame, is a body whose colour varies strongly across its
+own surface - orange on the back in some frames, pale in others - and the unit's target has to be built from that variation rather than
+from a dorsal-ventral rule. The honest next step is to characterise the VARIATION (the distribution of R-B over the body mask, per
+frame) rather than the gradient along one line, and to check whether the distributions are stable across frames even when the gradient
+is not.
+
+TWO CORRECTIONS TO THE INSTRUMENT'S LANGUAGE, from Main, recorded because they change what a rejection means:
+  THE ASPECT BAND IS A PROFILE FILTER, not an invalid-geometry filter. f_015 is a fish seen from behind and f_019 is at a steep angle;
+  their blobs are genuinely taller than long because the tail is foreshortened, so a placement can be good and still fail a bound
+  derived from a profile. The rejection means "this view cannot answer a dorsal-to-ventral question", which is defensible, rather than
+  "this placement is wrong", which it is not.
+  THE PROOF IS THE EYEBALLED PAIR, the coverage is the count. f_021 rejected with both stations in blank water and f_003 accepted with
+  stations on the body are the demonstration that the gate does the right thing; the 11-of-50 count only shows it does something.
