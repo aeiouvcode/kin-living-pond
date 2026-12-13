@@ -6835,3 +6835,16 @@ lighting, not fin.
 THE HONEST COMPARISON: 0.186 against the reference's 0.300 is the same direction as the withdrawn 0.16 - our fish reads darker
 against its water than the reference's does - but the two are not the same quantity (whole fish against veil), so the target for
 uAFade should be set from a veil-only measurement, which is the next run's first job.
+
+### Dec 13 19:4x - NEXT RUN'S ORDER, WRITTEN DOWN.
+
+1. VEIL-ONLY REGION. The body path exposes no part mask, so either find a mask the build can give, or separate veil from body
+   by a geometric criterion STATED BEFORE THE RESULT IS LOOKED AT - for example a luma threshold inside the fish's own bbox,
+   chosen in advance.
+2. THE WATER SAMPLE AT A COMPARABLE DEPTH, with the sample's world position or depth reported. The current sample is background
+   at the same image rows, which is further away than the moor at z -2.9, so part of any ratio is fog and lighting rather than
+   fin.
+3. THEN the fade, then the pearl measured identically for the pair - the moor's veil and the pearl's - because the reference
+   shows one fish and ours has two.
+IF THE VEIL CANNOT BE SEPARATED without a part mask the body path does not expose, say so plainly and say what it would take; a
+mask output is a legitimate small build if the measurement needs it.
