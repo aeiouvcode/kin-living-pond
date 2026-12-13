@@ -238,7 +238,11 @@ void fragment(){
 		// 0.856 is essentially the water while a rib at alpha 0.30 still composites to 0.57. For the outer contrast
 		// to fall under the inner 0.053 the rib has to sit within about 0.11 of the membrane, which means a very
 		// faint rib - which is what a ray thinning to nothing at the margin is.
-		alpha *= mix(1.0, 0.10, ray2 * smoothstep(0.45, 1.0, vB) * step(vFid, 1.5));
+		// SCOPED TO THE PALE FISH (Dec 13 07:4x). This term drives the RIBS toward alpha 0.10 in the outer half, which is the
+		// opposite of what the moor needs: a black moor's rays are dense tissue over pale water and read as hard dark lines,
+		// so they have to be driven toward OPAQUE. Leaving it on the moor would also cancel the term added below, which acts
+		// on the same quantity - two terms pulling the same alpha in opposite directions is the defect this lane keeps finding.
+		alpha *= mix(1.0, 0.10, ray2 * smoothstep(0.45, 1.0, vB) * step(vFid, 1.5) * (1.0 - uDark));
 		// WIDEN THE OPACITY DIFFERENCE, HOLDING ITS MEAN (Dec 13 07:3x). The two-backdrop measurement put the caudal's
 		// rib/gap contrast at 1.141 in the fin's own contribution but 1.018 in the composite, with alpha 0.738 on the
 		// ribs against 0.719 in the gaps. Nineteen thousandths is the only part of the ray pattern surviving the
@@ -253,7 +257,16 @@ void fragment(){
 		// ratio rises from 1.141 to above 1.30, the WATER-backdrop composite ratio rises from 1.018 to above 1.05,
 		// and the fin's mean alpha stays within 0.03 of 0.73. If the outer third of the fan does not move while the
 		// inner does, a later term is eating this one and that is the finding.
-		alpha = clamp(alpha * (1.0 + 0.30 * (ray2 - 0.40)), 0.0, 1.0);
+		alpha = clamp(alpha * (1.0 + 0.30 * (ray2 - 0.40) * (1.0 - uDark)), 0.0, 1.0);   // pale fish only
+		// THE MOOR'S RAYS GO OPAQUE (Dec 13 07:4x). display = alpha*C + (1-alpha)*B with C for the moor's rays essentially
+		// black: driving the ray's alpha toward 1 gives a rib contribution near zero while the gap keeps its share of the
+		// backdrop, so the ray/membrane ratio falls toward the reference's 0.2. The 0.879 measured at k=0.30 was where that
+		// coefficient stopped, not where the mechanism stops. 0.90 rather than 1.00 because a fully opaque rib composites to
+		// the ray's own colour with no backdrop at all, which overshoots past the reference.
+		// PREDICTION, stated before the render: the moor's caudal water-frame ray/membrane ratio lands between 0.15 and 0.35
+		// (the reference's own value is near 0.2), its black-backdrop ratio rises above 1.6, and the PALE fish's water ratio
+		// stays within 1.00-1.05 since both changes are scoped away from it.
+		alpha = mix(alpha, 0.90, smoothstep(0.60, 0.90, ray2) * uDark);
 		// RIM: SERRATION TO SCALLOP (Dec 13 06:5x). The striation cutout ran at 95 and 17 radians of vA - about 15
 		// and 3 cycles around the fan - with a 0.15 peak-to-trough swing in vB and a 0.05-wide smoothstep. At 1:1
 		// that is a comb of 25 to 30 small teeth along the rim, which is what the 4x crop shows. The reference's

@@ -5033,3 +5033,39 @@ the target and 0.879 is closer to it than 0.937). It is not a regression, and it
 THE NEXT STEP IS PER FISH, not per fin: the moor needs the ray/membrane ratio driven from 0.88 toward 0.2, which means
 more contrast than an alpha term of this size can supply, while the pale fish is already at parity and needs the
 opposite. One term cannot serve both, and the fish identity is available in the shader as uDark.
+
+### Dec 13 07:4x - the moor's rays are BRIGHTER than its membrane in their own colour, so opacity made it worse
+
+THE CHANGE. Per fish, as Main asked: the outer rib-transparency term scoped to the pale fish (1 - uDark), the k=0.30
+widening scoped to the pale fish, and a new last-in-chain term driving the moor's rays to alpha 0.90
+(mix(alpha, 0.90, smoothstep(0.60, 0.90, ray2) * uDark)).
+PREDICTION: moor caudal water-frame ratio between 0.15 and 0.35, its black ratio above 1.6, pale water ratio unchanged
+in 1.00-1.05.
+MEASURED:
+  pale  caudal  water 1.021 -> 1.021   black 1.105 -> 1.105   (IDENTICAL to four decimals: the scoping holds)
+  pale  dorsal  water 1.080 -> 1.080   black 1.564 -> 1.564
+  moor  caudal  water 0.879 -> 0.900   black 1.323 -> 1.700   alpha rib 0.788 -> 0.902, gap 0.730 -> 0.787
+  moor  dorsal  water 0.704 -> 0.951   black 1.357 -> 1.307
+TWO OF THREE MET. The black ratio passed 1.6 (1.700) and the pale fish is untouched, which is the control that the
+scoping is exact. The water ratio did NOT go to 0.15-0.35. It went UP.
+
+WHY, AND IT CORRECTS THE MODEL I WAS WORKING FROM. The arithmetic assumed C for the moor's rays was essentially zero, so
+that opaque rays would contribute nothing and the ratio would fall toward zero. Measured, with the water hidden:
+  moor caudal   rib 0.0304 -> 0.0646   gap 0.0246 -> 0.0380
+The ribs got BRIGHTER when they got MORE OPAQUE. That is only possible if the rib's own colour is brighter than what it
+replaces, and dividing out the alpha gives C_rib = 0.0646/0.902 = 0.072 and C_gap = 0.0380/0.787 = 0.048. The moor's
+rays are 1.5 times brighter than its membrane in their own colour. The albedo is near-black; the light is not - it is
+the emission terms (the caudal's additive rib light at 0.90 and the backlight) that put the light on the rays.
+THE REFERENCE HAS IT THE OTHER WAY ROUND: rays 0.08-0.17 luma against membrane 0.58-0.75, so the RAYS are the dark side
+there. Our moor is inverted in its own material, and no amount of opacity can invert it back - raising alpha on a rib
+that is brighter than its membrane moves the composite further from the reference, which is exactly what the 0.879 to
+0.900 and the 0.704 to 0.951 both did.
+SO THE ORDER IS FIXED AND THE OPPOSITE OF WHAT I DID: first make the ray's own colour darker than the membrane's, by
+taking the emission off the rays; then, and only then, raise the rays' opacity. Doing it in this order would have been
+the same trap the whole lane has been in - changing the transport before the material.
+AND THE TWO SETUPS DO NOT RECONCILE BY A SINGLE LAYER. Subtracting the no-water frame from the water frame and solving
+for one translucent water plane in front gives a required plane alpha above 1, which is impossible, so the water is not
+one layer between camera and fin: it contributes behind the fin and in front of it. What IS measured is that the fin's
+own rib/gap contrast is 1.700 and the contrast that reaches the camera through the scene is 0.900. The two numbers are
+both real and they are not convertible into each other by subtraction, and the earlier note that the water in front
+"attenuates by 12x" is withdrawn as an over-simplification.
