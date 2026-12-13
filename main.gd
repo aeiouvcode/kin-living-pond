@@ -1254,6 +1254,7 @@ func _make_model_fish(kind: String) -> Fish:
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
 	sm.set_shader_parameter("uScale", sc)
+	sm.set_shader_parameter("uScaleSoft", 1.0 if kind == "pearl" else 0.0)   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi
@@ -1271,13 +1272,19 @@ func _make_model_fish(kind: String) -> Fish:
 		mi.material_override = dm
 	f.mats.append(sm); f.body_mat = sm; f.mouth_off = 1.9
 	var eshader: Shader = load("res://eye.gdshader")
-	var ey_z := 0.100
+	# THE EYE SITS ON THE FLANK, NOT IN FRONT OF IT (Dec 14 04:4x). z = 0.100 put the sphere well clear of a body whose
+	# half-width at the eye's station is 0.041, so it floated toward the camera; 0.045 puts its centre just outside the surface.
+	var ey_z := 0.09
 	var ez := OS.get_environment("FT_EYEZ")
 	if ez != "": ey_z = float(ez)
 	var ey_y := 0.045
 	var ey_off := OS.get_environment("FT_EYEY")
 	if ey_off != "": ey_y = float(ey_off)
-	var ey_x := -0.405
+	# SEATED ON THE HEAD'S FRONT EDGE (Dec 14 04:5x). Swept by pixels against the body's own mask on the wedge head: the eye's
+	# station runs 340..355 at x = -0.33, 346..359 at -0.35, 354..370 at -0.40 and 361..376 at -0.43, against a body box whose
+	# front edge is x = 363. So -0.35 puts the iris ON the silhouette, four pixels inside its front edge, which is what a fish's
+	# eye looks like; further forward and it floats past the edge again, further back and the body swallows it.
+	var ey_x := -0.35
 	var ex := OS.get_environment("FT_EYEX")
 	if ex != "": ey_x = float(ex)
 	for e in [[Vector3(ey_x, ey_y, ey_z), 1.0], [Vector3(ey_x, ey_y, -ey_z), -1.0]]:

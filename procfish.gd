@@ -39,10 +39,21 @@ static func head_bell(u: float) -> float:
 	var d := (u - HEAD_BUMP_C) / HEAD_BUMP_W
 	return exp(-d * d)
 
+# THE HEAD IS A WEDGE, NOT A NEEDLE (Dec 14 04:4x). The front taper ran to a point: at the eye's station (u = 0.036) the body's
+# half-depth was 0.020 against 0.074 for a wedge, so the snout had no surface for an eye to sit on and the eye read as a ball
+# floating beside the body however it was placed - a sweep of its station found no value that put it on the silhouette. HEAD_W
+# is the wedge's exponent: rprof rises as (u/HEAD_A)^HEAD_W, and 0.45 gives 33 per cent of full depth at 3.6 per cent along,
+# against 5 per cent for the shipped cone. MOUTH dips the centre line just behind the snout, which is the downturned mouth.
+# Both default to 0, which leaves the shipped profile to the digit.
+static var HEAD_W := 0.0
+static var MOUTH := 0.0
+
 static func rprof(u: float) -> float:
 	var base := 1.0
 	if u < HEAD_A:
-		if HEAD_E < 0.999:
+		if HEAD_W > 0.0:
+			base = pow(clampf(u / HEAD_A, 0.0, 1.0), HEAD_W)
+		elif HEAD_E < 0.999:
 			base = pow(maxf(u / HEAD_A, 0.0), HEAD_E)
 		else:
 			var q := 1.0 - u / HEAD_A
@@ -54,7 +65,11 @@ static func body_x(u: float) -> float:
 	return -0.48 + 0.64 * u
 
 static func yc(u: float) -> float:
-	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u)
+	var m := 0.0
+	if MOUTH > 0.0:
+		var d := (u - 0.055) / 0.055
+		m = MOUTH * 0.045 * exp(-d * d)
+	return -0.035 * (1.0 - smoothstep(0.0, 0.22, u)) + 0.045 * smoothstep(0.6, 1.0, u) - m
 
 static func hh(u: float) -> float:
 	return 0.19 * rprof(u) * DEPTH * (1.0 - HEAD_K * head_bell(u))
@@ -196,6 +211,10 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	if hk != "": HEAD_K = float(hk)
 	var he := OS.get_environment("FT_HEADE")
 	if he != "": HEAD_E = float(he)
+	var hw2 := OS.get_environment("FT_HEADW")
+	if hw2 != "": HEAD_W = float(hw2)
+	var mo := OS.get_environment("FT_MOUTH")
+	if mo != "": MOUTH = float(mo)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nu := 56; var nv := 36

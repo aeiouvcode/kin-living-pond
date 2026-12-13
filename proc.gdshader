@@ -8,6 +8,10 @@ uniform float uHideBody = 0.0;   // 1 hides the body so fin codes are pure again
 uniform float uNoCut = 0.0;   // 1 disables the striation alpha cutout that erodes the fan rim
 uniform float uAFade = 0.55;   // alpha at the fan's free edge; the reference stays solid there
 uniform float uScale = 1.0;
+// A SOFTER SURFACE (Dec 14 04:4x). Main on the 4x crop: the scales are crisp evenly-lit hexagonal plates and the body reads as
+// ceramic tile, where the reference shows almost no scale except where the light grazes the flank. uScaleSoft takes down the
+// normal perturbation and the albedo modulation together and warps the lookup so the hexagons stop being a grid.
+uniform float uScaleSoft = 0.0;
 uniform float uBodyGrad = 0.0;
 uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
@@ -116,9 +120,11 @@ void fragment(){
 	float ray2 = smoothstep(0.20, 0.95, ray);
 	if (fin < 0.5) {
 
-		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
+		vec2 suv = vec2(vUV.x*9.0, vUV.y*25.0);
+		if (uScaleSoft > 0.0) suv += vec2(sin(vUV.y*7.3)*0.9, cos(vUV.x*5.1)*0.7) * uScaleSoft;
+		vec4 st = texture(uScaleTex, suv);
 		float h = st.a; float edge = 1.0 - st.b;
-		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22);
+		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22 * (1.0 - 0.70*uScaleSoft));
 		// THE HIGHLIGHT'S SHAPE (Dec 13 13:3x). Judged on the crop, not measured: three instruments failed at the mask and
 		// the property is visual. One smooth sweep from bright to dark across the body is what a perfectly smooth ellipsoid
 		// reflecting a pale tank gives; the reference's body breaks that sweep into variation. uHl=3 roughens the surface
@@ -133,6 +139,7 @@ void fragment(){
 		float belly = smoothstep(0.0, -0.12, vLoc.y);
 		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
 		pearl *= (0.94 + 0.09*h) * (1.0 - 0.09*edge);
+		pearl = mix(pearl, vec3(dot(pearl, vec3(0.33))), uScaleSoft*0.55);   // the tile contrast comes down, not the colour
 		// head cap gets a touch more colour, belly pale
 		// moor base and its specular/rim come down with it: SPECULAR 0.9 and RIM 0.7 on a black body is what
 		// lifted the interior to 0.234, since a dark albedo cannot resist a strong specular plus a wide rim.

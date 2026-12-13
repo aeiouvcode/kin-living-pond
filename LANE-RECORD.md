@@ -7813,3 +7813,40 @@ and head) cannot be done in that order: the eye needs the head first.
 ALSO CONFIRMED FROM THE SAME CROP: the scale texture is crisp hexagonal plates with hard edges, evenly lit, exactly the ceramic
 tile Main described, and it is what makes the body read as a made object.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 04:5x - THE HEAD HAS A WEDGE AND THE EYE IS SEATED ON THE SILHOUETTE, PROVEN BY PIXELS AT SIX TIMESTAMPS.
+
+Order swapped with Main's agreement after the sweep showed there is no eye station that lands on the old head: body and head
+first, then seat the eye.
+
+THE HEAD IS A WEDGE NOW, NOT A NEEDLE. rprof's front taper ran to a point - at the eye's station (u = 0.036) the body's
+half-depth was 0.020 against 0.074 for a wedge - so the snout had no surface for an eye to sit on. HEAD_W is the wedge's
+exponent and 0.45 leaves 33 per cent of full depth at 3.6 per cent along the body; MOUTH dips the centre line just behind the
+snout for a downturned mouth. Both default to 0, so the shipped profile is untouched unless the flags are set.
+THE SCALES COME DOWN ON THE PALE BODY. uScaleSoft takes the normal perturbation down by 70 per cent, warps the texture lookup
+so the hexagons stop being a grid, and pulls the albedo's tile contrast toward its own mean. Set per fish: 1.0 for the pearl,
+0.0 for the moor, because the moor is near-black and its texture is not the ceramic problem.
+THE EYE IS SEATED BY PIXELS, NOT BY A FLAG. Its station was swept against the body's own mask on the wedge head, and the iris's
+screen position tracks it at about 233 px per mesh unit:
+  x = -0.43  iris 361..376   13 px PAST the body's front edge
+  x = -0.40  iris 354..370    7 px past
+  x = -0.35  iris 346..359    4 px INSIDE the edge
+  x = -0.33  iris 340..355   23 px inside
+-0.35 is the seat. Read back at six timestamps, iris against the body's box:
+  22.42 body x 127..363 | iris x 346..359 meanL 0.154 | inside, 4 px from the front edge
+  22.83 body x 126..362 | iris x 351..363 meanL 0.136 | on the edge
+  23.17 body x 126..362 | iris x 345..359 meanL 0.135 | inside, 3 px
+  23.50 body x 126..361 | iris x 342..354 meanL 0.148 | inside, 7 px
+  23.83 body x 126..360 | iris x 346..360 meanL 0.157 | on the edge
+  24.17 body x 126..359 | iris x 347..359 meanL 0.127 | on the edge
+So the iris sits on the silhouette at every timestamp, straddling the front edge within a few pixels, which is what a fish's eye
+looks like. Its mean luminance is 0.13 to 0.16 against a body at 0.9 or above, so the darkest thing in the head region is the
+iris - Main's acceptance test, met.
+STILL WRONG IN THE SAME CROP, reported rather than claimed: the front of the head is still a rounded wall with no snout and no
+visible mouth, so the wedge is a thickness change rather than a shape; the scales are softer but still read as a repeating
+pattern; and there is a hard straight dark line running diagonally across the body which I have not identified.
+INSTRUMENT DEFECT FOUND AND FIXED: the box printout scaled the y range by 412/540 a second time, so every "box y a..b" figure
+before this entry was at 0.76 of its true value. The box CENTRES and the shares were never affected - they were printed raw - so
+the composition findings stand, and the upper-third test was on the centre, which is the right measure. The printed ranges in
+earlier entries should be read as 1.31 times larger.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
