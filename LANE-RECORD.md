@@ -5820,3 +5820,23 @@ same pose. The outline's fan is broader, its edge runs out in lobes, and it read
 and ends in a point. Closer to the reference on the thing we set out to fix.
 NOTHING DEPLOYED. Both the pose fix and the outline are behind flags and the shipped frame is unchanged at
 0d514f0cafd8abfff25bcadef259e915.
+
+### Dec 13 11:1x - THE RADII HELD UP: the table is not the lever, and the geometry stops here
+
+THE CHANGE: radii held through the run-out (0.88 at a 0.70, 0.90 at 0.78, 0.88 at 0.88), two real bites at 0.74 and 0.84,
+a sharp drop to 0.50 at the end - exactly the last-third change asked for.
+WHAT IT DID: spread 41.8 -> 31.3, and the tail is unchanged in character, 12 9 6 3 px against 11 9 5 2. The ratio is
+unchanged at 1.577, because the median is set by the middle of the fan and the middle did not move.
+SO THE TABLE IS NOT THE LEVER, and your own test says what that means: the width at the trailing end is varying for a
+different reason. That reason is the sheets. Every sheet terminates at the same base parameter and, near a = 1, in
+practically the same direction, so the fan's far end is a handful of sheet tips converging - a wisp - whatever outline
+they are read against. It is the SHARED TERMINAL again, one layer down: the outline says where the fan ends, but the
+sheets do not fill the outline at the end because they all arrive there together.
+THE GEOMETRY STOPS HERE, as instructed. The state it stops in:
+  the outline construction works and the peduncle survives it (waist 40.0 against the shipped 38.2)
+  the pose coupling is found and fixed behind FT_EXTFIX, and the body-only silhouette is byte-identical across a fan change
+  the profile runs out to 0.98 where the shipped fan stops dead at 0.60
+  the ratio is 1.577 against the reference's 1.596
+  the trailing corner is a wisp and the notches are scallops, and neither is the radius table's to fix
+WHAT IS LEFT IS THE SHADING AXIS, which has been named twice and is now the only named difference: the reference is a
+smooth graded mass with soft internal streaks, ours a layered sheet with crisp bright rays.
