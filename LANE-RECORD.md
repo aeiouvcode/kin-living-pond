@@ -16,6 +16,12 @@
 > the reference's carries placement error that nothing removes, so the target's tolerance is set by the reference's error and
 > precision past that is wasted.
 
+> **LANE RULE, the third:** a property that varies within the reference cannot be a target. Matching one frame's value is fitting
+> our work to one moment of someone else's. The reference's body LUMINANCE gradient flips sign between frames (-0.243 and +0.187),
+> so a bodyRange target would be a number fitted to a moment; it is judged plausible-or-not instead. Its body COLOUR ramp holds
+> its sign across orientation (R-B falls back-to-belly by 0.071 and 0.247), so that one can be a target - as a RANGE, because its
+> magnitude moves from 0.07 to 0.25 depending on the frame.
+
 
 The tank has no restoring force. Three separate changes of a few percent each swung the
 frame result across its whole range: a 28 px change to the escape guard moved the pair's
@@ -8023,3 +8029,15 @@ ramp spans roughly 0.07 to 0.25 in R-B depending on the frame - a range, not a n
 ONE MORE THING THE 5x CROP SETTLES: the reference's flank at this magnification has fine, irregular, low-contrast scales, rows of
 them, nothing like a lattice. That is an independent confirmation that the scale unit's break-2 default was right and break 3
 (which removed the surface almost to the no-texture floor) would have been too far.
+
+### IMPLEMENTATION NOTE FOR THE ALBEDO RAMP, BEFORE IT IS BUILT (Dec 13 20:5x)
+
+Main's note, recorded so the build cannot drift from the instrument: DRIVE THE RAMP FROM THE SAME NORMALISED DORSAL-VENTRAL
+COORDINATE THE FINGERPRINT SAMPLES, not from a world-space height. The station is a fraction of body height at a given x; if the
+ramp uses a different coordinate the two drift apart the moment the fish bends or the body deforms, and the fingerprint would then
+measure the ramp's own error and report it as the fish's colour. The shader already has vUV for the body surface, so the ramp's
+coordinate has to be pinned to the same quantity the station uses rather than to vLoc.y, which is a position in the fish's local
+space and moves with the deformation.
+
+Two frames is a thin sample for "consistent" and the target is a range rather than a number for that reason. A third placement on a
+third orientation is owed when it is cheap, and two are not treated as settled until it lands.
