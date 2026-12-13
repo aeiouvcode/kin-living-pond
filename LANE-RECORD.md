@@ -6732,3 +6732,16 @@ measurement is only valid on a stated subject, and "the fan" in a frame with two
 NO FAN CHANGE TAKEN. Nothing shipped, guard still 07254da9, tree clean.
 NEXT: isolate the moor (a flag that renders one fish, or a frame where the pearl fish is out of shot), then re-measure the
 veil's luma against the water in that frame, then set uAFade from that number.
+
+### Dec 13 18:4x - FT_ONLYMOOR PRODUCES A BROKEN RENDER, NOT AN ISOLATED FISH.
+
+The flag drops the pearl fish and pearl2 from the loop that builds them. The render that comes back is not the moor:
+/downloads/look/moor_only.png shows a BLUE body where the moor is near-black, a pale blue translucent skirt where its fan
+should be, and TWO GOLD EYES FLOATING FREE of the body at the top of the frame.
+WHY: the fish are indexed by position elsewhere in the scene (the loop at main.gd:751 walks fishes[k], and the eye meshes are
+parented to a pivot built per fish), so removing two entries does not remove two fish - it changes which fish gets which
+parameters and leaves the eyes attached to something that no longer moves with the body.
+SO THIS IS NOT AN ISOLATION and nothing may be measured from it. Recorded as a failed attempt rather than fixed in passing: a
+one-line `continue` in a build loop is not a safe way to change the population of a scene that indexes its members.
+THE FAN'S SUBJECT REMAINS UNESTABLISHED and the 0.16 stays withdrawn. The next attempt should either give each fish its own
+stable identity before anything is dropped, or pick a frame where the pearl fish is genuinely out of shot and say so.

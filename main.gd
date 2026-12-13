@@ -191,6 +191,7 @@ func _ready():
 	for k in ["moor", "pearl"]:
 		meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
 	for k in ["moor", "pearl", "pearl2"]:
+		if OS.get_environment("FT_ONLYMOOR") != "" and k != "moor": continue
 		var f := _make_fish("pearl" if k == "pearl2" else k)
 		f.dir = Vector3(1 if rng.randf() < 0.5 else -1, 0, 0.2).normalized(); f.phase = rng.randf() * 6.0; f.seed = rng.randf() * 100.0
 		f.quat = _basis_for(f.dir).get_rotation_quaternion()
