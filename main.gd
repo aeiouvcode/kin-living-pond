@@ -88,6 +88,7 @@ class Fish:
 	var idle := 0.0
 	var curious := 0.0
 	var eyes: Array = []
+	var eye_nodes: Array = []   # the eye MESHES, so the read-back can prove they ride the head at every timestamp
 	var chain := PackedFloat32Array()
 	var pers := 1.0
 	var pending := -1.0
@@ -818,7 +819,12 @@ func _set_mode(i: int):
 				# z = -2.6 the visible half-height is 2.643 world units, so y = 1.06 projects the body point to about 274 px of 915,
 				# inside the upper third, and the half-extents hold it in a band where its box top stays under the surface.
 				f.pos = Vector3(0.30, 1.06, -2.6)
-				f.region = Vector4(0.20, 1.06, 0.25, 0.18)
+				# THE REGION IS SET FROM THE READ-BACK (Dec 14 04:2x). The clamp now holds the fish exactly at its boundary, and the
+				# path pushes it to the region's lower-right corner, so the corner is what places the animal: with the old centre the
+				# body point landed at y 312 against the 305 line and the box ran to x 261 with the fish pinned at 0.45. Centre 1.12
+				# puts the lower edge at 0.94, about 298 px, and half-extent 0.15 in x puts the corner at 0.35, which keeps the box
+				# off the right edge.
+				f.region = Vector4(0.20, 1.12, 0.15, 0.18)
 				f.zhold = -2.6
 				f.ztilt = 0.25
 				f.tilt = 0.62
@@ -1298,8 +1304,12 @@ func _make_model_fish(kind: String) -> Fish:
 		# is why radius and z offset did nothing to what the camera sees. FT_EYEPOS puts them where uCenter says they are.
 		if OS.get_environment("FT_NOEYES") != "": continue
 		var ei := MeshInstance3D.new(); ei.mesh = sp; ei.material_override = em
-		ei.position = c if OS.get_environment("FT_EYEPOS") != "" else Vector3.ZERO
-		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em)
+		# THE EYES RIDE THE HEAD (Dec 14 04:1x). Their local position was the pivot's ORIGIN unless FT_EYEPOS was set, so both
+		# spheres sat inside the body at the fish's own origin, and what the frame showed as a detached eye was the eye ball in
+		# the wrong place - the body extends to the right of its origin, so the eye hung in clear water to its left. The eyes are
+		# already children of the pivot, which is the body's local frame, so the fix is the position rather than the parenting.
+		ei.position = c
+		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em); f.eye_nodes.append(ei)
 	return f
 
 func _make_fish(kind: String) -> Fish:
@@ -1545,6 +1555,16 @@ func _process(dt: float):
 					var spb: Vector2 = cam.unproject_position(f3.pos)
 					var spm: Vector2 = cam.unproject_position(f3.pos + f3.dir * f3.sc * f3.mouth_off)
 					print("FT_POS fish=%d kind=%s body=(%.1f,%.1f) mouth=(%.1f,%.1f) vp=(%.0f,%.0f) world=%s dir=%s sc=%.3f" % [fi2, f3.kind, spb.x, spb.y, spm.x, spm.y, vpp.x, vpp.y, str(f3.pos), str(f3.dir), f3.sc])
+					# THE EYE READ-BACK (Dec 14 04:1x). A detached eye looks right in the frame you happen to capture, so its local
+					# offset is printed at every timestamp: a constant local offset is the proof it rides the head, and the screen
+					# distance from the body point is what the frame shows.
+					for e3 in f3.eye_nodes:
+						var en: MeshInstance3D = e3
+						var loc: Vector3 = f3.node.global_transform.affine_inverse() * en.global_position
+						var se: Vector2 = cam.unproject_position(en.global_position)
+						var gs: Vector3 = en.global_transform.basis.get_scale()
+						var rpx: float = (cam.unproject_position(en.global_position + cam.global_transform.basis.x * gs.x * 0.031 * 3.0) - se).length()
+						print("FT_EYE fish=%d local=%s screen=(%.1f,%.1f) from_body=%.1f px vis=%s gscale=%s rad=%.1f px" % [fi2, str(loc), se.x, se.y, (se - spb).length(), str(en.is_visible_in_tree()), str(gs), rpx])
 			if OS.get_environment("FT_FRUSTUM") != "":
 				# THE SUBJECT TEST (Dec 13 18:5x). "The pearl fish is out of shot" is a description; this prints the number
 				# that makes it a measurement - each fish's viewport position and whether it is inside the frustum.
@@ -1914,6 +1934,27 @@ func _fish_half_w(f: Fish) -> float:
 	var pzc: float = (CAMZ - f.pos.z) / CAMZ
 	return (x1[0] - x0[0]) * 0.5 * (2.0 * hw * pzc) / maxf(vs.x, 1.0)
 
+# THE TWO HOLDS, EACH IN ONE PLACE (Dec 14 04:1x). The region and the axis were applied at points in the step that later stages
+# could move - the flow term re-normalises the direction after the clamps and the integration moves the position after them -
+# which is this lane's most repeated defect. They are functions now and they are called last.
+func _hold_pos(f: Fish) -> void:
+	if f.region.z > 0.0:
+		f.pos.x = clampf(f.pos.x, f.region.x - f.region.z, f.region.x + f.region.z)
+		f.pos.y = clampf(f.pos.y, f.region.y - f.region.w, f.region.y + f.region.w)
+	if f.zhold != 0.0:
+		f.pos.z = clampf(f.pos.z, f.zhold - f.zslack, f.zhold + f.zslack)
+
+func _hold_axis(f: Fish) -> void:
+	# SIDE-ON IN THE CAMERA PLANE, FACING RIGHT (Dec 14 04:1x). Main looked at the reference and corrected his own instruction:
+	# both fish face right there and the composition works from pose and size, not from opposed directions. The axis is held in
+	# the camera plane AND to a facing, which costs the ability to turn around - stated, because it is a real cost.
+	if f.region.z <= 0.0: return
+	for i in 2:
+		f.dir.x = maxf(f.dir.x, 0.25)
+		f.dir.y = clampf(f.dir.y, -f.tilt, f.tilt)
+		f.dir.z = clampf(f.dir.z, -f.ztilt, f.ztilt)
+		f.dir = f.dir.normalized()
+
 func _step(f: Fish, dt: float):
 	if dbg:
 		var ix := fishes.find(f)
@@ -1924,11 +1965,11 @@ func _step(f: Fish, dt: float):
 	# PER-FISH REGION (Dec 14 02:2x). The station was an INITIAL position and _step overwrote it, which a single frame
 	# certified and a time check killed. The region is applied EVERY FRAME, after the path has had its say, so there is no
 	# frame at which the fish is outside it - the acceptance test is "never leaves its region", not "is at its centre".
-	if f.region.z > 0.0:
-		f.pos.x = clampf(f.pos.x, f.region.x - f.region.z, f.region.x + f.region.z)
-		f.pos.y = clampf(f.pos.y, f.region.y - f.region.w, f.region.y + f.region.w)
-	if f.zhold != 0.0:
-		f.pos.z = clampf(f.pos.z, f.zhold - f.zslack, f.zhold + f.zslack)
+	# THE REGION IS APPLIED AT THE END OF THE STEP (Dec 14 04:1x). It used to run before the integration, so every frame ended
+	# with the fish 0.004 to 0.005 world units outside its own boundary on all three axes - a constant overshoot that made the
+	# read-back sit outside the region and cost the body point seven pixels of the upper third. _hold_pos is called after the
+	# position is integrated, so the last thing that touches the position is the boundary itself.
+
 	var desired := Vector3.ZERO
 	var want := 0.2
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
@@ -2068,6 +2109,8 @@ func _step(f: Fish, dt: float):
 	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
+	_hold_pos(f)
+	_hold_axis(f)
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
 	f.idle = lerpf(f.idle, 1.0 if f.speed < 0.12 else 0.0, clampf(dt * 2.0, 0.0, 1.0))
 	f.curious = maxf(0.0, f.curious - dt * 0.5)

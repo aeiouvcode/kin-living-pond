@@ -7745,3 +7745,43 @@ in the reference either, and the decision to come back was right on both counts.
 NOT COMPARABLE IN THIS FRAME: the blossoms are off in every measurement run (FT_NOBLOSSOM), so this frame says nothing
 about them.
 NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
+
+### Dec 14 04:2x - CLAMP AFTER INTEGRATION AND FACE RIGHT ARE BOTH PROVEN BY READ-BACK. THE EYE IS PLACED AND STILL INVISIBLE.
+
+Main's items 2 and 3 are done and read back; item 1 is half done and the half that is missing is the one that matters.
+
+THE TWO HOLDS ARE NOW FUNCTIONS CALLED LAST. _hold_pos and _hold_axis run after the position is integrated and after the
+flow term re-normalises the direction, which were the two stages that used to move what an earlier stage had set. Read
+back at all six timestamps: the pale fish sits at world (0.35, 0.94, -2.85), which is exactly the corner of its region on
+all three axes, where the previous build sat 0.004 to 0.005 outside it. The constant overshoot is gone.
+
+FACING RIGHT, as the reference shows and as Main corrected. The axis is held in the camera plane AND to a facing of +x:
+direction (0.743, -0.621, -0.250) at every timestamp, where it was (-0.739, -0.624, -0.252) facing left. The cost, stated
+because it is real: the pale fish can no longer turn around, and over a long loop that will read as a mechanism rather
+than an animal unless the facing is given a range later.
+
+MEASURED, six timestamps:
+  22.42 pale 229x198 c(241,293) 32157 px fan 0.50 | moor 231x250 c(163,660) 27836 px fan 0.71 | share 0.536
+  22.83 pale 230x198 c(240,293) 32358 px fan 0.50 | moor 232x249 c(162,660) 28463 px fan 0.72 | share 0.532
+  23.17 pale 228x197 c(239,292) 32306 px fan 0.50 | moor 232x249 c(162,657) 28388 px fan 0.72 | share 0.532
+  23.50 pale 228x197 c(239,292) 32143 px fan 0.50 | moor 232x249 c(162,657) 28710 px fan 0.72 | share 0.528
+  23.83 pale 227x199 c(239,292) 32019 px fan 0.50 | moor 231x251 c(162,658) 28772 px fan 0.72 | share 0.527
+  24.17 pale 226x200 c(238,292) 31013 px fan 0.52 | moor 230x251 c(162,658) 28305 px fan 0.73 | share 0.523
+  MEDIAN 0.530. Pale box y 147..299 (upper third), x 96..271 (right of centre), moor centre (162,658) (lower left), no box
+  overlap at any timestamp, box top 100 px clear of the waterline. The region corner moved from (0.20, 1.06) to (0.20, 1.12)
+  because the clamp now holds exactly at the boundary and the body point had been landing at y 312 against a 305 line; it
+  now lands at 293.
+PREDICTIONS AGAINST THE MEASUREMENT: eye local offset constant across six timestamps - HIT, (1.7366, 0.171, +-0.38) at
+every one, where before the change it was the pivot origin. Region corner held with no overshoot - HIT, exactly on all
+three axes. Facing +x - HIT at 0.743. Body point inside the upper third - HIT at 293.
+
+THE EYE IS PLACED AND NOT VISIBLE, AND I ONLY KNOW THAT BECAUSE I LOOKED AT PIXELS. The node reports visible=true with a
+world scale of 1.638 at the head, and its projected position is frame (266, 281). The darkest pixel inside the pale fish's
+box in that frame is 0.414 and it is the UI CAPTION, not the eye, so no part of the eye is reaching the image. Two
+candidates, neither tested yet: the cap discard in eye.gdshader (ang > uEyeCut, default 1.05 rad, so a sphere seen from
+outside that cap draws nothing at all), and the body's depth prepass writing over it. This is the same shape of defect as
+the four from the last unit, one level deeper: the position was read back and the PIXELS were not, and a value that reads
+back correctly can still be invisible.
+ALSO NOT ESTABLISHED: what the black disc beside the pale fish in the previous frame was. It is not at the eye's printed
+position in this build, and the scene carries decorative balls, so I am not claiming it was the eye.
+NOTHING SHIPPED. Guard 07254da9, tree clean, nothing deployed.
