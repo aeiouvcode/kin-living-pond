@@ -97,7 +97,16 @@ static func build() -> ArrayMesh:
 		var z0 := (kk - 1.5) * 0.04
 		var zax := Vector3(0, 0, 1)
 		var ph := kk * 1.7
-		var bf := func(a: float) -> Vector3: return Vector3(0.14, lerpf(0.06, -0.05, a), z0 * 0.4)
+		# A PEDUNCLE, NOT A POINT JUNCTION (Dec 13 08:8x). Measured on the mask's own medial ridge, our caudal meets the body
+		# through a waist of 2 px against the reference's 46, waist over body width 0.039 against 0.423 and fan over waist
+		# 9.49 against 2.26. The base sat at x 0.14 with a 0.11 spread in y, so the fan left the silhouette at a point. The
+		# base moves INTO the body (x 0.02) and its spread widens to 0.19, so the fan emerges through a taper instead of a
+		# junction. The target is the reference's PROPORTION, not its pixels: waist about 0.42 of body width, fan over waist
+		# near 2.26.
+		# PREDICTION, stated before the render: waist over body width 0.30-0.50, fan over waist 1.8-2.8, both controls still
+		# passing, and the crop shows the fan growing out of the body with no stalk. If it reads as a neck, the fix is the
+		# taper rather than the width.
+		var bf := func(a: float) -> Vector3: return Vector3(0.02, lerpf(0.10, -0.09, a), z0 * 0.4)
 		var df := func(a: float) -> Vector3:
 			var ang := lerpf(deg_to_rad(30.0), deg_to_rad(-68.0), a)
 			return Vector3(cos(ang), sin(ang), z0 * 1.2).normalized()

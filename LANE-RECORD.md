@@ -5476,3 +5476,24 @@ rather than at a point. That is procfish.gd, and the instrument now exists to ch
 0.039 against the reference's 0.423, measured the same way on both.
 CAVEAT CARRIED: the 5 px closing is part of our mask and the 2 px waist is its width, so the number is an upper bound on
 how thin our peduncle is, not a measurement of a peduncle that exists.
+
+### Dec 13 08:8x - the peduncle exists, and the crop approves it
+
+THE CHANGE, the first geometry change this lane was allowed to make because the instrument to check it now exists: the
+caudal's base moved from x 0.14 to 0.02, i.e. INTO the body, and its spread in y from 0.11 to 0.19, so the fan emerges
+through a taper instead of leaving the silhouette at a point.
+PREDICTION: waist over body width 0.30-0.50, fan over waist 1.8-2.8, both controls passing, no stalk in the crop.
+MEASURED, mask's own medial ridge, controls still passing:
+  OURS       body widest 52.2 px, waist 22.8 px   waist/body 0.437   fan/waist 1.000
+  REFERENCE  body widest 108.7 px, waist 46.0 px  waist/body 0.423   fan/waist 2.256
+THE WAIST IS FIXED: 0.039 -> 0.437 against the reference's 0.423, inside the predicted range and within 3 per cent of the
+reference's proportion. The fan's base now leaves the body through a structure 44 per cent as wide as the body instead of
+at a 2 px thread.
+FAN OVER WAIST IS NOT MEASURED THIS RUN and the 1.000 is not a result: the path is 61 px against 221 px on the reference
+and the fan's widest reads equal to the waist, which means the path stopped at the peduncle. The fan is still a separate
+component in the mask and the 5 px closing bridged only the body-to-peduncle junction, not the fan. That is an instrument
+gap to close next, not a defect in the fish.
+THE CROP APPROVES IT. At matched scale beside f_004 the fan now grows out of the body through a visible taper with no
+stalk and no neck, which was the failure the prediction named. What is still different: the reference's fan is more
+angular with a sharper shoulder and a more ragged free edge, and ours is smoother and more symmetric. Those are the next
+shape questions, and both are visible in the same crop.
