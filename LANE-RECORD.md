@@ -7275,3 +7275,34 @@ NOT SHIPPED, because the acceptance test as specified does not pass it and passi
 is the defect this lane has spent the night finding. What is needed is the same instrument constrained to a window that is provably
 inside the dark fan on both sides, which is a mask problem again and should be built before the next texture change.
 GUARD 07254da9, tree clean, the variant lives in the scratch build only.
+
+### Dec 14 00:2x - RAY TEXTURE VARIANT 2, AND THE RECTANGLE INSTRUMENT. The instrument now discriminates; the envelope is suppressing the grain where the rectangle samples.
+
+WHAT CHANGED FROM VARIANT 1, all three of Main's items in one unit: frequency kept at 190 (30 folds); the phase gains two
+low-frequency terms (0.9*sin(vA*2.7+1.1) + 0.5*sin(vA*6.1+2.3)) so the spacing varies by roughly -25 to +40 per cent instead of
+being a machine pleat; and the modulation amplitude is multiplied by an envelope, smoothstep(0.05,0.35,vB) * (1-smoothstep(0.72,0.98,vB)),
+so it is zero at the base where the folds met at a visible apex and zero at the free margin where they were cutting the contour
+into teeth.
+LOOKED AT IT, /downloads/look/fan_rect_ref_ship_v2.png, reference | shipped | variant 2. Variant 2 reads as a sheet rather than a
+lampshade: the pleats no longer cut the silhouette, the spacing is irregular, and the grain is fine. It is the closest this lane
+has come. TWO THINGS ARE STILL WRONG AND BOTH ARE VISIBLE: the grain still RADIATES from an apex at the fan's top-left while the
+reference's striations run roughly PARALLEL along the sheet, and the envelope has left a smooth dark patch through the middle of
+the fan where the grain is faded out.
+THE RECTANGLE INSTRUMENT, replacing the scanline, with the reason on the record: the scanline crossed a radial field obliquely and
+included the edge and the pearl's bright fan, so it could not measure grain whatever the variant did. The rectangle is picked by eye
+to sit inside the dark fan on both sides, touching neither the edge nor the pearl nor the body, and it is drawn on both pictures so
+it can be checked rather than trusted: reference (180,445)-(262,505), ours (122,455)-(182,515). Inside it the dominant gradient
+orientation is measured from the structure tensor, the field is collapsed ALONG the grain into one profile, and the profile reports
+its peak count and (p90-p10)/mean.
+  REFERENCE        n=96  grain-across angle +71.9 deg  mean 0.188  peaks 10  (p90-p10)/mean 0.317  std/mean 0.103
+  OURS shipped     n=82  angle -148.4 deg               mean 0.132  peaks  4  (p90-p10)/mean 0.672  std/mean 0.252
+  OURS variant 1   n=82  angle -146.9 deg               mean 0.132  peaks  7  (p90-p10)/mean 0.635  std/mean 0.242
+  OURS variant 2   n=82  angle -147.2 deg               mean 0.131  peaks  4  (p90-p10)/mean 0.635  std/mean 0.243
+THE INSTRUMENT NOW DISCRIMINATES - 4 peaks shipped against 7 for variant 1 - which the scanline never did. AND IT EXPLAINS VARIANT
+2'S DROP RATHER THAN PASSING JUDGEMENT ON IT: the rectangle sits in the fan's middle, where variant 2's envelope has faded the grain
+to near zero, so inside that rectangle the instrument is measuring the envelope and not the grain. That is a real defect in variant
+2 as well as an instrument artefact: the reference has grain through the middle of its sheet, so an envelope that removes it there
+is wrong, and the envelope should fade only at the very base and the very margin.
+NOT SHIPPED. Two visible defects remain (radial against parallel, and the over-aggressive envelope), and the acceptance numbers for
+the reference are 10 peaks and 0.317 contrast against our 4 and 0.635.
+GUARD 07254da9, tree clean, variant in the scratch build only.
