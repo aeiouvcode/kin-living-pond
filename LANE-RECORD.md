@@ -6587,3 +6587,22 @@ matched scale. Per the order, the numbers are not re-read here.
 FT_NOEYES, RECORDED AS A FAILED INSTRUMENT: it returns 0.177, 0.439, 0.491 at stations 0.02, 0.04, 0.06 of body length,
 which is not a head. Removing the eye moves the silhouette's principal axis and the mask then picks up something that is not
 the fish's head. Not repaired, not dropped - it is here so nobody rebuilds it without knowing.
+
+### Dec 13 17:1x - CORRECTION ON THE SNOUT: it is a feature, not the silhouette's tip, and it cannot be what moved the station.
+
+I told Main the reference's snout reaches past the eye and that ours stopping at the eyeball explained every station measure
+sliding. Checking the arithmetic before building it, that is wrong.
+THE RING IS FORESHORTENED ALONG THE BODY'S AXIS. The reference's gold ring measures 45 px across and 42 px tall, and it lies
+on the FRONT of a sphere seen at an angle, so its extent along the body's axis is compressed to about half its perpendicular
+extent. The measured distance from the silhouette's tip to the ring's centre, 0.017 of length, is therefore the ring's own
+foreshortened front edge, and the tip IS the ring's front on both fish - the same arrangement ours has. Our 0.093 was the
+same thing read on a sphere three times the size.
+SO THE SNOUT IS A LOCAL FEATURE - the small pointed mouth at the head's lower front in the reference crop - and it does not
+extend the silhouette along the axis. It is a real difference and it belongs on the map, but it is NOT the cause of the
+station numbers and building it would not have moved them.
+WHAT THIS DOES NOT CHANGE: the head's depth still includes the eyeball's protrusion (measured: head/length 0.114 at k=3.0 and
+0.054 at k=1.4 with the head untouched), the arc and the two white blobs are still there, and the eye is still about two
+thirds the reference's size at matched scale.
+THIRD WRONG CAUSE IN THIS LANE, all three from reading a single crop and generalising. The crops have overruled five numbers
+and they have now also produced three wrong causes; the difference is that a wrong cause survives a crop unless the
+arithmetic is checked first, which is what caught this one.
