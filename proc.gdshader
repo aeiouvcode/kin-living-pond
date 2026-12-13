@@ -119,6 +119,15 @@ void fragment(){
 		vec4 st = texture(uScaleTex, vec2(vUV.x*9.0, vUV.y*25.0));
 		float h = st.a; float edge = 1.0 - st.b;
 		NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.22);
+		// THE HIGHLIGHT'S SHAPE (Dec 13 13:3x). Judged on the crop, not measured: three instruments failed at the mask and
+		// the property is visual. One smooth sweep from bright to dark across the body is what a perfectly smooth ellipsoid
+		// reflecting a pale tank gives; the reference's body breaks that sweep into variation. uHl=3 roughens the surface
+		// the reflection reads off - a stronger normal perturbation from the scale texture plus a coarse second lookup so
+		// the breakup is at two scales rather than one - and mottles the albedo a little. No edge is introduced, because a
+		// normal perturbation and a low-frequency albedo change both vary smoothly.
+		vec4 st2 = texture(uScaleTex, vec2(vUV.x*2.7, vUV.y*7.0));
+		if (uHl > 2.5)
+			NORMAL = normalize(NORMAL + vec3((st.rg - 0.5) * 2.0, 0.0) * 0.34 + vec3((st2.rg - 0.5) * 2.0, 0.0) * 0.30);
 		float back = smoothstep(-0.05, 0.16, vLoc.y);
 		vec3 pearl = mix(vec3(1.0,0.94,0.88), vec3(1.0,0.76,0.62), back*0.5);
 		float belly = smoothstep(0.0, -0.12, vLoc.y);
@@ -133,6 +142,7 @@ void fragment(){
 		// against the reference's 0.165, which is the "one broad gradient with no breakup" the crop shows. uHl warms the
 		// albedo and the backlight, and narrows the rim, which is what shapes the highlight.
 		if (uHl > 0.5) moor = vec3(0.010,0.009,0.010) + h*vec3(0.024,0.021,0.023) + edge*vec3(0.0);
+		if (uHl > 2.5) moor *= 1.0 + 0.55 * (st2.a - 0.5);
 		// BODY IS FLAT CREAM. The dense reference curve belongs on the TAIL FAN, not the body: the
 		// reference's body is nearly uniform warm cream from behind the gill to the peduncle, and
 		// applying the curve here made the body a purple-grey with a hard gill edge - a hue the

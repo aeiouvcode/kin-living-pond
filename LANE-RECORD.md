@@ -6154,3 +6154,29 @@ that includes neutral dark background and tank pixels, which pull its mean R-B t
 than 0.039 and may not be a gap at all. Not tested, and named so the next person does not spend a unit on a number that may
 be the mask's.
 NOTHING TAKEN. Guard untouched at d77bbb7e98df8c8607ce0f3a8f853a34.
+
+### Dec 13 13:3x - THE HIGHLIGHT'S SHAPE, judged on the crop, prediction stated in crop terms
+
+WHY NO INSTRUMENT: three measures failed on this lane tonight - mask luma, interior gradient energy, and the p90-p10 range -
+and all three failed at the MASK rather than at the idea. The property is visual and the crop is the instrument with the
+best record here: it found the balloon, the smudge and the plastic.
+THE CHANGE, uHl=3: the surface the reflection reads off is roughened at two scales - a stronger normal perturbation from
+the scale texture (0.22 to 0.34) plus a coarse second lookup at a third of the tiling (0.30) - and the albedo is mottled a
+little by the coarse texture. All of it is gated on fin < 0.5, so the fins are untouched, and both terms vary smoothly, so
+nothing should acquire an edge.
+PREDICTION, in crop terms, before the frame exists:
+  1 the highlight BREAKS INTO VARIATION across the body instead of one smooth sweep from bright to dark
+  2 the fan KEEPS ITS STREAKS - every term is inside the body branch
+  3 NOTHING ACQUIRES A HARD EDGE: a normal perturbation and a low-frequency albedo change are both smooth
+  If it flattens the body or hardens an edge, that is a miss and it is reported as one.
+RESULT, judged on the crop: /downloads/look/hl3_ref_before_after.png, reference then before then uHl=3 at matched scale.
+  1 the highlight BREAKS INTO VARIATION - HIT. The body's upper-left was one smooth sweep from bright to dark; it now carries
+    visible variation across the surface, which is what the reference's matte body shows.
+  2 the fan KEEPS ITS STREAKS - HIT. Every term is inside the body branch and the fan is unchanged between the two panels.
+  3 NOTHING ACQUIRES A HARD EDGE - HIT. No edge appears anywhere on the body; both terms vary smoothly.
+A SHADER ERROR ON THE FIRST ATTEMPT, caught by the guard rather than by the eye: st2 was declared inside the uHl block and
+  read again below it, which is out of scope, so the material failed to compile and the SHIPPED frame changed. The guard
+  said DIFFERS and the shader-error count said 1. Hoisted the declaration; the guard matched again. This is the fourth time
+  the guard has caught something the numbers would not have.
+TAKEN: uHl=3. Guard re-baselined from d77bbb7e98df8c8607ce0f3a8f853a34 to 07254da9991daf13ef4667fb638a41c6, named in
+  tools/check.sh's header with the reason, FT_HL=0 reproducing the previous frame.

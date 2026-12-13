@@ -1160,7 +1160,9 @@ func _make_model_fish(kind: String) -> Fish:
 	# defined as the fish's dark pixels, L < 0.45 - surf 1 lands p90 0.213 against the reference's 0.213 and p99 0.402
 	# against 0.379. FT_SURF=0 restores the old frame.
 	sm.set_shader_parameter("uSurf", float(OS.get_environment("FT_SURF")) if OS.get_environment("FT_SURF") != "" else 1.0)
-	sm.set_shader_parameter("uHl", float(OS.get_environment("FT_HL")) if OS.get_environment("FT_HL") != "" else 0.0)
+	# THE BODY'S SURFACE IS BROKEN UP AT TWO SCALES (Dec 13 13:4x). Judged on the crop: one smooth sweep from bright to
+	# dark across a perfectly smooth ellipsoid is what read as polished plastic. FT_HL=0 restores the previous frame.
+	sm.set_shader_parameter("uHl", float(OS.get_environment("FT_HL")) if OS.get_environment("FT_HL") != "" else 3.0)
 	sm.set_shader_parameter("uRimT", float(OS.get_environment("FT_RIMT")) if OS.get_environment("FT_RIMT") != "" else -1.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
 	var dbg := 0.0
