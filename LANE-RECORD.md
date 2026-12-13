@@ -8322,3 +8322,27 @@ WHAT THIS DOES TO THE COLOUR BASE: the two-frame direction now has a stated admi
 every frame whose medial aspect is at least 0.20 gets measured, every frame below it is excluded with a number, and nobody has to
 decide case by case which frames to keep. That is what Main asked for and it is the first thing this lane has produced today that is
 both a measurement and a rule.
+
+### THE GATE'S JUSTIFICATION, IN THE TERMS A LATER READER NEEDS (Dec 13 21:0x)
+
+The threshold is 0.20 on medial aspect, and it is a criterion rather than a tuned number for a reason that has to be written down or it
+will look arbitrary: the nearest qualifying value is 0.332 and the nearest failing one is 0.106, so 0.20 sits in a gap five times wider
+than either margin. A number chosen between 0.31 and 0.34 would be a fit; this one is not.
+
+THE MECHANISM CONFIRMS ITSELF IN THE NUMBERS. f_013's axis is the LONGEST of the three at 586 px while its cross-section is the SMALLEST
+at 62 px. That is the signature of a body curving away from the camera - the projected axis traces a longer path because the far end
+wraps, while the visible depth collapses - so aspect catches it through both terms at once, which is why it separates where every
+blob-based ratio failed.
+
+AND THE PASSING VALUES ARE THE ANIMAL. A fancy goldfish's body depth is roughly a third of its length, and 0.332 and 0.347 are exactly
+that. A gate whose passing values match the creature is one that can be defended to someone who was not in the room, which is the test
+the lane's other instruments have not met today.
+
+STATE OF THE LANE AT THIS POINT, for whoever picks it up:
+  MEASURED AND KEPT: our bodyRange from the part-id mask, +0.190..+0.344 mean +0.232, no inferred boundary; the eye field with the
+    amber values recorded across six timestamps; the scale unit's break-2 default, independently confirmed by the reference's flank
+    showing fine irregular low-contrast scales; the shipped-frame guard re-baselined once with 4.3.stable pinned, plus the structural
+    fingerprint; the medial-aspect gate itself.
+  IN AND UNVERIFIED: nothing. The reference colour ramp is a DIRECTION on two frames, not a measurement, and it is not in the shader.
+  NOT MEASURED: the reference's body colour ramp at a base large enough to set a target; the waterline; the blossoms; the fan tone; the
+    glass.
