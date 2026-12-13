@@ -6623,3 +6623,18 @@ tuned now: one change, and this one is a clear improvement on the crop.
 ALSO VISIBLE AND NOT THIS UNIT: the reference's arc is THICKEST where the light meets the leading edge and fades toward the
 ends; ours is uniform along its length. And the two white blobs are still two white blobs.
 NOTHING SHIPPED. Guard still matches 07254da9.
+
+### Dec 13 17:3x - ONE BLUE SHEEN INSTEAD OF TWO WHITE BLOBS.
+
+CHANGE: under uEyeVal the second catchlight is dropped and the first is tinted toward the water, vec3(0.62,0.72,0.90), so the
+eye carries one sheen and it belongs to the tank rather than to the material.
+CROP, /downloads/look/eye_blob_sweep.png: the reference has one small sheen at the upper left of the dome; the two-white-blob
+version reads as a graphic and the one-blue-sheen version reads as a wet surface. TAKEN.
+MEASURED ATTEMPT THAT FAILED, recorded: a blob count inside an 11 px disc found ZERO bright pixels above 0.72 on both versions,
+so the count is not an instrument for this - the sheen sits below that threshold at this size. The crop decided it, not the
+number.
+STILL OPEN, and Main ranked it next: the arc's BRIGHTNESS GRADIENT. The reference's gold goes almost white where the light
+meets the leading edge and falls away along the arc; ours is uniform matte. At the size the fish actually appears on screen,
+the brightest pixel in the eye is what reads, and on the reference that is the arc's leading edge rather than the sheen.
+ALSO STILL OPEN: the arc's phase - ours runs about one o'clock to seven, the reference's ten to four.
+NOTHING SHIPPED. Guard still matches 07254da9.

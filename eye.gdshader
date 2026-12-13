@@ -83,7 +83,13 @@ void fragment(){
 	// luma went 0.220, 0.239, 0.330, 0.418 - a broad specular lobe spreads the bright tank over the whole disc instead of
 	// concentrating it. So the pale interior is not a mirror problem. The blown pixels are the CATCHLIGHTS, and they are
 	// EMISSION (c1*tw + c2)*1.4, which no roughness can touch. uEyeSpec scales that emission so it can be tested.
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + vec3(1.0)*(c1*tw + c2)*mix(1.4, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
+	// ONE BLUE SHEEN, NOT TWO WHITE BLOBS (Dec 13 17:3x). The reference's eye carries a single small blue sheen on the dome;
+	// ours carries two white speculars, which at viewing distance is the difference between a wet eye and a cartoon eye. Under
+	// uEyeVal the second catchlight is dropped and the first is tinted toward the water, so there is one sheen and it belongs
+	// to the tank rather than to the material.
+	float blob2 = 1.0 - step(0.5, uEyeVal);
+	vec3 catchCol = mix(vec3(1.0), vec3(0.62, 0.72, 0.90), step(0.5, uEyeVal));
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + catchCol*(c1*tw + c2*blob2)*mix(1.4, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
 	// THE INTERIOR RENDERS PALE (Dec 13 15:0x). The albedo under the face is already 0.035, but at ROUGHNESS 0.05 with
 	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
 	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested
