@@ -4852,3 +4852,22 @@ COLOR.b * 8.0, and every fragment-side use reads that multiplied varying. There 
   lines 268-272  fid dump colour bands               all five fins                   correct
   line 274       hide body, vFid < 0.5               body only                        correct
 Ten gates, nine of which were always right, and the one that was wrong was the newest line in the file.
+
+### Dec 13 07:4x - the scope table is in the shader, and the dorsal's own rib light failed too
+
+THE TABLE IS COMMITTED IN proc.gdshader, above fragment(), with every per-fin term, its line number and its scope, the
+single place vFid is read from COLOR.b, and the reason the id lives in 0..1. Comment-only: the frame is BIT-IDENTICAL
+before and after (c7571ed0710a3f40...), which is also the check that a table edit cannot change the render.
+Main's point stands and is recorded with it: the table should have come BEFORE the measurement, not after. A term added
+without a row now shows up in the diff as a term with no row.
+
+THE DORSAL'S OWN RIB LIGHT, WITH ITS ROW ADDED FIRST, ALSO FAILED. Same mechanism as the caudal's, its own coefficient
+(2.20 against the caudal's 0.90), predicted outer contrast 0.232 -> below 0.10 and ratio 11.46 -> below 4.
+  measured   outer 0.232 -> 0.361   inner 0.020 -> 0.038   ratio 11.46 -> 9.45
+The ratio fell only because the inner contrast rose; the outer rose by more than half. The additive light raises the
+probe's p85 ("membrane") as well as its minima, so on the dorsal it steepens the profile instead of flattening it.
+Reverted, row removed.
+WHAT THAT MEANS FOR THE NEXT ATTEMPT: the probe's membrane estimate is a percentile of the same luma field the term is
+adding to, so a term that raises the ribs cannot be evaluated by a statistic that also rises with them. Either the
+membrane needs its own definition that excludes the ribs, or the dorsal needs a mechanism that lowers its membrane
+rather than raising its ribs. Two failed attempts on the same fin say the measurement comes before the third.

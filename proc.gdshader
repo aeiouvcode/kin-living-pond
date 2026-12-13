@@ -70,6 +70,28 @@ float scale_h(vec2 uv, out float edge){
 	float dome = smoothstep(0.62, 0.05, d);
 	return dome * (0.55 + 0.45*smoothstep(-0.5, 0.5, -q.x)) ;
 }
+// FIN SCOPE TABLE (Dec 13 07:4x). Every term in this shader that depends on WHICH fin it is on belongs in this
+// table, and the row is written BEFORE the render that measures the change. It exists because a term written for one
+// fin was added with no scope at all, applied to every fin, and showed up only as an anomalous number on the dorsal
+// that took a build and an A/B to chase. A term added without a row now shows up in the diff as a term with no row,
+// the cheapest form of this check there is.
+//
+//   line   term                                  scope                 note
+//   ----   -----------------------------------   -------------------   ------------------------------------------
+//     42   fin = step(0.5, vFid)                  body against fin      vFid 0 is the body
+//     50   tailw = (vFid < 1.5) ? 1.6 : 1.0        caudal only           vertex-side tail width
+//    139   rf = (vFid < 1.5) ? 70 : 36             caudal 70, others 36  ray frequency
+//    202   transmission, step(vFid, 1.5)           caudal only           measured on f_004's fan
+//    214   rib alpha fade, step(vFid, 1.5)         caudal only           ribs lose opacity at the margin
+//    232   rim cut, vFid < 2.5                     caudal and dorsal     the striation cutout
+//    247   scattering emission, step(vFid, 1.5)    caudal only           membrane's own light
+//    255   additive rib light, step(vFid, 1.5)     caudal only           backdrop-independent rib light
+//  268-72  fid dump colour bands                  all five fins         debug path
+//    274   hide body, vFid < 0.5                  body only             debug path
+//
+// vFid IS READ FROM COLOR.b IN EXACTLY ONE PLACE, line 34, as COLOR.b * 8.0. The id is carried in 0..1 because an
+// 8-bit vertex colour clamps at 1.0 - writing 2.0 for the dorsal made every fin arrive as the caudal, and every
+// per-fin term above was dead until that was found. procfish.gd asserts the range on every build.
 void fragment(){
 	float fin = step(0.5, vFid);
 	vec3 col; float alpha = 1.0; vec3 emis = vec3(0.0);
