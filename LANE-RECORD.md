@@ -6425,3 +6425,22 @@ A CONFOUND I HAVE NOT REMOVED, and it matters before the geometry moves: the sta
 from our head's tip on a 244 px fish, 0.056 of length; the reference's sits 17 px from its tip on 705, 0.024 - so our eye is
 2.3 times further back, where the head is thicker. Part of the 56 px is the station, not the head's size. The clean next
 measure is the head's MAXIMUM thickness at the gill on both, which is station-free.
+
+### Dec 13 15:5x - TWO BRACKETS FOR THE HEAD, AND THE ONE RATIO THAT HAS NO STATION IN IT.
+
+BRACKET 1, at the eye's station: ours 0.230 of body length, the reference 0.085 - 2.7 times. Contaminated by station, as
+recorded: our eye sits 2.3 times further back proportionally, where the head is thicker.
+BRACKET 2, station-free by construction: the maximum thickness over the front 30 per cent of the length. Reference 272/720 =
+0.377, ours 135/244 = 0.553 - 1.47 times. ALSO FLAWED, and by the same disease in a different place: 30 per cent of a long
+fish reaches well into the body, 30 per cent of a short one is head only. Two different anatomical regions compared as one,
+which is this lane's most repeated defect and I walked into it again.
+THE RATIO WITH NO STATION IN IT, and the one to set the ramp from: head depth at the eye's station divided by the eye's own
+diameter, both measured in the same image at the same place on the same head.
+  reference f_030: 60 / 45 = 1.33 eye diameters of head.
+  ours warp 1300: 56 / 25 = 2.24.
+OUR HEAD IS 1.7 TIMES TOO DEEP AT THE EYE. Same structure as the eye-to-head luma ratio that closed the eye's value: a
+ratio of two things inside one image, so exposure and scale cancel and neither fish has to agree with the other about
+anything except the definition of the two extents.
+WHAT WOULD MAKE IT FAIL: the eye's diameter in our render is the gold rim's outer extent, and in the reference it is the
+dome's outer edge, which is a slightly larger thing. That biases the ratio in our favour - our 2.24 would be larger if the
+dome were used - so 1.7 is a lower bound on the head's excess.
