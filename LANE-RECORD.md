@@ -7399,3 +7399,43 @@ fan. It is not used again. The histogram over an exact mask is the instrument th
 everywhere - the teeth at the fan's lower edge are unchanged (/downloads/look/fringe_test.png, middle against right). So the
 envelope is not their cause and neither is the cutout, which was tested earlier. The fan's rim geometry produces them.
 NOT SHIPPED. Guard 07254da9, tree clean, variants in the scratch build only.
+
+### Dec 14 01:1x - THE ITERATION INSIDE THE BOUND. It missed both predictions and 0 of 4 invariants improved. The fan unit closes here.
+
+WHAT WAS TRIED: the fan's dark floor raised in ALBEDO from 0.008-0.020 to 0.055-0.090 so the darkest areas would stop crushing to
+black, and the modulation widened to 0.55..1.40 so the gaps would reach the water, which is what would create two groups with a gap.
+The texture work from variant 3 was kept: 190 folds, the directional phase, the irregular terms.
+PREDICTIONS, stated before the render: share below 0.083 falls from 24.3 to under 8 per cent; share above 0.583 rises from 6.0 to
+above 15; the middle band thins.
+MEASURED, inside the exact masks:
+  bin (luma)      REF%   OURS%   ITER%
+  0.000-0.083      1.8    24.3    20.6
+  0.083-0.167     26.9    32.3    39.5
+  0.167-0.250     41.0    14.6    16.0
+  0.250-0.333      0.8     8.1     6.6
+  0.333-0.417      0.6     6.9     4.0
+  0.417-0.500      0.6     2.4     2.0
+  0.500-0.583      0.7     1.2     1.6
+  0.583-0.667      1.1     1.5     1.8
+  0.667-0.750     22.3     4.5     4.2
+  0.750-0.833      1.9     0.6     0.5
+  0.833-0.917      1.7     2.2     2.1
+  0.917-1.000      0.4     1.2     1.0
+  pure black   REF 1.8 | OURS 24.3 | ITER 20.6     MISSED, predicted under 8
+  bright       REF 27.6 | OURS 10.2 | ITER 9.6     MISSED, predicted above 15, and slightly WORSE
+  middle       REF 43.8 | OURS 33.2 | ITER 30.3
+  All four invariants unchanged: nothing at pure black (no), a substantial bright population (no), a real gap (no), both groups
+  dark-or-bright (no).
+LOOKED AT IT TOO, /downloads/look/fan_final_iteration.png: the texture is finer and the corrugation is more obvious, and the teeth
+at the lower rim are unchanged. It is not an improvement overall.
+WHY THE FLOOR DID NOT MOVE, and this is the one thing worth carrying out of the unit: the floor was raised in ALBEDO, and the
+moor's fin colour is multiplied by the lighting, so a change in albedo barely reaches the display. The term that reaches the display
+without lighting is EMIS. Invariant one is therefore an EMISSION-floor change and not an albedo change, and that is the first thing
+the next fan iteration should try - if there is one.
+THE FAN UNIT CLOSES HERE per Main's bound: the mask, the fringe and one texture iteration. What it produced: an exact mask on both
+sides (part id intersected with fish id, and a saved hand polygon for the reference), the fringe identified as the mesh rim, a
+retired peak-count statistic, four withdrawn numbers, and one named lever that has not been tried.
+NEXT-LARGEST VISUAL DIFFERENCE between the scene and his footage, for the lane's next unit: COMPOSITION AND SCALE. In f_004 the
+moor fills roughly a third of the frame width and sits close to the camera inside a tank whose rim and glass are visible; ours is a
+small fish in a large empty frame with on-screen text over it. That is a bigger gap than anything left in the fan.
+GUARD 07254da9, tree clean, nothing shipped.
