@@ -7844,3 +7844,28 @@ WHERE THE UNIT STANDS, stated so it cannot be read as closer than it is: bodyRan
 tolerance of +-0.05, both provisional from a single reference frame; our own reading is a lower bound somewhere between +0.22 and
 +0.36 that the current method cannot pin down; the target must not be set until the extent comes from a body mask rather than a
 colour blob; and the reference's own figure of 0.443 rests on one frame whose box also needs the same validation.
+
+### THE REFERENCE'S 0.443 IS WITHDRAWN: ITS BLOB IS CONTAMINATED BY PETALS (Dec 13 15:4x)
+
+Main asked for the reference's figure to be re-derived with the same scrutiny as ours before any target is set. Done, and the
+scrutiny destroys it. /downloads/look/ref_f004_blob_check.png draws the blob the station method actually uses, at 3x, on f_004:
+the red mask covers petals, background and only part of the fish. The station line at x=518 runs along a petal boundary, and the
+two stations land on a petal edge and on a dark region of the fish's lower body - not on a dorsal ridge and a belly.
+
+So the number is not a body swing. Measured as drawn it is +0.383 (0.893 at 0.15 against 0.509 at 0.85), and the earlier +0.443
+came from the same contaminated mask through a slightly different route. Neither is a measurement of the fish's body.
+
+WITHDRAWN, with the consequence stated plainly: the "the defect is range, not hue" finding was built on this figure, and the figure
+does not survive. What survives is narrower and still useful - our own bodyRange readings of +0.22..+0.36 are measured through a
+mask that includes our fins, so they are also not body swings, and there is at present NO validated figure on either side. The
+target of 0.40 is withdrawn entirely, not adjusted.
+
+THE HUE PART SURVIVES AND IS SEPARATE. Our mid-flank R-B +0.057..+0.075 and R-G +0.094..+0.100 came from a fixed box on the flank,
+not from a blob, and the reference's station colours came from fixed coordinates on the fish. Those are measurements of colour at a
+place, and a contaminated EXTENT does not invalidate a colour sampled at a stated point - though the reference's points were chosen
+using the contaminated line, so they need re-picking on a validated extent before they are trusted either.
+
+WHAT THIS COSTS AND WHAT IT TEACHES: the unit's headline finding is gone, and it went because a colour rule was trusted to define an
+extent on an image full of pale petals. That is the fourth time on this lane that a boundary was inferred by a rule instead of
+known - the scale lattice, the eye annulus, our body extent, and now the reference's - and it is the reason the part-id mask is the
+right instrument on our side and hand placement validated at 8x is the only instrument on the reference's.
