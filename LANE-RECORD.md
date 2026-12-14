@@ -11451,3 +11451,30 @@ and it does not need a fish-free frame to exist.
 
 AND THE FIT SET IS BETTER THAN ONE FRAME: nine clean frames of the same fish on a plain background in nine poses is a distribution rather than a copy, which is
 what Main was worried would not exist.
+
+### THE FISH MASK UNIT: TWO MODELS, FOUR CHECKS, ALL FAILED. THE PROGRAMME STAYS CLOSED ON THIS REFERENCE (Dec 14 23:5x)
+
+Main accepted the spatial null and added a stronger one: a fish-free frame assembled from REAL water pixels, never synthesised from the fit. Both nulls were run, with
+the recovery and the seed perturbation. The rule, fixed before any of it ran: luma modelled as a smooth surface fitted by least squares to a water box identified BY
+EYE; a pixel is fish when its residual exceeds 4 times the robust spread of the box's own residuals; largest connected component above 200 px is the fish. K = 4.0,
+not tuned. Two model orders, a plane and a quadratic surface.
+
+  CHECK                       PLANE                                            QUADRATIC
+  recovery on the nine        142,848 to 506,087 px = 0.21 to 0.73 of frame    173,175 to 584,985 px = 0.25 to 0.85 of frame
+  recovery spread             108 per cent of the mean                         97 per cent of the mean
+  seed perturbation           up to 177 per cent change in area                up to 73 per cent change in area
+  spatial null (held-out)     13,730 to 42,960 px DETECTED in plain water       31,585 to 42,960 px DETECTED in plain water
+  assembled fish-free frame   321,299 px detected, 46 per cent of the frame    543,775 px detected, 75 per cent of the frame
+
+A FISH IS NOT 73 PER CENT OF THE FRAME. The recovered "area" is the background gradient, and the assembled frame settles it: a frame built entirely from real water
+from the reference's own clean frames returns a third to three quarters of itself as fish. Every check fails, in the same direction, at both model orders.
+
+WHY, AND IT IS A STATEMENT ABOUT THE REFERENCE. The water is LOCALLY FLAT and GLOBALLY VARYING. Inside a hand-identified water box the residual spread is 0.0003 to
+0.09 in luma, so a fit to that box has almost no tolerance and anything that is not exactly on the fitted surface fires - the vignette, the surface line, the depth
+gradient, the fish alike. Capturing the global variation needs a model with more freedom, which is what the quadratic was, and it made the failure worse rather than
+better because the extra freedom fitted the water box more tightly still. A LOCAL model - a background estimated in a window around each pixel - would be stable,
+but the window has to be several times the fish's size to be dominated by water, and on this reference that is most of the frame, which is the same as saying the
+model would absorb the fish.
+
+SO THE BOTH-OBJECTS-IN-ONE-FRAME PROGRAMME IS CLOSED ON THIS REFERENCE, as Main said it would be if the assembled frame failed. The evidence is not one rule failing
+but four checks failing at two model orders, with the assembled frame as the decisive one, and the cause is a property of the footage rather than of the rule.
