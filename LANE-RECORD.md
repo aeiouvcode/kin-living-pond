@@ -11536,3 +11536,33 @@ the trunk's depth-to-length is the defect the other items follow from, and it is
 THE INSTRUMENT'S LIMIT, restated because it is why two of the nine moved: this is judgement made by looking at two crops scaled so their bounding-box widths match. It
 preserves every ratio WITHIN each fish and matches the two fish on box width only, and box width includes the caudal fan, so it is not a body-length match. Nothing
 here is a measurement.
+
+#### FLIPPED PAIR, RE-CHECKED, AND ONE NEW FINDING (Dec 14 23:5x)
+
+Main caught that the two fish faced opposite directions in the comparison, which does not affect proportions but does affect every positional judgement made across
+the pair. Ours is now flipped horizontally so both face left. Sheet: /downloads/fish_flipped_compare.png.
+
+  OPERUCULUM - DEFECT 2 STANDS. The reference's f_024 shows a clear curved gill-cover line just behind the eye, separating head from body. Ours has no line there in
+  any of the three poses; the surface runs from the snout over the eye to the caudal unbroken.
+
+  MOUTH - RESTATED AS A SHAPE ITEM. On the flipped pair our snout is a blunt rounded end with a dark nick at the tip, and the reference's is a rounded snout with a
+  small mouth and a jaw line. The beak reading was too strong: what is wrong is that there is NO VOLUME AHEAD OF THE MOUTH and no jaw line, so the mouth sits on the
+  end of a thumb rather than on a face. That makes it a shape item, in the first change, as Main said.
+
+  NEW: NO DORSAL FIN IS VISIBLE in our plain-water pose. The reference carries a low dorsal fin along the back in every frame; ours has a smooth unbroken arc from
+  the snout over the back to the caudal. Presence or absence, so no stretch or mirror can have created it, and a candidate for the same shape change.
+
+  BODY PROFILE, SHARPENED. Our trunk is deepest immediately behind the eye and tapers rearward. The reference's is deepest at mid-body with the depth held nearly
+  constant from the gill cover to the peduncle. So the depth-to-length defect is not only a magnitude but a POSITION: our deepest point is too far forward.
+
+THE PLAN, grouped as Main set it, in the order the changes go in:
+  1. SHAPE      trunk depth-to-length, its deepest point moved to mid-body, a peduncle for the caudal to narrow into, snout volume and a jaw line ahead of the mouth,
+                and the dorsal fin if it is missing rather than hidden. One change, because everything else lands on this form.
+  2. SURFACE    operculum line, lateral line and scales as ONE change, because they are one error: the reference renders them as soft texture and ours either omits
+                them or draws them as a hard stroke, the straight line on the flank being the only one present at all.
+  3. FINS       opacity and falloff BEFORE curvature and convergence. A correctly curved opaque fan still reads as a paper shell.
+  4. TONE       dorsal-to-belly gradient and the warm gold cast, last, as surface detail on a form that has to be right first.
+
+THE COMPARISON'S REMAINING LIMIT, kept in the record because the next person needs to know which comparison a figure came from: the two crops are matched on
+BOUNDING-BOX WIDTH, and box width includes the caudal fan, so this is not a body-length match. The depth-to-length being worked to in change 1 is therefore
+approximate, taken from this pair and from the reference's f_024 by eye.
