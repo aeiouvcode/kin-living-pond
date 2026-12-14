@@ -10876,3 +10876,40 @@ it at five times the amplitude. That is a statement about amplitude at a fixed s
 RECORDED AS THE PATTERN'S SEVENTH INSTANCE, and the cleanest: a number with a stated sample size was believed, the sample size was raised on Main's
 insistence, and the effect shrank by a factor of four. The rule that catches it is the one already at the top of this record - a criterion is quoted with
 its sample size in the same sentence - and this is what it is for.
+
+### THE FROZEN EDGE BAND ON BOTH AXES: THE DEPTH-DEPENDENCE CONTRAST DOES NOT SURVIVE EITHER (Dec 14 21:4x)
+
+Main's reading was that the reference's correlation length is flat across depth while ours rises, so the two fans differ qualitatively even where their
+values overlap, and that a term aimed at amplitude would be aimed at the wrong scale. Built tools/edgeband.py to test it properly: the outermost band is
+computed ONCE per image and frozen to disk, so every arm reuses the same mask, and the correlation is measured along BOTH axes because a thin curved
+strip gives few horizontal scanlines.
+
+    depth > 0.70   ours   1.79 px (11 h-runs)   5.08 px (12 v-runs)
+                   f_004  3.39 px ( 6 h-runs)   NO VERTICAL RUNS
+                   f_020  3.40 px ( 1 h-run)    NO VERTICAL RUNS
+    depth > 0.50   ours   2.67 px (96 h)        3.00 px (110 v)
+                   f_004  3.22 px (17 h)        3.14 px (10 v)
+                   f_020  2.70 px (17 h)        2.59 px (22 v)
+    depth > 0.35   ours   2.92 px (131 h)       2.93 px (190 v)
+                   f_004  3.22 px (17 h)        3.23 px (16 v)
+                   f_020  2.71 px (31 h)        2.78 px (35 v)
+
+THREE THINGS FOLLOW, AND TOGETHER THEY DISSOLVE THE CONTRAST.
+
+1. THE OUTERMOST BAND CANNOT BE MEASURED ON THE REFERENCE AT ALL. At depth 0.70 the band is 313 px on f_004 with six horizontal runs and ZERO vertical
+   runs, and 340 px on f_020 with ONE. The geometry does not allow it: the reference's outermost strip is a few pixels wide. So the single row where ours
+   looks qualitatively different - 1.79 against 5.08, strongly anisotropic - is the one row the reference cannot produce a comparable number for.
+
+2. WHERE BOTH AXES HAVE ENOUGH RUNS, EVERYTHING AGREES WITHIN HALF A PIXEL, and each image is isotropic: ours 2.67 to 2.93, f_004 3.22 to 3.23, f_020
+   2.70 to 2.78, horizontal against vertical within 0.1 on every image.
+
+3. THE REFERENCE IS NOT FLAT ACROSS DEPTH EITHER. f_020's horizontal length FALLS from 3.40 at the outer band to 2.70 at 0.50, the same direction ours
+   moves, and f_004 sits 0.5 px above f_020 at the same depth - as large a difference as the one between builds.
+
+SO "THE REFERENCE IS FLAT AND OURS RISES" IS WITHDRAWN, along with the inference that an amplitude term would be aimed at the wrong scale. The measurement
+supports a narrower statement: at depths where both sides can be measured, the fine structure in these fans decorrelates in 2.6 to 3.2 px, isotropic,
+with frame-to-frame differences as large as build-to-build ones, and an order of magnitude below any fold scale. Nothing here identifies a scale
+difference to aim at, and nothing here justifies aiming an amplitude term either.
+
+WHAT THIS LEAVES THE LANE: one standing result, unchanged - no fold-scale structure in either fan. Every other number in this stretch has been withdrawn
+by raising its sample or by changing its class, which is the day's pattern working as intended rather than the day being wasted.
