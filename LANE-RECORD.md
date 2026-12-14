@@ -9080,3 +9080,25 @@ seven to eleven cycles across it, which is the order of a vertex or segment spac
 THE ACCEPTANCE CONDITIONS, restated so the next edit cannot quietly break them: the root must stay at 0.075 against the reference's
 0.067, the interior must come down from 0.058 to 0.085 toward 0.014 to 0.018, and the fix is subtraction. The gate now fails a
 vanishing fin, so a change that removes too much will be caught rather than shipped.
+
+### THE GEOMETRY COUNT, DONE BY ARITHMETIC AND NOT BY A RENDER (Dec 14 13:1x, on Main's instruction)
+
+The caudal is built as fin_grid(1.0, na=30, nb=14, ...): 30 segments across the fan's angular span and 14 along its length, root to
+tip (procfish.gd line 346; the other fins are 20x10, 14x8, 12x8 and 12x8).
+
+My profiles run along the fin's LENGTH, so the relevant number is nb = 14 over a run of 120 to 145 px, which is about 9 to 10 px per
+segment and 14 cycles across the run. The measured structure is 7 to 11 cycles at a 13 to 21 px period. So geometry is the right order
+of magnitude and not an exact match, and Main's reading of the spectrum points the same way: the hump spans bins 3 to 5 at 7.9, 7.5 and
+5.7 rather than peaking sharply at one bin, and a uniform lattice would give a sharp peak plus harmonics at twice and three times the
+spacing, which is not the shape measured. Variable spacing, in other words, which the fin's own length mapping would produce.
+
+So the carrier is probably the MESH at 14 segments along the fin, and if it is, no shader subtraction removes it: the fix is mesh density
+or normal smoothing, and the acceptance conditions have to say which rather than assuming subtraction. That distinction is now written
+down before any edit, which is the point.
+
+MAIN'S CORRECTION TO THE ELIMINATION METHOD, recorded because it invalidates a whole class of future tests: every one of the four
+eliminations scaled a term to a quarter and showed the profile did not move. That proves a term is not a MODULATION. It cannot prove a
+term is not a BASE, because a base term applied at full strength survives any scaling of a modulation sitting on top of it. The four
+remaining candidates - base gradient, fan transmission mix, rim term, geometry - are exactly the base kind, so the next test must ZERO
+each term rather than scale it: zero the rim, render, count crossings; zero the fan mix, render, count crossings. Four renders, and the
+crossing count is the readout because it separates oscillation from ramp in one number.
