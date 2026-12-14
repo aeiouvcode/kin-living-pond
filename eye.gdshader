@@ -31,7 +31,12 @@ void fragment(){
 	vec3 pdir = normalize(uOut + 0.6*(uLook - uOut*dot(uLook,uOut)));
 	float ang = acos(clamp(dot(vL, pdir), -1.0, 1.0));
 	vec3 sclera = vec3(0.16,0.12,0.08);
-	vec3 iris = mix(vec3(0.85,0.55,0.14), vec3(0.55,0.28,0.06), smoothstep(0.25,0.75,ang));
+	// THE IRIS COLOUR IS THE REFERENCE'S (Dec 14 16:2x). Measured through the fingerprint instrument, the reference's iris in f_024 is
+	// (0.7121, 0.4500, 0.2561) and ours rendered (0.6488, 0.4141, 0.1365) - darker on every channel and most of all in blue, so ours was
+	// a saturated orange where the reference's is a paler amber. The albedo is set from the render ratio the old pair showed (rendered /
+	// albedo was 0.763 R, 0.753 G, 0.979 B on the outer colour): 0.712/0.763 = 0.93, 0.450/0.753 = 0.60, 0.256/0.979 = 0.26.
+	// PREDICTION before the render: the three channels land within 0.02 of (0.712, 0.450, 0.256).
+	vec3 iris = mix(vec3(0.93,0.60,0.282), vec3(0.62,0.34,0.16), smoothstep(0.25,0.75,ang));
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(0.62, 0.72, ang));
 	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.19, 0.235, ang));
 	col = mix(col, col*0.3, uDark*0.3);

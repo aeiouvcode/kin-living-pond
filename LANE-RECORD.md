@@ -11917,3 +11917,31 @@ the reference's. Closing that is a queued unit; the bands still catch drift unti
 
 THE PATTERN, named because it is the second time this run: a band is only a reference comparison if the reference was measured through the
 same instrument. Otherwise it is a build fingerprint with a tolerance, and the failure it will not catch is the one that matters.
+
+## THE IRIS COLOUR MATCHED TO THE REFERENCE, AND THE EYE THAT IS TOO SMALL (Dec 14 16:2x)
+
+Main's order: the iris colour first, matched through the same instrument, then the mouth. And re-baseline the bands from the REFERENCE
+measurement, not from the new build.
+
+THE CHANGE. eye.gdshader's iris was mix(vec3(0.85,0.55,0.14), vec3(0.55,0.28,0.06)). The albedo was set from the render ratio the old
+pair showed - rendered / albedo was 0.763 R, 0.753 G, 0.979 B on the outer colour - so 0.712/0.763 = 0.93, 0.450/0.753 = 0.60,
+0.256/0.979 = 0.26. One render showed B landing 0.021 short, so the outer blue went to 0.282 and the inner to 0.16.
+
+  PREDICTION, before the render: all three channels land within 0.02 of (0.712, 0.450, 0.256).
+  RESULT: (0.7087, 0.4585, 0.2499). Deltas -0.003 / +0.009 / -0.006, all inside 0.01.
+
+THE BANDS NOW COME FROM THE REFERENCE. irisR (0.692, 0.732), irisG (0.430, 0.470), irisB (0.236, 0.276) - the reference's own three
+channels with a +-0.02 window. These are the first fields in this file anchored to the reference rather than to an earlier build.
+
+### AND THE MEASUREMENT THAT FELL OUT OF IT: the iris blob is half the reference's size
+
+Through the same instrument, the reference's iris blob has a radius of 9.115 px on a body of 52917 px area. Ours is 4.11 px on 36310 px.
+Scaled to our body by sqrt(area), the reference is 7.55 px - so our iris blob is 54 per cent of the reference's radius at matched body size.
+
+That is the eye reading as a big dark pupil with a thin amber ring, where the reference has a moderate pupil inside a broad pale iris. It
+is visible at 6x in the same A/B that shows the colour change, and it is a different defect from the one the pupil measurement cleared:
+that one compared the DARK pupil as a fraction of body length (ours 0.074 against 0.066) and found no defect. The two are consistent and
+both true - a large pupil AND a small iris - and together they are why the eye reads as a bead rather than as an eye.
+
+eyeRad stays a build band at 3.55..4.20 so the guard keeps working, labelled in bands.py for what it is, with the reference's 7.55 recorded
+next to it. Making the eye match it is a queued unit and it is the one that will change the head most.

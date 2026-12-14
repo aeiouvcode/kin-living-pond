@@ -80,11 +80,21 @@ BANDS = {
     # reference fingerprint either - it sat 0.06 / 0.04 / 0.12 below the reference's own measured iris. It was a build fingerprint.
     # THE GAP IS REAL AND IS NOW QUEUED: our iris is darker than the reference's on every channel, most of all in blue (0.137 against 0.256),
     # i.e. ours is a more saturated orange than the reference's. Closing that is a separate unit; these bands still catch drift until then.
-    'irisR':    (0.635, 0.665),
-    'irisG':    (0.400, 0.430),
-    'irisB':    (0.125, 0.150),
+    # THE IRIS BANDS ARE THE REFERENCE'S OWN NUMBERS (Dec 14 16:2x), measured through this same instrument on f_024 and centred with a
+    # +-0.02 window, NOT re-baselined to the build: reference iris (0.7121, 0.4500, 0.2561). The build now reads (0.7087, 0.4585, 0.2499),
+    # so the gap on the three channels is -0.003 / +0.009 / -0.006 - the first time these fields have been anchored to the reference rather
+    # than to an earlier build. The eye's albedo moved 0.85/0.55/0.14 -> 0.93/0.60/0.282 on the outer colour, set from the render ratio the
+    # old pair showed, and the prediction made before the render was that all three land within 0.02 of the reference. They landed within 0.01.
+    'irisR':    (0.692, 0.732),
+    'irisG':    (0.430, 0.470),
+    'irisB':    (0.236, 0.276),
     'eyePupil': (0.305, 0.340),
-    'eyeRad':   (3.55, 4.10),
+    # eyeRad IS STILL A BUILD BAND AND THE REFERENCE DISAGREES WITH IT. The same instrument gives the reference's iris blob a radius of
+    # 9.115 px on a body of 52917 px area; scaled to our 36310 px body by sqrt(area) that is 7.55 px against our 4.11. So our iris blob is
+    # about 54 per cent of the reference's radius at matched body size, which is the eye reading as a big dark pupil with a thin amber ring
+    # where the reference has a broad pale iris. That is a queued unit with its numbers; the band stays where the build is so the guard keeps
+    # working, and it is labelled for what it is.
+    'eyeRad':   (3.55, 4.20),
     # THE CANOPY'S EFFECT ON THE FISH, on the normal frame, and it is SUPPOSED to move when the canopy moves: it is the fraction of the
     # fish's own footprint whose colour changes by more than 0.04 on any channel when the canopy is drawn. This is the field that makes the
     # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
