@@ -10481,3 +10481,39 @@ not measurable without a mixture.
 NEXT: re-anchor the coordinate on the warm core. The body of this fish is cream, its fins are a cooler translucent white, and the difference
 is a hue difference rather than a distance-from-water difference, so the body anchor should be the median of the tissue pixels with the
 highest R-B among the tissue, not the highest distance from water.
+
+### TRANSLUCENCY: THE ANCHOR FIX WORKS ON THE REFERENCE, AND THE STOP CONDITION FIRES ON OURS (Dec 14 19:4x)
+
+Main asked for the perpendicular residual beside t, for water, fin and body separately, and for a stop if the three overlap on both axes. Done,
+and the answer differs between the reference and our render.
+
+THE ANCHOR FIX. Body colour is now the median of the tissue pixels with the highest R-B - the warm cream core - instead of the pixels
+furthest from the water colour. That was the one-line change and it makes the coordinate grade: on f_021 the median t falls 0.827 in the
+first 12 px from the core, 0.703, 0.663, 0.636, 0.640 out to 226 px. The first version read 0.712, 0.549, 0.590, 0.598, 0.563 - flat.
+
+THE THREE-CLASS CHECK, on the two reference frames of the plain-water setup and on our shipped frame:
+
+    f_021   water t 0.000 [-0.011, 0.278] r 0.011 [0.000, 0.196] | body t 0.901 [0.810, 1.013] r 0.400 [0.080, 0.666]
+            fin   t 0.639 [ 0.365, 0.720] r 0.459 [0.304, 0.656]   -> t overlap -0.090, residual overlap +0.353
+    f_024   -> t overlap -0.093, residual overlap +0.291
+    OURS    water t 0.004 [-0.096, 0.466] r 0.059 [0.014, 0.329] | body t 0.982 [0.433, 1.185] r 0.203 [0.048, 0.428]
+            fin   t 0.261 [ 0.115, 0.683] r 0.197 [0.093, 0.402]   -> t overlap +0.250, residual overlap +0.309
+
+ON THE REFERENCE THE FIN AND BODY SEPARATE ON t WITH NO OVERLAP - fin p90 0.720 against body p10 0.810 - while the residual overlaps, which
+is the pattern Main predicted: the fin is NOT a blend of water and body (its residual 0.459 is as large as the body's 0.400), so t is a
+DISCRIMINATOR rather than a translucency measurement, and it should be described as one. That distinction matters and is recorded.
+
+ON OUR RENDER BOTH AXES OVERLAP, so Main's stop condition fires: the projection cannot separate our fin from our body, and I am not quoting a
+fin-edge number from it. The cause is visible in the water row - our water's t runs to p90 0.466 against the reference's 0.278, so our water
+and our fish are much closer in colour than theirs are, and there is no axis along which to split them.
+
+AND A SETUP PROBLEM THAT FOLLOWS FROM THE CONTACT SHEET. Our shipped frame f_23.50 is the BLOSSOM TANK setup - it matches that setup's water
+statistics - while f_021 to f_027 are the plain-water setup. So a scallop comparison between our f_23.50 and f_021 is a comparison across
+setups, which is exactly what the last hour of water work established must not be done. Our build has only one setup; the reference has six.
+The like-for-like path is a render of ours with the blossoms hidden (FT_NOBLOSSOM exists), so our fin's free edge is against plain water, and
+then the comparison is one setup against the same setup.
+
+WHAT THE SCALLOP READS TODAY, AND WHY IT IS NOT QUOTED. On the reference, 46.10 px = 0.157 of R over a 149 degree fin arc on f_021 and
+176.22 px = 0.412 of R over 78 degrees on f_024 - a 2.6-fold disagreement between two frames of the SAME setup. Even with a working boundary
+the reference's own scallop depth is not stable enough to compare against, so the number stays unmeasured until the frame choice is settled
+and the arc is matched.

@@ -56,15 +56,29 @@ def main():
         return
     W = np.median(rgbs[blue], axis=0)
 
-    # the body colour: the pixels furthest along the water-to-fish direction, taken in two passes so the first pass does not need a body
+    # THE BODY ANCHOR BY HUE, NOT BY DISTANCE FROM WATER (Dec 14 19:2x). The first version took the non-water pixels furthest from the
+    # water colour, and on a pale fish those are nearly the same colour as the fin's brightest pixels: the line came out 0.567 long and
+    # every tissue pixel saturated on it, t stuck between 0.55 and 0.71 with a body core of 1,393 px out of 101,393. The body of this fish
+    # is warm cream and its fins are a cooler translucent white, so the anchor is the median of the tissue pixels with the HIGHEST R-B -
+    # the warm core - and the projection is then onto the water-to-cream line.
     d0 = np.linalg.norm(rgbs - W, axis=2)
-    cand = (~blue) & (d0 > np.percentile(d0[~blue], 99.0))
-    if cand.sum() < 50:
+    tissue0 = ndi.binary_opening((~blue) & (d0 > 0.10), np.ones((3, 3)))
+    rb = rgbs[:, :, 0] - rgbs[:, :, 2]
+    if tissue0.sum() < 200:
         print("%-8s not enough non-water colour to anchor the body" % a.label)
+        return
+    cand = tissue0 & (rb > np.percentile(rb[tissue0], 90.0))
+    if cand.sum() < 50:
+        print("%-8s not enough warm tissue to anchor the body" % a.label)
         return
     B = np.median(rgbs[cand], axis=0)
     v = B - W
     t = ((rgbs - W) @ v) / float(v @ v)
+    # THE PERPENDICULAR RESIDUAL (Main, Dec 14 19:4x): if the fin is genuinely a blend of water and body its pixels lie ON the water-to-body
+    # line and this is small, which makes t a true translucency coordinate. If the fin is a different colour in a different direction the
+    # residual is large with t stuck in the middle, and then no projection along this axis can separate it.
+    proj = np.einsum("ijk,k->ij", rgbs - W, v / np.linalg.norm(v))
+    resid = np.linalg.norm((rgbs - W) - proj[:, :, None] * (v / np.linalg.norm(v)), axis=2) / np.linalg.norm(v)
 
     fin = ndi.binary_opening(t > FIN_FLOOR, np.ones((3, 3)))
     lab, n = ndi.label(fin)
@@ -113,6 +127,34 @@ def main():
           % (a.label, np.round(W, 3), np.round(B, 3), np.linalg.norm(v), int(tissue.sum()), int(body.sum()), R))
     print("  free edge: %d boundary points, %d water-facing (%.1f%%)"
           % (len(bys), int((cls == 1).sum()), 100.0 * (cls == 1).mean()))
+
+    # THE THREE-CLASS CHECK, BEFORE ANY BOUNDARY IS TRUSTED (Main, Dec 14 19:4x). Water, body and fin each get their own distribution of
+    # t and of the perpendicular residual, and if the three overlap on BOTH the projection cannot separate them and the honest answer is to
+    # stop rather than to tune a boundary until it looks right.
+    warm = tissue & (rb > np.percentile(rb[tissue], 90.0))
+    dist_body = ndi.distance_transform_edt(~warm) if warm.any() else np.zeros_like(L)
+    fin_cls = tissue & (~warm) & (dist_body > 40.0)
+    groups = (("water", blue), ("body", warm), ("fin", fin_cls))
+    print("  %-6s %8s %-22s %-22s" % ("class", "n", "t median [p10-p90]", "residual median [p10-p90]"))
+    stats = {}
+    for nm, msk in groups:
+        if msk.sum() < 50:
+            print("  %-6s %8d  too few pixels" % (nm, int(msk.sum())))
+            continue
+        tv = t[msk]
+        rv = resid[msk]
+        stats[nm] = (tv, rv)
+        print("  %-6s %8d  %6.3f [%6.3f-%6.3f]     %6.3f [%6.3f-%6.3f]"
+              % (nm, int(msk.sum()), np.median(tv), np.percentile(tv, 10), np.percentile(tv, 90),
+                 np.median(rv), np.percentile(rv, 10), np.percentile(rv, 90)))
+    if "fin" in stats and "body" in stats:
+        ft, fr = stats["fin"]
+        bt, br = stats["body"]
+        ov_t = min(np.percentile(ft, 90), np.percentile(bt, 90)) - max(np.percentile(ft, 10), np.percentile(bt, 10))
+        ov_r = min(np.percentile(fr, 90), np.percentile(br, 90)) - max(np.percentile(fr, 10), np.percentile(br, 10))
+        print("  SEPARATION: t overlap %+.3f, residual overlap %+.3f  -> %s"
+              % (ov_t, ov_r, "BOTH AXES OVERLAP - a projection cannot separate fin from body here"
+                 if (ov_t > 0 and ov_r > 0) else "at least one axis separates the two classes"))
     # the translucency profile: t binned by distance from the body core, which is what "graded" should look like
     if body.any():
         dist = ndi.distance_transform_edt(~body)[tissue]
@@ -123,6 +165,60 @@ def main():
             m = (dist >= edges[k]) & (dist <= edges[k + 1])
             if m.sum() > 20:
                 print("    %5.1f to %5.1f px   n %5d   t median %.3f" % (edges[k], edges[k + 1], int(m.sum()), float(np.median(tb[m]))))
+
+    # THE SCALLOP, ON THE FIN'S OWN WATER-FACING EDGE ONLY. Each water-facing boundary point is assigned to fin or body by the MEDIAN t of
+    # the tissue within 20 px INWARD of it - the body is warm and the fins are not, and t separates the two with no overlap on these frames
+    # (fin p90 0.720 against body p10 0.810 on f_021). Only the fin-assigned points are measured, so the body's own smooth outline is out
+    # of the statistic by construction rather than by a filter on the answer.
+    fin_edge = []
+    for i in range(len(bys)):
+        if cls[i] != 1:
+            continue
+        c, s_ = np.cos(ang[i]), np.sin(ang[i])
+        vals = []
+        for rr in (6.0, 10.0, 14.0, 18.0):
+            xi, yi = int(round(bxs[i] - rr * c)), int(round(bys[i] - rr * s_))
+            if 0 <= yi < L.shape[0] and 0 <= xi < L.shape[1] and tissue[yi, xi]:
+                vals.append(float(t[yi, xi]))
+        if vals and np.median(vals) < 0.78:
+            fin_edge.append((float(ang[i]), float(np.hypot(bxs[i] - root[0], bys[i] - root[1]))))
+    if len(fin_edge) >= 60:
+        fe = np.array(fin_edge)
+        order = np.argsort(fe[:, 0])
+        a_f, r_f = fe[order, 0], fe[order, 1]
+        nb2 = 720
+        gr = np.linspace(-np.pi, np.pi, nb2, endpoint=False)
+        mg = np.full(nb2, np.nan)
+        ii = np.digitize(a_f, gr) % nb2
+        for k, rv in zip(ii, r_f):
+            if np.isnan(mg[k]) or rv > mg[k]:
+                mg[k] = rv
+        okk = np.isfinite(mg)
+        best = run = 0
+        for k in range(2 * nb2):
+            if okk[k % nb2]:
+                run += 1
+                best = max(best, run)
+            else:
+                run = 0
+        best = min(best, nb2)
+        sel = np.nonzero(okk)[0]
+        ms = mg[sel]
+        step2 = 2 * np.pi / nb2
+        kk = max(3, int(round(np.radians(30.0) / step2)))
+        if kk % 2 == 0:
+            kk += 1
+        env2 = np.convolve(np.pad(ms, kk // 2, mode="reflect"), np.ones(kk) / kk, mode="valid")
+        res2 = ms - env2
+        depth2 = float(np.percentile(res2, 95) - np.percentile(res2, 5))
+        lobes2 = 0
+        for j in range(1, len(res2) - 1):
+            if res2[j] > res2[j - 1] and res2[j] >= res2[j + 1] and res2[j] - min(res2[j - 1], res2[j + 1]) > 0.5:
+                lobes2 += 1
+        print("  FIN EDGE ONLY: %d points, %.0f deg contiguous arc, scallop depth %.2f px = %.3f of R, lobes %d"
+              % (len(fin_edge), best * 360.0 / nb2, depth2, depth2 / R, lobes2))
+    else:
+        print("  FIN EDGE ONLY: only %d fin-assigned boundary points - not enough for a scallop" % len(fin_edge))
 
     if a.dump:
         d = ImageDraw.Draw(im)
