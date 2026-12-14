@@ -12922,3 +12922,31 @@ MAIN'S THREE READINGS FROM THE CROPS, recorded for the next unit because they ar
   3 THE HIGHLIGHT IS TOO BROAD AND TOO DIM: the reference's is a small bright point at the upper left of the pupil, ours a soft wash across the
     upper dome, which is what makes the steep-dome attempt read as polished stone. Same shader term as the luminance lever, so it belongs in the
     same sweep.
+
+### Dec 15 09:2x - there is no socket shadow in either frame; the bead is the STEEPNESS of the iris-to-skin transition
+
+Main's item one tested before anything is built, because a socket shadow would show as a dip in the radial luminance profile outside the iris.
+Measured at the authored positions, in pupil radii:
+  band       REFERENCE   ours(2.28x)
+  1.4-1.6      0.572       0.395
+  1.6-1.8      0.584       0.534
+  1.8-2.0      0.619       0.662
+  2.0-2.2      0.656       0.760
+  2.2-2.4      0.671       0.778
+  2.4-2.6      0.672       0.787
+  2.6-2.8      0.667       0.796
+  2.8-3.0      0.659       0.797
+NO LOCAL MINIMUM ON EITHER. The reference rises 0.572 -> 0.672 and then falls slightly to 0.659; ours rises 0.395 -> 0.797 and plateaus. So
+there is no darkened ring of skin in the reference's luminance at all, and a socket shadow is not what distinguishes the two frames. Main offered
+the reading as a reading rather than a measurement and this is the measurement: the hypothesis is not supported and building a dark ring would be
+building a feature the reference does not have.
+
+WHAT IS THERE IS STEEPNESS, and it is the bead. Across 1.4 to 2.0 pupil radii the reference changes by 0.047 and ours by 0.267 - 5.7 times
+steeper. The reference's iris edge and the skin around it are within 0.01 of each other at the junction (0.572 against 0.584) and separate only
+gradually over half a pupil radius; ours jumps 0.395 -> 0.662 in the same span. THAT is why the sphere's silhouette reads as the eye's boundary: our
+eye and our skin are far apart in luminance and meet at an edge, where the reference's are nearly equal at the junction and separate over distance.
+A socket shadow would make that worse, not better - it would deepen the step rather than soften it.
+THE LEVER IS THE BODY'S SHADING AROUND THE EYE, NOT A RING ON IT: the skin near the eye has to come DOWN toward the iris's own luminance and then
+rise away from it, which is a gradient in the body material, not a disc drawn at the eye.
+ALSO: ours plateaus at 0.797 while the reference peaks at 0.672 and falls back, so our skin around the eye is about 0.13 brighter at its brightest.
+That is the same direction and it is part of the same fix.
