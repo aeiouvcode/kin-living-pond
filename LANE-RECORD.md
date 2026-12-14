@@ -12071,3 +12071,32 @@ Main's predicted 0.15..0.25 is hit at our magnification, and the ratio is stable
 The field is REPORTED AND NOT GATED, for the same reason bodyRange is: on this build it is legitimately absent, and gating it would print
 a red for the very thing the frame is telling us is wrong, which trains the reader to ignore it. It becomes gated in the pupil unit, where
 the reference's 0.235 of the pupil is the target.
+
+## Dec 15 03:0x - the pupil and the catchlight as one object: the bead is gone
+
+Three knobs, one object: the pupil boundary 0.19..0.235 -> 0.58..0.64 rad, the catchlight cap 0.93..0.975 -> 0.975..0.995 (0.367 of the
+eye's radius -> 0.207, the reference's own fraction of the eye's width), and the catchlight's emission multiplier 1.4 -> 0.25.
+
+PREDICTED, THEN MEASURED:
+  eyePupilShare   0.067 -> 0.600   (predicted 0.55..0.62, reference 0.586 +-0.04)   PASS
+  pupil bbox      1x2   -> 9x8     (predicted ~9x9; width right, height overshoots by half - the elongation unit)
+  catchlight      NONE  -> 3x3     = 0.333 of the pupil (predicted 0.15..0.25)      MISSED HIGH
+  margin over iris mean  +0.45 -> +0.351 (predicted +0.06..+0.10)                   MISSED HIGH, badly
+  bodyMed 0.7521 -> 0.7507, front and bodyPx unchanged.
+
+FRAME: the bead is gone. A dark pupil with an amber ring around it, which is the reference's structure, where before it was a copper
+bead with a pinhole. Main's frame-level acceptance is met.
+
+### The margin miss is the finding, and it is not the emission
+The emission multiplier was cut 5.6x and the margin only fell 0.45 -> 0.35. So the bright pixel inside the pupil is NOT the catchlight's
+emission term. The shipped eye material is ROUGHNESS 0.05 and SPECULAR 1.0 - a mirror pointed at a bright tank - which is the same cause
+already recorded in eye.gdshader for the interior rendering pale. THE CATCHLIGHT'S CONTRAST IS A ROUGHNESS PROBLEM, NOT AN EMISSION ONE,
+and uEyeRough exists but is only honoured when uEyeVal is set, which the shipped build never does. That is the next unit and it needs the
+shipped path to honour a roughness uniform.
+
+### Two reference-anchored fields are now red, and the reason is the instrument
+irisR 0.7203 -> 0.8063 and irisG 0.4511 -> 0.4925 with THE ALBEDO UNTOUCHED. The iris ring is sampled at 0.6..0.9 of the amber blob's
+radius from its centroid; with a 9 px pupil inside a 15 px field the blob is a thin annulus whose centroid sits in the pupil, so the
+sampled annulus lands on the annulus's inner, brightest edge. Same class as the pupil finding, now hitting the colour: THE IRIS COLOUR
+FIELD CANNOT CERTIFY THE IRIS COLOUR ONCE THE PUPIL IS LARGE. It needs a sample taken from the amber pixels themselves, added as a new
+field rather than redefining these two - and until it exists these two stay RED, on purpose, rather than being re-anchored to a build.

@@ -107,7 +107,10 @@ BANDS = {
     # iris albedo was solved to the reference's own colour in the same unit). THE DESTINATION IS THE REFERENCE'S OWN WINDOW, 7.25..7.85 px
     # (+-0.30), which this band moves to when the sphere-radius unit lands - the angular boundary cannot get there, it is a no-op past the
     # occlusion line at 6.21 px. Do not re-baseline this field to a build after that.
-    'eyeRad':   (5.95, 6.20),
+    # eyeRad MOVES AGAIN AND ITS BAND WITH IT, 6.077 -> 4.82, for a reason that is now understood and is not the iris: with a 9 px pupil
+    # inside a 15 px field the amber is a RING, and sqrt(area/pi) of a ring is not its radius. The field is kept because it still catches a
+    # collapsed iris, but it can no longer certify the iris's size and the reference's 7.25..7.85 is NOT the destination for this reading.
+    'eyeRad':   (4.6, 5.1),
     # THE CANOPY'S EFFECT ON THE FISH, on the normal frame, and it is SUPPOSED to move when the canopy moves: it is the fraction of the
     # fish's own footprint whose colour changes by more than 0.04 on any channel when the canopy is drawn. This is the field that makes the
     # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
@@ -129,9 +132,13 @@ BUILD_BANDS = {
     # open, NOT to certify the pupil: THE REFERENCE'S OWN NUMBERS ARE 17 x 9 px AND A SHARE OF 0.586, and the build reads 1 x 2 and
     # 0.067. That gap is the defect the frame shows as a bead with a pinhole, and it is the next unit. The share is scale-invariant,
     # which is checked rather than assumed: the reference reads 0.583 on its raw frame and 0.586 on the frame scaled into our pixels.
-    'eyePupilW':     (0.5, 2.5),
-    'eyePupilH':     (1.0, 3.5),
-    'eyePupilShare': (0.04, 0.10),
+    # RE-BASELINED ON PURPOSE in the pupil unit (Dec 15 03:0x), both numbers recorded as the file's convention requires:
+    #   eyePupilW 1 -> 9      eyePupilH 2 -> 8      eyePupilShare 0.067 -> 0.600
+    # The share is the acceptance and it is now at the reference's 0.586; the bbox is SHARE-CORRECT but absolutely small because our
+    # eye is 15 px wide against the reference's 29, which is the elongation unit and not this one.
+    'eyePupilW':     (8.0, 10.0),
+    'eyePupilH':     (7.0, 9.0),
+    'eyePupilShare': (0.55, 0.65),
 }
 
 

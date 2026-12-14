@@ -86,7 +86,15 @@ void fragment(){
 	// ring is sampled at 0.6..0.9 of that blob's radius from its centroid, so the same change moves the sampled radius onto the annulus's
 	// brightest inner edge. Two fields that move when only the PUPIL changes are not measures of the iris. The pupil unit waits on a pupil
 	// field in tools/fingerprint.py - an addition to the instrument, not a redefinition of these two.
-	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.19, 0.235, ang));
+	// THE PUPIL AND THE CATCHLIGHT, ONE OBJECT, FOUR NUMBERS (Dec 15 03:0x). Measured before the render: pupil 1 x 2 px, share 0.067 of
+	// the amber field; catchlight NONE inside the pupil (it sits on the iris) and +0.45 of luminance above the iris's own mean against the
+	// reference's +0.08. Reference at our magnification: pupil 17 x 9 in a 29 px field, share 0.586; catchlight 4 x 2 = 0.235 of the pupil.
+	// The cap was sin(acos(0.93)) = 0.367 of the eye's radius; the reference's 0.207 of the eye's WIDTH is a cap of 0.207 of the radius, so
+	// cos 0.978 -> smoothstep(0.975, 0.995). The emission multiplier 1.4 is what puts the highlight 0.45 above the iris; the reference's
+	// +0.08 needs about a sixth of it.
+	// PREDICTION, before the render: share 0.067 -> 0.55..0.62, bbox 1x2 -> about 9 x 9 (round, so the HEIGHT will overshoot the
+	// reference's 9 by half - that is the elongation unit, not this one), catchlight 0.15..0.25 of the pupil, margin +0.06..+0.10.
+	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.58, 0.64, ang));
 	col = mix(col, col*0.3, uDark*0.3);
 	// THE EYE HAS TO READ AGAINST A NEAR-BLACK HEAD (Dec 13 14:0x). A dark eye on a black head has nothing to read against,
 	// so the catchlight was the only contrast and a catchlight alone is a speck. This lifts the sclera and the iris on the
@@ -130,7 +138,7 @@ void fragment(){
 	// emissive rim and wet catchlights that stay in view space
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	vec3 n = normalize(NORMAL);
-	float c1 = smoothstep(0.93, 0.975, dot(n, normalize(vec3(-0.35, 0.5, 0.8))));
+	float c1 = smoothstep(0.975, 0.995, dot(n, normalize(vec3(-0.35, 0.5, 0.8))));
 	float c2 = smoothstep(0.97, 0.99, dot(n, normalize(vec3(0.4, -0.35, 0.85))))*0.5;
 	float tw = 0.9 + 0.1*sin(uT*2.0 + uShim);
 	float seed = uShim - uT;
@@ -151,7 +159,7 @@ void fragment(){
 	// to the tank rather than to the material.
 	float blob2 = 1.0 - step(0.5, uEyeVal);
 	vec3 catchCol = mix(vec3(1.0), vec3(0.62, 0.72, 0.90), step(0.5, uEyeVal));
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + catchCol*(c1*tw + c2*blob2)*mix(1.4, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + catchCol*(c1*tw + c2*blob2)*mix(0.25, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
 	// THE INTERIOR RENDERS PALE (Dec 13 15:0x). The albedo under the face is already 0.035, but at ROUGHNESS 0.05 with
 	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
 	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested
