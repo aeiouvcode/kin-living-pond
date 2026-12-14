@@ -11361,3 +11361,30 @@ rather than a marginal of either.
 CAVEAT, stated so it is not carried as a target: these populations come from a coarse mask that demonstrably picks a different object on each side (above), and the
 reference's two frames disagree on the sign of the luma relation. The saturation gap is the only figure here that survives both frames, and it needs a fish mask
 that works on both sides before it is a target. The population medians are quoted with their n in the run output.
+
+### TWO CORRECTIONS: THE BRIGHTNESS FINDING DOES NOT SURVIVE NORMALISATION, AND THE SATURATION GAP IS NOT YET QUOTABLE (Dec 14 23:5x)
+
+Main flagged the fish being 0.176 brighter in median luma as possibly the biggest thing tonight. It does not survive its own normalisation, and the error is the
+one this lane keeps finding: I compared an absolute luma across two frames whose WATER differs.
+
+    frame                water luma   fish luma   fish MINUS its own water
+    ref f_021            0.601        0.760       +0.159
+    ref f_001            0.687        0.842       +0.155
+    ref f_004            0.687        0.896       +0.209
+    ref f_013            0.682        0.810       +0.129
+    our clean gate       0.683        0.882       +0.199
+    our bspread 1.50     0.698        0.893       +0.194
+
+The reference's water is 0.601 to 0.687 and ours is 0.683 to 0.698, so most of the 0.176 was the water being brighter in our frame. Normalised by each frame's
+own water, ours reads 0.194 to 0.199 against the reference's 0.129 to 0.209: INSIDE the reference's spread, not outside it. The brightness finding is withdrawn.
+
+AND THE SATURATION GAP IS NOT STABLE ACROSS MASKS. With the water-relative mask the gap reads +0.035, +0.008, +0.008 on three reference frames and +0.012 and
+-0.035 on ours - it changes SIGN depending on which mask produced the populations, so the two-to-three-fold difference I reported a moment ago was a property of
+the first mask rather than of the frames. It stays a candidate with no number attached until the fish population is found the same way on both sides.
+
+THE MASK IS NOT FIXED. Two attempts, both recorded: Otsu on the luma of the warm pixels finds our fish at 0.072 of the frame, which matches the known share of
+0.0723 and validates the rule on our side, but returns 0.004 on the reference. A water-relative floor at water + 0.45 of the fish's own median luma returns 0.098
+for us and 0.006 to 0.011 for the reference. Both fail on the reference in the same direction, which says the reference's fish is not separable from its own
+background by a luma rule at all: its fish sits 0.13 to 0.21 above its water while ours sits 0.19 to 0.20 above, and the reference's fish luma distribution is wide
+enough that any floor inside it cuts the fish in half. Finding the reference's fish needs a rule fitted on its own plain-water frames - a hand seed plus a local
+search, the way the reference's eye method already works - and that is a unit of work, not a line.
