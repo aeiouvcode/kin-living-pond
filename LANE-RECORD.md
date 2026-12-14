@@ -9915,3 +9915,38 @@ level and left the coupling where it was.
 
 The chart is in /downloads/look/coupling_vs_cutoff.png: two curves, the reference rising and always positive, ours flat and negative to 10
 degrees and turning up only at the coarsest scales.
+
+### THE CONDITIONAL HISTOGRAM: THE DEFICIT IS ASSIGNMENT, NOT AMOUNT (Dec 14 17:1x)
+
+Main's conditional, run on frames already in hand: fine amplitude (8 degree high-pass) within quintiles of the broad-level sharpness,
+quintile 1 the softest fifth of the arc and quintile 5 the sharpest.
+
+  frame               Q1      Q2       Q3       Q4       Q5     Q5/Q1
+  ours shipped       3.026   3.807    4.003    2.423    3.119    1.03
+  ours striation 0   3.979   4.720    4.805    3.663    3.055    0.77
+  reference          3.060   3.163   12.636    8.066   25.641    8.38
+
+  reference over ours, per quintile:   1.01    0.83     3.16     3.33     8.22
+  share of fine energy in the two sharpest quintiles: ours 34 per cent, reference 64 per cent
+
+MAIN'S READING IS CONFIRMED AND SHARPER THAN HE PUT IT. In the two SOFTEST quintiles the two margins are the same to within 20 per cent -
+3.026 against 3.060, and 3.807 against 3.163. The entire deficit is in the SHARP quintiles, 3.2 times at Q3, 3.3 at Q4 and 8.2 at Q5. Ours
+is flat across the whole distribution, Q5 over Q1 = 1.03; the reference rises 8.4 times from its softest fifth to its sharpest. So the fine
+structure is the right amount at the right scales and attached to the wrong places: PLACEMENT, not amount, and the repair is a mapping term
+rather than a gain or a coupling.
+
+AND IT CORRECTS THE SHAPE OF THE LAST ENTRY'S CLAIM, on a different axis rather than in conflict with it. The sweep varied the high-pass
+CUTOFF - scale - and found the ratio flat at 3.2 to 4.2. The histogram varies the broad-level BIN - placement - and finds the ratio running
+1.0 to 8.2. Both are true: the amplitude deficit is FLAT IN SCALE and STRONGLY GRADED IN PLACEMENT. The "3.3 times short" was an average
+over a distribution that is 1.0 times in the soft half and 8.2 in the sharpest fifth, and quoting the average alone would have hidden
+exactly the thing that needs fixing.
+
+MAIN'S CROSSING PREDICTION IS RECORDED AS HIS MISS, at his request and with his own account of it: he said 6 or 7 degrees because 8 was
+the most negative point he had seen, and inferred the crossing from where the curve was lowest rather than where it was rising. It is 11.
+The lesson he drew is in the record because it applies to every curve this lane plots: a sign change located from two points that bracket
+nothing is a guess wearing a prediction's clothes.
+
+WHAT THE NEXT TERM MUST BE, in the form the histogram supports: a mapping from the margin's own sharpness to its fine structure - where the
+margin is sharp it must carry 8 times the fine amplitude it does now, and where it is soft it must carry what it already carries. That is a
+term whose output depends on a local property of the margin rather than on position alone or on a global gain, and it is the first
+description in this lane of what the missing term has to compute rather than what number it has to produce.
