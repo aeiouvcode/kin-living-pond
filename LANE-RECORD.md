@@ -11604,3 +11604,32 @@ CONSEQUENCE FOR THE SHAPE CHANGE: the target for rprof cannot be read off the re
 station 11 may be its dorsal fin rather than its flank. The target that IS two-sided is the full-silhouette depth-vs-station curve above, which says move the peak
 from station 16 to station 11. Whether rprof can do that without the fins taking over again is the first thing to test: change the curve, re-measure the full
 silhouette, and see whether the peak moves.
+
+### BODY-ONLY, HAND-TRACED ON BOTH SIDES: OUR BODY IS 2.3x DEEPER FOR ITS LENGTH (Dec 14 23:5x)
+
+Main's instruction: the reference's station-11 peak may be its dorsal, so aim the shape change at a BODY-ONLY target, hand-traced on the reference excluding fins,
+and measured against our FT_HIDEFINS body, both normalised on body length alone rather than on a box that includes a caudal fan.
+
+THE REFERENCE TRACE. Hand-placed polygon on f_024, eighteen points, following the flank from the snout along the back under the dorsal base to the caudal peduncle
+and back along the belly, excluding the dorsal, pectoral, anal and caudal fins. Overlay at /downloads/ref_f024_handtrace.png, checked by eye: it wraps the flank
+correctly, sits slightly inside the back edge under the dorsal and slightly above the belly near the front, so it is a hand judgement with its own error of a few
+pixels. That error is small against the difference below.
+
+    REFERENCE BODY   length 286 px   max depth 0.325 of its own length   peak at station 8/20
+      0.01 0.14 0.19 0.24 0.26 0.28 0.30 0.32 0.33 0.33 0.32 0.31 0.30 0.29 0.28 0.26 0.23 0.21 0.17 0.12 0.07
+
+    OUR BODY (fins hidden)   length 340 px   max depth 0.747 of its own length   peak at station 14/20
+      0.01 0.26 0.43 0.50 0.55 0.58 0.60 0.61 0.62 0.64 0.66 0.68 0.70 0.73 0.75 0.75 0.65 0.57 0.51 0.39 0.01
+
+Our body is 2.3 TIMES DEEPER FOR ITS OWN LENGTH, and its deepest point is at station 14 where the reference's is at 8. The reference's body falls away steadily
+after the peak, where ours holds its depth from station 10 to 15 and then drops sharply - the shape of a rounded trunk with the fin mounted on its rear rather than
+a body narrowing into a peduncle.
+
+THE CAVEAT THAT KEEPS THIS PROVISIONAL, and it is the one that matters: THE POSES ARE NOT MATCHED. The reference frame was chosen as side-on. Our frame at
+t 23.50 in the plain-water setup is seen from slightly above and possibly yawed, and a yaw shortens the projected LENGTH, which inflates depth-over-length. So 0.747
+is an upper bound on our body's depth ratio until a side-on frame of ours is selected. The fix is cheap and is the next step: sweep the capture time, take the frame
+with the longest projected body, and re-measure. Only then is 2.3x a number rather than a direction.
+
+WHAT IT ALREADY ESTABLISHES, whatever the pose correction does: the difference is not in the fins and not in the frame's aspect. On a body-only definition with the
+same trace method and the same normalisation, the two bodies differ by a factor, where every silhouette-level comparison tonight came out equal. That is the first
+two-sided shape measurement this lane has, and it points the shape change at rprof's magnitude first, with the peak's position second.
