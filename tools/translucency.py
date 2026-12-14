@@ -42,6 +42,8 @@ def main():
                     help="a point on the fish; default is the centroid of the tissue region")
     ap.add_argument("--dump", default=None)
     ap.add_argument("--label", default="image")
+    ap.add_argument("--cream", type=float, nargs=3, default=(1.0, 0.94, 0.88),
+                    help="the declared far end of the axis, in 0-1 RGB; default is the shader's pale-fin base albedo")
     a = ap.parse_args()
 
     im = Image.open(a.image).convert("RGB")
@@ -67,11 +69,14 @@ def main():
     if tissue0.sum() < 200:
         print("%-8s not enough non-water colour to anchor the body" % a.label)
         return
-    cand = tissue0 & (rb > np.percentile(rb[tissue0], 90.0))
-    if cand.sum() < 50:
-        print("%-8s not enough warm tissue to anchor the body" % a.label)
-        return
-    B = np.median(rgbs[cand], axis=0)
+    # THE AXIS IS NOW EXTERNAL AND CONSTANT (Main, Dec 14 19:5x). Deriving the far end of the axis from the top decile of R-B WITHIN THE
+    # TISSUE made t a coordinate whose origin and unit both came from the image being measured: when the fin's opacity changed, the body
+    # anchor moved from t 1.013 to 0.352 and the fin/body overlap flipped sign, so "the fin's t went from A to B between two arms" was a
+    # comparison between two different coordinate systems wearing the same name. The origin stays at the water, which is most of the frame
+    # and moved by 0.001 across that same change, and the far end is a DECLARED CREAM - the pale fin's own base albedo in the shader,
+    # (1.0, 0.94, 0.88) - so the unit is the same on every image and t is comparable across renders. The body's own colour is still
+    # measured, but only as a LABEL for reporting, never as the axis.
+    B = np.array(a.cream, dtype=float)
     v = B - W
     t = ((rgbs - W) @ v) / float(v @ v)
     # THE PERPENDICULAR RESIDUAL (Main, Dec 14 19:4x): if the fin is genuinely a blend of water and body its pixels lie ON the water-to-body
@@ -143,7 +148,7 @@ def main():
     # THE THREE-CLASS CHECK, BEFORE ANY BOUNDARY IS TRUSTED (Main, Dec 14 19:4x). Water, body and fin each get their own distribution of
     # t and of the perpendicular residual, and if the three overlap on BOTH the projection cannot separate them and the honest answer is to
     # stop rather than to tune a boundary until it looks right.
-    warm = tissue & (rb > np.percentile(rb[tissue], 90.0))
+    warm = tissue & (rb > np.percentile(rb[tissue], 90.0))   # a LABEL for the report only; the axis above does not use it
     dist_body = ndi.distance_transform_edt(~warm) if warm.any() else np.zeros_like(L)
     fin_cls = tissue & (~warm) & (dist_body > 40.0)
     groups = (("water", blue), ("body", warm), ("fin", fin_cls))

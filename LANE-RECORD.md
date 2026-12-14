@@ -10595,3 +10595,39 @@ NEXT LEVER, NAMED SO IT IS NOT GUESSED AT: the transmission mix, which is the te
 comes down, so the fin keeps more of its own cream albedo and its t rises toward the body's, or the water colour moves away from the fin. The
 first is a fin change and the second is a scene change; the reference's fin sits at the top of its water's range, so the fin change is the one
 that matches what the reference does.
+
+### THE AXIS IS FIXED AND t IS COMPARABLE ACROSS IMAGES - AND OUR FIN IS A THIRD OF THE WAY OUT (Dec 14 20:0x)
+
+Main's instruction was to stop deriving the axis from the thing being varied: anchor the ORIGIN at the water, which is most of the frame and
+moved by 0.001 across a large opacity change, and fix the far end to something external and constant. Done - the far end is now the DECLARED
+CREAM (1.0, 0.94, 0.88), the pale fin's own base albedo in the shader, so every image is projected onto the same water-to-cream axis. The
+body's own colour is still measured but only as a LABEL for reporting; it no longer defines the coordinate.
+
+WHAT THAT BUYS, AND THE FIRST CROSS-IMAGE NUMBER THIS LANE HAS:
+
+    image                    water t median   fin t median [p10-p90]     fin distance from water
+    f_021 (reference)            0.001         0.486 [0.371-0.573]              0.486
+    f_024 (reference)            0.000         0.568 [0.438-0.702]              0.568
+    OURS, blossoms hidden        0.000         0.153 [0.107-0.252]              0.153
+    OURS, shipped                0.005         0.220 [0.110-0.520]              0.220
+
+OUR FIN SITS AT 0.153 TO 0.220 ALONG THE WATER-TO-CREAM AXIS AGAINST THE REFERENCE'S 0.486 AND 0.568 - between a third and a half as far
+from the water as the reference's fin is. That is the defect Main identified, now as a number that can be compared across images and against
+which a fix can be judged. It also shows the blossoms cost us fin/water contrast as well as the separation: 0.153 with them hidden against
+0.220 with them in, so the bright canopy behind the fin is pulling its rendered colour toward water.
+
+AND THE FIXED AXIS EXPOSES THAT THE EARLIER SEPARATION WAS PARTLY CIRCULAR. With the axis ending at the body, body t was 1.0 by
+construction and fin t 0.64, so "no overlap" was guaranteed by the definition of the axis rather than discovered by it. On the fixed axis the
+body LABEL sits at 0.349 to 0.733 and the fin at 0.153 to 0.568, and they OVERLAP on four of the five images. So the fin/body split that the
+last three units leaned on was an artefact of anchoring the axis on the body, and the honest statement is that t separates water from tissue
+cleanly and does not separate fin from body. The fin-edge scallop figures that depended on that split are therefore not quotable either, and
+the ones from the previous entry are withdrawn.
+
+WHAT STANDS NOW, STATED AT ITS TRUE WIDTH. The instrument that survives is: a water origin, a declared cream direction, and a per-pixel
+distance along it that is comparable across images. It measures how far a pixel's colour has moved from water toward cream, and it separates
+water from tissue cleanly on every frame tried. It does not separate fin from body, and no scallop number has been produced by a method that
+does. The lane's only other standing result is the interior one - no fold-scale structure in either fan, 0.80 to 2.69 px against a fold scale
+of 15 to 29 px.
+
+NEXT, and it follows directly: the fin's colour distance is the number to move, from 0.153 toward 0.49-0.57, and the transmission term is the
+mechanism that holds it down. The measurement to judge any fix is this table, not an overlay.
