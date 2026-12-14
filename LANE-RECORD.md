@@ -9202,3 +9202,24 @@ and no smoothing scale was stated before it ran.
 THE READOUT FOR THE ZEROING PASS IS NOW A THRESHOLD THAT CAN BE STATED BEFORE THE RENDERS: a term is the carrier if zeroing it drops the
 pale caudal's bin-4 amplitude from 7.50 toward the floor of 2.4 to 3.8, with bin 5 following it down from 5.70 toward 1.0 to 2.9. Four
 renders, one base-kind term zeroed each, in this order: the rim term, the fan transmission mix, the base gradient, the mesh density.
+
+### THE CRITERION IS A SHAPE TEST, NOT AN AMPLITUDE TEST (Dec 14 13:1x, Main's last refinement)
+
+Main's reading, stronger than the ratios because it does not depend on the floor's amplitude: look at where each spectrum PEAKS.
+Normalising each by its own bin 1:
+
+  open water, bottom left    1.00  0.80  0.16 ...   peak at bin 1, falling
+  open water, bottom right   1.00  0.74  0.19 ...   peak at bin 1, falling
+  pale fish body, mid-flank  1.00  1.44  0.77 ...   a slight rise at bin 2, then falling
+  PALE CAUDAL                1.00  1.41  2.14  2.03  1.54   PEAK AT BIN 3-4, and its bins 4 and 5 sit above its own bin 1
+
+A region whose spectrum peaks in the middle, and whose total energy is the lowest of anything measured, is qualitatively different from
+every smooth region in this frame. That is a shape claim no amplitude floor can undermine.
+
+AND THE NORMALISATION CORRECTION IS RECORDED: the amplitude ratios compared regions whose total energy differs by a factor of eight, open
+water's bin 1 being 29.10 against the fin's 3.70. Normalised by their own bin 1 the fin's excess at bins 4 and 5 is LARGER than the raw
+ratio suggested, not smaller.
+
+SO THE ZEROING CRITERION, stated before any render and final: the carrier is the term whose zeroing moves the pale caudal's peak from bin
+3-4 back toward bin 1, with the amplitude falling as a consequence rather than as the criterion. Order: rim term, fan transmission mix,
+base gradient, mesh density. Four renders. This criterion is robust to the choice of floor region, which the amplitude version was not.
