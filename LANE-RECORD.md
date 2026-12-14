@@ -12456,3 +12456,33 @@ The geometric replacement needs three synthetics, not two: a pupil of known radi
 reporting twice the aspect, and A FRAME WITH NO PUPIL AT ALL, which must return NOT FOUND rather than locking onto whatever is darkest.
 Absence is the case that produced pupil_r 89.2, and a control set that only tests presence would have passed the broken field on both of
 the other two.
+
+## Dec 15 05:4x - the geometric eye field: three controls written, four failure modes found, NOT SHIPPED
+
+Main's order was: the three synthetics including the no-pupil NOT FOUND case, then uEyeSX 1.57, then size. The synthetics exist as a
+specification and the field does not, because the field failed them and then failed the real frames, and a failing instrument in the tree
+is worse than none.
+
+WHAT WAS BUILT AND WHAT EACH ATTEMPT FAILED ON, so the next attempt starts here rather than at the beginning:
+  v1  "the largest dark region not touching the frame edge"   -> pupil_r 89.2 px on our frame against the reference's 8.5. Reverted.
+  v2  + compact, radius <= 5 per cent of the short side, fill >= 0.5, ring 1.15..1.9 radii at least 1.6x the blob's own luminance
+      -> A and C passed, B failed: the search disc at 2.4 pupil radii CLIPPED a wide eye and the field reported aspect 1.00 for an eye
+      drawn twice as wide. The measurement region was imposing its own shape on the thing being measured - the catchlight box edge again.
+  v3  + reach 3.2, and the synthetic's proportions made realistic (semi-axes 10.8 px against a pupil radius of 8)
+      -> all three synthetics passed, but on the REAL frames it picked a 10 px dark blob in the tank against our eye's actual 4.5 px
+      pupil. The synthetics contain one candidate each; a tank contains many.
+  v4  + the pupil must have amber within reach, scored by amber count
+      -> all three synthetics passed and the real pupil was found on both subjects (reference 8.5, ours 4.5), BUT the amber box came
+      back 54 x 38 on the reference: clipped at the reach on one axis and, worse, including the fish's own GOLD BODY, which passes the
+      same amber gate. THE EYE AND THE BODY ARE THE SAME COLOUR.
+  v5  + bound the face by its own pale dome (first radius where ring luminance passes 0.60)
+      -> B failed (aspect 1.19 for a 2:1 eye) and the reference gave 15 x 6 on the scaled frame against 30 x 31 on its raw frame - THE
+      SAME EYE. The dome crossing is unstable because it depends on where a ring's MEAN first exceeds a threshold, which moves with the
+      ring's width.
+
+WHAT THE NEXT ATTEMPT NEEDS, and it is a different idea rather than another threshold: THE EYE AND THE BODY ARE THE SAME COLOUR, so no
+colour gate can separate them and the segmentation has to come from the eye's GEOMETRY - the pupil gives the centre, and the face is the
+region whose luminance profile falls away the way a dome's does, fitted rather than thresholded. The three controls are the specification:
+a known pupil on a known ellipse, the same eye twice as wide reporting twice the aspect, and NO PUPIL returning NOT FOUND.
+NOT SHIPPED: the test file was removed with the field it tested, so the tree has no failing test and no half-working instrument. uEyeSX
+1.57 remains unapplied because it cannot be measured without this.
