@@ -46,8 +46,26 @@ our own field unmeasurable, which is the defect this lane keeps finding, an inst
 Because the geometries differ, the two figures are NOT comparable numerically. Only the DIRECTION is comparable: the sign of
 R-B. That is what the acceptance rests on, and it is why the acceptance is dominance and not a magnitude.
 
+THE PUPIL'S BOX AND ITS SHARE OF THE IRIS (Dec 15 02:1x), added because eyeRad and irisRGB could not see a pupil change. Proven on
+a render, not argued: moving the pupil boundary in eye.gdshader with the iris ALBEDO UNTOUCHED moved irisRGB 0.7203 -> 0.7569 and
+eyeRad 6.08 -> 3.29. eyeRad is sqrt(area/pi) of the amber blob, so a pupil growing inside that blob shrinks it while the iris stands
+still, and the iris ring is sampled at 0.6..0.9 of that blob's radius from its centroid, so the same change walks the sampled radius
+onto the annulus's brightest inner edge. This is an ADDITION and the two existing definitions are untouched: redefining a field to make
+a result pass is the defect this file exists to prevent.
+  eyePupilW   the WIDTH in px of the largest connected dark region (luminance < 0.10) near the amber blob. A bbox, not an area,
+              because the reference's pupil is an ellipse and sqrt(area/pi) would report it as a circle - the blindness that made
+              eyeRad useless for shape.
+  eyePupilH   its height in px.
+  eyePupilShare  eyePupilW over the amber blob's own bbox width: the pupil's share of the iris, the quantity that decides whether an
+              eye reads as an eye or as a bead. The reference measures 17 px inside a 29 px amber field, 0.59.
+ALL THREE ARE PIXELS AT THE FRAME'S OWN MAGNIFICATION, so a reference comparison must use the reference frame scaled into our pixel
+space, as the eyeRad note says. THE SCALE DIRECTION IS CHECKED, not assumed: the reference's raw f_024 amber box is 36 x 20 and the
+frame divided by the measured body-area ratio 1.2155 gives 29 x 16, so 29 x 16 IS in our pixels and 15 x 13 is ours. Width is 52 per
+cent of the reference, height 81 per cent, aspect 1.15 against the reference's 1.81 - the eye is nearly the right HEIGHT and half the
+WIDTH, so a single radius cannot express the defect and the eye unit's acceptance is the bbox and the aspect, not eyeRad.
+
 Tolerances: front +-3 px, bodyMed +-0.020, bodyPx +-4 per cent, bodyRange +-0.05, eyeIris +-0.05 per channel,
-eyePupil +-0.04.
+eyePupil +-0.04, eyePupilW/H +-1 px, eyePupilShare +-0.04.
 
 THE EYE ACCEPTANCE, in the same sentence as its own caveat so the two cannot be read apart: our eyeIris must stop being R-dominant
 and become B-dominant - the SIGN of R-B goes from positive to negative - with the pupil below 0.05. ONLY THE SIGN IS COMPARABLE
@@ -86,6 +104,7 @@ def measure(path):
     iris = None
     pupil = None
     radius = None
+    icy = icx = None
     lab, n = ndi.label(amber)
     if n:
         sizes = ndi.sum(amber, lab, range(1, n + 1))
@@ -108,6 +127,7 @@ def measure(path):
             iris = col
             pupil = float(np.percentile(L[blob], 5))
             radius = float(rad)
+            icy, icx = cy, cx
             break
     # bodyRange: the same station method, so our figure and the reference's are comparable
     x0, y0, x1, y1 = 230, 250, 380, 430
@@ -129,7 +149,47 @@ def measure(path):
             l15 = float(L[int(round(top + 0.15 * h)), xm])
             l85 = float(L[int(round(top + 0.85 * h)), xm])
             body_range = (l15 - l85, top, bot, y0, y1)
-    return front, body_med, body_px, iris, pupil, radius, body_range
+    pw, ph, share = pupil_box(B, L, icy, icx, radius)
+    return front, body_med, body_px, iris, pupil, radius, body_range, pw, ph, share
+
+
+def pupil_box(B, L, cy, cx, rad, dark=0.10, near_k=3.0):
+    """THE PUPIL'S WIDTH, HEIGHT AND SHARE (Dec 15 02:1x). Read only near the amber blob, so a dark patch elsewhere on the fish cannot
+    become the pupil. NO BINARY OPENING: the first version opened at 2x2 and reported NOT FOUND on our own frame, where the pupil is a
+    2x2 patch of near-black inside a 0.18 ring - an instrument that erases the defect it is aimed at. The largest-component rule does the
+    same job without erasing small pupils, and the reference's 17 x 9 is unaffected either way.
+    THE SHARE'S DENOMINATOR IS THE AMBER BLOB'S OWN BOX, not the search disc's: the first version divided by every amber pixel within
+    3 radii and read 37 px for a blob whose box is 29 px, turning the reference's 0.586 into 0.459. Both are the reference's measured
+    numbers, so the error was in the instrument and it is named here rather than tuned away.
+    Returns (None, None, None) rather than a number when there is no pupil to measure."""
+    if cy is None:
+        return None, None, None
+    yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
+    amber = (B[:, :, 0] > 0.45) & ((B[:, :, 0] - B[:, :, 2]) > 0.22) & ((B[:, :, 0] - B[:, :, 1]) > 0.12)
+    la, na = ndi.label(amber)
+    if not na:
+        return None, None, None
+    best, bd = None, 1e18
+    for k in range(1, na + 1):
+        m = la == k
+        if m.sum() < 20:
+            continue
+        ay, ax = ndi.center_of_mass(m)
+        dd = (ay - cy) ** 2 + (ax - cx) ** 2
+        if dd < bd:
+            bd, best = dd, m
+    ys, xs = np.nonzero(best)
+    aw = int(xs.max() - xs.min() + 1)
+    near = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2) < near_k * rad
+    d = (L < dark) & near
+    lab, n = ndi.label(d)
+    if not n:
+        return None, None, None
+    sz = ndi.sum(d, lab, range(1, n + 1))
+    ys, xs = np.nonzero(lab == (int(np.argmax(sz)) + 1))
+    pw = int(xs.max() - xs.min() + 1)
+    ph = int(ys.max() - ys.min() + 1)
+    return pw, ph, pw / float(aw)
 
 
 def occlusion(clean_path, normal_path, tol=0.04):
@@ -159,7 +219,7 @@ def main(d):
     print('%-10s %6s %9s %8s %-22s %8s %5s %-26s' % (
         'frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad', 'bodyRange'))
     for f in sorted(glob.glob(os.path.join(d, '*.png'))):
-        fr, bm, bp, ir, pu, rad, br = measure(f)
+        fr, bm, bp, ir, pu, rad, br, pw, ph, sh = measure(f)
         if ir is None:
             irs, pus, rds = 'NOT FOUND', 'NOT FOUND', '-'
         else:
@@ -172,8 +232,9 @@ def main(d):
             rng, top, bot, by0, by1 = br
             clipped = (top <= by0 + 1) or (bot >= by1 - 1)
             brs = '%+.3f%s' % (rng, ' (CLIPPED: lower bound)' if clipped else '')
-        print('%-10s %6d %9.4f %8d %-22s %8s %5s %-26s' % (
-            os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds, brs))
+        print('%-10s %6d %9.4f %8d %-22s %8s %5s %-26s  pupil %sx%s share %s' % (
+            os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds, brs,
+            '-' if pw is None else pw, '-' if ph is None else ph, '-' if sh is None else '%.2f' % sh))
 
 
 if __name__ == '__main__':

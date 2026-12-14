@@ -11982,3 +11982,38 @@ ramp's midpoint and the field read +0.04 bright, so the old match was a match of
 radius. Solved properly instead of nudged: two renders with the ramp held fixed gave a per-channel affine
 relation (R k 0.5774 e 0.2315, G k 0.6056 e 0.1520, B k 0.7189 e 0.0862; the emission term is why a plain
 ratio would not have closed it) and the albedo landing on the reference is (0.832, 0.492, 0.236).
+
+## Dec 15 02:2x - the pupil field, and the eye's defect split into two dimensions
+
+Unit: add a pupil field to tools/fingerprint.py, because eyeRad and irisRGB could not see a pupil change (proved on a render:
+albedo untouched, irisRGB 0.7203 -> 0.7569, eyeRad 6.08 -> 3.29). An ADDITION; no existing definition was touched.
+
+FIELDS: eyePupilW, eyePupilH (the bbox of the largest dark region, luminance < 0.10, near the amber blob) and eyePupilShare
+(eyePupilW over the amber blob's own bbox width). A bbox, not sqrt(area/pi), because the reference's pupil is an ellipse.
+
+TWO DEFECTS IN MY OWN FIRST VERSION, both caught before they were used:
+  - it opened at 2x2 and reported NOT FOUND on our own frame, where the pupil is a 2x2 near-black patch: an instrument that erases
+    the defect it is aimed at.
+  - its share divided by every amber pixel within 3 radii (37 px) instead of the amber blob's own box (29 px), turning the
+    reference's 0.586 into 0.459. The error was in the instrument, and it is named in the code rather than tuned away.
+CHECKED, NOT ASSUMED: the share is scale-invariant - the reference reads 0.583 on its raw frame and 0.586 on the frame scaled into
+our pixels. And the scale direction is confirmed: the raw reference amber box is 36 x 20, divided by 1.2155 gives 29 x 16, so
+29 x 16 IS in our pixels.
+
+MEASURED: reference pupil 17 x 9 px, share 0.586. Ours 1 x 2 px, share 0.067. BANDS PASS with the three fields gated.
+
+### The eye's defect in two dimensions, not one radius
+                amber bbox    aspect
+  reference        29 x 16      1.81
+  ours after       15 x 13      1.15
+  ours before       9 x  8      1.13
+Width is 52 per cent of the reference, height 81 per cent. THE HEIGHT IS ALREADY NEARLY RIGHT AND THE WIDTH IS HALF, so a uniform
+sphere-radius increase is the wrong next move: 1.24x applied to 15 x 13 gives 18.6 x 16.1 - height overshoots, width is still 64
+per cent, and the bead gets bigger without getting wider. eyeRad = sqrt(area/pi) assumes a circle and cannot see shape. THE EYE
+UNIT'S ACCEPTANCE IS THE BBOX AND THE ASPECT, not eyeRad.
+
+### Why the pupil reads as a pinhole even though it is drawn at 3 px
+The catchlight is `c1 = smoothstep(0.93, 0.975, dot(n, dir))`, which is a cap of radius sin(acos(0.93)) = 0.37 of the eye's radius
+- about 2.8 px on a 7.5 px eye. On a 3 px pupil that covers it almost entirely, which is why only a 1-2 px near-black crescent
+survives the L < 0.10 gate. THE PUPIL UNIT IS THEREFORE TWO NUMBERS OF ONE OBJECT: the pupil's angular extent and the catchlight's
+size relative to it. Growing the pupil alone leaves the catchlight covering it.

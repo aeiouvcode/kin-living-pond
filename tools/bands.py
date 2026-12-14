@@ -125,6 +125,13 @@ BUILD_TAG = 'deep2 1b6037b-era, t 15.10 canopy-free frame'
 BUILD_BANDS = {
     'finMean':     (0.915, 0.955),
     'finContrast': (0.051, 0.064),
+    # THE PUPIL'S BOX AND SHARE, added Dec 15 02:1x with the fields themselves. BUILD bands, here to catch drift while the pupil unit is
+    # open, NOT to certify the pupil: THE REFERENCE'S OWN NUMBERS ARE 17 x 9 px AND A SHARE OF 0.586, and the build reads 1 x 2 and
+    # 0.067. That gap is the defect the frame shows as a bead with a pinhole, and it is the next unit. The share is scale-invariant,
+    # which is checked rather than assumed: the reference reads 0.583 on its raw frame and 0.586 on the frame scaled into our pixels.
+    'eyePupilW':     (0.5, 2.5),
+    'eyePupilH':     (1.0, 3.5),
+    'eyePupilShare': (0.04, 0.10),
 }
 
 
@@ -146,9 +153,10 @@ def check_one(f, fclean=None):
     # three of these fields did exactly that: on a frame with no blossoms at all they still failed. So the fish is measured where nothing
     # can cover it, and the canopy's effect on the fish is reported by its own field, fishCover, on the normal frame.
     src = fclean if fclean else f
-    fr, bm, bp, ir, pu, rad, br = fingerprint.measure(src)
+    fr, bm, bp, ir, pu, rad, br, pwd, phd, psh = fingerprint.measure(src)
     fm, fc = fin_fields(src)
     got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad,
+           'eyePupilW': pwd, 'eyePupilH': phd, 'eyePupilShare': psh,
            'finExists': fm, 'finMean': fm, 'finContrast': fc,
            'fishCover': fingerprint.occlusion(fclean, f) if fclean else None}
     ranges = dict(BANDS)
