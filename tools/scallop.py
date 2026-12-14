@@ -60,6 +60,7 @@ RSTEP = 0.5         # px per step along a ray
 SMOOTH_DEG = 60.0   # envelope smoothing for the detrend, in degrees, stated in the output
 PROM = 0.5          # px a local maximum must clear to count as a lobe
 FRACS = (0.25, 0.50, 0.75)
+HALF = np.radians(60.0)   # the matched angular window, symmetric about the fan's mean direction
 
 
 def luma(p):
@@ -131,7 +132,7 @@ def margin(L, root, R, thr, fall=4):
     return angs, out
 
 
-def margin_gradient(L, root, R, thr, fall=4, gmin=-0.008):
+def margin_gradient(L, root, R, thr, fall=4, gmin=-0.008, half=None, mean=None):
     """THE MARGIN AS A GRADIENT RIDGE, not a level set (Main, Dec 14 13:4x).
 
     A translucent fin's free edge is where its luma APPROACHES the water's, so an iso-luma contour near the tip follows the
@@ -141,7 +142,12 @@ def margin_gradient(L, root, R, thr, fall=4, gmin=-0.008):
     steepest falling gradient along the ray, and the threshold survives only as a gate - the fall has to end below it - rather
     than as the boundary itself.
     """
-    angs = np.linspace(-np.pi, np.pi, NANG, endpoint=False)
+    if half is None:
+        angs = np.linspace(-np.pi, np.pi, NANG, endpoint=False)
+    else:
+        # THE SAME ANGULAR WINDOW ON BOTH IMAGES. Two fans' free edges only compare over a matched arc, so the window is
+        # symmetric about the fan's own mean direction and its half-width is stated with the number.
+        angs = np.linspace(mean - half, mean + half, NANG)
     rs = np.arange(3.0, R + 1.0, RSTEP)
     out = np.full(NANG, np.nan)
     grad = np.full(NANG, np.nan)
@@ -284,27 +290,40 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
             print('  margin overlay written to %s' % dump)
     # THE GRADIENT DETECTOR: the count that does not depend on the threshold at all, reported beside the level counts so the
     # two can be compared. The level counts are the stability check; this is the primary number.
-    thr = bg + 0.5 * (peak - bg)
-    rt, span, m = mask_and_root(L, box, thr, root)
-    if rt is not None:
-        angs, r, gmag = margin_gradient(L, rt, span[2], thr)
-        run_ = longest_run(r)
-        if run_ is not None:
-            a0, ln = run_
-            idx = (np.arange(a0, a0 + ln)) % NANG
-            angs, r, gmag = angs[idx], r[idx], gmag[idx]
-            sc = scallop(angs, r, smooth)
-            if sc:
-                print()
-                print('  GRADIENT RIDGE (threshold-free margin, threshold only gates the fall): %d lobes, depth %.2f px,'
-                      % (sc['lobes'], sc['depth']))
-                print('    arc %.0f deg, %d angles, mean edge gradient %.3f per px, margin r %.1f px'
-                      % (np.degrees(abs(angs[-1] - angs[0])), sc['n'], float(np.nanmean(gmag)), sc['r_med']))
+    print()
+    print('  GRADIENT RIDGE, window +/-%.0f deg about the fan mean direction:' % np.degrees(HALF))
+    # THE FIRST CROSS-IMAGE FIGURE (Main, Dec 14 13:5x): the edge gradient normalised twice, by the fin's own radial extent
+    # so pixel scale drops out, and by the image's own luma range so contrast drops out. What is left is how sharp the margin
+    # is relative to its own size and its own contrast, which is the only form in which a 412-wide frame and a 960-wide frame
+    # can be compared at all.
+    rng = peak - bg
+    print('  %-6s %-6s %-6s %-8s %-9s %-9s %s' % ('f', 'lobes', 'depth', 'arc deg', 'angles', 'grad x R', 'steepness'))
+    gcounts = {}
+    for f in FRACS:
+        thr = bg + f * (peak - bg)
+        rt, span, m = mask_and_root(L, box, thr, root)
+        if rt is None:
+            continue
+        mean = 0.5 * (span[0] + span[1])
+        angs, r, gmag = margin_gradient(L, rt, span[2], thr, half=HALF, mean=mean)
+        sc = scallop(angs, r, smooth)
+        if sc is None:
+            print('  %-6.2f no ridge found over the window' % f)
+            continue
+        gcounts[f] = sc['lobes']
+        gxr = float(np.nanmean(gmag)) * span[2]
+        print('  %-6.2f %-6d %-6.2f %-8.0f %-9d %-9.2f %.1f' % (
+            f, sc['lobes'], sc['depth'], np.degrees(abs(angs[-1] - angs[0])), sc['n'], gxr, abs(gxr) / rng))
+    if gcounts:
+        vals = sorted(set(gcounts.values()))
+        print('  STABILITY: gradient counts %s at f 0.25/0.50/0.75 -> %s' % (
+            '/'.join(str(gcounts[f]) for f in sorted(gcounts)),
+            'STABLE' if len(vals) <= 1 or (max(vals) - min(vals)) <= 0.25 * max(vals) else 'MOVES WITH THE THRESHOLD'))
     if counts:
         vals = sorted(set(counts.values()))
-        print('  STABILITY: level counts %s at f 0.25/0.50/0.75 -> %s' % (
+        print('  (retired) level counts %s -> %s' % (
             '/'.join(str(counts[f]) for f in sorted(counts)),
-            'STABLE' if len(vals) <= 1 or (max(vals) - min(vals)) <= 0.25 * max(vals) else 'MOVES WITH THE THRESHOLD'))
+            'stable' if len(vals) <= 1 else 'moves'))
     return rows
 
 
