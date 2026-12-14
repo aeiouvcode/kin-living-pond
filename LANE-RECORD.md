@@ -12828,3 +12828,33 @@ THE NEXT UNIT IS THEREFORE THE INSTRUMENT, NOT THE SHADER: replace the amber req
 - the pupil's own ring contrast plus the fitted falloff - re-verify all FOUR controls including the no-pupil and distractor cases, and only then
 desaturate the iris toward the reference's profile, 0.04 at 1.0-1.2 pupil radii rising to 0.18 at 1.6-1.8.
 Until that is done, any saturation or amber target in this lane is measuring the instrument's own precondition.
+
+### Dec 15 08:4x - the amber-free detector passes all six synthetics and STILL picks the wrong object on our own frame
+
+Removing eye_geo's amber requirement was the right move on the evidence - the reference's iris is 2.5 per cent amber against our 28.7, so the
+field was demanding of our material a property the reference does not have. The replacement was to fit every geometric candidate and take the
+best-fitting dome. Main's two controls were written FIRST, as the specification:
+  E  a pupil on a perfectly flat AMBER-FREE iris - a luminance step only - must still detect
+  F  the same frame plus a pupil-sized dark spot on the body - must still pick the pupil
+Both were written and both FAILED against the amber-gated field (4 of 6), which is the requirement stated as a test rather than a wish.
+
+WITH THE NEW DETECTOR ALL SIX PASS:
+  A r 8.5 aspect 1.00 | B r 8.5 aspect 2.04 | C NOT FOUND | D r 8.5 aspect 1.00 | E r 8.5 aspect 1.47 | F r 8.5 aspect 1.47
+and the reference is unchanged by the change, which is what a replacement should do to a frame that was already being measured correctly:
+  REFERENCE  pupil_r 10.0 at (355,375)  a_pd 0.835 b_pd 0.586 aspect 1.43 rms 0.055
+  REF scaled pupil_r  8.5 at (292,308)  a_pd 0.816 b_pd 0.585 aspect 1.39 rms 0.049
+AND ON OUR OWN FRAME IT PICKS A DIFFERENT BLOB ENTIRELY: pupil_r 1.8 at (221,262), a_pd 0.891, rms 0.133, against the eye's own 0.220 at
+(343,335). THE FIELD NOW PREFERS A RANDOM DARK SPECK TO OUR EYE, BECAUSE THAT SPECK'S SURROUNDINGS FIT A DOME BETTER THAN OUR EYE'S DO.
+REVERTED.
+
+TWO THINGS THIS SETTLES. First, the six controls could not represent this frame's failure mode - a small dark blob on a smooth tank gradient whose
+surroundings fit better than the eye - which is exactly the v3 lesson arriving one level up: a control set that cannot fail the way the real input
+fails passes for the wrong reason. The missing control is a DARK SPECK ON A SMOOTH GRADIENT THAT FITS BETTER THAN THE EYE, and it has to be in the
+set before any detector is trusted again.
+Second, and this is the finding under the finding: OUR EYE'S FALLOFF IS WORSE THAN A RANDOM SPECK'S. rms 0.220 against 0.133. The field is not
+wrong to prefer the speck - by the only criterion it has, the speck is more like a dome than our eye is. That is the face-is-not-drawn finding
+measured from a new direction, and it says the material has to be fixed before the detector can be made selective, because there is currently
+nothing about our eye's shading that distinguishes it from noise.
+
+STATE OF THE SUITE: tools/test_eye_geo.py carries SIX controls and the shipped instrument passes FOUR. E and F fail by design until the detector
+is rebuilt. That is recorded here so a reader does not mistake it for a regression: the two failures ARE the specification for the next unit.

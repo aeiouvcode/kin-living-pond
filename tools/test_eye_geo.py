@@ -52,6 +52,28 @@ def no_pupil_frame():
     return B, L
 
 
+def flat_iris_frame(distractor=False):
+    """CONTROL E AND F (Dec 15 08:4x), Main's two, and they exist because the amber requirement was satisfied on the REFERENCE by its BODY:
+    the reference's iris is 2.5 per cent amber against our 28.7, so the field has been demanding of our material a property the reference does
+    not have. Both frames here are AMBER-FREE, so the amber gate cannot help either way.
+
+      E  a pupil on a perfectly FLAT iris - a luminance step from face to body and no colour anywhere - MUST STILL DETECT
+      F  the same frame plus a dark spot of pupil-like size on the BODY - MUST STILL PICK THE PUPIL
+
+    F is the one that decides whether the replacement detector is real. If it detects F by finding the eye, fine. If it detects F by finding the
+    BODY's dark spot, then the detector has merely moved from amber to darkness and the body will defeat it exactly as it defeated the amber."""
+    B = np.zeros((200, 200, 3), dtype=np.float32)
+    B[:, :] = 0.78                      # the body: pale, flat
+    yy, xx = np.mgrid[0:200, 0:200]
+    in_face = ((yy - 100.0) / (FACE * 1.1)) ** 2 + ((xx - 100.0) / (FACE * 1.6)) ** 2 <= 1.0
+    B[in_face] = 0.50                   # the iris: a LUMINANCE step only, grey, no colour at all
+    B[(yy - 100.0) ** 2 + (xx - 100.0) ** 2 <= R_PUPIL ** 2] = PUPIL
+    if distractor:
+        B[(yy - 100.0) ** 2 + (xx - 168.0) ** 2 <= 7.0 ** 2] = PUPIL   # pupil-like size, on the body, no face around it
+    L = 0.299 * B[:, :, 0] + 0.587 * B[:, :, 1] + 0.114 * B[:, :, 2]
+    return B, L
+
+
 def show(tag, g, want):
     if want is None:
         ok = g is None
@@ -74,5 +96,7 @@ if __name__ == '__main__':
     r.append(show('B the same eye twice as wide', fp.eye_geo(*eye_frame(2.0)), {'pupil_r': R_PUPIL, 'aspect': 2.0}))
     r.append(show('C NO PUPIL - dark band and dark patch', fp.eye_geo(*no_pupil_frame()), None))
     r.append(show('D pupil + three distractors', fp.eye_geo(*eye_frame(1.0, distractors=True)), {'pupil_r': R_PUPIL, 'aspect': 1.0}))
-    print('  all four known answers reproduced' if all(r) else '  THE FIELD DOES NOT REPRODUCE ITS KNOWN ANSWERS')
+    r.append(show('E pupil on a FLAT amber-free iris - must detect', fp.eye_geo(*flat_iris_frame()), {'pupil_r': R_PUPIL, 'aspect': 1.6}))
+    r.append(show('F as E plus a pupil-sized dark spot on the body', fp.eye_geo(*flat_iris_frame(distractor=True)), {'pupil_r': R_PUPIL, 'aspect': 1.6}))
+    print('  all six known answers reproduced' if all(r) else '  THE FIELD DOES NOT REPRODUCE ITS KNOWN ANSWERS (%d of %d)' % (sum(r), len(r)))
     sys.exit(0 if all(r) else 1)
