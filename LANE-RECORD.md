@@ -10971,3 +10971,32 @@ re-run with the high-pass expressed so that it is the same angular width on both
 
 That is the honest state: the one number the lane was resting on has a scale confound in its high-pass, and the ribs visible in our fan at fold scale are
 exactly what that window would have removed.
+
+### THE MATCHED-WINDOW GATE: OURS AND THE REFERENCE HAVE THE SAME ANGULAR STRUCTURE, SO THERE IS NO TARGET HERE (Dec 14 22:1x)
+
+Main's correction was that one angular width cannot match two fans of different size - a window wide enough to clear the fold scale on the small fan is
+wider than the fold scale on the large one - so the match has to be made by construction. tools/foldgate.py does that: the fan's radial extent is resampled
+to 200 px on every image, the profile is taken at 0.75 of that (150 px, so identical on every image), at 0.25 degree steps (0.65 px of arc, identical), and
+high-passed with ONE 70 px window, about three times the fold period, so the fold passes at 82 per cent instead of being smoothed away. Stated before the
+run: resample radius 200 px, profile radius 150 px, step 0.65 px, window 70 px, 9 degree fold = 23.6 px on every image.
+
+RESULTS, and the autocorrelation is read at several lags because the first reading of it was wrong:
+
+    image       first zero   ac at 24 px   ac at 40 px   ac at 48 px   first positive peak
+    OURS          13.7 px       -0.30         -0.13         +0.05         58 px, +0.20
+    ref f_004     15.1 px       -0.44         -0.26         -0.07         67 px, +0.12
+    ref f_013     17.0 px       -0.29         -0.10         -0.04         50 px, -0.04
+    ref f_020     13.7 px       -0.42         -0.06         +0.05         48 px, +0.05
+
+THE CRITERION I WROTE BEFORE LOOKING WAS MIS-SPECIFIED and must be recorded as such: it asked for a POSITIVE autocorrelation at the fold period as the mark
+of fold structure, and a periodic profile gives a NEGATIVE value at its half-period, which is what all four show. So the formal verdict it printed - ABSENT
+for all four - is not the right reading of its own numbers.
+
+THE RIGHT READING IS THAT OURS AND THE REFERENCE ARE ALIKE ON EVERY LAG. First zero 13.7 px against 13.7 to 17.0; the anti-correlation at 24 px -0.30
+against -0.29 to -0.44; the first positive peak at 58 px against 48 to 67. There is no measure on this profile that separates our fan from theirs, and
+therefore NO FOLD-SCALE TARGET EXISTS. Whatever makes our fan read as a hard pleated object in a crop is not the angular structure of the profile at three
+quarters of its radius.
+
+WHAT THAT MEANS FOR THE BUILD. The gate has done its job and the answer is negative: there is nothing here to reduce. So the next unit is the frame
+comparison, with the defect named in one sentence before a shader is touched, and with the knowledge that the rib difference, if it is real, lives
+somewhere this instrument did not look - another radius, the silhouette, or the contrast between rib and gap rather than their angular arrangement.
