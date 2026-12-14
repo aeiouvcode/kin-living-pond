@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """THE SECOND GATE CHECK: fingerprint fields against BANDS, not a hash (Dec 14 13:0x).
 
+CANON ITEM 86, "a run that could not measure needs its own answer, and no consumer may fold it into pass or fail", is the rule
+this file exists to honour. A frame that did not render, a field that came back clipped, or a box that missed the thing it was
+aiming at are all cases where the honest output is neither pass nor fail, and the gate says which in the field's own line.
+
 The hash in tools/check.sh answers one question, did anything change, and it fails on every intended change too, so it can never
 distinguish the change I meant from the change I did not. A band does: it passes a change that stays inside the range the build
 already varies over and fails one that leaves it.

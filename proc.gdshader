@@ -14,6 +14,13 @@ uniform float uRayMod = 1.0;
 // p10 0.031, p90 0.925), not the assumed 0.40. The per-window means run 0.489, 0.442, 0.409, 0.394, 0.453, so the hold is exact on the
 // fin's total and drifts by at most 0.22*|k|*0.043 per window, which is 0.0095 at k = 1 and stated rather than assumed away.
 uniform float uAlphaMod = 1.0;
+// THE ZEROING KNOBS (Dec 14 13:2x). Main's correction on Dec 14 13:1x: scaling a term to a quarter proves it is not a
+// MODULATION and cannot prove it is not a BASE, because a base term at full strength survives any scaling of a modulation
+// on top of it. So the four base-kind candidates in the pale fin's path are tested by ZEROING them, one render each. Two of
+// the four had no switch and these are those two. Both are 1.0 by default and both are exactly the shipped expression at
+// 1.0, so the shipped frame is bit-identical with them present; the guard proves it by hash.
+uniform float uRimAdd = 1.0;    // 0 removes the additive rim light at the fan's margin (vB above 0.90)
+uniform float uBaseGrad = 1.0;  // 0 holds the pale fin's albedo at its base colour, removing the base-to-tip mix
 uniform float uNoFog = 0.0;
 uniform float uFanVal = 0.0;   // 1: base-to-tip gradient moves CHROMA at constant luminance instead of losing value
 uniform float uHideBody = 0.0;
@@ -268,7 +275,7 @@ void fragment(){
 	// ray2 is computed ABOVE the body/fin split, not inside it, so the ray dump reads the SAME ray2 the
 	// render uses. A dump that recomputed the formula could not measure the formula's drift from its replica.
 		vec3 tipc = mix(vec3(1.0, 0.76, 0.64), vec3(1.0, 0.93, 0.80), clamp(uFanVal, 0.0, 1.0));   // one constant: 0 = old value fall, 1 = value held
-		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, smoothstep(0.1, 0.95, vB));
+		vec3 base = mix(vec3(1.0,0.94,0.88), tipc, uBaseGrad * smoothstep(0.1, 0.95, vB));   // uBaseGrad 0 removes the base-to-tip mix
 		// MOOR VALUE (Dec 12 14:37): the dark fish's rendered interior measured 0.234 luminance against the
 		// reference's 0.040, and the cause was here rather than in the albedo: the dark palette LIGHTENS toward
 		// the tip (0.20,0.17,0.32) and the emission for uDark is a bright violet that adds up to 0.2 on its
@@ -305,7 +312,7 @@ void fragment(){
 			col = mix(col, vec3(0.98, 0.97, 0.96), tr * (1.0 - uDark));
 		}
 		float rim = smoothstep(0.90, 1.0, vB);
-		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim;
+		col += mix(vec3(0.12,0.04,0.02), vec3(0.10,0.06,0.18), uDark) * rim * uRimAdd;   // uRimAdd 0 removes the rim light
 		// OPACITY IS THE LEVER, NOT ALBEDO (Dec 12 14:40): cutting the dark palette four-fold moved the
 		// rendered interior only 0.172 to 0.148, which is the signature of a background showing through rather
 		// than of a bright surface. At alpha 0.78 over water at 0.70 luminance the composite is 0.78*0.02 +

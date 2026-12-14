@@ -1286,6 +1286,12 @@ func _make_model_fish(kind: String) -> Fish:
 	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
 	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
+	# THE ZEROING PASS (Dec 14 13:2x): the two base-kind terms that had no switch. Main's correction: zero a term rather than
+	# scaling it, because scaling proves only that a term is not a modulation. FT_RIMADD=0 removes the additive rim light at the
+	# fan's margin, FT_BASEGRAD=0 holds the pale fin's albedo at its base colour. Both default to 1.0, which is the shipped
+	# expression to the digit, and the guard's hash is what proves it.
+	sm.set_shader_parameter("uRimAdd", float(OS.get_environment("FT_RIMADD")) if OS.get_environment("FT_RIMADD") != "" else 1.0)
+	sm.set_shader_parameter("uBaseGrad", float(OS.get_environment("FT_BASEGRAD")) if OS.get_environment("FT_BASEGRAD") != "" else 1.0)
 	mi.material_override = sm; pivot.add_child(mi); f.body = mi
 	# DEBUG SILHOUETTE PASS (Dec 13 09:1x). Under FT_DEBUGMESH the fish is drawn by dbg.gdshader instead: unshaded,
 	# opaque, no prepass - a different program that reads the same vertex buffer, so the shape question is answered by

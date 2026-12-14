@@ -9223,3 +9223,74 @@ ratio suggested, not smaller.
 SO THE ZEROING CRITERION, stated before any render and final: the carrier is the term whose zeroing moves the pale caudal's peak from bin
 3-4 back toward bin 1, with the amplitude falling as a consequence rather than as the criterion. Order: rim term, fan transmission mix,
 base gradient, mesh density. Four renders. This criterion is robust to the choice of floor region, which the amplitude version was not.
+
+### THE ZEROING PASS RAN: THE RIM IS OUT BY SUPPORT, THE BASE GRADIENT MOVES THE HUMP BUT NOT TOWARD BIN 1, AND THE MESH TEST IS NOT COMPARABLE (Dec 14 13:2x)
+
+Main's correction set the method: scaling a term to a quarter proves it is not a MODULATION and cannot prove it is not a BASE, so
+each base-kind term is ZEROED, one render each, and the readout is where the pale caudal's spectrum peaks. Order as agreed: rim,
+fan transmission, base gradient, mesh density. The control he added is the pale body's own spectrum beside the fin's.
+
+THE INSTRUMENT HAD TO BE REBUILT FIRST, AND REBUILDING IT FOUND TWO FAULTS. The spectrum that set the criterion was computed in a
+throwaway script that was never saved, so it could not be reproduced from the repository. `tools/spectrum.py` is now that
+measurement, committed. Writing it down exposed two defects that would have been in the original too:
+
+  1. THE ANGULAR SPAN WAS TAKEN ON WRAPPED ANGLES. atan2 returns -180..180 and a caudal fan behind a fish spans that seam, so
+     percentiles on the raw angles returned -177.8 to +177.9 degrees - the whole circle - and the rays went in every direction,
+     including back through the body. The span is now taken on angles relative to the fan's circular mean direction.
+  2. NO PROFILE WAS CHECKED FOR BEING ON THE FIN. With the wrapped span the mean coverage of the sampled points inside the fan's
+     own mask was 0.33, so two thirds of every "profile" was water or body. Every ray is now tested, a ray with under 90 per cent
+     of its samples inside the mask is dropped, and fewer than 8 kept rays is a refusal rather than a result.
+
+THE INSTRUMENT IS VALIDATED AGAINST THE RECORD RATHER THAN ASSERTED. Region named by the renderer (fid dump, vFid 1 = caudal, upper
+component = the pale fish's); root at the fan-body attachment; R 132.9 px; span -75.4 to +100.1 degrees; 15 of 26 rays kept at
+coverage 0.92 to 1.00. On the baseline capture the median spectrum is
+
+  1.00  0.71  1.81  1.57  1.49    peak at bin 3, bins 4 and 5 above bin 1
+
+against the record's 1.00 1.41 2.14 2.03 1.54 peak at bin 3-4: the same shape claim from a written-down instrument. The MEAN over
+the same rays is 1.00 4.15 5.13 6.03 6.74, because one or two profiles whose residual is dominated by an edge move it by a factor
+of four, so the median is the reported statistic and the mean is printed beside it.
+
+THE FOUR RESULTS. Every knob changed the frame, which is what makes the test live rather than a no-op: base dbb4374053c6c112,
+rim 84bc64907e2118bf, base gradient e34bbd101fb90d4c, mesh 4cb3de197e95bb02. The base hash is bit-identical to the pre-change
+capture, so the two new uniforms are identity at 1.0 and the guard agrees (md5 28ac0bd8 MATCHES, BANDS PASS).
+
+  term zeroed          fin bins 1-5 (median)          peak   reading
+  rim                  1.00  0.72  1.81  1.57  1.50   3      NOT THE CARRIER
+  fan transmission     = the baseline                        ALREADY ZERO
+  base gradient        1.00  1.23  1.52  1.19  1.57   5      MOVES THE HUMP, WRONG DIRECTION
+  mesh density         1.00  1.68  2.21  2.26  2.16   4      NOT COMPARABLE
+
+1. THE RIM IS OUT BY SUPPORT, NOT BY TASTE. The profile is unchanged to the second decimal, and the reason is measurable rather
+   than argued: the largest luma change anywhere along the kept profiles is 0.0012 median and 0.0050 maximum, one or two levels out
+   of 255. The rim's own support is vB above 0.90, which is outside the 0.22R to 0.71R the profile covers. A term that cannot
+   reach the measured span cannot be the carrier of structure inside it.
+2. THE FAN TRANSMISSION MIX IS ALREADY ZERO IN THE SHIPPED FRAME. uFanTrans defaults to 0.0 and the standard recipe sets no
+   FT_FANTRANS, so the block does not execute. Zeroing it IS the baseline render, and the baseline hash proves it. Eliminated by
+   reading the source, at no render cost.
+3. THE BASE GRADIENT DOES MOVE THE HUMP, AND THE PREDICTION WAS WRONG. Bins 3 and 4 lose a third and a quarter of their excess
+   (1.81 to 1.52, 1.57 to 1.19) and the hump is gone - but the peak moves to bin 5, not back toward bin 1. The shape test as I
+   stated it predicted a move toward bin 1, and a smooth ramp's removal leaves whatever is next strongest, which here is
+   high-frequency noise rather than low. So the criterion's direction was wrong even though its subject was right. AND THE RESULT
+   IS CONFOUNDED: zeroing the ramp also raises the fin's mean luma along the profiles from 0.9030 to 0.9299 and cuts its range, so
+   the striation's contrast changes at the same time. What this render establishes is that the base gradient carries a large part
+   of the bins 3-4 structure; it does not establish that the structure is the ramp and not a texture, because the two moved together.
+4. THE MESH TEST IS NOT A LIKE-FOR-LIKE COMPARISON. With FT_FANMESH unset the fan's geometry changes as well as its density: R goes
+   from 132.9 to 218.4 px, the fan mask from 15482 to 43930 px, the span from -75.4..100.1 to -58.9..89.6 degrees. The bins are then
+   periods over a different geometry, so its 2.21 2.26 2.16 at bins 3-5 says nothing about the shipped fan's structure. Status
+   NOT COMPARABLE rather than "the mesh is not the carrier", and the fix is a period-matched rerun, not an interpretation.
+
+THE BODY CONTROL GIVES A NEGATIVE ANSWER, AND THE FAULT IS IN THE RECORD'S NUMBER. The body's median spectrum is IDENTICAL in all
+four captures, 1.00 1.48 2.27 2.60 2.92 with its peak at bin 5, which is expected because none of these terms is scoped to the
+body. It does NOT show the record's bin-2 rise of 1.00 1.44 0.77. The record's body figure cannot be reproduced because neither
+its window length nor its placement was written down, and the body carries a scale lattice that a 65 px window at mid-flank reads
+as high-frequency energy. So the body cannot serve as the shared-structure control Main proposed until its region is fixed and
+shown stable; the within-fin control that needs no inferred boundary is the fin's own base against its interior, which is already
+in the record (0.075 against the reference's 0.067).
+
+WHAT THE NEXT PASS DOES, in the order the evidence now points: (a) split the base gradient's two effects by changing its COLOUR
+without changing its luma range, so a frame with the same mean luma and the same ramp is compared against one without the ramp -
+that is the only way to tell a ramp from a texture here; (b) rerun the mesh test at a matched geometry, reporting the period per
+bin rather than the bin number, so the two are compared at the same scale; (c) state the shape criterion in the form the evidence
+supports - the carrier is the term whose zeroing removes the bins 3-4 excess - and drop the "toward bin 1" clause, which this pass
+falsified.

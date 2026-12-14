@@ -31,6 +31,8 @@ rm -f $W/shot/*.png
 (cd $W && FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3 FT_SHOT=$W/shot timeout 90 xvfb-run -a -s "-screen 0 600x600x24" \
   $HOME/godot/Godot_v4.3-stable_linux.x86_64 --main-pack $W/out/index.pck --rendering-driver opengl3 --fixed-fps 60 \
   --resolution 412x915 > $W/run.log 2>&1)
+# CANON ITEM 86, "a run that could not measure needs its own answer, and no consumer may fold it into pass or fail": a missing
+# frame exits 2, which is neither of the two answers a pass or a fail would give, so nothing downstream can read it as either.
 if [ ! -f $W/shot/f_15.10.png ]; then echo "NO FRAME RENDERED - the check could not measure, which is not a pass"; rm -rf $W; exit 2; fi
 H=$(md5sum $W/shot/f_15.10.png | cut -d' ' -f1)
 echo "shipped frame md5 $H"
