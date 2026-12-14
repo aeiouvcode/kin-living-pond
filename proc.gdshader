@@ -332,8 +332,13 @@ void fragment(){
 		// TRANSMISSION ADDS LIGHT, IT DOES NOT ADD PIGMENT. A thin membrane passes more light and
 		// washes toward the LIGHT's colour, near-white here, not the saturated water. The reference's
 		// tip is 0.939 at R-B -0.032: bright and almost neutral. Onset at vB 0.35 keeps the base dense.
-		if (uFanTrans > 0.5) {
-			float tr = 0.55 * smoothstep(0.35, 1.0, vB);
+		// THE TRANSMISSION AMPLITUDE IS NOW A CONTINUOUS UNIFORM (Dec 14 21:0x, Main's point). It was a 0/1 switch with the amount hardcoded at 0.55,
+		// so the arm could only be toggled, and a toggle cannot separate "wrong mechanism" from "amplitude too low". The difference image showed
+		// this term brightening 10,338 px of the pale fan by 0.027 in luma against a 0.14 target - short by five - and a sweep is the only way to
+		// tell those two apart. uFanTrans is now the amplitude itself: 0.0 is the shipped frame to the digit, so the guard hash must still MATCH,
+		// and FT_FANTRANS=0.55 reproduces the old toggle-on arm exactly.
+		{
+			float tr = uFanTrans * smoothstep(0.35, 1.0, vB);
 			col = mix(col, vec3(0.98, 0.97, 0.96), tr * (1.0 - uDark));
 		}
 		float rim = smoothstep(0.90, 1.0, vB);

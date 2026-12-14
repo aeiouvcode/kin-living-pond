@@ -1303,7 +1303,8 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uMouthLine", float(OS.get_environment("FT_MOUTHLINE")) if OS.get_environment("FT_MOUTHLINE") != "" else 0.0)
 	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
-	sm.set_shader_parameter("uFanTrans", 1.0 if OS.get_environment("FT_FANTRANS") != "" else 0.0)
+	# FT_FANTRANS is the transmission AMPLITUDE, not a toggle: unset is 0.0, the shipped frame, and 0.55 reproduces the old toggle-on arm.
+	sm.set_shader_parameter("uFanTrans", float(OS.get_environment("FT_FANTRANS")) if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	# THE ZEROING PASS (Dec 14 13:2x): the two base-kind terms that had no switch. Main's correction: zero a term rather than
 	# scaling it, because scaling proves only that a term is not a modulation. FT_RIMADD=0 removes the additive rim light at the
 	# fan's margin, FT_BASEGRAD=0 holds the pale fin's albedo at its base colour. Both default to 1.0, which is the shipped

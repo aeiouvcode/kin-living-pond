@@ -10776,3 +10776,35 @@ the class it is supposed to be measured in.
 
 NOT DONE AND NOT CLAIMED: no statement about whether the transmission term is right or wrong. The arm moved the frame, moved the right pixels, and the
 measurement was blind to them.
+
+### THE GEODESIC CLASS SEES WHAT THE LUMA CLASS COULD NOT, AND IT SAYS THE TERM'S SHAPE IS WRONG (Dec 14 21:1x)
+
+Built Main's specification as tools/finclass.py: the tissue mask is grown from the body so the thin edge is inside it by construction, the distance is
+GEODESIC - counted in steps along the mask, not across the picture, so foreshortening does not compress it - and the class boundary is a fraction of the
+fin's own maximum geodesic depth. Nothing in the class uses colour, luma or t, so it is independent of every quantity it measures.
+
+THE TERM DOES MOVE THE OUTER SHELL, and the luma class was blind to it exactly as diagnosed:
+
+    image              shell            p10     p50     p90    span
+    shipped            whole fin       0.787   0.921   1.084   0.297
+    shipped            outer (>0.7)    0.722   0.827   0.992   0.270
+    FT_FANTRANS=0.55   whole fin       0.780   0.917   1.081   0.301
+    FT_FANTRANS=0.55   outer (>0.7)    0.773   0.938   1.098   0.324
+    f_013 (ref)        whole fin       0.831   0.929   1.059   0.229
+    f_004 (ref)        whole fin       0.870   0.915   1.021   0.152
+    f_004 (ref)        outer (>0.7)    0.911   0.944   0.963   0.052
+
+The arm lifts the outer shell by 0.051 at p10, 0.111 at p50 and 0.106 at p90. So the mechanism reaches the thin edge and the earlier null was the class,
+not the term.
+
+BUT THE SHAPE IS WRONG, and this is the result that matters. Main's prediction was p10 +0.14 and p90 +0.07 - a change concentrated at the dim end, which
+would narrow the span toward the reference's. OBSERVED IS THE OPPOSITE: p10 +0.051 and p90 +0.106, so the term lifts the BRIGHT part twice as much as the
+dim part and WIDENS the outer span from 0.270 to 0.324. It is a brightener that sharpens the gradient rather than flattening it.
+
+AND THE REFERENCE'S THIN EDGE IS NEARLY UNIFORM: f_004's outer shell has p10 0.911, p50 0.944, p90 0.963 - a span of 0.052 against our 0.270, five times
+narrower. So the reference's thin edge is one even cream and ours is a patchy gradient, and no amount of brightening converts one into the other. The
+deficit is not that our thin edge is too dark on average; it is that it is not even.
+
+WHAT THIS MEANS FOR THE NEXT UNIT: the transmission amplitude sweep Main asked for would now measure how much of the wrong shape can be added, so it is
+worth one point rather than three - the shape finding is the informative one and it comes before the amplitude question. The target is a term that
+flattens the outer shell toward uniformity, which is a different kind of term: it has to act on the variation across the thin edge, not on its level.
