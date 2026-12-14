@@ -1418,8 +1418,16 @@ func _make_model_fish(kind: String) -> Fish:
 		# THE EYE (Dec 13 13:5x). The reference's eye is large and round and carries a catchlight; it is what makes the fish
 		# read as alive rather than as a shape. The shader already draws an iris, a pupil and two catchlights, so the lever is
 		# the size the eye is drawn at. FT_EYE scales the radius.
+		# THE EYE'S RELATIVE SIZE IS 2.28 (Dec 15 07:3x). Body area normalises framing, resolution and camera distance at once, and the two
+		# bodies already agree (reference 40,210 px against ours 42,662, ratio 0.94), so the size deficit is the EYE'S and not the fish's.
+		# Pupil diameter over sqrt(body area) was 0.0436 for ours against 0.0993 for the reference - a factor of 2.28. At eye_k 2.28 the
+		# render measures 0.1016, which is the target met. PREDICTION before the render was pupil 9x9 -> about 20.5x20.5 and the amber field
+		# 15x13 -> about 34x30; the pupil came out 21x21 and the internal face/pupil ratio did not change because both scale together.
+		# WHAT THIS EXPOSES RATHER THAN FIXES: at 1x the eye was too small to judge its colour, and at 2.28x the amber reads as a saturated
+		# orange disc with a hard edge against the reference's pale gold rim. The face is also FLAT - the iris colour is constant from 0 to
+		# 1.36 rad and only then ramps - so eye_geo's falloff fit gets worse, rms 0.203 -> 0.220, because a flat disc has no dome to fit.
 		var eye_k := float(OS.get_environment("FT_EYE"))
-		if eye_k <= 0.0: eye_k = 1.0
+		if eye_k <= 0.0: eye_k = 2.28
 		var sp := SphereMesh.new(); sp.radius = 0.031 * eye_k; sp.height = 0.062 * eye_k; sp.radial_segments = 24; sp.rings = 12
 		# THE EYES HAVE BEEN AT THE FISH'S ORIGIN, NOT ON ITS HEAD. ei.position was Vector3.ZERO and uCenter only drives the
 		# shader's iris direction, so both spheres sat inside the body at the pivot and nothing placed them at the head. That

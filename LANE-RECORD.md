@@ -12627,3 +12627,43 @@ number that matches its list:
   5 the 8 per cent roundness deficit  withdrawn when it turned out to compare a fitted extent against an amber-mask extent
 Five, not three. A count that does not match its own list is the mildest form of the defect this lane keeps finding, and it still does not
 belong in a record other people read.
+
+## Dec 15 07:3x - THE EYE AT 2.28x: the pre-stated target is met, and the size fix exposes the colour and the flat face
+
+The lever already existed - main.gd reads FT_EYE and scales the eye sphere's radius - so this unit needed no shader edit. One variable.
+
+PREDICTION BEFORE THE RENDER: eye_k 2.28 gives pupil 9x9 -> about 20.5x20.5 px and the amber field 15x13 -> about 34x30, with the internal
+face/pupil ratio unchanged because both scale together. Risk named in advance: a bigger sphere may break its seat on the head's front edge.
+MEASURED: pupil 21.0 x 21.0 (predicted 20.5), pupil/sqrt(body) 0.1016 against the reference's 0.0993 - THE TARGET IS MET, 2.3 per cent over.
+body 42662 -> 42713 px, so the eye stayed inside the body's silhouette and the seat did not break. The amber field's extent could not be read
+from the mask (it returns a 1 px component through the quick lookup) but eyeRad went 4.82 -> 12.85 and share 0.600 -> 0.526, and the amber
+did not grow 2.28x with the pupil, which is the finding below.
+
+THE VISUAL, which is the point of the unit (shots/eye_size_2p28.png, /downloads/eye_size_2p28.png, reference left, baseline middle, 2.28x
+right): the eye now has the reference's PRESENCE. At 1x it was a dark speck with a thin ring; at 2.28x it reads as an eye at roughly the
+reference's scale against the head. That is a clear improvement in the thing the unit was aimed at.
+
+WHAT THE SIZE FIX EXPOSES RATHER THAN FIXES, and it could not have been seen at 1x because the eye was too small to judge:
+  1 THE AMBER IS TOO SATURATED AND TOO DARK. Against the reference's pale gold rim, ours at 2.28x is a saturated orange disc with a hard
+    edge. irisR 0.8045 -> 0.8161 and irisB 0.2622 -> 0.2401: it moved AWAY from the reference on both, and irisOuter fell to 0.639/0.397/0.215
+    against the reference's 0.782/0.572/0.470.
+  2 THE FACE IS FLAT. eye.gdshader's iris colour is constant from 0 to 1.36 rad and only then ramps, so the amber is a flat disc whose edge is
+    where the BODY occludes the sphere, not where a dome falls off. eye_geo's fit therefore gets WORSE, rms 0.203 -> 0.220: there is still no
+    dome to fit, only a flatter disc than before. The face's angular extent is already right in principle - the iris runs to 1.42 rad against
+    the pupil's 0.64, which is sin 0.989 against sin 0.597, a ratio of 1.66 against the reference's measured 1.67 - so what is missing is the
+    SHADING GRADIENT across that extent, not the extent.
+
+A NEW DEFECT THE GUARD FOUND, and it is not the eye's: bodyMed moved 0.7507 -> 0.7277 when ONLY the eye changed. bodyMed is measured over a
+region that includes the eye, so a larger amber disc drags the body's median luminance down. THE BODY'S MEDIAN LUMINANCE IS CONTAMINATED BY
+THE EYE AND IS NOT A MEASURE OF THE BODY ALONE. That is the same class as every field this lane has retired - a field taking in whatever is
+near the thing it is named for - and it is recorded here rather than absorbed by moving its band.
+
+THE GUARD NOW READS EIGHT RED LINES, up from two, and the split is stated so the next reader does not have to guess:
+  intended movement: eyePupilW 8..10 -> 20, eyePupilH 7..9 -> 22, eyePupilShare 0.55..0.65 -> 0.526, eyeRad 4.6..5.1 -> 12.6, eyePupil
+    0.305..0.34 -> 0.347. THESE BANDS WERE DERIVED FROM THE BUILD WHOSE EYE THIS LANE HAS NOW PROVEN WAS 2.28x TOO SMALL, so failing them is
+    the change doing what it was asked to do.
+  NOT intended: bodyMed 0.746..0.776 -> 0.7277, which is the contamination above.
+  ALREADY RED BY DESIGN: irisR and irisG, conditioned on the amber gate's selection bias.
+THE BANDS ARE NOT RE-BASED IN THIS COMMIT. bands.py derives each band from six rendered timestamps of the current build, so re-deriving them is
+its own unit; and re-basing them in the commit that moved the geometry is the exact error this lane named - a calibration that changes the
+material also changes the measurement. bodyMed's band in particular must NOT be widened, because its movement is a defect rather than a target.
