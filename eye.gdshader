@@ -90,6 +90,18 @@ void fragment(){
 	// emit_tint*0.12*emit_face dominates, so albedo maps to rendered colour through a different relation there. Applying one relation across
 	// a gradient that changes surface angle is the same mistake as fitting a colour at one radius, one radius further out.
 	// Reverted to the ramp that measured closest. The next attempt calibrates the relation AT EACH BAND rather than once.
+	// THE RAMP WAS SPANNED TO THE AMBER'S WHOLE EXTENT AND REVERTED (Dec 15 04:2x), and the miss is the useful part. The ramp used to
+	// span only 1.36..1.50 rad, the last sliver, so the inner iris was one flat colour and both inner bands read about 0.78 against the
+	// reference's 0.678 and 0.662. Spanning it 0.61..1.45 with the inner end set from the per-band calibration (0.661, 0.288, 0.014) and
+	// the OUTER end left exactly as it was, so that the outer bands would not move:
+	//   PREDICTED band 0.2..0.4 to 0.68/0.35/0.13 and band 0.8..1.0 to barely move.
+	//   MEASURED  irisR 0.6869, irisG 0.3566, irisB 0.1210 - the inner band landed, and irisOuter fell from 0.677/0.453/0.309 to
+	//   0.611/0.357/0.189, i.e. the OUTER half darkened badly. The prediction was wrong about the part I thought was safe.
+	// WHY, AND WHAT IT CHANGES ABOUT THE ORDER: the ramp is ONE function across the whole iris, so its mid-radius value moves whenever either
+	// end moves. irisOuter samples the outer HALF, not the outer sliver, so it sits mid-ramp and follows the inner end down. The inner bands
+	// cannot be fixed by the ramp while the outer half is set by a term the ramp does not control - the outer iris is emission-dominated
+	// (albedo slope -0.08 at 64 degrees), so the ORDER IS THE OTHER WAY ROUND: fix the outer bands at the emission lever first, then
+	// re-calibrate the ramp for the inner bands against an outer half that is already correct.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
 	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a

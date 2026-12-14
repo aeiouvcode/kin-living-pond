@@ -12281,3 +12281,17 @@ thing. The inner two bands, where k is 0.6 and stable, take an albedo change of 
 THE RAMP INVERSION THAT FAILED EARLIER NOW HAS ITS EXPLANATION: it moved the outer end, where albedo does nothing and the emission term
 dominates, so G and B went whichever way the emission took them. It was not the relation being wrong everywhere, it was the lever being
 attached to nothing at exactly the radius being changed.
+
+### The general form Main asked for: a lever can be attached to nothing exactly where you measure it
+Distinct from the four instrument errors, and it belongs beside them. Those were about WHAT the instrument looked at - whatever is bright or
+amber near the eye instead of the eye. This one is about whether the control variable controls anything AT THAT POINT: the ramp inversion
+was not a wrong relation everywhere, it was the right lever applied at the radius where the lever has no grip, because the albedo slope is
+-0.08 there and the colour is set by an emission term instead. A parameter that has to leave its own range to hit a target (albedo 0.977 at
+the 0.6..0.8 band) is telling you it is not the control variable at that point.
+
+### And the ordering rule the reverted ramp span added
+The ramp is ONE function across the whole iris, so its mid-radius value moves whenever either end moves, and irisOuter samples the outer
+HALF rather than the outer sliver - so it sits mid-ramp and follows the inner end down. Measured: the inner band landed on its target and
+irisOuter fell 0.677/0.453/0.309 -> 0.611/0.357/0.189. A change aimed at the inner bands moved the outer half, which is the part the
+calibration says the ramp does not control. FIX THE EMISSION-DOMINATED OUTER BANDS AT THE EMISSION LEVER FIRST, then re-calibrate the ramp
+for the inner bands against an outer half that is already correct. Reverted to the ramp that measured closest.
