@@ -9159,3 +9159,27 @@ coincidence of magnitude rather than a cause. The four base-kind candidates go b
 WHAT SURVIVES: the zero-crossing count (12 against 6) and the spectrum shape (broad hump at bins 3 to 5 against all energy at bins 1 to
 2) are both unaffected, because neither depended on the angle. The structure is real, it is at a longer period than the mesh's segment
 spacing, and it is not any of the four modulated terms.
+
+### THE SPAN TEST: THE PROFILE COVERS 0.59 OF THE FIN, AND THE CROSSINGS COME OUT FINER THAN THE MESH (Dec 14 13:1x)
+
+Main's arithmetic: a period in pixels is confounded by projection and coverage, a CYCLE COUNT is not, so ask why the profile crosses 7 to 11
+of the mesh's 14 boundaries rather than why the period is 13 to 21 px.
+
+  the fin's radial extent R, root to the farthest mask pixel: 164.2 px
+  the profile runs start at 0.22 R and end at 0.83 R: they span 0.59 of the extent
+  crossings, median over the profiles: 12
+  crossings per unit span: 12 / 0.59 = 20.3, so a full-extent count would be about 20, not 14
+  implied period over the span: 97 px / 12 = 8.1 px, against the mesh's 11.7 px per segment over the full extent
+
+SO THE SPAN EXPLAINS PART OF IT AND NOT THE REST, and it points the opposite way from the hypothesis: the profile covers 59 per cent of
+the fin and crosses 12 boundaries where the mesh offers about 8 in that span. The structure is FINER than the mesh, by roughly 1.4x, not
+coarser. The mesh is not confirmed as the carrier and the 14-segment count remains a coincidence of magnitude.
+
+THE CAVEAT THAT DECIDES HOW MUCH THIS IS WORTH: a sign-change count is sensitive to noise, and every noise wiggle contributes two
+crossings. Twelve crossings over 97 px is one per 8 px, which is fine for a real lattice and also fine for pixel noise. So this test
+cannot separate a real 8 px structure from noise without a smoothing scale stated in advance, and none was stated. The honest status is
+UNDETERMINED, with the numbers on the table, rather than "finer than the mesh".
+
+WHAT WOULD SETTLE IT, and it is the next step rather than another analysis: the zeroing pass on the four base-kind candidates with the
+crossing count as the readout, and the count computed on a band-limited residual with the band stated before the render. If zeroing a term
+drops the count toward the reference's 6, that term is the carrier and the period question stops mattering.
