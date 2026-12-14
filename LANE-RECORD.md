@@ -9133,3 +9133,29 @@ AND THE OBLIQUITY IS ITSELF A FINDING ABOUT THE MEASUREMENT, not just about this
 along a fin has been taken 58 degrees off the fin's own axis, so the periods reported from them are all stretched by 1.9. That does not
 change the CONTRAST figures, which are amplitude and not period, so the comparison to the reference stands; it does change what the
 spectrum's bin numbers mean, and any future profile on a fin must report the angle to the fin's axis beside its period.
+
+### THE OBLIQUITY EXPLANATION IS WRONG AND THE PCA PROXY CAUSED IT: THE ANGLE IS 2.8 DEGREES, NOT 58.5 (Dec 14 13:1x)
+
+Main told me to drop the PCA proxy and use the exact radial direction, root through each point. Done, and it reverses the conclusion I
+sent twenty minutes ago.
+
+  ours       profile axis 164.6 deg   exact radial (root to fan centroid) 161.8 deg   ANGLE 2.8 deg   stretch 1.00
+  reference  profile axis 176.0 deg   exact radial (root to fan centroid) 178.1 deg   ANGLE 2.1 deg   stretch 1.00
+
+SO THE PROFILES DO RUN ALONG THE FIN'S RADIAL DIRECTION, to within three degrees, on BOTH sides. There is no obliquity, the stretch is
+1.00 on both fins, and the two are stretched by the SAME factor, so the period and contrast comparisons to the reference stand exactly as
+they were and need no per-side correction.
+
+AND THE PCA PRINCIPAL AXIS WAS A BAD PROXY, in a way worth naming: for a fan-shaped mask the principal axis follows the mask's widest
+elongation, which for a sector is ACROSS the arc rather than along the radius. It read 58.5 degrees off when the truth was 2.8. A
+principal component is the right tool for an elongated blob and the wrong one for a sector, and I used it because it was already in the
+code rather than because the shape justified it.
+
+WHAT THIS WITHDRAWS: "the mesh is the carrier, by arithmetic". It is not established. The measured period is 13 to 21 px along the true
+radial direction, the mesh has 14 segments over a 143 px run, which is 10.2 px, and the mismatch stands unexplained. So Main's second
+explanation is the live one: something with a period LONGER than the mesh's is producing the structure, and the 14-segment count is a
+coincidence of magnitude rather than a cause. The four base-kind candidates go back on the list and the zeroing pass is still the test.
+
+WHAT SURVIVES: the zero-crossing count (12 against 6) and the spectrum shape (broad hump at bins 3 to 5 against all energy at bins 1 to
+2) are both unaffected, because neither depended on the angle. The structure is real, it is at a longer period than the mesh's segment
+spacing, and it is not any of the four modulated terms.
