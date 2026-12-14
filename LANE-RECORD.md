@@ -10913,3 +10913,32 @@ difference to aim at, and nothing here justifies aiming an amplitude term either
 
 WHAT THIS LEAVES THE LANE: one standing result, unchanged - no fold-scale structure in either fan. Every other number in this stretch has been withdrawn
 by raising its sample or by changing its class, which is the day's pattern working as intended rather than the day being wasted.
+
+### THE EDGE/BODY TEST: THE FIVE-FOLD EDGE SPAN IS FRAME-TO-FRAME NOISE INSIDE THE REFERENCE (Dec 14 21:5x, Main's matched-set test)
+
+Main's requirement before aiming anything at the thin edge's span: measure the span in the BODY of each image as well, and report the edge/body ratio, because
+a five-fold edge span is only evidence of an EDGE defect if the edge is unusual relative to its own image. Done, with pixel counts beside every span:
+
+    image       fin interior 0.2-0.5        fin outer >0.7            body core                 edge/body
+    OURS        6683 px  span 0.271          1689 px  span 0.270       240 px  span 0.098         2.76
+    ref f_004    501 px  span 0.075           313 px  span 0.052      1398 px  span 0.077         0.68
+    ref f_020    901 px  span 0.195           340 px  span 0.288      1514 px  span 0.086         3.35
+
+THE EDGE/BODY RATIO DOES NOT IDENTIFY AN EDGE DEFECT, because THE REFERENCE'S OWN TWO FRAMES DISAGREE ON IT BY A FACTOR OF FIVE: f_004 is 0.68 and f_020 is
+3.35. Ours, at 2.76, sits BETWEEN them. And on the edge span itself ours (0.270) is within seven per cent of f_020 (0.288) and five times f_004 (0.052).
+
+SO THE "FIVE-FOLD SPAN DIFFERENCE AT THE THIN EDGE" IS WITHDRAWN. It compared our edge against ONE reference frame whose own sibling differs from it by 5.5
+times on the same quantity, which makes the five-fold a frame-to-frame difference inside the reference rather than a difference between the reference and
+this build. That is the same defect as the earlier withdrawn comparison against a single frame, arriving through a different door.
+
+This is what Main's test was for and it did its job before a build was spent on it. It also settles the question in neither of the two ways the test
+anticipated: the defect is not edge-specific (our ratio is not an outlier) and it is not global contrast either (the reference's ratio is not stable) - the
+reference simply does not have a stable ratio to compare against at n = 2 frames.
+
+WHAT THE LANE NOW HAS, STATED COMPLETELY. One standing result: at depths where both sides can be measured, the fine structure in these fans decorrelates in
+2.6 to 3.2 px, isotropic, frame-to-frame differences as large as build-to-build ones, an order of magnitude below any fold scale. And one open question
+that is not a measurement: the reference's own frames disagree with each other by 5.5 times on the thin edge's variation, so before any edge term is built
+the reference's frame-to-frame spread on that quantity has to be measured across more frames - not two - or no target can be defined.
+
+THE LESSON, AND IT IS THE DAY'S PATTERN IN ITS FINAL FORM: every quantity this lane has tried to compare has turned out to need a matched set on BOTH sides
+before it can be compared at all, and each time the missing matched set was supplied the effect shrank or reversed.
