@@ -11426,3 +11426,28 @@ WHAT SURVIVES, and it is a short list: the merge-free blossom span (closed at bs
 the reference's 16.1, 13.2 to 18.9, measured per blossom with merged blobs split on BOTH sides), the visible lobe count (ours 96 to 163 against the
 reference's 68 to 99), the below-floor surplus (ours 34 to 77 against the reference's 20 to 26, sd 2.9), and the guard's ability to certify a canopy change.
 Those four are the only numbers this lane should quote.
+
+### SCREENING THE REFERENCE'S PLAIN-WATER SET BY EYE: NINE FRAMES, AND NO FISH-FREE FRAME EXISTS (Dec 14 23:5x)
+
+Main's instruction was to screen f_011 to f_027 by inspection rather than by a threshold, because a threshold screen is a mask and would classify the fit set with
+the rule under test. Done by eye on a labelled contact sheet (/downloads/ref_plain_sheet.png, 17 frames, 300x225 each, frame number burned in).
+
+  FRAMES WITH NO BLOSSOMS - PASS AS PLAIN WATER: f_019, f_020, f_021, f_022, f_023, f_024, f_025, f_026, f_027. NINE.
+      f_019 to f_022   pale fish against flat blue, no warm blobs of any size, a few specular bubbles
+      f_023 to f_025   pale fish at the surface with its reflection; the reflection is a second warm region, which is what made a threshold screen call these
+                       frames "blossoms present"
+      f_026, f_027     pale fish close to the surface, water otherwise empty
+  FRAMES WITH BLOSSOMS - FAIL: f_011, f_012, f_013, f_014, f_015, f_016, f_017, f_018. The cherry canopy is visible in every one, and f_014 to f_018 also carry
+      the dark moor.
+
+TWO CORRECTIONS TO WHAT I TOLD MAIN A MOMENT AGO. First, "only f_021 comes back nearly clean" was an artefact of the broken warm mask, which counted the fish's
+surface reflection as blossom area; by eye nine frames are clean. Second, and this one changes the unit rather than refining it: MAIN'S FIT SET ASSUMES THERE IS NO
+FISH IN THE PLAIN-WATER FRAMES, AND EVERY ONE OF THE NINE CONTAINS THE FISH. "Plain water" in this reference means no BLOSSOMS. There is no empty-tank frame
+anywhere in the fifty: all six setups carry at least one fish.
+
+SO THE NULL CANNOT BE A FRAME-LEVEL NULL, because the reference has no fish-free frame to run it on. What it can be is a SPATIAL null inside the same frames: a
+region the fish demonstrably does not occupy, water only, where the rule must return nothing. That is a known-answer case decided by inspection, it costs nothing,
+and it does not need a fish-free frame to exist.
+
+AND THE FIT SET IS BETTER THAN ONE FRAME: nine clean frames of the same fish on a plain background in nine poses is a distribution rather than a copy, which is
+what Main was worried would not exist.
