@@ -12577,7 +12577,9 @@ THE QUESTION DOES NOT NEED A HEAD LENGTH. Body area normalises away framing, res
   OURS      fish component (B-R < 0.02): 42,662 px, bbox 324 x 271
   body area ratio reference/ours = 0.94. THE BODIES ARE THE SAME SIZE.
   pupil diameter / sqrt(body area): reference 19.9/sqrt(40210) = 0.0993, ours 9.0/sqrt(42662) = 0.0436, ratio 2.28.
-  pupil area / body area: reference 7.735e-03, ours 1.491e-03, ratio 5.19.
+  pupil area / body area: reference 7.735e-03, ours 1.491e-03, ratio 5.19. THIS IS NOT A SECOND MEASUREMENT - 5.19 is 2.28 squared. The
+  area form and the linear form are one quantity in two units, and reporting both as agreement would be the pair-that-agrees pattern. The
+  linear form is the one to quote.
 
 SO THE DEFICIT IS THE EYE'S AND NOT THE FISH'S. The whole fish is not rendered too small; the eye is 2.2x too small for the body it sits on.
 Growing the eye is the correct move and it does not need the fish to change size.
@@ -12598,3 +12600,17 @@ UNTIL THE FACE EXISTS AT A MEASURABLE SIZE, and that is the honest statement rat
 RULE EARNED (third occurrence, so it is a rule now): WHERE A COLOUR IS SHARED BETWEEN SUBJECT AND BACKGROUND, THAT COLOUR CAN NEVER BOUND THE
 SUBJECT. On the reference the amber component containing the eye is 292 x 122 px and 16,697 px - the whole fish - while on ours it is 15 x 12
 and 73 px. The mask measures the eye on one frame and the fish on the other.
+
+### Pose check on the body-area normaliser (Dec 15 07:1x)
+
+The two poses are not the same, so the 0.94 body-area ratio is robust to the difference rather than free of it: the reference's bbox is
+366 x 200 (aspect 1.83) and ours 324 x 271 (aspect 1.20), and a foreshortened fish projects a smaller area at the same true size, so a size
+difference and an angle difference could in principle be cancelling.
+
+The projection-invariant form, body area over bbox area, is a shape statistic rather than a size one and says whether the two are seen at
+similar angles at all:
+  reference fill 40210 / 73200 = 0.549
+  ours       fill 42662 / 87804 = 0.486
+  ratio 1.13
+A 13 per cent difference in how much of its own box each silhouette fills, against a 2.28x gap in the pupil ratio. The poses are not identical
+but they are not 2.28x apart, and the conclusion survives the difference with room to spare.
