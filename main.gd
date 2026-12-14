@@ -1005,7 +1005,17 @@ func _set_mode(i: int):
 				# them as SMALL, so the band lerp's upper end was tuned against a broken statistic. Component
 				# widths say the reference is 0.081 at the top, 0.065 middle, 0.030 floor against ours
 				# 0.044 / 0.053 / 0.031 - so the canopy is 1.8x too small. Convex lerp to hit all three.
-				var r := rng.randf_range(0.70, 1.30) * head_r * 0.55 * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)
+				# THE BLOSSOM SIZE SPREAD (Dec 14 22:5x). Measured with tools/blossoms.py on the shipped frame and two reference
+				# frames of the same setup: our blossom radii span 6.0 px from p10 to p90 against the reference's 22.7 and 21.2 - our
+				# population is four times more uniform in apparent size, which is what makes the canopy read as one repeated sprite
+				# rather than a field at many depths. The per-blossom multiplier was a flat +-30 per cent; FT_BSPREAD replaces it with a
+				# LOG-UNIFORM draw of half-width bspread, so the spread is set by construction and stated rather than tuned. Unset keeps
+				# the original draw EXACTLY - one rng draw either way - so the shipped frame is bit-identical and the guard must MATCH.
+				var bspread := float(OS.get_environment("FT_BSPREAD")) if OS.get_environment("FT_BSPREAD") != "" else 0.0
+				var size_f: float = rng.randf_range(0.70, 1.30)
+				if bspread > 0.0:
+					size_f = exp(rng.randf_range(-bspread, bspread))
+				var r := size_f * head_r * 0.55 * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)
 				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
 				# ratio to keep every blossom the size it was before the field moved
 				# PER CLUSTER, not per blossom. Reading the factor from the blossom's own z stretched

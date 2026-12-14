@@ -11094,3 +11094,30 @@ the reference's captions sit along the bottom of the frame, ours sits in the upp
 
 WHAT THE BUILD IS, on this evidence: widen the blossom apparent-size distribution from our 6 px span toward the reference's 21 to 23 px, and do NOT couple
 blur to size, because the reference does not show that coupling at n = 42 and n = 10.
+
+### THE BLOSSOM SIZE-SPREAD ARM: THE KNOB WORKS, THE STATISTIC IS TOO NOISY AT THIRTY BLOSSOMS (Dec 14 23:0x)
+
+THE BUILD, unit one. FT_BSPREAD replaces the flat +-30 per cent per-blossom multiplier with a LOG-UNIFORM draw of half-width bspread, so the population's
+size spread is set by construction and stated rather than tuned. Unset keeps the original draw exactly - one rng draw either way - so the shipped frame is
+bit-identical and the guard still prints 28ac0bd8 MATCHES.
+
+    frame                blossoms   radius p10/med/p90   span p90-p10
+    shipped                 35        3.7 / 5.1 /  9.6       6.0
+    FT_BSPREAD=0.80         26        3.6 / 4.8 / 19.6      16.0
+    FT_BSPREAD=1.10         37        3.9 / 4.8 / 12.6       8.8
+
+THE KNOB WORKS - 6.0 to 16.0 at bspread 0.80 - and then it does not: at the WIDER 1.10 the span falls back to 8.8. That is not the knob reversing, it is
+the statistic being unresolvable at these sample sizes: a p90 on 26 to 37 draws from a wide log-uniform is dominated by which few large blossoms happened to
+be drawn and detected, and blossoms that fall below the 40 px area floor drop out of the sample entirely.
+
+AND THE REFERENCE'S OWN TARGET IS SAMPLE-SIZE DEPENDENT TOO. Span across the ten measurable frames of the setup, with the count beside each:
+
+    n>=36 frames   f_001 18.5 (46)   f_002 18.5 (36)   f_003 22.1 (47)   f_004 22.7 (42)   f_005 20.6 (51)
+    n<20 frames    f_006 10.6 (17)   f_007 21.2 (10)   f_008 10.6 (8)     f_009 12.8 (9)    f_010 17.8 (16)
+
+So the reference's span is 18.5 to 22.7 WHEN THE SAMPLE IS BIG and as low as 10.6 when it is small - the low values are undersampling, not a different
+canopy. The target is therefore 18.5 to 22.7 measured at n >= 36, and our 16.0 at n = 26 is inside that range's lower edge but not a comparable measurement.
+
+WHAT THAT MEANS: the arm cannot be judged from one frame per setting, and the fix is to POOL. Pool our radii across three or four seeds and the reference's
+across the five big frames, and compare the pooled distributions at n >= 100 on each side. That is the same matched-set discipline the whole day has been
+about, applied to the population rather than to a single frame.
