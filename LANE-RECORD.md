@@ -12950,3 +12950,26 @@ THE LEVER IS THE BODY'S SHADING AROUND THE EYE, NOT A RING ON IT: the skin near 
 rise away from it, which is a gradient in the body material, not a disc drawn at the eye.
 ALSO: ours plateaus at 0.797 while the reference peaks at 0.672 and falls back, so our skin around the eye is about 0.13 brighter at its brightest.
 That is the same direction and it is part of the same fix.
+
+### Dec 15 09:3x - THE EMISSION ABLATION: emission is 7 per cent of the iris's luminance, so the additive term is elsewhere
+
+Main's proposal was that the additive term is coloured emission, and that making it neutral would raise luminance and lower saturation at once. The
+ablation is the test: force EMISSION to zero for one render and print the same annulus table.
+  shipped      L/sat 0.296/0.303 | 0.340/0.360 | 0.395/0.398
+  emission=0   L/sat 0.268/0.267 | 0.316/0.335 | 0.379/0.386
+  REFERENCE    L/sat 0.267/0.037 | 0.508/0.071 | 0.572/0.123
+THE IRIS DOES NOT COLLAPSE. Zeroing emission costs 0.028 / 0.024 / 0.016 of luminance - about 7 per cent - and 0.036 / 0.025 / 0.012 of
+saturation. So emission is a minor contributor and the neutral-emission idea has nothing to act on. Reverted after the one render.
+
+WHERE THE LUMINANCE COMES FROM, and why the albedo lever exhausted: the eye's albedo is already 0.832 in red, so it is nearly clipped before any
+sweep, and the iris's outer band is nearly EDGE-ON to the camera, where the diffuse term falls away. That combination is what an earlier entry in
+this record already noticed from the other direction - "the iris's outer band is nearly EDGE-ON, where the diffuse term falls" - and it means the
+rendered luminance at 1.2-1.6 pupil radii is set by the surface's ANGLE, not by any material constant. Neither the albedo (clipped) nor the
+emission (7 per cent) can move it.
+THE LEVERS THAT CAN, in the order worth trying:
+  1 a FRESNEL/RIM term on the iris, which adds at grazing angles exactly where the diffuse is falling - the physical term for this geometry, and
+    the same one that would brighten the outer iris the reference shows at 0.572;
+  2 the scene's AMBIENT, which lifts every surface including this one, and is a global change so it needs its own before/after on the body too;
+  3 a FLATTER eye, so the iris faces the camera more - a geometry change, and the largest of the three.
+None of these is an albedo sweep, so the material unit does not start with a fourth sweep. It starts with the fresnel term, which is the only one
+of the three that acts only on the eye.
