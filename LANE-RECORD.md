@@ -12776,3 +12776,32 @@ around the pupil - 0.26 absolute saturation at 0.68 to 0.77 pupil radii, from th
 1.0-1.2 pupil radii at 0.04. Ours stays at 0.31 at 1.0-1.2 and is still 0.13 at 2.4-2.8. The reference's amber is a NARROW RING near the pupil;
 ours is a broad saturated disc. That is the same shape the radial profile showed from the other direction, and it is what the desaturation unit
 has to build: saturated where the gate looks, falling away fast outside it.
+
+### Dec 15 08:2x - the ramp overshot, and the floor it was judged against was calibrated wrong
+
+The radial desaturation ramp (0.85 at the pupil edge falling to 0.35 at the sphere's edge) was built and measured:
+  sat 1.0-1.2 / 1.2-1.4 / 1.4-1.6 / 1.6-1.8 : 0.057 / 0.077 / 0.098 / 0.126   against targets 0.040 / 0.070 / 0.120 / 0.180
+  predicted 0.047 / 0.09 / 0.11 / 0.14 - close on the first three, undershooting the outer band
+  amber largest component 519 -> 150, eyeRad 12.85 -> 6.91
+It hit the inner saturation targets and FAILED the floor it was judged against, which I had pre-stated as 300 px. REVERTED.
+
+MAIN ASKED WHETHER THAT FLOOR WAS CALIBRATED TO REALITY, AND IT WAS NOT. The amber component test on the reference:
+  REFERENCE total amber 29,374 px, LARGEST COMPONENT 16,697 - the whole fish, because eye amber and body amber are the same colour and
+  connected. So the reference's largest component is not a measure of its iris at all and a floor cannot be taken from it.
+The geometric restriction is the like-for-like form, and it reverses the verdict:
+  within 2.0 pupil radii, largest component:  REFERENCE 112 px   before 397 px   ramp 23 px
+  within 3.2 pupil radii, largest component:  REFERENCE 997 px   before 519 px   ramp 150 px
+SO THE REFERENCE'S AMBER IS 112 px NEAR THE PUPIL AND OURS IS 397 - 3.5x TOO MUCH - AND THE RAMP TOOK IT TO 23, WHICH IS 5x TOO LITTLE.
+The 300 floor was stricter than the thing being matched, exactly as Main warned, and a design passing it would have been forced to hold more
+amber than the reference has.
+
+AND THE SHAPE IS INVERTED IN A WAY A SCALAR RAMP CANNOT FIX. Near the pupil we hold 3.5x the reference's amber; further out we hold HALF of it
+(519 against 997 at 3.2 pupil radii). The reference's amber is a SMALL CONCENTRATED PATCH - 112 px - inside an otherwise near-neutral iris whose
+mean saturation at 1.0-1.2 pupil radii is 0.04. Ours is a broad saturated disc. A uniform or radially-uniform desaturation moves the total, not
+the concentration, so it can satisfy the saturation number or the amber number but not both: the ramp proved that by satisfying saturation and
+destroying the amber.
+THE NEXT UNIT IS THEREFORE CONCENTRATION, NOT DESATURATION - the amber has to be pulled into a small patch near the pupil and the rest of the
+iris made near-neutral, which is a different construction from a saturation ramp on a uniform disc.
+
+CORRECTION TO THE FLOOR, recorded so it is not reused: any amber-extent acceptance must be measured within a geometric restriction around the
+pupil, never as the frame's largest component, because on the reference that component is the fish.
