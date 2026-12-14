@@ -188,7 +188,7 @@ def check_one(f, fclean=None):
     # pupil is 1 x 2 px and there is no room for a highlight inside it at any threshold. The file's rule that NOT FOUND is a failure
     # applies to a field that SHOULD be measurable; gating this one now would report a red for the thing the frame is telling us is wrong,
     # and it would train the reader to ignore it. It becomes gated in the pupil unit, where the reference's 0.235 of the pupil is the target.
-    print('  %-14s catchlight %s  NOT GATED (reference 4x2 px, 0.235 of its pupil)' % ('', 'NONE - correct on a 1x2 pupil' if cwd is None else '%dx%d of pupil %.3f' % (cwd, chd, cshd)), end='')
+    print('  %-14s catchlight %s  NOT GATED (see the Dec 15 03:4x entry: the reference has no highlight inside its pupil either)' % ('', 'NONE - correct, and the reference is NONE too' if cwd is None else '%dx%d of pupil %.3f' % (cwd, chd, cshd)), end='')
     if br is None:
         print('  bodyRange=NOT MEASURABLE NOT GATED')
     else:
