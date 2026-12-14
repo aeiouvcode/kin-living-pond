@@ -12614,3 +12614,16 @@ similar angles at all:
   ratio 1.13
 A 13 per cent difference in how much of its own box each silhouette fills, against a 2.28x gap in the pupil ratio. The poses are not identical
 but they are not 2.28x apart, and the conclusion survives the difference with room to spare.
+
+### Count correction (Dec 15 07:2x)
+
+I told Main "three withdrawals tonight" and then listed five. The list was right and the count was not. The five, so the record carries a
+number that matches its list:
+  1 rim glow               withdrawn when the emission term was found not to be the lever
+  2 the ill-conditioned lookup   withdrawn for conditioning
+  3 the catchlight acceptance     withdrawn when a synthetic showed the 0.15..0.25-of-pupil criterion was an artifact of the instrument on the
+                                 subject and the reference at once
+  4 my 1.82x size ratio           withdrawn, not revised, when the agreeing body areas contradicted the 1.2155 scale factor it rested on
+  5 the 8 per cent roundness deficit  withdrawn when it turned out to compare a fitted extent against an amber-mask extent
+Five, not three. A count that does not match its own list is the mildest form of the defect this lane keeps finding, and it still does not
+belong in a record other people read.
