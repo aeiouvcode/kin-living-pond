@@ -117,6 +117,23 @@ void fragment(){
 	// (they are not - its ring reads 0.47..0.50), or our iris is bright at a radius the reference's is not, which the bands cannot see
 	// because they are means over four coarse annuli. That is the next question and it is a measurement, not a lever.
 	// REVERTED to the ramp that measures. uRimW stays at 0.35 and the FT_RIMW hook stays, since the decomposition needed it.
+	// THE FINE-PROFILE RAMP WAS BUILT, MEASURED AND REVERTED (Dec 15 04:5x), and it sets a conflict rather than a fix.
+	// THE FINE PROFILE, mean luminance in bins of the blob's own outer radius - the answer to the question the last unit could not:
+	//   bin          0.3-0.4  0.4-0.5  0.5-0.6  0.6-0.7  0.7-0.8  0.8-0.9  0.9-1.0   ring(0.6..0.9 of eq radius)
+	//   reference     0.456    0.501    0.483    0.518    0.500    0.532    0.549     0.498
+	//   ours(before)  0.548    0.584    0.573    0.480    0.427    0.410     -        0.558
+	// The reference RISES OUTWARD; ours PEAKED IN THE MIDDLE, and the instrument's ring lands at 0.3..0.45 of r_max on both subjects, which
+	// is exactly where ours peaked. That is why pushing the outer bands brightened the sampled ring past the 0.60 gate.
+	// THE RAMP THAT FITS THE PROFILE (albedo 0.400..0.680, rising outward) MEASURED:
+	//   irisR 0.6946 INSIDE band, irisG 0.4456 INSIDE band - both reference-anchored channels green for the first time - irisB 0.2819
+	//   (0.006 over), instrument ring 0.501 against the reference's 0.498, bands 0.398 | 0.491 | 0.384 | 0.405 against the reference's
+	//   0.423 | 0.491 | 0.510 | 0.542. Inner two bands matched; outer two still 0.13 short.
+	// AND THE FRAME SAYS NO. The amber blob SHRANK from 73 px to 43 and r_max from 9.67 to 7.67, and the crop shows a thin brown ring where
+	// there was a fuller amber field - against a reference whose field is 29 x 16 px to our 15 x 13. A darker iris passes the colour bands
+	// and SHRINKS THE FIELD, and the field's extent is the frame-level property: ours is already only half the reference's width.
+	// SO THE TWO ACCEPTANCES CONFLICT: the colour bands want a darker iris, the amber extent wants a brighter one, because the amber gate is
+	// a brightness AND saturation threshold - an iris tuned to the reference's COLOUR stops qualifying as amber at its own edge. That is a
+	// question about the gate, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
 	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a

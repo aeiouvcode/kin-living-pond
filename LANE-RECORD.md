@@ -12347,3 +12347,23 @@ cannot see because they are means. That is the next question and it is a measure
 ours against the reference, with the instrument's ring marked on it.
 REVERTED to the ramp that measures. uRimW stays at 0.35 and the FT_RIMW hook stays, since the decomposition needed it. The one durable
 gain from this unit is irisR reaching its band at uRimW 1.00, which says the direction is right and the magnitude is not.
+
+## Dec 15 04:5x - the fine profile, and the conflict between the colour bands and the amber field's extent
+
+The fine radial profile (mean luminance in bins of the blob's own outer radius), which answers what the coarse annuli could not:
+  bin          0.3-0.4  0.4-0.5  0.5-0.6  0.6-0.7  0.7-0.8  0.8-0.9  0.9-1.0   instrument ring
+  reference     0.456    0.501    0.483    0.518    0.500    0.532    0.549     0.498
+  ours(before)  0.548    0.584    0.573    0.480    0.427    0.410     -        0.558
+THE REFERENCE RISES OUTWARD; OURS PEAKED IN THE MIDDLE. The instrument's ring lands at 0.3..0.45 of r_max on BOTH subjects, which is
+exactly where ours peaks, so any ramp that brightened the outer bands brightened the sampled ring past the 0.60 gate. That was the conflict.
+
+The ramp built to fit the profile (albedo 0.400 rising to 0.680) measured: irisR 0.6946 and irisG 0.4456, BOTH REFERENCE-ANCHORED CHANNELS
+INSIDE THEIR BANDS FOR THE FIRST TIME, irisB 0.2819 (0.006 over), instrument ring 0.501 against the reference's 0.498, and bands
+0.398 | 0.491 | 0.384 | 0.405 against the reference's 0.423 | 0.491 | 0.510 | 0.542 - the inner two matched, the outer two still 0.13 short.
+
+AND THE FRAME REJECTS IT: the amber blob SHRANK from 73 px to 43, r_max from 9.67 to 7.67, and the crop shows a thin brown ring where there
+was a fuller amber field - against a reference whose field is 29 x 16 to our 15 x 13.
+THE TWO ACCEPTANCES CONFLICT. The colour bands want a darker iris; the amber extent wants a brighter one; because the amber gate is a
+brightness AND saturation threshold, an iris tuned to the reference's colour stops qualifying as amber at its own edge. That is a question
+about the GATE, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest, with the profile and the green
+colour channels recorded so the next attempt starts from the measurement rather than from the ramp.
