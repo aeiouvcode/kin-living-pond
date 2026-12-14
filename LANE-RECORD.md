@@ -11826,3 +11826,61 @@ fish - one pixel on that pupil is 0.007 of body length, so the whole difference 
 WHICH MEANS THE ENORMOUS-EYE IMPRESSION WAS THE STRETCHED CROP AND THE BLUNT HEAD. The eye reads large because there is no operculum, no jaw line and no snout
 volume for it to sit in, so it is the only feature on an otherwise blank head. That is defect 2 plus the mouth finding, not the eye - and it means the head
 change does not need to touch the eye at all, which is one fewer variable in the change after this one.
+
+## THE OPERCULUM, AND THE HEAD MEASUREMENT IT UNBLOCKED (Dec 14 16:1x)
+
+Main's queue revision put the operculum ahead of the scales, and the reason is that the head-fraction measurement has been blocked since the analytic body ratio.
+This unit draws the gill cover and reports the number. One variable: the cover's station.
+
+WHAT WAS ADDED. Four uniforms in proc.gdshader - uOperc (1 by default), uOpercU (station), uOpercW (half-width in u), uOpercD (depth) - and one block inside the
+body branch that darkens the flank along a curved station and tilts the normal slightly. It is a SHADER term, not geometry: the body is a closed ring mesh, so a
+crease in the profile would have to exist at every angle around the section, and an operculum exists on two flanks and meets itself at the belly and the dorsal
+midline. The curve is the shape of the free margin:
+
+    bow = 0.025 * abs(sin(2*pi*v))          v = 0 and v = 1 are the belly seam, v = 0.5 the dorsal midline
+    u_line = uOpercU - bow
+
+so the margin is furthest BACK at mid-flank and comes forward at both ends. The first version used 0.030*(1-cos(2*pi*v))/2, which puts the bow's maximum at
+v = 0.5 - the dorsal midline - and that is the wrong end: it makes the cover's most posterior point sit on top of the fish.
+
+IT MUST FADE WHERE THE SURFACE TURNS AWAY. A crease drawn at constant depth ends at the silhouette in a hard blunt tip. At D = 0.34 that tip read as a painted
+stripe. The fade is smoothstep(0.02, 0.22, dot(NORMAL, VIEW)), which is the cover's margin going edge-on rather than stopping.
+
+THE LIFT WAS REMOVED. A 6 per cent brightening behind the crease, for a cover standing proud of the flank, moved the body's median from 0.7716 to 0.7802 and
+out of its band. A head does not have that shape yet, and adding light for a shape that is not there is the same error as a term that erases an earlier one.
+
+A PARAMETER SET IN TWO PLACES, AGAIN. The shader's uniform defaults (0.015, 0.34) did nothing, because main.gd sets both from the environment with its own
+defaults (0.011, 0.22) and a uniform is set from main.gd, never from the shader's own initialiser. Two builds with different shader defaults produced a
+BIT-IDENTICAL frame - zero pixels changed - which is how it was found. Same class as the FT_HEADA flag that was named in a comment and read nowhere.
+
+GUARD. Bands PASS with the operculum on by default. bodyMed 0.7716 -> 0.7600 (band 0.746..0.776, 0.014 of headroom left), bodyPx 3.614e4 -> 3.637e4,
+fishCover 0.1615 -> 0.1607, and iris/pupil/eyeRad unchanged to the digit. The median's 0.012 drop is the crease's own albedo term, not the normal tilt: halving
+the tilt from 0.10 to 0.05 moved the median by nothing measurable.
+
+### THE MEASUREMENT: operculum position as a fraction of body length
+
+Pose-free, from the model, not from a render. With SNOUT at its shipped 0.0, body_x(u) = -0.48 + 0.64*u, so the fraction of body length from the snout tip IS u.
+With the shipped SNOUT probe (FT_SNOUT=0.14) it is not, and the two builds differ by 0.12 of body length at the same u - which is why the number below is quoted
+for the shipped build only.
+
+    OURS      operculum at u = 0.41        -> 0.410 of body length from the snout tip
+              eye at x = -0.35             -> 0.203
+              cheek (eye to margin)        -> 0.207
+
+    REFERENCE f_024, hand-placed on the frame: snout x = 293, operculum's rear margin x = 418 at mid-flank, peduncle where the caudal rays begin x = 585..620
+              operculum                   -> 0.382 .. 0.428, centre 0.410
+              eye centre x = 380          -> 0.266 .. 0.298
+              cheek                       -> 0.112 .. 0.162
+
+SO THE MARGIN MATCHES AT 0.41 AND THE EYE DOES NOT. Our eye sits at 0.203 of body length against the reference's 0.266..0.298: it is 0.06 to 0.10 of body length
+too far FORWARD, and that - not the operculum - is why the cheek in front of the cover is 0.21 long where the reference's is 0.13. The head is not too short; its
+one feature is in the wrong place, and the cover now shows it.
+
+A POSE CAUTION, WRITTEN DOWN BECAUSE IT IS THE DEPTH 1.18 DEFECT AGAIN. In the yawed probe pose (FT_MODE=1, FT_SNOUT=0.14) the drawn crease measured 0.291 of
+the DRAWN body while the model puts it at 0.381. Both numbers are correct in their own frames; the 0.09 is the yaw. Only the model number is comparable to a
+reference frame, so that is the one quoted, and the reference's own numbers are taken from a frame whose pupil is round, i.e. near side-on.
+
+### NOT DONE IN THIS UNIT
+
+The cheek's volume, the jaw line, the snout's length. The eye's station is a separate single variable and it is the next one, because moving it fixes the cheek
+without touching the cover. The fin-junction crease risk recorded at the weld is still unchecked; the fins unit has not started.

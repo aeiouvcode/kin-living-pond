@@ -58,6 +58,14 @@ uniform float uNoCaust = 0.0;
 // there is the crease rather than a shadow - the test the eye had to pass.
 uniform float uMouthLine = 0.0;   // zeroes the caustic contribution alone, leaving the rest of the water term intact
 uniform float uBodyGrad = 0.0;
+// OPERCULUM (Dec 14 16:0x). One variable, one station: a gill cover is the one feature of a goldfish head that a viewer
+// names without being told, and its position as a fraction of body length is the head measurement that has been blocked
+// since the analytic body ratio. Drawn as a soft dark ridge along the station, with the ridge curving rearward toward the
+// belly (v is the angle around the section, so the same u is a ring; the curve makes it a line).
+uniform float uOperc = 1.0;      // 0 = off, 1 = on
+uniform float uOpercU = 0.41;    // station along the body, u = 0 snout, u = 1 peduncle
+uniform float uOpercW = 0.015;   // half-width in u
+uniform float uOpercD = 0.26;    // depth of the darkening
 uniform float uFanTrans = 0.0;
 uniform float uPhase; uniform float uAmp; uniform float uBend; uniform float uLimp; uniform float uPulse; uniform float uT; uniform float uShim;
 uniform float uChain[14];
@@ -580,6 +588,31 @@ void fragment(){
 		// rim catches light. Dimming the dark body's light response to 0.18 of its albedo puts the interior at
 		// 0.042 display, against the reference's 0.040, with the body reading black, the eye highlight and the
 		// blossoms on the fin still readable and the fin rays still visible.
+		// OPERCULUM (Dec 14 16:0x). A gill cover reads as a ridge, not a stripe: the darkest line is the crease, and behind
+		// it the cover lifts slightly proud of the flank. Pale fish only - the moor's own cover is not this unit's question.
+		if (uOperc > 0.5 && uDark < 0.5) {
+			// the curve: the line runs from the top of the flank down and BACK toward the belly, so a fixed u would draw a
+			// ring round the fish. v = 0.5 is the camera-facing flank; the bow is symmetric about it.
+			// THE SHAPE OF THE FREE EDGE (Dec 14 16:0x). A gill cover's rear margin is a crescent: it is furthest BACK at
+			// mid-flank and comes forward again at the dorsal midline and at the belly, where the two ends meet the body's
+			// own surface. v = 0 and v = 1 are the belly seam and v = 0.5 is the dorsal midline, so abs(sin(2*pi*v)) is
+			// zero at both ends and one on each flank - which is the crescent, symmetric, and independent of yaw.
+			float bow = 0.025 * abs(sin(6.28318 * vUV.y));
+			float du = (vUV.x - (uOpercU - bow)) / uOpercW;
+			float ridge = exp(-du*du);
+			// THE LIFT IS GONE (Dec 14 16:1x). A 6 per cent brightening behind the crease moved the body's median from 0.7716 to
+			// 0.7802 and out of its band. The crease alone is the feature; a cover standing proud of the flank is a shape the
+			// head does not have yet, and adding light for a shape that is not there is the same error as a term that erases one.
+			// IT MUST FADE WHERE THE SURFACE TURNS AWAY (Dec 14 16:1x). A crease drawn at constant depth ends at the silhouette in a
+			// hard blunt tip, which is what a painted stripe looks like and what a gill cover never does. The margin is a real edge,
+			// so it fades as the flank goes edge-on instead of stopping.
+			float fade = smoothstep(0.02, 0.22, clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+			col *= 1.0 - uOpercD*ridge*fade;
+			// THE NORMAL TILT IS HALVED (Dec 14 16:1x). At u = 0.41 the crease sits where the flank is brightest, and the 0.10 tilt
+			// moved the body's median from 0.7716 to 0.7565 - a broad shading change for a line three pixels wide, which is the
+			// tilt doing the work and not the crease. 0.05 keeps the crease and gives back most of the median.
+			NORMAL = normalize(NORMAL + vec3(0.0, 0.0, 0.05*ridge*fade));
+		}
 		ALBEDO = mix(col + vec3(1.0,0.7,0.5)*uPulse*0.05, col*0.18, uDark);
 		// PALE FISH LIFT (Dec 12 16:00). Albedo cannot do this: scaling pearl by 1.30 rendered BIT-IDENTICAL to
 		// 1.0 because the palette's bright end is already at the clamp, so the body's level is capped by albedo.

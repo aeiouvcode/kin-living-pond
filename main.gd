@@ -1343,6 +1343,10 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uMouthLine", float(OS.get_environment("FT_MOUTHLINE")) if OS.get_environment("FT_MOUTHLINE") != "" else 0.0)
 	if OS.get_environment("FT_WIRE") != "": get_viewport().debug_draw = Viewport.DEBUG_DRAW_WIREFRAME   # the pale body carries the ceramic read; the moor is near-black and keeps its texture
 	sm.set_shader_parameter("uBodyGrad", 1.0 if OS.get_environment("FT_BODYGRAD") != "" else 0.0)
+	sm.set_shader_parameter("uOperc", 0.0 if OS.get_environment("FT_OPERC") == "0" else 1.0)
+	sm.set_shader_parameter("uOpercU", float(OS.get_environment("FT_OPERCU")) if OS.get_environment("FT_OPERCU") != "" else 0.41)
+	sm.set_shader_parameter("uOpercW", float(OS.get_environment("FT_OPERCW")) if OS.get_environment("FT_OPERCW") != "" else 0.015)
+	sm.set_shader_parameter("uOpercD", float(OS.get_environment("FT_OPERCD")) if OS.get_environment("FT_OPERCD") != "" else 0.26)
 	# FT_FANTRANS is the transmission AMPLITUDE, not a toggle: unset is 0.0, the shipped frame, and 0.55 reproduces the old toggle-on arm.
 	sm.set_shader_parameter("uFanTrans", float(OS.get_environment("FT_FANTRANS")) if OS.get_environment("FT_FANTRANS") != "" else 0.0)
 	# THE ZEROING PASS (Dec 14 13:2x): the two base-kind terms that had no switch. Main's correction: zero a term rather than
