@@ -352,6 +352,19 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 		# is a per-angle mechanism that follows the mesh's own angular structure.
 		var ffe := OS.get_environment("FT_FOLDF")
 		if ffe != "": ruf_f *= float(ffe)
+		# FT_FOLDA: THE FOLD DEPTH KNOB, AND WHY THE FREQUENCY KNOB COULD NOT CLOSE THE MESH (Dec 14 14:4x, Main's correction).
+		# FT_FOLDF varied the pleats' FREQUENCY while the readout, the spread of margin steepness along the arc, is an AMPLITUDE
+		# statistic. A fold-caused amplitude modulation keeps its amplitude when its frequency changes, so the spread would have
+		# stayed near 19.16 even if the folds were the entire cause: that test measured frequency-dependence, not causation, and
+		# "closed" was the wrong word for what it returned. This knob changes the pleat DEPTH with the count held fixed.
+		# PREDICTIONS, written before the render, both arms read on the spread at a 30 degree envelope:
+		#   (1) if the folds cause the margin's variation, the spread moves with fold depth - deeper pleats give a wider spread and
+		#       zero depth gives the narrowest, and the fine-in-sharp correlation moves with it;
+		#   (2) if both arms leave the spread within the per-ray interval of the shipped 19.16, the mesh is closed on an AMPLITUDE
+		#       measurement rather than on a frequency argument;
+		#   (3) the mean may move either way and its direction is not predicted.
+		var fae := OS.get_environment("FT_FOLDA")
+		if fae != "": ruf_a *= float(fae)
 		var zv := (0.030 if kk == 0.0 else (0.022 if kk == 1.0 else (0.034 if kk == 2.0 else 0.026))) if fm else 0.0
 		var lf2 := lf
 		if fm:

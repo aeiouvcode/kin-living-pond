@@ -9586,3 +9586,42 @@ in the reference, so one mechanism that ties them - a margin whose thickness var
 thin - accounts for both scales. The alternative, two independent mechanisms, is what an evenly spread fine component would have
 implied, and that is what our frame looks like: flat, uniform, one sharpness, no coupling. The target is a coupling we do not have,
 and it is now stated as a coupling rather than as two separate gaps.
+
+### THE MESH IS CLOSED ON AN AMPLITUDE MEASUREMENT, AND THE WORD "CLOSED" WAS WRONG THE FIRST TIME (Dec 14 14:5x)
+
+Main's correction, recorded because it was right and because it names a class of error this lane keeps making: FT_FOLDF varied the
+pleats' FREQUENCY while the readout, the spread of margin steepness along the arc, is an AMPLITUDE statistic. A fold-caused amplitude
+modulation keeps its amplitude when its frequency changes, so the spread would have stayed near 19.16 even if the folds were the
+entire cause. The test measured frequency-dependence, not causation, and every one of the three confirmed predictions is also what a
+fold-caused amplitude would have produced. "Closed" was the wrong word.
+
+THE DEPTH KNOB AND THE DOSE-RESPONSE. FT_FOLDA multiplies the ruffle AMPLITUDE with the fold count held fixed, which is the knob the
+question needed. Both arms plus the shipped frame, same code, spread at a 30 degree envelope with a bootstrap 95 per cent interval
+over the rays:
+
+  arm              spread          interval          mean steepness   fine-in-sharp correlation   fine/level sharp vs soft
+  shipped          18.19    [16.23 - 20.99]            22.02                 +0.048                    0.149 / 0.194
+  fold depth 0     16.66    [15.71 - 20.31]            22.51                 -0.024                    0.132 / 0.180
+  fold depth 2     17.99    [15.91 - 20.55]            21.68                 -0.036                    0.153 / 0.205
+  FT_FOLDF 0.5     16.51    [14.93 - 19.95]            22.39                 -                        -
+
+ALL FOUR INTERVALS OVERLAP. Neither the fold count nor the fold depth moves the spread beyond its own interval, and neither touches
+the coupling: the fine-in-sharp correlation stays near zero and the fine-to-level ratio stays near 1.1 on every arm. So THE MESH IS
+CLOSED ON AN AMPLITUDE MEASUREMENT, with the resolution stated rather than implied: an effect on the spread smaller than about 2.4
+spread units cannot be excluded by this test, and the reference's 66 to 77 is three times that width, so no fold effect of the size
+the target requires is hiding inside the interval.
+
+THE ENVELOPE CAVEAT, also Main's, and it limits a claim in the record: the fan spans about 272 degrees and thirty-odd folds are
+roughly nine degrees apart, which is BELOW the finest envelope used, 12 degrees. A modulation at fold scale is therefore smoothed by
+the analysis before the spectrum sees it, so "no fold-scale peak" is partly a statement about the envelope rather than about the
+image. That does not touch the coupling result, which sits at 30 to 40 degrees and is resolved cleanly at every envelope scale, but
+it does mean the fold-scale question is open at the resolution used, and a finer envelope would be needed to close it. The fold
+reading stays dead as an explanation of the broad modulation; it is not dead at nine degrees.
+
+WHAT THE MESH'S STATUS IS, in one sentence: not the cause of the broad modulation and not the cause of the coupling, on a depth
+measurement with its resolution stated, and not excluded at fold scale where the envelope could not see it.
+
+THE COUPLING STANDS and is now the target: the reference's margin varies four to five times more along its arc than ours and its fine
+structure sits where it is sharp, correlation +0.705 against our +0.048, with a fine-to-level ratio 3.5 times larger in its sharp
+third. That sits at a scale the instrument resolves, on a statistic the arms above could not move, and it is what the next mechanism
+is built against.
