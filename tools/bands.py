@@ -44,39 +44,45 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fingerprint  # noqa: E402
 
 BANDS = {
-    'front':    (370, 400),
-    'bodyMed':  (0.730, 0.855),
-    'bodyPx':   (18000, 45000),
-    'irisR':    (0.595, 0.712),
-    'irisG':    (0.372, 0.478),
-    'irisB':    (0.105, 0.198),
-    'eyePupil': (0.290, 0.342),
-    'eyeRad':   (3.0, 5.2),
-    # THE FIN FIELDS. A box fixed in advance at the gate's own timestamp (t 15.10), over the pale caudal: y 240..320, x 115..145.
-    # Found by rendering the gate's frame with the FINS HIDDEN and comparing, which is the only way to establish what a field sees:
-    # finMean separates them (0.926 with the fin, 0.741 without), and finContrast does not (0.0556 against 0.0709) but is the field
-    # that catches a STRUCTURE change, which is what the fin units do.
-    # PROVENANCE, and the honest limit: both bands are the single value on the gate's frame with a stated margin, because only one
-    # sample exists at this timestamp. The renderer is bit-deterministic, so repeat runs add no spread; what is missing is the spread
-    # across legitimately different builds. These bands are PROVISIONAL until a few units have passed through them, and they are
-    # narrow on purpose so that a structure change lands outside them.
-    # FINMEAN AS A FLOOR, NOT A BAND. Two different questions live in this field and only one of them survives a redesign of the
-    # fin. "Does a fin exist" is invariant across every fin this lane will ever draw and is a one-sided floor: 0.741 with the fins
-    # hidden, 0.926 with them, so a floor at 0.80 sits clear of both and NEVER needs re-baselining. "Has the fin changed when I did not
-    # mean it to" is the tight band below, which belongs to a BUILD rather than to the project and must be re-baselined deliberately,
-    # with the old and new values written into LANE-RECORD. A deliberate re-baseline with both numbers is a measurement; a quiet one is
-    # how a check stops checking.
-    'finExists':   (0.800, None),      # ONE-SIDED FLOOR, invariant. Catches a fin that vanishes.
+    # RE-DERIVED ON THE CANOPY-FREE FRAME, Dec 14 23:5x. Every value below is the reading of the GATE'S OWN FRAME with FT_NOBLOSSOM=1,
+    # because the canopy-free frame is where the fish can be measured without anything covering it. The old values were read through the
+    # canopy and are quoted beside each band so the move is attributable rather than absorbed:
+    #   front    365   (was 395 through the canopy - thirty pixels of the old reading were blossoms to the right of the snout)
+    #   bodyMed  0.8101 (was 0.8101)      bodyPx 42939 (was 42700, both through and without the canopy)
+    #   iris R 0.634 G 0.397 B 0.131 (unchanged: the eye was not covered at this pose)
+    #   eyePupil 0.3222   eyeRad 3.83
+    # SENSITIVITY IS PROVED, not assumed: a clean-frame render with FT_SIZE=1.2 moves front to 352, bodyPx to 31941, bodyMed to 0.7644,
+    # eyeRad to 3.29 and irisB to 0.109. Every band below excludes that arm, so a change to the fish still lands outside its band.
+    # INVARIANCE IS PROVED BY BIT-IDENTITY where the canopy unit lives: with FT_NOBLOSSOM=1, bspread 0.80, 1.50 and 2.00 all render md5
+    # e04f092ec157d9ca06948b0a9a4911af, so every field below is invariant to any log-uniform canopy-size change by construction.
+    # THE RESIDUAL, stated rather than hidden: the flat +-30 per cent draw (FT_BSPREAD=0) renders a DIFFERENT clean frame, 58a81399, so the
+    # canopy does reach the frame by some path other than its own meshes - something downstream reads the field. That is a real coupling and
+    # it is why the invariance claim is bounded to the log-uniform family, which is the only family the canopy unit uses.
+    'front':    (360, 370),
+    'bodyMed':  (0.795, 0.826),
+    'bodyPx':   (40000, 46000),
+    'irisR':    (0.620, 0.650),
+    'irisG':    (0.390, 0.410),
+    'irisB':    (0.120, 0.145),
+    'eyePupil': (0.305, 0.340),
+    'eyeRad':   (3.55, 4.10),
+    # THE CANOPY'S EFFECT ON THE FISH, on the normal frame, and it is SUPPOSED to move when the canopy moves: it is the fraction of the
+    # fish's own footprint whose colour changes by more than 0.04 on any channel when the canopy is drawn. This is the field that makes the
+    # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
+    # covers 0.6371, so widening the canopy four times over does not only change blossom sizes, it puts four times as much canopy in front
+    # of the fish. Any unit that changes the canopy must re-baseline this band ON PURPOSE with both numbers, as with the fin bands.
+    'fishCover': (0.10, 0.22),
+    # THE FIN FIELDS. A box fixed in advance at the gate's own timestamp (t 15.10), over the pale caudal: y 240..320, x 115..145, now read
+    # on the canopy-free frame. finMean separates a fin from no fin (0.926 with the fin, 0.741 without) and finContrast does not, but
+    # finContrast is the field that catches a STRUCTURE change. FINMEAN AS A FLOOR: "does a fin exist" is invariant across every fin this
+    # lane will ever draw, so a floor at 0.80 never needs re-baselining.
+    'finExists':   (0.800, None),
 }
 
-# BUILD-SPECIFIC bands: these answer "did the fin change", they belong to the build named in BUILD_TAG, and an intended change to the
-# fin must re-baseline them ON PURPOSE with both numbers recorded.
-BUILD_TAG = 'deep2 9e83fe9/aaefe88-era, t 15.10 frame'
+BUILD_TAG = 'deep2 1b6037b-era, t 15.10 canopy-free frame'
 BUILD_BANDS = {
-    'finMean':     (0.880, 0.965),
-    # finContrast is a STRUCTURE check for this build and it CANNOT catch a missing fin: its band contains both the with-fins 0.0556
-    # and the hidden-fins 0.0709. Say so here, because a later reader seeing a band will assume it covers more than it does.
-    'finContrast': (0.042, 0.072),
+    'finMean':     (0.920, 0.960),
+    'finContrast': (0.045, 0.058),
 }
 
 
@@ -93,11 +99,16 @@ def fin_fields(f):
     return float(p.mean()), float(np.percentile(r, 90) - np.percentile(r, 10))
 
 
-def check_one(f):
-    fr, bm, bp, ir, pu, rad, br = fingerprint.measure(f)
-    fm, fc = fin_fields(f)
+def check_one(f, fclean=None):
+    # THE FISH FIELDS ARE READ ON A CANOPY-FREE FRAME (Dec 14 23:5x). A band that responds to the canopy cannot certify the canopy, and
+    # three of these fields did exactly that: on a frame with no blossoms at all they still failed. So the fish is measured where nothing
+    # can cover it, and the canopy's effect on the fish is reported by its own field, fishCover, on the normal frame.
+    src = fclean if fclean else f
+    fr, bm, bp, ir, pu, rad, br = fingerprint.measure(src)
+    fm, fc = fin_fields(src)
     got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad,
-           'finExists': fm, 'finMean': fm, 'finContrast': fc}
+           'finExists': fm, 'finMean': fm, 'finContrast': fc,
+           'fishCover': fingerprint.occlusion(fclean, f) if fclean else None}
     ranges = dict(BANDS)
     ranges.update(BUILD_BANDS)
     if ir is None:
@@ -125,17 +136,21 @@ def check_one(f):
     return fails
 
 
-def main(target):
+def main(target, cleandir=None):
     if os.path.isdir(target):
         files = sorted(glob.glob(os.path.join(target, '*.png')))
     else:
         files = [target]
+    cleans = {}
+    if cleandir and os.path.isdir(cleandir):
+        for c in sorted(glob.glob(os.path.join(cleandir, '*.png'))):
+            cleans[os.path.basename(c)] = c
     if not files:
         print('BANDS: no frames at %s - could not measure, which is not a pass' % target)
         return 2
     allf = {}
     for f in files:
-        fl = check_one(f)
+        fl = check_one(f, cleans.get(os.path.basename(f)))
         if fl:
             allf[os.path.basename(f)] = fl
     if allf:
@@ -149,4 +164,10 @@ def main(target):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))
+    a = sys.argv[1:]
+    clean = None
+    if '--clean' in a:
+        i = a.index('--clean')
+        clean = a[i + 1] if i + 1 < len(a) else None
+        a = a[:i] + a[i + 2:]
+    sys.exit(main(a[0] if a else '.', clean))

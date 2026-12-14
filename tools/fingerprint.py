@@ -132,6 +132,29 @@ def measure(path):
     return front, body_med, body_px, iris, pupil, radius, body_range
 
 
+def occlusion(clean_path, normal_path, tol=0.04):
+    """HOW MUCH OF THE FISH THE CANOPY DISTURBS (Dec 14 23:5x).
+
+    The fish fields are read on a CANOPY-FREE frame, so a canopy change cannot move them by construction; this field is the one
+    that reports the canopy effect ON the fish, which is a real property and must be visible somewhere. It is the fraction of the
+    fish own footprint - the largest warm component of the canopy-free frame - whose colour changes by more than tol on any
+    channel when the canopy is drawn. Zero on a build with no canopy, which is what makes it a check rather than a coincidence.
+    """
+    C = np.asarray(Image.open(clean_path).convert("RGB"), dtype=np.float32) / 255.0
+    N = np.asarray(Image.open(normal_path).convert("RGB"), dtype=np.float32) / 255.0
+    Lc = 0.299 * C[:, :, 0] + 0.587 * C[:, :, 1] + 0.114 * C[:, :, 2]
+    body = ((C[:, :, 0] - C[:, :, 2]) > 0.02) & (Lc > 0.55)
+    lab, n = ndi.label(body)
+    if not n:
+        return None
+    sizes = ndi.sum(body, lab, range(1, n + 1))
+    body = lab == (int(np.argmax(sizes)) + 1)
+    if body.sum() < 500:
+        return None
+    diff = np.abs(C - N).max(2)
+    return float((body & (diff > tol)).sum()) / float(body.sum())
+
+
 def main(d):
     print('%-10s %6s %9s %8s %-22s %8s %5s %-26s' % (
         'frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad', 'bodyRange'))

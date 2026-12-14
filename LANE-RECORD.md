@@ -11253,3 +11253,43 @@ irisB and finContrast - so the bands fail on a frame that simply has no canopy i
 against 0.1309 on the shipped frame: the iris measurement moves by half its own value when the CANOPY changes, which means that band is measuring blossom
 light in the eye region rather than the eye. bodyPx grows to 4.8e4 with larger blossoms, so the body mask is taking canopy pixels as body. Those three fields
 cannot serve as regression instruments for a canopy edit, and re-baselining them to pass would absorb the very contamination that makes them useless.
+
+### THE BANDS ARE REPAIRED TO A TWO-SIDED TEST (Dec 14 23:5x)
+
+Main's ruling: fix the bands before anything ships, and hold the repair to a test a re-baseline cannot satisfy - invariant to a canopy-only change,
+sensitive to a change in the thing the band names.
+
+WHAT WAS WRONG. The fish fields were read on the normal frame, and the canopy is made of the same colour as the fish: the body mask is
+(R-B > 0.02) and (L > 0.55), and the measured populations are indistinguishable - fish saturation p50 0.098 against the canopy's 0.102, R-B 0.075
+against 0.071, R-G 0.094 against 0.090. No colour rule can separate them, and I tried the obvious ones before concluding that. The worst case was
+`front`: the rightmost body-coloured column in the head band read 395 with the canopy and 365 without, so thirty pixels of what the gate called the
+fish's snout were blossoms beside it. irisB read 0.1994 against 0.1309 depending only on the canopy.
+
+THE FIX IS TO MEASURE THE FISH WHERE THE CANOPY CANNOT REACH IT. tools/check.sh now renders the gate's pose twice: the normal frame, which stays
+hash-bound and unchanged, and a second frame with FT_NOBLOSSOM=1. The fish fields are read on the canopy-free frame; the canopy's effect on the fish
+is reported by a new field, fishCover, on the normal frame - the fraction of the fish's own footprint whose colour changes by more than 0.04 on any
+channel when the canopy is drawn. The guard is now two instruments instead of one contaminated one.
+
+THE TWO-SIDED TEST, run by tools/twosided.sh (five renders, kept out of check.sh because it belongs to instrument work, not to every edit):
+
+  INVARIANCE   canopy-free frame at bspread 0.80, 1.50 and 2.00 renders ONE md5, e04f092ec157d9ca06948b0a9a4911af. Bit-identity, so no fish
+               field can respond to a log-uniform canopy-size change by construction.
+  SENSITIVITY  FT_SIZE=1.2 (a change to the FISH) leaves eight bands: front 352 against 360..370, bodyMed 0.7644 against 0.795..0.826, bodyPx
+               31941 against 40000..46000, irisR 0.6507 against 0.620..0.650, irisB 0.1092 against 0.120..0.145, eyeRad 3.29 against 3.55..4.10,
+               finMean 0.9052 against 0.920..0.960.
+  CANOPY       bspread 1.50 leaves exactly ONE band, fishCover at 0.6371 against 0.10..0.22. Every other field stays inside, which is the
+               property the repair was for: a canopy change now moves the field that names the canopy and nothing else.
+
+THE RESIDUAL, stated rather than hidden. The flat +-30 per cent draw (FT_BSPREAD=0) renders a DIFFERENT canopy-free frame, 58a81399, so the field
+does reach the frame by some path other than its own meshes - something downstream reads it. The invariance claim is therefore bounded to the
+log-uniform family, which is the only family the canopy unit uses. Finding that path is an open item.
+
+AND THE NUMBER THE REPAIR PRODUCED IS A FINDING IN ITSELF: the shipped flat draw covers 0.1553 of the fish's own footprint, and bspread 1.50 covers
+0.6371. Widening the canopy four times over does not only change blossom sizes, it puts four times as much canopy in front of the fish. That is a
+composition change nobody asked for, it is now measurable, and it is a reason to be careful with the canopy unit that the span measurement alone
+would never have shown.
+
+BANDS RE-DERIVED ON THE CANOPY-FREE FRAME, with the old readings quoted beside the new so the move is attributable: front 365 (was 395), bodyMed
+0.8101, bodyPx 42939, iris 0.634/0.397/0.131 (unchanged at this pose), eyePupil 0.3222, eyeRad 3.83, finMean 0.9385, finContrast 0.05101, and
+fishCover 0.1553 with a band of 0.10..0.22. Every band excludes its sensitivity arm. tools/check.sh passes: shipped frame md5 28ac0bd8 MATCHES and
+all fields are inside their bands.

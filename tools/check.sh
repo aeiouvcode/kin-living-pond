@@ -39,6 +39,15 @@ rm -f $W/shot/*.png
 # CANON ITEM 86, "a run that could not measure needs its own answer, and no consumer may fold it into pass or fail": a missing
 # frame exits 2, which is neither of the two answers a pass or a fail would give, so nothing downstream can read it as either.
 if [ ! -f $W/shot/f_15.10.png ]; then echo "NO FRAME RENDERED - the check could not measure, which is not a pass"; rm -rf $W; exit 2; fi
+# THE CANOPY-FREE FRAME (Dec 14 23:5x). The bands failed on a frame with no canopy in it, so three fish fields were responding to the
+# canopy and could not certify it. The fish is now measured on a second render of the same pose with FT_NOBLOSSOM=1, which the canopy
+# cannot touch at all - a canopy-only change leaves this frame bit-identical, which is proved in LANE-RECORD.
+mkdir -p $W/shotnb
+rm -f $W/shotnb/*.png
+(cd $W && FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3 FT_NOBLOSSOM=1 FT_SHOT=$W/shotnb timeout 90 xvfb-run -a -s "-screen 0 600x600x24" \
+  $HOME/godot/Godot_v4.3-stable_linux.x86_64 --main-pack $W/out/index.pck --rendering-driver opengl3 --fixed-fps 60 \
+  --resolution 412x915 > $W/run_nb.log 2>&1)
+if [ ! -f $W/shotnb/f_15.10.png ]; then echo "NO CANOPY-FREE FRAME RENDERED - the bands could not measure the fish"; rm -rf $W; exit 2; fi
 H=$(md5sum $W/shot/f_15.10.png | cut -d' ' -f1)
 echo "shipped frame md5 $H"
 # RE-BASELINED Dec 13 15:3x, 07254da9 -> 28ac0bd8, because the scale lattice was broken rather than dimmed: the texture's
@@ -55,5 +64,5 @@ if [ "$H" = "28ac0bd826c8af1317cd9ad96d08122e" ]; then echo "MATCHES the recorde
 # intended changes too; a band passes an intended change and fails an unintended one, which is the property the hash lacks. Read
 # tools/bands.py's header for where each band came from and which two fields are pose-wide and why.
 echo "== bands"
-if python3 "$SRC/tools/bands.py" $W/shot; then echo "BANDS PASS"; else echo "BANDS FAIL - a field left its band, read the lines above"; fi
+if python3 "$SRC/tools/bands.py" $W/shot --clean $W/shotnb; then echo "BANDS PASS"; else echo "BANDS FAIL - a field left its band, read the lines above"; fi
 rm -rf $W
