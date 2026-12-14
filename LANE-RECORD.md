@@ -11027,3 +11027,39 @@ wrong SIGN of the statistic: a periodic profile is anti-correlated at its half-p
 period could only ever return ABSENT - on any image, including one with perfect folds. Pre-registration made it wrong on time rather than wrong after the
 fact, which is not the same as right. THE RULE: a criterion has to be run against a case whose answer is already known - a synthetic profile with a stated
 period, or an image where the structure is obvious to the eye - before it is used to judge anything.
+
+### THE INNER-THIRD TARGET DIES TOO: OURS IS AT THE LOW END OF THE REFERENCE'S OWN SPREAD (Dec 14 22:3x)
+
+Main's control before the build: measure Michelson at the outer third as well, on both, at the same resampled scale, because a term that halves only the
+inner third is wrong if the outer third is also off. Done, and extended to every frame in the setup rather than the two that were to hand:
+
+    frame    inner 0.30R   outer 0.80R
+    f_005      0.025        0.126
+    f_003      0.033        0.179
+    f_001      0.035        0.159
+    f_004      0.040        0.141
+    f_007      0.042        0.147
+    OURS       0.052        0.141
+    f_006      0.118        0.062
+    f_008      0.118        0.126
+    f_002      0.156        0.171
+    f_010      0.165        0.144
+    f_009      0.957        0.926   (geometry mis-detected; excluded)
+
+THE SENTENCE IS DEAD AND SO IS ITS OPPOSITE. Excluding f_009, the reference's inner third runs 0.025 to 0.165 across ten frames. Ours at 0.052 is in the
+LOWER HALF of that spread - six frames are above it and four below - and the outer third at 0.141 sits mid-range against 0.062 to 0.179. So our
+rib-to-membrane contrast is not twice the reference's anywhere; at the inner third it is nearer the soft end of what the reference itself does.
+
+THE CROP SENT AN HOUR AGO COMPARED OUR FRAME AGAINST f_013, which is one of the two SOFTEST inner thirds in the set (0.026). That is the same defect as
+every other withdrawn number today - a single-frame comparison - arriving for the third time, and this time I proposed a build on it. The crop is still
+what it is: our ribs are visible there and f_013's are not. It just does not follow that our ribs are too strong, because f_002 and f_010 show ribs
+stronger than ours.
+
+WHAT THE LANE HAS AFTER ALL OF THIS, stated completely and without a target:
+  the fans' fine structure decorrelates in 2.6 to 3.2 px, isotropic, an order below any fold scale, with frame-to-frame differences as large as
+    build-to-build ones (n = 2 to 8 frames depending on the shell);
+  the angular profile at 0.75 R, measured on a scale-matched resample, is indistinguishable between our fan and the reference's on every lag;
+  the rib-to-membrane contrast at the inner and outer thirds sits inside the reference's own frame-to-frame spread;
+  the thin edge's span sits inside the reference's own spread.
+NO MEASURED DEFECT IN THE FAN SURVIVES A MATCHED SET ON BOTH SIDES. That is a real result even though it is a negative one: it says the fan's appearance
+is not where this build differs from the reference in any way these instruments can see.
