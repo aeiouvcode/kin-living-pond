@@ -11063,3 +11063,34 @@ WHAT THE LANE HAS AFTER ALL OF THIS, stated completely and without a target:
   the thin edge's span sits inside the reference's own spread.
 NO MEASURED DEFECT IN THE FAN SURVIVES A MATCHED SET ON BOTH SIDES. That is a real result even though it is a negative one: it says the fan's appearance
 is not where this build differs from the reference in any way these instruments can see.
+
+### BLOSSOM SIZE AGAINST BLOSSOM BLUR: THE SIZE SPAN IS REAL, THE SIZE-BLUR COUPLING IS NOT (Dec 14 22:4x)
+
+Main's diagnosis was that every quantity measured today was a MARGINAL, and that what differs between the frames is a JOINT property: the reference's
+blossoms exist at many depths so their apparent size and their blur vary together, while ours are one population of identically sized, identically sharp
+sprites. tools/blossoms.py measures it in one pass: per blossom the apparent radius and the edge transition width, then the Spearman correlation between
+them and the radius histogram. Segmentation is a construction - pink is R-B > 0.02 and bright is luma > 0.45, which cannot select blue water and does not
+use either measured quantity as a threshold.
+
+    image        blossoms   radius p10/med/p90   span p90-p10   edge width med   Spearman(size, width)
+    ref f_004       42        3.9 / 9.3 / 26.6       22.7          11.41          -0.089  p 0.57
+    ref f_007       10        4.4 / 7.3 / 25.7       21.2          10.20          -0.055  p 0.88
+    OURS            35        3.7 / 5.1 /  9.6        6.0           9.40          +0.468  p 0.005
+
+THE SIZE SPAN IS CONFIRMED AND IT IS LARGE. The reference's blossom radii span 21 to 23 px from p10 to p90; ours span 6.0. Our population is four times
+more uniform in apparent size than the reference's, which is exactly the "one population of sprites" reading and it is the robust part of this table.
+
+THE SIZE-BLUR COUPLING IS NOT THERE IN THE REFERENCE. rho is -0.089 (n = 42, p 0.57) and -0.055 (n = 10, p 0.88): no evidence that the reference's bigger
+blossoms are blurrier. Ours shows a significant POSITIVE correlation, +0.468 (n = 35, p 0.005), which is the opposite of the predicted direction. So the
+joint property Main named does not hold in the two reference frames measured, and the build should not couple blur to size on this evidence.
+
+CAVEAT, and it is a real one: the reference's blob set includes the pale fish's own body - the histogram shows 33 blobs in the smallest bin and one at 82 px
+- and merged petals will corrupt both the radius and the edge width. So the span figure is trustworthy in DIRECTION (our uniformity is visible to the eye as
+well) and the correlation figure is the weaker of the two.
+
+ON THE CAPTION Main asked about: "Here they come" is intentional content, not debug text. The reference video carries captions of its own - "RYUKIN",
+"They come whimsically", "Too touchy...", "Play with them", "Feed them" - so a caption in our frame is matching the source. What differs is its PLACEMENT:
+the reference's captions sit along the bottom of the frame, ours sits in the upper middle over the fish.
+
+WHAT THE BUILD IS, on this evidence: widen the blossom apparent-size distribution from our 6 px span toward the reference's 21 to 23 px, and do NOT couple
+blur to size, because the reference does not show that coupling at n = 42 and n = 10.
