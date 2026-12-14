@@ -12522,3 +12522,40 @@ while v4's amber-relative pupil_box reports 21 x 11 there. The two instruments a
 reference's own aspect (1.43) rests on a pupil that has not been agreed. Ours has the same question but a weaker one: 9 x 9 both ways.
 
 NOT DONE: uEyeSX 1.57 remains UNAPPLIED, correctly - there is no face to elongate. The colour numbers stay conditioned.
+
+## Dec 15 06:4x - PUPIL RECONCILED: it is ROUND, v4 clipped its height, and SIZE not elongation is the leading variable
+
+Main's precondition before drawing the face, measured at pixel level rather than read off the overlay. Reference f_024, centre (355,375),
+dark = L < 0.10, 29x29 window:
+
+  threshold 0.10 -> box 22 x 18, 310 px, equivalent diameter 19.9
+  threshold 0.15 -> box 22 x 18, 327 px, equivalent diameter 20.4
+  threshold 0.20 -> box 24 x 19, 349 px, equivalent diameter 21.1
+  dark count per row   0 0 0 0 0 0 7 12 17 18 19 19 21 22 22 22 22 22 20 19 17 15 10 6 0 0 0 0 0
+  dark count per column 0 0 0 0 5 7 10 13 14 15 16 17 18 18 18 18 18 18 16 16 15 14 14 13 11 6 0 0 0
+
+THE PUPIL IS ROUND. A 20 px circle has area 314 and this has 310. The field's radius 10.0 was right; v4's amber-relative pupil_box reporting
+21 x 11 there was CLIPPING THE HEIGHT by 7 px, the same one-axis clipping v2 and v4 both suffered. So the reference's face aspect of 1.43 is
+real and comes from the face, not from a foreshortened pupil. Main's read of the overlay was correct and it is now a measurement.
+
+THE TWO DENOMINATORS, which is Main's second point and the reason a wrong pupil cannot pass by carrying the face with it:
+  IN PUPIL DIAMETERS (internal proportion): reference face fit 1.67 x 1.17 pupil diameters full extent (semi-axes 0.835 x 0.586 on a 19.9 px
+    pupil). Ours, amber mask 1.67 x 1.33. THE INTERNAL PROPORTION IS ALREADY ESSENTIALLY RIGHT, and ours is slightly too ROUND, not too thin:
+    1.33 on the minor axis against the reference's 1.17.
+  IN PIXELS AT A COMMON SCALE (absolute extent): the reference's pupil is 19.9 px on a 960x720 frame; divided by the measured 1.2155 scale
+    factor it is 16.4 px at our resolution, against our 9.0 px. OUR PUPIL IS 55 PER CENT OF THE REFERENCE'S RELATIVE SIZE, so the whole eye -
+    pupil and face together - has to grow about 1.82x before any ratio it carries means anything.
+
+THEREFORE SIZE IS THE LEADING VARIABLE AND ELONGATION IS SECOND-ORDER, which inverts the order this lane planned (elongate, then size). The
+elongation deficit is 1.43 against 1.32, about 8 per cent; the size deficit is 82 per cent. Elongating a face that is 45 per cent too small is
+tuning a parameter on a subject that is the wrong size - the same defect as a measurement region that imposes its own shape on the thing
+measured.
+
+THE AMBER MASK CANNOT MEASURE THE REFERENCE'S FACE AT ALL, and this is the third time the structural fact has bitten: on the reference the
+component containing the eye is 292 x 122 px, 16697 px, centred at (478,338) - it is the WHOLE FISH, because the eye's amber and the body's
+amber are the same colour and connected. On ours it is 15 x 12 px, 73 px, centred at (340,332), genuinely the eye. So the reference's face
+extent must come from the fitted falloff, not from a colour mask.
+
+NOT YET MEASURED, and it will not be quoted until it is: the eye's total extent relative to HEAD LENGTH. A head-relative number read off a
+gridded crop by eye is exactly the kind of unmeasured number this lane forbids, so the face unit starts by measuring head length with a stated
+method (silhouette against the water, snout tip to the rear edge of the operculum) on both frames before the target is stated in that unit.
