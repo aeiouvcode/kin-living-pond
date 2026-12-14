@@ -9348,3 +9348,48 @@ near the same point. He was right, and the check he asked for is the one that se
 STATUS: the shape criterion, the noise floor it was measured against, and the carrier question are all withdrawn as instruments.
 What survives from this pass is the rim elimination by support (a term whose support lies outside the measured span cannot carry
 structure inside it), the source-read elimination of the fan transmission mix, and the instrument itself, which is what found this.
+
+### ADDENDUM TO THE WITHDRAWAL, AND THE SCALLOP INSTRUMENT'S FIRST THREE CUTS ALL FAIL (Dec 14 13:4x)
+
+Main asked for one line next to the withdrawal, and it is the reason the zeroing pass found nothing rather than a reason it was
+done wrong: THE FOUR-TERM PASS WAS HUNTING IN THE INTERIOR FOR SOMETHING THAT LIVES AT THE BOUNDARY. The pale caudal's interior
+luma varies by 1 to 2 per cent, which cannot produce an edge the eye reads as a fold, so the terms that shape the interior were
+never going to move it. The terms that could are the ones that shape the free edge - the alpha fade, the rim cutout, the geometry's
+outer arc - and none of those was in the four.
+
+He also set the order for the next measurement: the reference first, and ours through the same instrument at the same value, so
+the two numbers are one measurement. `tools/scallop.py` is that instrument, and it does not yet produce a number worth reporting.
+Three cuts, three failures, all of them found by looking at the overlay rather than at the table.
+
+FAILURE ONE: THE MARGIN WAS THE SEARCH BOX, NOT THE FIN. Taking the largest radius above a luma threshold along each ray traced
+the box's own boundary wherever the fin ran past it, and on the attachment side it ran along the body. The overlay showed cyan
+points sitting on the box edge and on the blossoms in front of the fin. Fixed by requiring a real transition from fin to water that
+persists for four samples, which makes the body side return nothing.
+
+FAILURE TWO: THE ENVELOPE. A 25 degree moving average left the fan's own lobes in the residual and reported a "scallop depth" of
+24 to 38 px on a fin whose radial extent is 133 px. A fourth-order polynomial in angle was worse, because a fan's margin is not
+polynomial: it swings from 55 to 155 px across the free edge and no smooth fit follows it. The envelope is now a moving average over
+a STATED angular scale, printed with the number, because the scale is a choice and a choice that is hidden is a number nobody can
+compare.
+
+FAILURE THREE, AND THIS IS WHY NO NUMBER IS REPORTED: with the background taken from a stated patch of open water (0.681 in the
+reference, 0.691 in ours) and the peak from each image's own p99 (0.967 and 1.000), the thresholds are comparable - 0.753 to 0.896
+on the reference against 0.768 to 0.923 on ours at f of 0.25, 0.50 and 0.75 - and the depth STILL comes out 30 to 46 px on ours
+and 74 to 102 px on the reference. A reference fin that reads as a soft sheet against our hard pleated fan cannot have twice the
+edge wander, so the margin is latching onto something that is not the fin's edge: the ray walk finds bright water, another fin, or
+the far bank beyond the fin and calls that the margin. The instrument is measuring the frame again.
+
+WHAT THE NEXT DESIGN MUST DO, stated before it is built: the margin has to be the BOUNDARY OF A CONNECTED REGION grown from the
+root, not the last bright pixel along a ray. A flood from the root at the stated threshold gives one region, its boundary is the
+free edge by construction, and the ray walk then only has to find where that boundary lies on each angle. That also removes the
+need to guess an envelope for the attachment side, because the region cannot leak into the body across a threshold it was grown
+inside.
+
+WHAT IS ALREADY SETTLED FOR THE COMPARISON and does not need re-deciding: the common currency is a luma threshold between each
+image's own water and its own fin peak, at three values of f, because the reference has no alpha channel and an alpha threshold
+cannot be the shared quantity. The background patches are stated (reference 370-395 x 140-165, ours 140-165 x 190-215), the roots
+are stated (reference 505,235 by hand from the crop, ours 250.7,287.8 from the fid dump), and the alpha question Main raised is
+answered by this substitution rather than ignored.
+
+STATUS: no scallop number exists yet. The instrument is committed with these three failures in its header so the next person
+inherits the failures rather than re-finding them, and so nobody quotes a number from it before the region-grown margin exists.
