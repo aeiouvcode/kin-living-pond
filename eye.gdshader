@@ -164,5 +164,11 @@ void fragment(){
 	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
 	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested
 	// without touching the shipped material, which never sets uEyeVal and so keeps ROUGHNESS 0.05.
-	ROUGHNESS = mix(0.05, uEyeRough, step(0.5, uEyeVal)); SPECULAR = mix(1.0, uEyeSpecP, step(0.5, uEyeVal));
+	// THE SHIPPED PATH NOW HONOURS ITS OWN ROUGHNESS (Dec 15 03:1x). uEyeRough and uEyeSpecP existed but were only honoured when
+	// uEyeVal was set, which the shipped build never sets, so the uniforms were dead on the path that ships and the material was a
+	// fixed mirror at ROUGHNESS 0.05 SPECULAR 1.0. The defaults are the same two numbers, so this changes nothing by itself and is
+	// proved by the frame hash staying put at the default; it is what makes the catchlight's contrast measurable as a function of
+	// roughness, which is the point: the margin over the iris mean is +0.351 against the reference's +0.08 and cutting the emission
+	// 5.6x only moved it 0.45 -> 0.35, so the bright pixel is the mirror, not the catchlight.
+	ROUGHNESS = uEyeRough; SPECULAR = uEyeSpecP;
 }

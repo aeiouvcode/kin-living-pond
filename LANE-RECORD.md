@@ -12100,3 +12100,27 @@ radius from its centroid; with a 9 px pupil inside a 15 px field the blob is a t
 sampled annulus lands on the annulus's inner, brightest edge. Same class as the pupil finding, now hitting the colour: THE IRIS COLOUR
 FIELD CANNOT CERTIFY THE IRIS COLOUR ONCE THE PUPIL IS LARGE. It needs a sample taken from the amber pixels themselves, added as a new
 field rather than redefining these two - and until it exists these two stay RED, on purpose, rather than being re-anchored to a build.
+
+## Dec 15 03:1x - the roughness sweep falsifies my own hypothesis, and the margin's real lever falls out of it
+
+Two changes, both reversible and both proved by a measurement:
+1. The shipped path now honours its own uniforms: `ROUGHNESS = uEyeRough; SPECULAR = uEyeSpecP;` with the same defaults (0.05, 1.0), so
+   nothing changes by itself - the frame hash is unmoved at the default - and FT_EYEROUGH becomes live on the path that ships. Before this
+   both uniforms were dead unless uEyeVal was set, which the shipped build never sets.
+2. The roughness sweep Main asked for, at 0.05 / 0.12 / 0.20 / 0.30:
+
+     roughness   margin over iris mean   pupil   catchlight
+       0.05            +0.351            9x8     3x3 = 0.333
+       0.12            +0.350            9x8     2x4 = 0.222
+       0.20            +0.342            8x8     3x3 = 0.375
+       0.30            +0.323            8x8     3x3 = 0.375
+
+THE MARGIN DOES NOT FOLLOW ROUGHNESS: +0.351 to +0.323 across a sixfold change, which is not a lever and not a cliff. MY ROUGHNESS
+HYPOTHESIS IS FALSIFIED. It was plausible - ROUGHNESS 0.05 with SPECULAR 1.0 is a mirror - and it is wrong, and the sweep is what says so.
+
+WHERE THE MARGIN ACTUALLY COMES FROM, read off the numbers already in hand: the emission multiplier is 0.25 in the shipped branch (grep
+confirms it, and the shipped branch is the mix's FIRST argument) and the margin fell only 0.45 -> 0.35 when it went 1.4 -> 0.25. That is
+consistent with clipping: at 1.4 the emission saturates the pixel to 1.0, at 0.25 the pixel is base + 0.25k = 0.912 with the local base
+around 0.62. So the highlight is the emission PLUS a base that is already as bright as the iris - the reflection is the iris's own
+specular, and the emission rides on top of it. To reach +0.08 the multiplier needs to be about 0.02, not 0.25. That is the next unit's
+number and it is derived from two measurements rather than fitted.
