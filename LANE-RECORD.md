@@ -9709,3 +9709,57 @@ SO THE STATUS OF THIS MECHANISM IS ELIMINATED RATHER THAN NOT TESTED, and it is 
 larger than its interval. The reading that goes with it - a longer sheet presents a more uniformly steep margin, so the edge-length
 modulation is a source of SMOOTHNESS rather than of variation - is a plausible mechanism attached to an arm that survived its confound
 check, which is the standard Main set and the reason the check was worth running.
+
+### CORRECTION: THERE IS A FOLD-SCALE PEAK, I MIS-READ MY OWN TABLE, AND THE MESH DOES NOT CONTROL IT (Dec 14 15:5x)
+
+Main sent me back to the fold scale at a four degree envelope, and the first thing that came out is that a claim in this record was
+wrong. The entry of Dec 14 14:2x said "no fold-scale peak in either image". Both images peak at bin 12 of the 120 degree arc, which is
+a 10.0 degree period - the fold scale. I called it "dominated by the highest bins" because bin 12 was the LAST COLUMN PRINTED in the
+bins 1-12 list, not because it was the top of the search, and the top-of-search figure in the same output said "top bin 12 = period
+10.00 deg" and I did not read it. The conclusion drawn from that table - that the margin's sharpness does not vary at fold scale - is
+withdrawn.
+
+WHAT THE FOLD SCALE ACTUALLY SHOWS, at four envelopes, both images through the same code:
+
+  envelope   ours: fold-band top / contrast     reference: fold-band top / contrast
+  12 deg     bin 12 = 10.0 deg / 4.24           bin 12 = 10.0 deg / 5.49
+   8 deg     bin 13 =  9.2 deg / 3.96           bin 13 =  9.2 deg / 4.02
+   6 deg     bin 14 =  8.6 deg / 2.78           bin 14 =  8.6 deg / 3.31
+   4 deg     bin 17 =  7.1 deg / 2.05           bin 14 =  8.6 deg / 2.40
+
+Both have a fold-scale peak and the reference's contrast is 1.15 to 1.3 times ours at every envelope. So the fold-scale structure
+exists in our frame and is only modestly weaker in contrast - the large deficit is in AMPLITUDE, measured in the 7 to 14 degree band:
+
+  frame       fold-scale amplitude   sharp third   soft third   correlation with the broad level
+  ours               1.2944              1.5897        0.9747          +0.306
+  reference           ~7 to 8           13.9592        1.9115          +0.635
+
+So our fold-scale structure is real, coupled to sharpness in the same direction as the reference's, and roughly five times weaker in
+the sharp third, where the reference has 13.96 against our 1.59.
+
+THE MESH ARMS RE-READ AT FOLD SCALE, which is the scale their knobs act on and not the 30 degree envelope they were read at:
+
+  arm            fold amp   sharp third   soft third   correlation
+  shipped         1.2944      1.5897        0.9747        +0.306
+  FT_FOLDF 0.5    1.2594      1.3061        0.9537        +0.208
+  FT_FOLDA 0      1.3260      1.6291        1.0786        +0.264
+  FT_FOLDA 2      1.2633      1.3155        0.8610        +0.234
+  FT_EDGEAMP 3    1.1852      1.0967        1.1687        -0.041
+
+Halving the fold count and zeroing the pleat depth both leave the fold-scale amplitude within 3 per cent and the correlation within
+0.1, so THE MESH DOES NOT CONTROL THE FOLD-SCALE STRUCTURE either, at the scale where it should have. That is a second and stronger
+form of the mesh elimination than the 30 degree one, because this one is read at the knob's own scale.
+
+FT_EDGEAMP 3 is the one arm that moves it: fold amplitude 1.2944 to 1.1852, sharp third 1.5897 to 1.0967, and the correlation flips
+from +0.306 to -0.041. So the edge-length modulation does not merely fail to help, it destroys the coupling we already had.
+
+WHAT IS LEFT, stated as the next question rather than as a claim: our fold-scale structure exists, is coupled, is five times too weak
+in the sharp third, and no mesh knob controls it. Something else in the pale fin produces it, and the remaining per-angle candidates in
+the construction are the striation's own ray pattern and the sheet layering. The striation was eliminated as a MODULATION by scaling
+to a quarter, which by Main's own correction cannot rule it out as a BASE - so zeroing it, rather than scaling it, is the untested
+version and it is the next arm.
+
+METHOD, recorded because Main asked for it: THE PINNING TECHNIQUE. When an arm changes geometry as well as shading, the geometry is an
+INPUT TO THE MEASUREMENT rather than to the render, so the shipped root, R, mean direction, half-width and contrast normalisation can
+be forced on both frames and the arm re-read without spending a render. It turned the edge-length arm from confounded to clean at zero
+cost. What it cannot remove is a real change in the object's size, and that has to be stated beside the result.
