@@ -1,14 +1,19 @@
 """THE FIN'S FREE-EDGE MARGIN: SCALLOP DEPTH AND FOLD COUNT, ON ONE RULE FOR BOTH IMAGES.
 
-THIS FILE DOES NOT YET PRODUCE A USABLE NUMBER AND MUST NOT BE QUOTED FOR ONE. Three cuts are recorded in LANE-RECORD (Dec 14
+THIS FILE DOES NOT YET PRODUCE A COMPARABLE NUMBER AND MUST NOT BE QUOTED FOR ONE. Three cuts are recorded in LANE-RECORD (Dec 14
 13:4x) and all three failed: the margin traced the search box and the body before a fin-to-water transition was required; the
 envelope was wrong twice, a 25 degree average leaving the fan's own lobes in and a fourth-order polynomial unable to follow a
 margin that swings from 55 to 155 px; and with the threshold made comparable between the two images the depth still reads 30 to
 46 px on ours against 74 to 102 px on the reference, a reference fin that reads as a soft sheet coming out with twice the edge
 wander of a hard pleated fan, which means the margin is latching onto water, another fin or the far bank rather than the fin's
 edge. The next design is stated and not yet built: grow a connected region from the root at the stated threshold and take its
-boundary as the free edge, so a ray only has to find where that boundary lies. Until then this file is the record of three
-failures, which is worth more than no file and worth nothing as a measurement.
+boundary as the free edge, so a ray only has to find where that boundary lies. The level detector is now RETIRED by Main's stability check, measured on both images: its lobe count moves 31/39/58 on ours and
+21/32/26 on the reference across f 0.25/0.50/0.75, so it was never measuring the fin's edge. The margin is now a GRADIENT RIDGE,
+the steepest falling gradient along each ray with the threshold only gating that the fall ends below it. It runs, and it gives 13
+lobes over 272 deg on ours against 7 over 60 deg on the reference - arcs and pixel scales unmatched, so that pair is not a
+comparison and must not be read as one. Matching the angular window and normalising the edge gradient by each fin's radial extent
+are the two steps that would make the pair comparable. Until then this file is the record of four failures, worth more than no
+file and worth nothing as a measurement.
 
 WHY THIS EXISTS. The spectrum criterion was withdrawn on Dec 14 13:3x because the pale caudal's interior luma carries no stable
 periodic structure (1 to 2 per cent amplitude, dominant period wandering 6.5 to 16.9 px with no trend in luma, G or R-B). What
@@ -126,6 +131,36 @@ def margin(L, root, R, thr, fall=4):
     return angs, out
 
 
+def margin_gradient(L, root, R, thr, fall=4, gmin=-0.008):
+    """THE MARGIN AS A GRADIENT RIDGE, not a level set (Main, Dec 14 13:4x).
+
+    A translucent fin's free edge is where its luma APPROACHES the water's, so an iso-luma contour near the tip follows the
+    shading rather than the edge: the region either stops short of the true extent or leaks into the water depending on which
+    side of the fade the threshold falls. All three earlier failures were that one failure, a level set standing in for a
+    boundary. The edge that exists is a steep fall in luma across a short distance, so the margin here is the radius of the
+    steepest falling gradient along the ray, and the threshold survives only as a gate - the fall has to end below it - rather
+    than as the boundary itself.
+    """
+    angs = np.linspace(-np.pi, np.pi, NANG, endpoint=False)
+    rs = np.arange(3.0, R + 1.0, RSTEP)
+    out = np.full(NANG, np.nan)
+    grad = np.full(NANG, np.nan)
+    for i, a in enumerate(angs):
+        x = root[0] + rs * np.cos(a)
+        y = root[1] + rs * np.sin(a)
+        v = ndi.median_filter(sample(L, x, y), size=3)
+        v = ndi.uniform_filter1d(v, size=5, mode='nearest')
+        g = np.gradient(v, RSTEP)
+        j = int(np.argmin(g))
+        if g[j] > gmin or j < 4 or j + fall >= len(v):
+            continue
+        if not (v[j + 1:j + 1 + fall] < thr).all():
+            continue
+        out[i] = rs[j]
+        grad[i] = g[j]
+    return angs, out, grad
+
+
 def longest_run(r):
     ok = ~np.isnan(r)
     if not ok.any():
@@ -145,6 +180,20 @@ def longest_run(r):
     if b - a > n:
         a, b = a, a + n
     return a % n, b - a
+
+
+def count_lobes(rr, prom=PROM):
+    mx = ndi.maximum_filter1d(rr, size=5)
+    peaks = (rr == mx)
+    n = 0
+    for i in np.nonzero(peaks)[0]:
+        if rr[i] <= 0:
+            continue
+        lo = max(0, i - 12)
+        hi = min(len(rr), i + 13)
+        if rr[i] - np.min(rr[lo:hi]) >= prom:
+            n += 1
+    return n
 
 
 def scallop(angs, r, smooth_deg=None):
@@ -199,6 +248,7 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
     print('  envelope %.0f deg, lobe prominence %.1f px, depth is p95-p5 of the detrended margin' % (smooth or SMOOTH_DEG, PROM))
     print('  %-6s %-8s %-6s %-7s %-6s %-6s %-7s %s' % ('f', 'threshold', 'root', 'span deg', 'angles', 'depth', 'lobes', 'margin r'))
     rows = {}
+    counts = {}
     for f in FRACS:
         thr = bg + f * (peak - bg)
         rt, span, m = mask_and_root(L, box, thr, root)
@@ -221,6 +271,7 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
         print('  %-6.2f %-8.3f %-6s %-7s %-6d %-6.2f %-7d %.1f' % (
             f, thr, str(np.round(rt, 1)), str(np.round(np.degrees(span[:2]), 1)), s['n'], s['depth'], s['lobes'], s['r_med']))
         rows[f] = (thr, rt, span, angs, r, s)
+        counts[f] = s['lobes']
         if dump and f == 0.50:
             im = Image.open(path).convert('RGB')
             d = ImageDraw.Draw(im)
@@ -231,6 +282,29 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
             d.ellipse([rt[0] - 3, rt[1] - 3, rt[0] + 3, rt[1] + 3], outline=(0, 255, 0), width=1)
             im.save(dump)
             print('  margin overlay written to %s' % dump)
+    # THE GRADIENT DETECTOR: the count that does not depend on the threshold at all, reported beside the level counts so the
+    # two can be compared. The level counts are the stability check; this is the primary number.
+    thr = bg + 0.5 * (peak - bg)
+    rt, span, m = mask_and_root(L, box, thr, root)
+    if rt is not None:
+        angs, r, gmag = margin_gradient(L, rt, span[2], thr)
+        run_ = longest_run(r)
+        if run_ is not None:
+            a0, ln = run_
+            idx = (np.arange(a0, a0 + ln)) % NANG
+            angs, r, gmag = angs[idx], r[idx], gmag[idx]
+            sc = scallop(angs, r, smooth)
+            if sc:
+                print()
+                print('  GRADIENT RIDGE (threshold-free margin, threshold only gates the fall): %d lobes, depth %.2f px,'
+                      % (sc['lobes'], sc['depth']))
+                print('    arc %.0f deg, %d angles, mean edge gradient %.3f per px, margin r %.1f px'
+                      % (np.degrees(abs(angs[-1] - angs[0])), sc['n'], float(np.nanmean(gmag)), sc['r_med']))
+    if counts:
+        vals = sorted(set(counts.values()))
+        print('  STABILITY: level counts %s at f 0.25/0.50/0.75 -> %s' % (
+            '/'.join(str(counts[f]) for f in sorted(counts)),
+            'STABLE' if len(vals) <= 1 or (max(vals) - min(vals)) <= 0.25 * max(vals) else 'MOVES WITH THE THRESHOLD'))
     return rows
 
 

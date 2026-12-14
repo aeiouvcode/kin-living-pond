@@ -9393,3 +9393,33 @@ answered by this substitution rather than ignored.
 
 STATUS: no scallop number exists yet. The instrument is committed with these three failures in its header so the next person
 inherits the failures rather than re-finding them, and so nobody quotes a number from it before the region-grown margin exists.
+
+### THE LEVEL DETECTOR IS RETIRED BY ITS OWN STABILITY CHECK, AND THE GRADIENT RIDGE IS BUILT (Dec 14 13:5x)
+
+Main's reading, measured: the scallop COUNT is the readout and its stability across thresholds is the validation. It fails for the
+level detector, on both images, which is the check doing its job before any number was compared.
+
+  level detector, lobes at f 0.25 / 0.50 / 0.75
+    ours       31 / 39 / 58    MOVES WITH THE THRESHOLD
+    reference  21 / 32 / 26    MOVES WITH THE THRESHOLD
+
+A count that changes by 87 per cent across a threshold sweep on our own frame was never measuring the fin's edge, so the level
+detector is retired for this question. It also confirms Main's account of why the region-grow would not have helped: a level set
+standing in for a boundary, grown or not, is still a level set.
+
+THE GRADIENT RIDGE IS BUILT AND RUNS. The margin is now the radius of the steepest falling gradient along each ray, smoothed over
+2.5 px, with the threshold surviving only as a gate that the fall ends below it:
+
+  ours       13 lobes over a 272 deg arc, 178 angles, mean edge gradient -0.089 per px, margin r 79.2 px
+  reference   7 lobes over a  60 deg arc, 122 angles, mean edge gradient -0.191 per px, margin r 128.5 px
+
+THE COMPARISON IS NOT YET VALID AND TWO THINGS ARE MISSING. First, the arcs are not matched: 272 degrees against 60, so the raw
+counts 13 and 7 are lobe counts over different parts of two different fans. Lobes per degree, 0.048 against 0.117, is the only
+form in which they can be set beside each other today, and it assumes a uniform lobe density along each arc which nothing has
+shown. The fix is to force the same angular window on both before counting. Second, the edge gradient is not comparable across
+two frames of different sizes: -0.089 and -0.191 are per pixel of a 412-wide frame and a 960-wide frame whose fins are different
+sizes in pixels, so the number has to be normalised by each fin's own radial extent before it means anything. It is printed
+because it is the first threshold-free edge figure this lane has had, and it is NOT yet a finding.
+
+WHAT IS ESTABLISHED: the readout is the count, the count requires a threshold-free detector, and the detector is built and
+producing a margin. What is not established: any comparison between the two images, because the arcs and the scale are unmatched.
