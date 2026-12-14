@@ -9950,3 +9950,46 @@ WHAT THE NEXT TERM MUST BE, in the form the histogram supports: a mapping from t
 margin is sharp it must carry 8 times the fine amplitude it does now, and where it is soft it must carry what it already carries. That is a
 term whose output depends on a local property of the margin rather than on position alone or on a global gain, and it is the first
 description in this lane of what the missing term has to compute rather than what number it has to produce.
+
+### THE 20-QUANTILE SHAPE: A REAL TREND THAT IS NOT SMOOTH, AND THE STABILITY CHECK CANNOT YET BE ANSWERED (Dec 14 17:2x)
+
+Main's ordering, followed: the shape first, because it decides whether there is a mapping to build.
+
+THE 20-QUANTILE HISTOGRAM, fine amplitude (8 degree high-pass) within twenty quantiles of the broad-level sharpness:
+
+  ours        3.21 2.15 3.78 2.97 4.38 4.10 3.35 3.44 2.53 3.81 | 6.95 2.71 2.32 2.37 3.22 1.83 2.36 3.72 2.90 3.50
+              Spearman rho -0.192, p 0.42, first 3.21 last 3.50, max/median 2.16
+
+  reference   3.26 2.46 3.81 2.71 0.99 1.73 4.50 5.43 8.99 16.65 | 13.91 10.99 4.61 8.41 1.36 17.89 15.36 18.77 37.70 30.73
+              Spearman rho +0.750, p 0.0001, first 3.26 last 30.73, max/median 5.45
+
+OURS HAS NO RELATIONSHIP WITH SHARPNESS AT ALL: rho -0.19, p 0.42, first and last bin equal within 10 per cent. That is the flatness the
+five-bin version showed, confirmed at twenty.
+
+THE REFERENCE'S TREND IS REAL AND IS NOT SMOOTH. rho +0.750 at p 0.0001 is not noise - but the curve is lumpy in a way that matters: bins 5
+and 6 fall to 0.99 and 1.73, bins 13 to 15 fall to 4.61, 8.41 and 1.36, and the whole rise lives in the top five bins, 17.89 15.36 18.77
+37.70 30.73. A monotone function of local sharpness would not dip to a third of its own level twice on the way up.
+
+SO MAIN'S TEST ANSWERS AGAINST A SMOOTH MAPPING, and against the fitted field he warned about twice: there IS a relationship, but it is not a
+function of local sharpness that can be fitted, because a fit through this curve would be fitting its lumps. The lumps say something else -
+that the fine structure is concentrated in PARTICULAR REGIONS of the arc, which happen to be the sharp ones, rather than scaling with
+sharpness point by point. That is a different mechanism and it needs to be described by where the regions are before anything is built.
+
+THE STABILITY CHECK IS UNANSWERED RATHER THAN ANSWERED, and I will not report it as a negative. With a crude whole-frame rule - largest
+near-white component above L 0.88, root at its attachment side - the instrument located a plausible fan on f_004 only. On f_013 it returned
+R 841 px on a 960-wide frame, which cannot be the fin; on f_020 the mask is 5372 px and the coupling 0.158; f_024 has no component above
+3000 px at all; f_030 gives R 226 px and coupling 0.128. Those numbers measure the mask rule's failure to find the fan, not the reference's
+stability, and reporting them as instability would be the same error as the fifteen-ray median: a number from an instrument that was not
+measuring the thing.
+
+WHAT IS ESTABLISHED, and it is worth stating in the order the evidence supports rather than the order the lane worked:
+1. The deficit is PLACEMENT: soft quintiles match within 20 per cent, sharp quintiles run to 8.2 times.
+2. The reference's rise with sharpness is REAL (rho +0.750, p 0.0001) and LUMPY.
+3. Ours has no relationship with sharpness at any bin count tried.
+4. Whether either pattern is stable across frames is UNMEASURED, because the automatic mask rule fails on three of the five reference
+   frames tested and a proper per-frame box and root is real work rather than a parameter.
+
+WHAT THAT MEANS FOR THE NEXT STEP: the honest next move is to locate the pale fan properly in three more reference frames, by hand if
+necessary, and repeat the 20-quantile shape there. If the lumps recur in the same relative positions, they are the fin's structure and the
+mechanism is positional. If they move, the reference's own curve is not stable and the placement finding is one frame deep. Either way it
+comes before a term.
