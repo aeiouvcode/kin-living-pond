@@ -10250,3 +10250,47 @@ pleats either cut the outline into lobes or they do not. The lane's open problem
 CAVEAT ON THE LENGTHS: the angular sampling is 0.18 to 0.45 px per lag, finer than the images' own pixels, so bilinear interpolation puts
 a floor of about one sample under every correlation length - at most 0.45 px on the reference and 0.30 px on ours. It cannot manufacture
 a 1.9 px reading, and it inflates ours LESS than the reference, so it does not account for the direction of the difference.
+
+### THE RADIALITY ASSUMPTION FAILS, AND THE SILHOUETTE STILL GIVES TWO QUOTABLE NUMBERS (Dec 14 18:3x, Main's test)
+
+Main's requirement before any cross-image rib density is used: count lobes in two different angular windows of the SAME frame. If the
+per-degree density holds between them the ribs are radial and lobes-per-degree is the right measure; if it moves, the normalisation is
+wrong and a matched window would have to be matched in radius as well as span. tools/scallop.py now takes --half and --meanoff so the
+window can be placed and sized, and the two windows were 60 degrees of arc each, centred 40 degrees either side of the fan's own mean
+direction, envelope 25 degrees.
+
+IT MOVES ON BOTH IMAGES, so the normalisation is not usable.
+
+    reference f_004   window -40: 25 lobes over 60 deg = 0.417/deg    window +40: 38 over 60 = 0.633/deg    ratio 1.52
+    ours ZBASE        window -40: 29 lobes over 60 deg = 0.483/deg    window +40: 49 over 60 = 0.817/deg    ratio 1.69
+
+Lobes per degree is stable WITHIN a window (the threshold stability check prints 25/25/25, 38/38/38, 29/29/29, 49/49/49) and moves
+by half again between windows of the same image. So the count is a property of which arc you happen to sample, not of the fan, and the
+ribs are not radial in the sense the normalisation needs - or the detector's lobe count is dominated by where the margin is steep
+enough to resolve a fold, which amounts to the same thing for a cross-image measure. NO LOBES-PER-DEGREE COMPARISON IS QUOTED.
+
+AND THE ATTRIBUTION IN THE OLD PAIR WAS BACKWARDS, which matters because Main's 2.4-times figure came from it. scallop.py's own header
+records "13 lobes over 272 deg on ours against 7 over 60 deg on the reference": the 272 degree arc was OURS (0.048 per degree) and the
+60 degree arc was the REFERENCE'S (0.117 per degree), so that pair had the reference denser, not us. At a matched window today the
+direction is the other way again: reference 34 lobes over 120 degrees is 0.283 per degree, ours 47 over 120 is 0.392, ours 1.38 times
+denser. The direction of this comparison has now flipped twice on the same two images, which is the strongest argument for not quoting
+it at all until the margin is sampled the same way in both.
+
+WHAT IS STABLE AND IS QUOTED. The margin's STEEPNESS, the per-ray mean of a local property with the geometry frozen and the threshold
+gate off, so it is intensive and does not scale with the arc:
+
+    reference  57.1  [53.6-60.8]      ours  22.0  [21.5-22.6]      ratio 2.60
+
+and the sign holds in both sub-windows (reference 108.7 and 32.8, ours 23.5 and 26.3), so it is not an artefact of the window either.
+OUR FAN'S FREE EDGE IS 2.6 TIMES SOFTER THAN THE REFERENCE'S. That is a real difference in how sharply the fin ends against the water.
+
+AND THE SCALLOP DEPTH, normalised by each fin's own radial extent so the pixel scales drop out:
+
+    reference  70.38 px over R 185.7 = 0.379 of R        ours  101.79 px over R 133.5 = 0.762 of R        ratio 2.01
+
+Our free edge wanders TWICE as far about its own smooth envelope. That is geometry, and unlike the lobe count it is a depth rather
+than a count, so it does not depend on how many folds fit in the window.
+
+SO THE ANSWER TO GEOMETRY VERSUS SHADING IS BOTH, AND THE GEOMETRY HALF IS NOW A NUMBER. Our fan's outline is cut into a scallop that
+swings twice as deep as the reference's and its edge falls 2.6 times more gently. The rib COUNT, which was the thing Main proposed to
+compare, is not measurable with this instrument at an arbitrary window and must not be quoted in either direction.

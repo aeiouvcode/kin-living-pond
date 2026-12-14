@@ -286,7 +286,8 @@ def scallop(angs, r, smooth_deg=None):
                 r_med=round(float(np.median(filled)), 1), n=int(ok.sum()))
 
 
-def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom=False, nogate=False):
+def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom=False, nogate=False,
+        half=None, meanoff=0.0):
     A, L = luma(path)
     x0, x1, y0, y1 = box
     sub = L[y0:y1, x0:x1]
@@ -362,8 +363,8 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom
             rt, span, m = mask_and_root(L, box, thr, root)
         if rt is None:
             continue
-        mean = 0.5 * (span[0] + span[1])
-        angs, r, gmag = margin_gradient(L, rt, span[2], (None if nogate else thr), half=HALF, mean=mean)
+        mean = 0.5 * (span[0] + span[1]) + np.radians(meanoff)
+        angs, r, gmag = margin_gradient(L, rt, span[2], (None if nogate else thr), half=(half if half else HALF), mean=mean)
         sc = scallop(angs, r, smooth)
         if sc is None:
             print('  %-6.2f no ridge found over the window' % f)
@@ -382,8 +383,8 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom
             f, sc['lobes'], sc['depth'], np.degrees(abs(angs[-1] - angs[0])), sc['n'], float(per_ray.mean()), lo_, hi_))
     # THE STEEPNESS SERIES, threshold-free, geometry frozen: Main's test of whether the folds are in the margin's sharpness.
     rt0, span0, _ = geom0
-    mean0 = 0.5 * (span0[0] + span0[1])
-    angs0, r0, g0 = margin_gradient(L, rt0, span0[2], None, half=HALF, mean=mean0)
+    mean0 = 0.5 * (span0[0] + span0[1]) + np.radians(meanoff)
+    angs0, r0, g0 = margin_gradient(L, rt0, span0[2], None, half=(half if half else HALF), mean=mean0)
     ss = series_spectrum(angs0, g0, span0[2], rng, smooth_deg=(smooth or 30.0))
     if ss:
         print()
@@ -418,8 +419,12 @@ def main():
     ap.add_argument('--nogate', action='store_true', help='drop the threshold gate entirely, so the margin is threshold-free')
     ap.add_argument('--bgbox', nargs=4, type=int, default=None, metavar=('X0', 'X1', 'Y0', 'Y1'),
                     help='a patch of open water, used for the background instead of the box percentile')
+    ap.add_argument('--half', type=float, default=None, help='half-width of the angular window, in DEGREES (default: HALF)')
+    ap.add_argument('--meanoff', type=float, default=0.0,
+                    help='shift the window centre this many DEGREES from the fan mean direction, for the two-window radiality test')
     a = ap.parse_args()
-    run(a.image, a.box, a.label, a.root, a.dump, a.bgbox, a.smooth, a.fixgeom, a.nogate)
+    run(a.image, a.box, a.label, a.root, a.dump, a.bgbox, a.smooth, a.fixgeom, a.nogate,
+        np.radians(a.half) if a.half else None, a.meanoff)
 
 
 if __name__ == '__main__':
