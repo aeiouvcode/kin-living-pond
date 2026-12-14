@@ -10847,3 +10847,32 @@ THE CLASS MUST BE BUILT FROM SOMETHING THE ARM CANNOT MOVE. A geodesic distance 
 while that mask comes from luma. The next version has to seed the tissue from a region whose definition does not depend on the quantity under test -
 candidate: the fin's own alpha or the mesh's own extent, both of which exist on our side and not on the reference's, which means the class will have to
 be defined differently on each side and that difference stated.
+
+### THE GENEROUS-REGION RE-MEASURE DISSOLVES THE NOISE-VS-STRUCTURE SPLIT (Dec 14 21:3x, Main's caveat fix)
+
+The 1.79 px against 3.39 px reading rested on 11 rows and 6 rows. Main's fix was to measure on a generous region - anything clearly in the thin half -
+purely to get scanlines, since decorrelation length is a property of the image and not of the class. Four shell depths on four images:
+
+    image        depth>0.70            depth>0.50            depth>0.35            depth>0.20
+    OURS         1.79 px (11 rows)     2.67 px (96 rows)     2.92 px (131 rows)    2.93 px (152 rows)
+    ref f_004    3.39 px ( 6 rows)     3.22 px (17 rows)     3.22 px ( 17 rows)    2.88 px ( 25 rows)
+    ref f_020    3.40 px ( 1 row)      2.70 px (17 rows)     2.71 px ( 31 rows)    3.15 px ( 46 rows)
+    ref f_013    unusable              0 rows                0 rows                3.90 px (  6 rows)
+
+THE GAP COLLAPSES. At the strictest shell ours read 1.79 against the reference's 3.39, a factor of 1.9, which is what made "ours is noise, theirs is
+structure" look like a finding. With enough rows to measure it - 96 to 152 on our side, 17 to 46 on the reference's - ours settles at 2.67 to 2.93 and
+the reference at 2.70 to 3.22. THE TWO INTERVALS OVERLAP AND THE DIFFERENCE IS ABOUT TEN PER CENT, NOT NINETY.
+
+SO "OUR THIN EDGE'S PATCHINESS IS NOISE AND THE REFERENCE'S IS STRUCTURE" IS WITHDRAWN. Both fans' fine structure decorrelates in about three pixels,
+which is at the fine end of the scale and is neither clearly noise nor clearly fold-scale structure - a nine-degree fold at these radii would be 15 to 29
+px, and both are an order below that, so neither frame has fold-scale structure in its thin edge. The 1.9x was a small-sample artefact of the strictest
+shell, and the caveat Main told me to fix rather than carry is what exposed it.
+
+WHAT IS LEFT OF THE THIN-EDGE DIFFERENCE: the SPAN. f_004's outer shell is 0.052 wide against our 0.270 - a five-fold difference in how much the thin
+edge varies - at the SAME spatial scale of about three pixels. So the reference's thin edge and ours carry structure of the same grain, and ours carries
+it at five times the amplitude. That is a statement about amplitude at a fixed spatial scale, which is a far more ordinary defect than the qualitative
+"noise against structure" it replaces, and it is measurable.
+
+RECORDED AS THE PATTERN'S SEVENTH INSTANCE, and the cleanest: a number with a stated sample size was believed, the sample size was raised on Main's
+insistence, and the effect shrank by a factor of four. The rule that catches it is the one already at the top of this record - a criterion is quoted with
+its sample size in the same sentence - and this is what it is for.
