@@ -1404,6 +1404,11 @@ func _make_model_fish(kind: String) -> Fish:
 		if es != "": em.set_shader_parameter("uEyeSpec", float(es))
 		var esp := OS.get_environment("FT_EYESPECP")
 		if esp != "": em.set_shader_parameter("uEyeSpecP", float(esp))
+		# THE CATCHLIGHT'S EMISSION SCALE, sweepable (Dec 15 03:2x). The default lives in the shader at 0.02; this hook exists so the
+		# margin over the iris mean can be measured as a SLOPE rather than a point, which is what Main asked for and what the falsified
+		# roughness hypothesis taught: one value proves nothing about a lever.
+		var ee := OS.get_environment("FT_EYEEMIT")
+		if ee != "": em.set_shader_parameter("uEyeEmit", float(ee))
 		var ea := OS.get_environment("FT_EYEARC")
 		if ea != "": em.set_shader_parameter("uEyeArc", float(ea))
 		var eac := OS.get_environment("FT_EYEARC_C")

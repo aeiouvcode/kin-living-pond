@@ -176,8 +176,14 @@ def catchlight_box(B, L, cy, cx, rad, pw, iris, margin=0.05, near_k=3.0):
         return None, None, None
     sz = ndi.sum(dark, ld, range(1, nd + 1))
     pys, pxs = np.nonzero(ld == (int(np.argmax(sz)) + 1))
+    # NO WIDENING, AND THIS IS THE THIRD DEFECT FOUND IN THIS FIELD (Dec 15 03:3x). The first version opened at 2x2 and erased a 2 px
+    # pupil; the second widened the pupil's box by one pixel "so a highlight on the pupil's rim still counts", and on a 9 px pupil inside
+    # a 15 px iris that one pixel IS THE IRIS. Measured both ways on the same frame: inside the true pupil the brightest pixel is 0.641
+    # against an iris mean of 0.558, a margin of +0.083, which is the reference's +0.08 to the thousandth; the widened box reports +0.354
+    # and puts its brightest pixel at the box's top-right CORNER, off the pupil and on the iris. So the "highlight five times too bright"
+    # that the last three units chased was this line. The box is the pupil's own, exactly.
     m = np.zeros_like(L, dtype=bool)
-    sl = (slice(max(0, pys.min() - 1), pys.max() + 2), slice(max(0, pxs.min() - 1), pxs.max() + 2))
+    sl = (slice(pys.min(), pys.max() + 1), slice(pxs.min(), pxs.max() + 1))
     m[sl] = L[sl] > iris_L + margin
     lab, n = ndi.label(m)
     if not n:

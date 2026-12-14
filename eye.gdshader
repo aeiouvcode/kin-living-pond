@@ -5,6 +5,7 @@ uniform vec3 uLook = vec3(0.0,0.0,1.0);
 uniform vec3 uOut = vec3(0.0,0.0,1.0);
 uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
+uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
 uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0; uniform float uEyeArc = 1.5; uniform float uEyeArcC = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
@@ -159,7 +160,7 @@ void fragment(){
 	// to the tank rather than to the material.
 	float blob2 = 1.0 - step(0.5, uEyeVal);
 	vec3 catchCol = mix(vec3(1.0), vec3(0.62, 0.72, 0.90), step(0.5, uEyeVal));
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + catchCol*(c1*tw + c2*blob2)*mix(0.25, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
+	EMISSION = (vec3(1.0,0.8,0.55)*fr*0.35 + catchCol*(c1*tw + c2*blob2)*mix(uEyeEmit, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
 	// THE INTERIOR RENDERS PALE (Dec 13 15:0x). The albedo under the face is already 0.035, but at ROUGHNESS 0.05 with
 	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
 	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested

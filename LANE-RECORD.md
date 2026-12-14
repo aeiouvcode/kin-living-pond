@@ -12155,3 +12155,29 @@ shots/eye_margin_before_d14ba66.png is the eye at d14ba66, side by side with the
 highlight is still about five times too bright, and that difference is subtle enough that it cannot be judged from memory a few runs
 later. shots/eye_field_after_d86927f.png and shots/eye_radius_before_2dc0647.png are the two earlier states, so the whole eye sequence
 travels in the bundle rather than depending on a scratch directory that may not survive the box.
+
+## Dec 15 03:3x - the emission is not the lever either, and the "highlight five times too bright" was my own field's box
+
+Three renders with the emission multiplier sweepable (uEyeEmit, default 0.02, hook FT_EYEEMIT; the three frame hashes all differ, so the
+hook is live and the uniform is honoured):
+  emission 0.02   margin inside the true pupil +0.083   (widened box: +0.354)
+  emission 0.06   same fields as 0.02
+  emission 0.50   margin inside the true pupil +0.071
+The margin barely moves across a 25-fold change, and it is already at the reference's +0.08 +-0.02 at every value. SO THE CATCHLIGHT'S
+CONTRAST WAS AT TARGET ALL ALONG AND THE EMISSION IS NOT THE LEVER.
+
+### The cause: my own field widened the pupil's box by one pixel, and that pixel is the iris
+Measured both ways on the same frame: inside the pupil's own box the brightest pixel is 0.641 against an iris mean of 0.558, a margin of
++0.083; the box widened by one pixel reports +0.354 and puts its brightest pixel at the box's TOP-RIGHT CORNER, off the pupil and on the
+iris. A 9 px pupil inside a 15 px iris has the iris one pixel away. THREE UNITS CHASED A NUMBER THAT THIS LINE CREATED, and the lesson is
+the same as the clipping one in a different dress: the field's own definition moved the measurement further than any knob in the shader.
+
+### And the tight box breaks the other side, which is the part still open
+With the box tightened, the reference reports NONE and ours reports 1x1. With it widened, the reference reports 4x2 = 0.235 and ours a
+false 3x3 on the iris. THE FIELD CANNOT USE ONE BOX RULE FOR BOTH SIDES: the reference's highlight sits ON the pupil's rim, so the box
+must reach the rim, and our iris is one pixel from the pupil, so reaching the rim reaches the iris. The next definition has to be
+box-independent - the brightest pixel within 1.2x the pupil's own half-width, expressed against the pupil's own mean rather than the
+iris's - and until it exists the catchlight size is NOT comparable across the two sides and the 0.15..0.25 acceptance cannot be judged.
+
+KEPT: uEyeEmit at 0.02 with the FT_EYEEMIT hook. The choice is free on the measurement (both ends of the range land on the reference's
+margin), so it is made for the dimmer highlight the reference shows rather than for a number, and it is reversible with one env var.
