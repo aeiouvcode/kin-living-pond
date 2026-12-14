@@ -367,10 +367,27 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 		if fae != "": ruf_a *= float(fae)
 		var zv := (0.030 if kk == 0.0 else (0.022 if kk == 1.0 else (0.034 if kk == 2.0 else 0.026))) if fm else 0.0
 		var lf2 := lf
+		# FT_EDGEAMP: THE PER-ANGLE MECHANISM, AND IT IS ALREADY IN THE GEOMETRY (Dec 14 15:1x). a runs 0 to 1 across the fan's
+		# angular span, so the two harmonics below are 6.1 and 11.3 cycles across it - periods of 44.6 and 24.1 degrees on a 272
+		# degree fan. That BRACKETS the 30 to 40 degree band the margin's steepness modulates at, in BOTH images: our steepness
+		# spectrum peaks at bin 3 = 40 degrees with contrast 4.61 and the reference's at 4.74, so the modulation is present in ours
+		# and only four times weaker in amplitude. The source of a per-angle modulation is therefore not a field to be invented but
+		# the fan's own edge-length modulation, and this knob scales its two amplitudes together.
+		# PREDICTIONS, written before the render, both read with the geometry frozen and the gate off:
+		#   (1) the SPREAD of margin steepness along the arc rises from the shipped 18.19 toward the reference's 66 to 77, and the
+		#       rise is monotone in this amplitude;
+		#   (2) the FINE-IN-SHARP correlation rises from the shipped +0.048 toward the reference's +0.705, because a length-modulated
+		#       edge is long and shallow where it bulges and short and steep where it pinches, which couples sharpness to position;
+		#   (3) the MEAN may move either way and is not predicted.
+		# If the spread rises but the correlation does not, the modulation is amplitude without coupling and a second mechanism is
+		# still missing. If neither moves, the edge length is not the margin's steepness and the geometry check has eliminated it.
+		var edge_amp := 1.0
+		var eae := OS.get_environment("FT_EDGEAMP")
+		if eae != "": edge_amp = float(eae)
 		if fm:
 			lf2 = func(a: float) -> float:
 				var base_len: float = lf.call(a) * fans
-				return base_len * (1.0 + 0.09 * sin(a * 6.1 + ph) + 0.05 * sin(a * 11.3 + ph * 2.0))
+				return base_len * (1.0 + edge_amp * (0.09 * sin(a * 6.1 + ph) + 0.05 * sin(a * 11.3 + ph * 2.0)))
 		var g := fin_grid(1.0, 30, 14, bf, df, lf2, ruf_a, ruf_f, zax, ph, zv)
 		bi = emit_grid(st, g, bi)
 	# dorsal fin

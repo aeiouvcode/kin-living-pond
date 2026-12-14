@@ -9625,3 +9625,51 @@ THE COUPLING STANDS and is now the target: the reference's margin varies four to
 structure sits where it is sharp, correlation +0.705 against our +0.048, with a fine-to-level ratio 3.5 times larger in its sharp
 third. That sits at a scale the instrument resolves, on a statistic the arms above could not move, and it is what the next mechanism
 is built against.
+
+### THE GEOMETRY CHECK AND THE EDGE-LENGTH ARM: TWO CANDIDATES ELIMINATED, ONE OF THEM SEPARABLY (Dec 14 15:2x)
+
+Main's extension of the geometry check, run in the order he set: measure the fan's own view angle rather than model it, then the one-sided
+cross-image test, then the per-angle mechanism the geometry check would point at.
+
+1. A NORMAL DUMP, SO THE VIEW ANGLE IS MEASURED. uDbg 9 writes NORMAL mapped to 0..1, opaque and unlit, and the branch sits first in the
+   dump chain for the reason the ray dump does. Our fan's face-on-ness, |N.z| averaged over four radii on each ray:
+
+     mean 0.878   min 0.446   max 0.971   spread p95-p5 0.207
+     spectrum bins 1-12: 1.00 0.27 0.12 0.42 0.54 0.76 0.73 0.67 0.60 0.51 0.42 0.32
+
+   Its energy is at bin 2, a 60 degree period, with a secondary bump at bins 6 to 8, 7.5 to 10 degrees, which is fold scale. It has NO
+   content at 30 to 40 degrees, which is where the margin's steepness modulates. And the correlation between our own face-on-ness and
+   our own steepness along the same arc is -0.159, the wrong sign and weak. So view angle is not the driver of the margin's sharpness
+   in our frame, and the geometry does not even offer a 30 to 40 degree view-angle signal for it to be driven by.
+
+2. THE ONE-SIDED CROSS-IMAGE TEST, and it is uninformative by construction. Our face-on-ness against the reference's margin steepness,
+   both resampled to normalised arc position: zero lag +0.106, which is the 76th percentile of a null built from 400 circular shifts of
+   the reference series whose 95th percentile is 0.472 and whose maximum is 0.611. The best lag is -0.603 at 19 per cent of the arc,
+   inside that null's maximum and NEGATIVE, the opposite sign to the hypothesis. So there is no alignment - and per Main's asymmetry,
+   recorded beside the result as he asked: alignment would have been informative and non-alignment is not, because the reference is a
+   different fish at a different pose whose geometry need not share our fan's phase. An absence of information, not a refutation.
+
+3. THE EDGE-LENGTH ARM, WHICH IS THE FIRST ARM TO EXCEED THE RESOLUTION AND IT POINTED THE WRONG WAY. The fan's own edge-length
+   modulation is 1 + 0.09 sin(6.1 a) + 0.05 sin(11.3 a) with a running 0 to 1 across the span, so its harmonics are 44.6 and 24.1
+   degrees - bracketing the 30 to 40 degree band, which made it the obvious geometry-derived candidate. FT_EDGEAMP scales both
+   amplitudes together. Predictions written into the source before the render: the spread rises toward 66 to 77 monotonically, and the
+   fine-in-sharp correlation rises toward +0.705. Both failed, and separably:
+
+     arm           spread [95% interval]     mean     fine-in-sharp corr   fine/level sharp
+     shipped       18.19 [16.18 - 21.19]     22.02         +0.048               0.149
+     FT_EDGEAMP 3  13.95 [12.78 - 15.03]     21.16         -0.094               0.119
+
+   THE INTERVALS ARE DISJOINT: tripling the edge-length modulation REDUCES the spread of margin steepness by 23 per cent, and leaves the
+   coupling absent. So the fan's edge-length modulation is not the source of the variation, it is a source of smoothness - a longer
+   sheet presents a more uniformly steep margin, which is the direction the number moved. Eliminated, and this is the first elimination
+   in this lane whose effect is larger than its interval.
+
+4. THE RESOLUTION SENTENCE, CORRECTED ON MAIN'S ARITHMETIC: the reference's spread of 66 to 77 is roughly four times our 18.19, and the
+   interval half-width is about 2.4, so the effect a mechanism would have to produce is an ORDER OF MAGNITUDE beyond the resolution, not
+   three times it. The earlier sentence understated the conclusion.
+
+STATUS: two geometry-derived candidates eliminated for the per-angle mechanism - view angle, which has no 30 to 40 degree content and
+correlates negatively with our steepness, and edge length, which moves the spread the wrong way with disjoint intervals. The coupling
+remains the target and remains unsourced. The next pass looks for what else in the pale fin's construction varies along the arc, and the
+one thing it must not do is invent a field: the two candidates that failed were the two that exist, so the third has to be found in the
+source rather than fitted to the frame.

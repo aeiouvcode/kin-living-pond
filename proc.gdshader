@@ -490,7 +490,15 @@ void fragment(){
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
 	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
-	if (uDbg > 7.5) {
+	if (uDbg > 8.5) {
+		// NORMAL DUMP (Dec 14 15:0x). Main's geometry check needs the fan's own view angle per angle around the arc, and the
+		// normals are geometry rather than shading, so they can be measured instead of modelled: EMISSION carries NORMAL mapped
+		// to 0..1. Opaque and unlit like every other dump. This branch must come FIRST in the chain, for the same reason the ray
+		// dump does - a later branch's condition would swallow it.
+		ALBEDO = vec3(0.0);
+		EMISSION = NORMAL * 0.5 + 0.5;
+		ALPHA = 1.0;
+	} else if (uDbg > 7.5) {
 		// RAY AND FISH DUMP (Dec 13 07:1x): red is the SHADER'S OWN ray2, green is fish identity (uDark, 1.0 for the
 		// moor and 0.0 for the pale fish, set per instance in main.gd). Two things this buys, both previously guesses:
 		// the Python replica of ray2 can be checked against the shader that actually draws the rays instead of being
