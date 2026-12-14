@@ -11511,3 +11511,28 @@ against our plain-water setup, reference f_004 against our canopy setup (bspread
 THE ORDER I WOULD FIX THEM IN, if asked: the straight line (4) and the eye position (3) are the two that read as WRONG rather than merely different; then the head
 separation (2) and the peduncle (1), which are what make the fish read as one continuous pink mass; then the fin ribs (5) and the dorsal's extent (6), which are
 what make it read as a paper fan; tone (7) and scales (8) last, because they are surface detail on a shape that has to be right first.
+
+#### CORRECTION: THE ASPECT-PRESERVED PAIR, AND TWO OF THE NINE DO NOT SURVIVE IT (Dec 14 23:5x)
+
+Main's catch: the first sheet cropped each fish to its bounding box and scaled to a COMMON box, which normalises aspect away, so anything topological stands and
+anything that is a RATIO does not. Redone with one uniform scale factor per crop, letterboxed rather than stretched, our caption cropped out of the box first, and
+generous padding so no snout is cut. Sheet: /downloads/fish_aspect_compare2.png.
+
+  DEFECT 3, THE EYE POSITION, IS WITHDRAWN. On the aspect-preserved pair our eye sits close to the snout, near the top of the head, which is where the reference's
+  sits. The "two thirds of the way back" reading was the horizontal stretch: the stretched crop widened a body seen obliquely. There is no eye-position defect.
+
+  DEFECT 6 IS REVISED AND HALF WITHDRAWN. The tall fan I called the dorsal is the CAUDAL, seen at an angle. Our dorsal is not demonstrably too tall. What is wrong is
+  the caudal and what it is attached to: ours is a stiff ribbed fan mounted directly on a deep trunk, where the reference's is a translucent veil behind a narrow
+  peduncle. So defect 6 belongs with defect 1 and is not a separate dorsal-extent claim.
+
+  DEFECTS 1, 2, 4, 5, 8, 9 STAND as written, because they are presence or absence: no caudal peduncle, no operculum line, a straight dark line in no reference pose,
+  straight evenly spaced ribs converging nowhere, no scales, a beak-like notch.
+
+AND THE QUESTION THE CORRECTED PAIR ANSWERS: WE HAVE BUILT A DIFFERENT BODY PLAN, not a wrong version of the same one. Ours is a deep-bodied, short, rounded trunk
+whose depth is roughly half its length, with the caudal fan mounted straight on it. The reference's f_024 is a slender, elongated body whose depth is about a third
+of its length, narrowing into a visible peduncle before a long flowing veil tail. Adding a peduncle and moving an eye on a trunk of the wrong depth will not converge;
+the trunk's depth-to-length is the defect the other items follow from, and it is the first thing to change.
+
+THE INSTRUMENT'S LIMIT, restated because it is why two of the nine moved: this is judgement made by looking at two crops scaled so their bounding-box widths match. It
+preserves every ratio WITHIN each fish and matches the two fish on box width only, and box width includes the caudal fan, so it is not a body-length match. Nothing
+here is a measurement.
