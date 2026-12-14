@@ -12017,3 +12017,33 @@ The catchlight is `c1 = smoothstep(0.93, 0.975, dot(n, dir))`, which is a cap of
 - about 2.8 px on a 7.5 px eye. On a 3 px pupil that covers it almost entirely, which is why only a 1-2 px near-black crescent
 survives the L < 0.10 gate. THE PUPIL UNIT IS THEREFORE TWO NUMBERS OF ONE OBJECT: the pupil's angular extent and the catchlight's
 size relative to it. Growing the pupil alone leaves the catchlight covering it.
+
+## Dec 15 02:4x - the catchlight, measured both ways (Main's prediction held, and it changes the pupil unit)
+
+Main's proportionality argument: the catchlight is 0.37 of the EYE's radius, so growing the eye to the reference's size grows the
+catchlight with it and it covers a 17 x 9 pupil; growing the pupil alone leaves the catchlight covering it. Both paths fail, so the
+pupil and the catchlight are one unit. Measured before building anything.
+
+THE REFERENCE'S CATCHLIGHT, both ways, inside the PUPIL's box so the iris cannot contaminate it:
+  raw f_024      eye 36 x 20, pupil 21 x 11, catchlight 8 x 4 at 0.45 = 0.222 of the eye's width, 0.381 of the pupil's
+                                                   6 x 3 at 0.55 = 0.167 of the eye's width, 0.286 of the pupil's
+  scaled to ours eye 29 x 16, pupil 17 x  9, catchlight 6 x 3 at 0.45 = 0.207 of the eye's width, 0.353 of the pupil's
+                                                   4 x 2 at 0.55 = 0.138 of the eye's width, 0.235 of the pupil's
+  OURS           eye 15 x 13, pupil  1 x  2, catchlight 1 x 1 at 0.45 = 1.000 of the pupil's width (nothing at 0.55)
+The ratio holds across scale (0.286 raw against 0.235 scaled at 0.55), so it is a property of the eye and not of the magnification.
+MAIN'S PREDICTION OF 0.15..0.25 OF THE PUPIL'S WIDTH IS CONFIRMED at the 0.55 threshold (0.235) and NOT at 0.45 (0.353), and the
+reason is that 0.45 starts including the reference's own iris. The threshold is therefore part of the definition and is recorded.
+THE TWO EXPRESSIONS DISAGREE, which is the point: 0.207 of the eye's width is a modest highlight, but against a pupil that is only
+0.586 of the eye it is 0.353 of the pupil. Carry our 0.37-of-the-radius catchlight up to the reference's eye size and it lands at
+0.63 of the pupil - near double the reference's - so the catchlight ratio itself is wrong, not only the pupil.
+
+### The catchlight FIELD is not shipped, and the reason is a measurement
+A bright-region bbox at luminance > 0.55 inside the eye's amber box returns 19 x 17 px on our eye (box 15 x 13) and 36 x 20 on the
+reference's (box 29 x 16): it returns THE WHOLE EYE on both sides. One absolute threshold cannot separate a highlight from an iris
+when the two sides are lit differently - the reference's highlight is only slightly brighter than its own iris (nothing above 0.70),
+while ours is emission at 0.91..0.98. The field needs a threshold RELATIVE to the iris's own mean. That is the next instrument task
+and it is named in fingerprint.py where the field would have gone.
+
+### What this does to the pupil unit
+Acceptance is now three numbers, all from the reference: eyePupilShare 0.586 +-0.04, pupil bbox 17 x 9 +-1 px, and a catchlight of
+0.15..0.25 of the PUPIL's width - plus the frame-level requirement that a visible dark pupil remains after the catchlight.

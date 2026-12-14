@@ -151,6 +151,16 @@ def measure(path):
             body_range = (l15 - l85, top, bot, y0, y1)
     pw, ph, share = pupil_box(B, L, icy, icx, radius)
     return front, body_med, body_px, iris, pupil, radius, body_range, pw, ph, share
+    # THE CATCHLIGHT FIELD IS NOT SHIPPED, and the reason is a measurement rather than a lack of time (Dec 15 02:4x). A bright-region
+    # bbox at luminance > 0.55 inside the eye's amber box returns 19 x 17 px on our eye (box 15 x 13) and 36 x 20 on the reference's
+    # (box 29 x 16) - i.e. it returns THE WHOLE EYE on both sides. It cannot separate a catchlight from an iris with one absolute
+    # threshold, because the two sides are lit differently: the reference's highlight is only slightly brighter than its own iris (8 x 4 px
+    # at 0.45, 6 x 3 at 0.55, nothing at 0.70), while ours is emission and reads 0.91..0.98. A threshold that excludes our iris includes
+    # the reference's whole eye and one that includes the reference's highlight includes our iris. The field needs a RELATIVE threshold
+    # (the iris's own mean plus a margin), which is a different measurement and is the next instrument task.
+    # MEASURED THE OTHER WAY, inside the PUPIL's box, where the iris cannot contaminate it: reference catchlight 6 x 3 px = 0.235 of its
+    # pupil's width at our magnification (0.286 raw, so the ratio holds across scale), ours 1 x 1 = 1.000 - our catchlight is as wide as
+    # our entire pupil. That is the finding the frame is showing.
 
 
 def pupil_box(B, L, cy, cx, rad, dark=0.10, near_k=3.0):
@@ -235,6 +245,7 @@ def main(d):
         print('%-10s %6d %9.4f %8d %-22s %8s %5s %-26s  pupil %sx%s share %s' % (
             os.path.basename(f)[:-4], fr, bm, bp, irs, pus, rds, brs,
             '-' if pw is None else pw, '-' if ph is None else ph, '-' if sh is None else '%.2f' % sh))
+
 
 
 if __name__ == '__main__':
