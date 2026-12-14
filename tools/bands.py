@@ -58,9 +58,18 @@ BANDS = {
     # THE RESIDUAL, stated rather than hidden: the flat +-30 per cent draw (FT_BSPREAD=0) renders a DIFFERENT clean frame, 58a81399, so the
     # canopy does reach the frame by some path other than its own meshes - something downstream reads the field. That is a real coupling and
     # it is why the invariance claim is bounded to the log-uniform family, which is the only family the canopy unit uses.
-    'front':    (360, 370),
-    'bodyMed':  (0.795, 0.826),
-    'bodyPx':   (40000, 46000),
+    # RE-BASELINED DELIBERATELY Dec 14 23:5x, DEPTH 1.18 -> 0.651, both numbers recorded because a quiet re-baseline is how a check
+    # stops checking. The body got 45 per cent shallower, so everything that measures the fish moves with it:
+    #   front     365 -> 359       the snout came back six pixels
+    #   bodyMed   0.8101 -> 0.7607 mid-flank sits lower in luma on a shallower body
+    #   bodyPx    42939 -> 35360   18 per cent less body in the frame
+    #   fishCover 0.1553 -> 0.2431 the SAME canopy now covers a quarter of a smaller fish, a real consequence and not a defect
+    #   finMean   0.9385 -> 0.934  finContrast 0.05101 -> 0.05715, both fin anchors ride hh() so the fins moved with the body
+    #   iris, pupil and eye radius are UNCHANGED to the digit, which is the check that this change reached the body and nothing else.
+    # The frame before the change is still reproducible: FT_DEPTH=1.18 renders md5 28ac0bd826c8af1317cd9ad96d08122e exactly.
+    'front':    (354, 364),
+    'bodyMed':  (0.746, 0.776),
+    'bodyPx':   (33000, 38000),
     'irisR':    (0.620, 0.650),
     'irisG':    (0.390, 0.410),
     'irisB':    (0.120, 0.145),
@@ -71,7 +80,7 @@ BANDS = {
     # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
     # covers 0.6371, so widening the canopy four times over does not only change blossom sizes, it puts four times as much canopy in front
     # of the fish. Any unit that changes the canopy must re-baseline this band ON PURPOSE with both numbers, as with the fin bands.
-    'fishCover': (0.10, 0.22),
+    'fishCover': (0.18, 0.31),
     # THE FIN FIELDS. A box fixed in advance at the gate's own timestamp (t 15.10), over the pale caudal: y 240..320, x 115..145, now read
     # on the canopy-free frame. finMean separates a fin from no fin (0.926 with the fin, 0.741 without) and finContrast does not, but
     # finContrast is the field that catches a STRUCTURE change. FINMEAN AS A FLOOR: "does a fin exist" is invariant across every fin this
@@ -81,8 +90,8 @@ BANDS = {
 
 BUILD_TAG = 'deep2 1b6037b-era, t 15.10 canopy-free frame'
 BUILD_BANDS = {
-    'finMean':     (0.920, 0.960),
-    'finContrast': (0.045, 0.058),
+    'finMean':     (0.915, 0.955),
+    'finContrast': (0.051, 0.064),
 }
 
 

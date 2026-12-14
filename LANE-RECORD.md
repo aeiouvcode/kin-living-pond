@@ -11671,3 +11671,17 @@ the split becomes worth doing only if the peak has to move later.
 
 AND THE ONE-SIDED-EXACTNESS CAVEAT Main asked for: 0.589 is exact for the model. 0.325 is a projected hand trace off a photograph that is side-on by choice, not
 perfectly, with a few pixels of trace error. The comparison is exact on one side and approximate on the other, and the write-up says which is which.
+
+### DEPTH APPLIED, THE PREDICTION CONFIRMED, AND THE REMAINING DIFFERENCE IS THE PROFILE'S SHAPE (Dec 14 23:5x)
+
+Main approved the edit. Applied as one line, check.sh after it, side-by-side at the matched pose as the acceptance.
+
+  1.18 -> 0.651   rendered. The fish reads SLIGHTLY TOO SLIM at the matched pose, exactly as the trace-bias prediction written into procfish.gd before
+                  the render said it would. The prediction was recorded before the evidence existed and the evidence confirmed it, so the correction
+                  was applied rather than a re-trace.
+  0.651 -> 0.69   applied. BANDS PASS without re-baselining, shipped frame md5 9de4b4a085a639afad1d85f61a7235fb.
+
+The bands moved as the change required and were re-baselined deliberately with both numbers: front 365 -> 359, bodyMed 0.8101 -> 0.7607, bodyPx 42939 -> 35360,
+fishCover 0.1553 -> 0.2431 (the same canopy now covers a quarter of a smaller fish), finMean 0.9385 -> 0.934 and finContrast 0.05101 -> 0.05715. Iris, pupil and eye
+radius are UNCHANGED to the digit, which is the check that the change reached the body and nothing else. The frame before the change is reproducible: FT_DEPTH=1.18
+renders md5 28ac0bd826c8af1317cd9ad96d08122e exactly, verified.

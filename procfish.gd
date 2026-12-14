@@ -5,7 +5,19 @@ extends RefCounted
 # against the reference's 1.28 - ours is 40 per cent too long for its depth. hh() is the body's half-height and both fin
 # anchors (top_y, bot_y) read it, so one factor deepens the body and carries the dorsal and anal fins with it. The caudal
 # base's own spread scales by the same factor so the fan stays attached to the tail it was fitted to.
-static var DEPTH := 1.18   # the shipped body depth, taken in unit A; FT_DEPTH=1.0 restores the old body
+# DEPTH RE-FITTED Dec 14 23:5x, 1.18 -> 0.651. THE OLD VALUE WAS FITTED TO THE WRONG OBJECT. Its comment below says it was set against
+# a reference length-over-height of 1.28, which is 0.781 depth-to-length - and that is the reference WHOLE SILHOUETTE, fins included.
+# The flank alone, hand-traced off f_024 with the dorsal, pectoral, anal and caudal excluded, is 0.325. Our model own ratio, computed
+# analytically from rprof, DEPTH and the x stations with no camera (tools/body_ratio_analytic.py), was 0.589 at DEPTH 1.18, i.e. 1.81
+# times the traced flank. DEPTH 0.651 puts it on 0.325. So the fish has been about 1.8 times too deep since it was built, not since any
+# recent change, and every render since has inherited it. FT_DEPTH=1.18 reproduces the previous frame exactly.
+# THE TRACE BIAS, stated as a prediction: the hand outline sits slightly inside the back edge and slightly above the belly, so 0.325
+# under-estimates the flank by roughly 0.02, which would put the true target near 0.69. If the render at 0.651 reads slightly too slim
+# at the matched pose, that bias is the explanation and 0.69 is the correction.
+# 0.651 READ SLIGHTLY TOO SLIM at the matched pose, which is the trace bias this change predicted before it was made: the hand outline sits
+# inside the back edge and above the belly, so 0.325 under-estimates the flank by about 0.02 and the true target is nearer 0.69. The
+# prediction was written into this file before the render and the render confirmed it, so the correction is applied rather than re-traced.
+static var DEPTH := 0.69
 
 # THE HEAD IS A BALL, THE REFERENCE'S IS A WEDGE (Dec 13 16:0x). Head depth at the eye's station measured in eye
 # diameters, both extents on the same head in the same image: reference 60/45 = 1.33, ours 56/25 = 2.24, so our head is
