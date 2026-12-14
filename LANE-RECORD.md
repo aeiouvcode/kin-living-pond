@@ -10294,3 +10294,38 @@ than a count, so it does not depend on how many folds fit in the window.
 SO THE ANSWER TO GEOMETRY VERSUS SHADING IS BOTH, AND THE GEOMETRY HALF IS NOW A NUMBER. Our fan's outline is cut into a scallop that
 swings twice as deep as the reference's and its edge falls 2.6 times more gently. The rib COUNT, which was the thing Main proposed to
 compare, is not measurable with this instrument at an arbitrary window and must not be quoted in either direction.
+
+### THE MARGIN DETECTOR IS NOT ON THE FIN, SO BOTH SILHOUETTE NUMBERS ARE WITHDRAWN (Dec 14 18:4x)
+
+Before touching geometry I ran the cutout arm and then looked at where the detector is actually putting its points. The arm first:
+
+    FT_NOCUT=1 on ours   depth 106.93 px   lobes 36   steepness 22.5 [21.9-23.2]     (shipped: 101.79, 47, 22.0 [21.5-22.6])
+
+so the striation cutout is NOT the scallop: disabling it leaves the depth essentially unchanged and even slightly deeper, and only the
+lobe count moves. The scallop is not the cutout.
+
+THEN THE OVERLAY, which should have come before any number was quoted. scallop.py's --dump draws every margin point it accepted. On ours
+the points are scattered across the whole frame - blossoms, the body's flank and outline, the caption - and on the reference they are
+almost entirely ON THE BLOSSOM PETALS, with barely a handful anywhere near the fin's free edge. Both images:
+/downloads/look/margin_detector_failure.png.
+
+SO THE TWO NUMBERS REPORTED AS STABLE TWENTY MINUTES AGO ARE WITHDRAWN. The scallop depth 0.762 of R against the reference's 0.379, and
+the steepness 22.0 against 57.1, are measurements of a mixture of blossom edges, body edge and fin edge along 120 degrees of rays from
+the root - and the mixture is a different mixture on each image, which is why the steepness ratio was so stable across sub-windows: it
+was stably measuring different things. This is the fifth failure of one shape on this lane, and the rule that catches it is already
+written at the top of the record: A STATISTIC FROM AN INSTRUMENT THAT FAILED TO LOCATE THE THING IS NOT A MEASUREMENT OF THE THING. The
+--dump flag existed the whole time and was not run.
+
+WHAT SURVIVES AND WHAT IS WEAKENED. The alongcorr result - the interior's energy decorrelates in 0.80 to 2.69 px across five frames
+against a fold scale of 15 to 29 px - sampled a band 0.18 to 0.32 of R inside a margin that is not the fin's on some rays, so it is
+weakened in the same way but its conclusion (no fold-scale structure anywhere it looked) is not reversed by sampling the wrong edge: it
+would have to have hit folds to find folds. The fineamp depth sweep is weakened more, because its class assignment depends on the same
+marginal points, and the "ours is higher at the rim" reading should be treated as unconfirmed until the margin is real.
+
+THE FIX IS ALREADY NAMED IN THIS FILE'S OWN HEADER and has never been built: grow a CONNECTED REGION from the root at the stated
+threshold and take its boundary as the free edge, so a ray only has to find where that boundary lies rather than searching the whole ray
+for the steepest fall. A connected region cannot leave the fin through water, and every blossom is a separate region, so the failure mode
+that has now cost this lane five measurements is excluded by construction rather than by a filter applied afterwards.
+
+NEXT: build the connected-region margin, verify it on the overlay for both images BEFORE any number is quoted, and only then re-take the
+scallop depth and the steepness.
