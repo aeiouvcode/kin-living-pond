@@ -10363,3 +10363,46 @@ applied after the fact, which is the pattern this lane keeps relearning.
 WHAT THIS COSTS. The scallop depth and the steepness remain UNMEASURED, as Main has already ruled, and the fineamp depth sweep stays
 unconfirmed behind them. The interior result is the only thing standing: no fold-scale structure in either fan, correlation length 0.80 to
 2.69 px against a fold scale of 15 to 29 px.
+
+### FRAME SEARCH: THE FRAMES EXIST, AND THE BOUNDARY LANDS ON THE FIN THERE (Dec 14 19:0x, Main's either/or)
+
+Main's instruction was to answer one question before any more instrument work: does a reference frame exist where the pale fin's free edge is
+against plain or dark water rather than a bright veil, or does this reference cannot be measured by a threshold region-grow at all. THE
+ANSWER IS YES, THE FRAMES EXIST.
+
+THE WHOLE SEQUENCE, LOOKED AT. /downloads/look/ref_contact_sheet.png is all fifty frames at a glance, and the sequence is not one setup but
+six: a blossom-filled tank at f_001 to f_010, a pale fish against OPEN BLUE WATER at f_011 to f_027, the dark moor with white balls at f_028
+to f_033, both fish in a tank at f_034 to f_039, and a dark-backed setup with white discs at f_040 to f_050. THE PALE FIN'S FREE EDGE IS
+AGAINST PLAIN WATER, WITH NO BLOSSOM ANYWHERE NEAR IT, IN EVERY FRAME FROM f_021 TO f_027. That is the by-construction fix Main asked for,
+and it was sitting in the sequence the whole time.
+
+SCORED WITH NO PER-FRAME BOX AND NO HAND-PLACED ROOT, so the search cannot be steered by either (tools/framesearch.py: threshold half way
+from the frame's own blue-dominant water level to its peak, largest connected bright component as the subject, each boundary point walked
+outward until its luma settles, classified water / dark fish / other, and the LONGEST CONTIGUOUS water-facing run reported because a high
+fraction made of scattered single points is not a free edge):
+
+    frame   area     R     water%   longest water-facing run
+    f_021   84672   283.3    96.1    319 deg
+    f_024   81002   265.8    77.9    255 deg
+    f_027   42741   229.0    86.6    238 deg
+    f_023   56713   257.0    94.2    140 deg
+    f_019   79468   386.4    91.2    354 deg   (R too large for a fish: the region is the bright background)
+
+FIRST VERSION OF THE SCORER WAS WRONG AND IS RECORDED HERE: it thresholded at Otsu's cut, which on these frames lands at 0.42 to 0.49 while
+the water's own median is 0.677, so the "bright region" it found was the water itself and every frame came back with R 330 to 625 and a 360
+degree water-facing run - the whole scene, ranked as the best fin. The threshold has to sit ABOVE the water level, which is the same rule
+margin2.py uses.
+
+AND THE BOUNDARY LANDS ON THE FIN THERE. /downloads/look/candidates_overlay.png shows f_021 and f_024 with the connected-region boundary
+drawn. On f_021 the cyan run follows the pale fin's free edge against plain blue water over most of its length, with the body seam amber and
+correctly excluded. On f_024 the lower fin's edge is traced against water and the body is again amber. Neither frame has a blossom within
+the fin's reach, which is what removes the fusion leak by construction.
+
+WHAT REMAINS, AND IT IS A DIFFERENT PROBLEM. On these frames the region is the whole fish, so its boundary is the fish's whole silhouette:
+the free edge of a fin and the outline of the body are both "water-facing" and the three-way split cannot separate them, because both have
+water beyond. Isolating the FIN from the BODY inside the region is the remaining step, and it is now tractable in a way it was not on f_004:
+the background is plain, so the fin's own extent can be found from its brightness and its translucency against a uniform field rather than
+against a moving bright veil.
+
+SO THE SCALLOP COMPARISON IS AVAILABLE, not unavailable - on f_021 or f_024 rather than f_004. The scallop depth and the steepness stay
+unmeasured until the fin is separated from the body inside the region and the overlay is checked again.
