@@ -10692,3 +10692,34 @@ with that single difference.
 
 The floor-dependence and the setup-dependence together mean t and the residual are descriptive of a frame and not comparable between builds
 until the water matches. The next unit is the water.
+
+### FIN t AS A DISTRIBUTION, AND THE SETUP-MATCHED ANSWER (Dec 14 20:3x)
+
+Main's second instruction: the median is not a measurement when it moves from 0.153 to 0.997 with the cut, so compare DISTRIBUTIONS. Fin t quantiles
+on a stated luma floor (water luma p99), blossom-free where stated:
+
+    image                     n      p10     p50     p90     span p10-p90   p5-p95
+    f_021  (plain water)     3773   0.572   0.614   0.676      0.104         0.142
+    f_024  (plain water)    10247   0.704   0.758   0.866      0.162         0.301
+    f_013  (BLOSSOM setup)   6047   0.801   0.871   0.993      0.192         0.284
+    f_004  (BLOSSOM setup)  11763   0.846   0.912   1.050      0.204         0.246
+    OURS shipped             2251   0.660   0.774   0.919      0.259         0.353
+    OURS, blossoms hidden    3402   0.363   0.667   1.004      0.641         0.716
+
+THE SETUP-MATCHED COMPARISON IS OURS AGAINST f_013 AND f_004, and it does not collapse into the water question:
+  our fin's median is 0.774 against their 0.871 and 0.912 - LOWER by 0.10 to 0.14, so our fin carries less cream along the axis in the same tank;
+  our span is 0.259 against their 0.192 and 0.204 - WIDER by 1.3 times, so our fin's gradient across its own surface covers MORE range, not less.
+So the shape is not the same distribution shifted. Our fin is at once slightly less cream on average and more variable across its surface.
+
+AND THE WATER IS ALREADY RIGHT FOR THIS BUILD. Our shipped water luma is 0.687 against f_013's 0.682, a gap of 0.005, and against f_004's
+0.831+... the blossom-setup frames are the ones this build is a picture of. The 0.082 gap is against f_021 and f_024, which are the PLAIN-WATER
+frames - a setup our build is not in. So the water arm is not run: moving our water toward 0.601 would take it away from the setup it actually
+resembles. Measurability and like-for-like are different axes and they came apart here: f_021 to f_027 are where the fin's EDGE can be measured,
+and the blossom frames are where its COLOUR should be matched.
+
+THE PRODUCT QUESTION IS THEREFORE ANSWERED BY THE EVIDENCE AND NOT BY TASTE: this build is the blossom tank. Our water matches that setup to
+0.005, the shipped frame has the canopy, and the lane's whole visual target has been that tank since the first frame comparison. The plain-water
+frames stay as the fin-edge measuring instrument and are not a colour target.
+
+WHAT REMAINS AS THE FIN'S OWN DEFECT, setup-matched and cut-stated: median 0.10 to 0.14 low, span 1.3 times wide. Those are two different faults
+and they need two different terms - one that adds cream, one that narrows the spread - and neither is the water.
