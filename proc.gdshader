@@ -8,6 +8,12 @@ uniform float uDbg = 0.0;
 // TERM WAS TRIED FIRST AND IS A DEAD LEVER: scaling (0.6 + 0.8*ray2) down to 0.3 returned a BIT-IDENTICAL frame
 // (bf3f31cb8942), so the pale fin's visible structure is albedo, not emission.
 uniform float uRayMod = 1.0;
+// THE PALE FIN'S ALPHA STRIATION DEPTH (Dec 14 13:1x), the third and last lever in the chain. (0.78 + 0.22*ray2) rewritten as
+// (0.878208 + uAlphaMod*0.22*(ray2 - 0.4464)) is IDENTICAL at 1.0: 0.878208 - 0.22*0.4464 = 0.78 exactly, and the mean is held by
+// construction because 0.4464 IS the MEASURED mean of ray2 over the pale caudal mask (ray dump at t 23.50: mean 0.4464, median 0.4000,
+// p10 0.031, p90 0.925), not the assumed 0.40. The per-window means run 0.489, 0.442, 0.409, 0.394, 0.453, so the hold is exact on the
+// fin's total and drifts by at most 0.22*|k|*0.043 per window, which is 0.0095 at k = 1 and stated rather than assumed away.
+uniform float uAlphaMod = 1.0;
 uniform float uNoFog = 0.0;
 uniform float uFanVal = 0.0;   // 1: base-to-tip gradient moves CHROMA at constant luminance instead of losing value
 uniform float uHideBody = 0.0;
@@ -305,7 +311,7 @@ void fragment(){
 		// than of a bright surface. At alpha 0.78 over water at 0.70 luminance the composite is 0.78*0.02 +
 		// 0.22*0.70 = 0.17 - the measured value exactly. A black fish in water is nearly opaque to a viewer
 		// looking at it against a lit background; the pale fish is the one that should stay translucent.
-		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.78 + 0.22*ray2), (0.95 + 0.05*ray2), uDark);
+		alpha = mix(0.92, mix(uAFade, 0.985, uDark), smoothstep(0.08, 0.95, vB)) * mix((0.878208 + uAlphaMod*0.22*(ray2 - 0.4464)), (0.95 + 0.05*ray2), uDark);   // uAlphaMod scales the pale fin's alpha striation; 1.0 is the shipped 0.78 + 0.22*ray2
 		// THE DARK FAN'S MEMBRANE TRANSMITS AND ITS RAYS DO NOT (Dec 13 06:5x). Measured on the reference's tail
 		// in f_004 with a hand-placed polygon and two background estimators: the membrane transmits 0.22 to 0.44
 		// of what is behind it, and the fin is BIMODAL at 0.08-0.17 (rays) and 0.58-0.75 (membrane) with a trough

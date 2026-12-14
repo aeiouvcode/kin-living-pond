@@ -8996,3 +8996,33 @@ TWO MORE OF MAIN'S CORRECTIONS APPLIED:
 
 ON THE BAND TIMESTAMP: Main's point is taken and applied. Bands are derived at the timestamp the gate uses, not at a six-frame set and
 then widened, and no second render was added.
+
+### THE ALPHA LEVER IS THE THIRD TERM ELIMINATED, AND THE CHAIN ENDS HERE AS MAIN ORDERED (Dec 14 13:1x)
+
+The rewrite, mean-preserved with a MEASURED mean rather than the assumed 0.40: ray2 over the pale caudal mask measured 0.4464 mean
+(median 0.4000, p10 0.031, p90 0.925; per window 0.489, 0.442, 0.409, 0.394, 0.453). The alpha's ray term became
+(0.878208 + uAlphaMod*0.22*(ray2 - 0.4464)), identical at uAlphaMod = 1.0 because 0.878208 - 0.22*0.4464 = 0.78 exactly.
+
+  THE IDENTITY HELD BIT-EXACT: FT_ALPHAMOD=1.0 returned bf3f31cb8942, the pre-change frame. So the rewrite is clean and the lever
+  reaches the frame (0.25 returned 275af58b3e34).
+
+  AND IT MOVED ALMOST NOTHING:
+     pos      1.0: contrast/mean    0.25: contrast/mean    reference
+      10%       0.075 / 0.962        0.072 / 0.959         0.067
+      30%       0.075 / 0.939        0.071 / 0.937         0.018
+      50%       0.085 / 0.913        0.078 / 0.913         0.016
+      70%       0.058 / 0.882        0.056 / 0.880         0.016
+      90%       0.068 / 0.851        0.066 / 0.851         0.014
+    fin mean 0.888 -> 0.887. A 4x cut in the alpha's ray modulation buys about five per cent.
+
+ONE MORE TEST, free and it rules out the obvious alternative: the same fin with the BLOSSOMS OFF reads 0.075, 0.073, 0.075, 0.045, 0.055
+against the blossoms-on 0.075, 0.075, 0.085, 0.058, 0.068. The blossoms in front of the fin contribute a little and are not the source.
+
+THREE TERMS ELIMINATED WITH NUMBERS: the emission (4x cut, frame bit-identical), the albedo striation (4x cut, 0.075 to 0.052), the
+alpha striation (4x cut, 0.075 to 0.072). Main's instruction was to stop at three and report the class, and this is that report.
+
+THE CLASS STATEMENT, a modelling statement rather than a parameter: the pale fin's apparent texture survives every modulation term being
+cut to a quarter, so it is not modulation. What remains in the pale fin's path is the scale texture, the fan transmission mix, the base
+gradient and the lighting terms, and the reference's fin has none of this at this resolution, being flat at 0.014 to 0.018 along its
+whole length on both of its fins. Our fin is not too contrasty in any one term; it carries a structure the reference does not have, and
+the next unit is to find which term carries it rather than to tune any of the three already eliminated.

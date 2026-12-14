@@ -56,7 +56,22 @@ BANDS = {
     # sample exists at this timestamp. The renderer is bit-deterministic, so repeat runs add no spread; what is missing is the spread
     # across legitimately different builds. These bands are PROVISIONAL until a few units have passed through them, and they are
     # narrow on purpose so that a structure change lands outside them.
+    # FINMEAN AS A FLOOR, NOT A BAND. Two different questions live in this field and only one of them survives a redesign of the
+    # fin. "Does a fin exist" is invariant across every fin this lane will ever draw and is a one-sided floor: 0.741 with the fins
+    # hidden, 0.926 with them, so a floor at 0.80 sits clear of both and NEVER needs re-baselining. "Has the fin changed when I did not
+    # mean it to" is the tight band below, which belongs to a BUILD rather than to the project and must be re-baselined deliberately,
+    # with the old and new values written into LANE-RECORD. A deliberate re-baseline with both numbers is a measurement; a quiet one is
+    # how a check stops checking.
+    'finExists':   (0.800, None),      # ONE-SIDED FLOOR, invariant. Catches a fin that vanishes.
+}
+
+# BUILD-SPECIFIC bands: these answer "did the fin change", they belong to the build named in BUILD_TAG, and an intended change to the
+# fin must re-baseline them ON PURPOSE with both numbers recorded.
+BUILD_TAG = 'deep2 9e83fe9/aaefe88-era, t 15.10 frame'
+BUILD_BANDS = {
     'finMean':     (0.880, 0.965),
+    # finContrast is a STRUCTURE check for this build and it CANNOT catch a missing fin: its band contains both the with-fins 0.0556
+    # and the hidden-fins 0.0709. Say so here, because a later reader seeing a band will assume it covers more than it does.
     'finContrast': (0.042, 0.072),
 }
 
@@ -77,22 +92,25 @@ def fin_fields(f):
 def check_one(f):
     fr, bm, bp, ir, pu, rad, br = fingerprint.measure(f)
     fm, fc = fin_fields(f)
-    got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad, 'finMean': fm, 'finContrast': fc}
+    got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad,
+           'finExists': fm, 'finMean': fm, 'finContrast': fc}
+    ranges = dict(BANDS)
+    ranges.update(BUILD_BANDS)
     if ir is None:
         got.update({'irisR': None, 'irisG': None, 'irisB': None})
     else:
         got.update({'irisR': ir[0], 'irisG': ir[1], 'irisB': ir[2]})
     fails = []
     print('  %-14s' % os.path.basename(f), end='')
-    for k, (lo, hi) in BANDS.items():
+    for k, (lo, hi) in ranges.items():
         v = got[k]
         if v is None:
             fails.append('%s NOT MEASURABLE' % k)
             print(' %s=--' % k, end='')
             continue
-        ok = lo <= v <= hi
+        ok = (v >= lo) if hi is None else (lo <= v <= hi)
         if not ok:
-            fails.append('%s %+.4g outside %.4g..%.4g' % (k, v, lo, hi))
+            fails.append('%s %+.4g outside %s' % (k, v, ('>= %.4g (floor)' % lo) if hi is None else ('%.4g..%.4g' % (lo, hi))))
         print(' %s=%.4g%s' % (k, v, '' if ok else '!'), end='')
     if br is None:
         print('  bodyRange=NOT MEASURABLE NOT GATED')

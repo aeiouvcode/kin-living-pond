@@ -1263,6 +1263,7 @@ func _make_model_fish(kind: String) -> Fish:
 	# is one proc.gdshader surface plus two eye.gdshader meshes, and nothing carries fin.gdshader). Setting it on the fin-material
 	# block near line 1370 reaches no mesh, which is why two renders with it there came back bit-identical.
 	sm.set_shader_parameter("uRayMod", float(OS.get_environment("FT_RAYMOD")) if OS.get_environment("FT_RAYMOD") != "" else 1.0)
+	sm.set_shader_parameter("uAlphaMod", float(OS.get_environment("FT_ALPHAMOD")) if OS.get_environment("FT_ALPHAMOD") != "" else 1.0)
 	sm.set_shader_parameter("uDbg", dbg)
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))
