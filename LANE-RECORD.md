@@ -10072,3 +10072,35 @@ WHAT IS LEFT STANDING, stated as what can be defended: on a pale fin's margin ag
 reference's, and our coupling with the local sharpness is the same as the reference's within 0.02. The deficit is AMOUNT at a soft margin,
 which is what the very first scale sweep said before the placement work complicated it, and the coupling work that followed was measuring
 the other fish.
+
+### THE "OTHER" CLASS IS BLOSSOMS, NOT CAPTION TEXT (Dec 14 17:5x)
+
+Main's catch was that the reference frames carry high-contrast caption text over the picture and a steepest-gradient detector will lock onto
+letterforms as readily as onto a fish's edge, so the 26 per cent "other" class might be partly measuring letters. Checked by drawing the
+margin points coloured by class on the frame: /downloads/look/ref_class_map.png, blue = water beyond the fall, green = dark fish, red = other.
+
+WHAT THE MAP SHOWS. The BLUE points sit on the pale fin's upper-left boundary against blue water. The GREEN points sit on the black moor's
+outline. The RED points are scattered through the upper-left, and they are ON THE BLOSSOM PETALS - the pale pink flowers in front of and
+beside the fin - not on any text. There is no caption in the measured region of f_004 at all.
+
+SO THE "OTHER" CLASS IS BLOSSOMS, and its +0.600 coupling is a measurement of flower edges. That is the mixture problem one layer further
+down and it is now identified: the reference's margin instrument is sampling three edge types - fin against water, fin against dark fish,
+and fin against blossom - and only the first is the object the comparison is about. Text is not a contaminant in f_004, but the captions
+sit in different places in the other frames and must be excluded by region whenever a frame's measured arc crosses one.
+
+WHAT THIS DOES TO THE LAST RESULT: nothing. The water class is unaffected - it is defined by water beyond the fall, and the red points were
+already excluded from it - so the finding that ours is -0.121 and the reference -0.105 inside the water class stands, and so does the
+amplitude deficit of about 3.3 inside that class. What the map adds is a third contaminant to exclude by construction rather than a change
+to the numbers.
+
+THE FRAMING QUESTION IS NOT ANSWERED BY THE PROXIES I TRIED. Bright-pixel area, bright bounding box and dark-pixel area per frame give
+129214 / 41984 / 13471 / 18513 / 23323 for f_004, f_013, f_020, f_024 and f_030, but those masks include background objects and blossoms,
+so they measure the scene rather than the fish. Main's reading from the images - the tank wall and waterline visible in one frame and gone in
+the other, the fish occupying forty per cent of the width against sixty - is better evidence than any of those numbers, and it says the
+framing changes by a factor of one and a half to two between two frames of the same sequence. A per-frame fish size that could be trusted
+needs the fish isolated per frame, which is the hand-marking work; until then the cross-frame stability question stays open and any frame
+pair used for comparison must be chosen for similar framing by eye.
+
+STATUS: the water class is the only matched subset and both numbers that survive are measured inside it. Three contaminants are now excluded
+by construction on the reference side - dark fish, blossoms, and text where a frame's arc crosses a caption - and the next comparison must
+print the class shares so a reader can see what was excluded rather than trusting that it was.
