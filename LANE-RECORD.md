@@ -11478,3 +11478,36 @@ model would absorb the fish.
 
 SO THE BOTH-OBJECTS-IN-ONE-FRAME PROGRAMME IS CLOSED ON THIS REFERENCE, as Main said it would be if the assembled frame failed. The evidence is not one rule failing
 but four checks failing at two model orders, with the assembled frame as the decisive one, and the cause is a property of the footage rather than of the rule.
+
+### THE FISH, LOOKED AT AND COMPARED BY EYE FOR THE FIRST TIME: NINE NAMED DIFFERENCES (Dec 14 23:5x)
+
+THIS IS JUDGEMENT, NOT MEASUREMENT, and it is labelled that way throughout. Main's instruction: hand-trace three poses and state the differences that can be seen,
+because every surviving number on this lane is about the blossoms and the fish has never been compared to anything.
+
+WHAT WAS DONE, and its limits. Three pairs, each shown as a crop scaled to the same bounding box: reference f_020 against our plain-water setup, reference f_024
+against our plain-water setup, reference f_004 against our canopy setup (bspread 1.50). Sheet at /downloads/fish_shape_compare.png.
+  The first attempt traced an automatic outline and was DISCARDED: the mask fragmented into lobes, the two panels of each pair came out at different zooms, and the
+  overlay was not a comparison of anything. The second attempt used the largest warm component's bounding box to crop and scale, which makes SHAPE comparable and
+  SIZE not comparable. Our crops also carry the caption text, because the caption is pale and warm and lands inside the bounding box.
+  A human tracing an outline twice and comparing is a legitimate instrument; it is a different class of evidence from a measurement, and nothing below has a number.
+
+1. BODY OUTLINE. Ours is a blunt teardrop, deepest near the middle, tapering to a short pointed snout. The reference's body holds nearly constant depth from behind
+   the head to the caudal peduncle and then narrows. Ours has NO CAUDAL PEDUNCLE: the body runs straight into the caudal fin.
+2. HEAD IS NOT SEPARATED FROM THE BODY. The reference has a clear curved operculum line dividing head from flank in all three poses. Ours has none; the head is the
+   same pink surface as the flank.
+3. EYE POSITION. Ours sits high and far back, roughly two thirds of the way from the snout toward the caudal. The reference's sits forward, close to the top of the
+   head and near the snout. This is the largest single positional difference in the comparison.
+4. A STRAIGHT DARK LINE crosses our flank from upper-front to lower-rear in every pose. Nothing like it appears in any reference frame. It reads as a seam or a crack
+   in the body, and it is the most obviously wrong single feature in the crop.
+5. FIN RAYS. Ours carries high-contrast, evenly spaced, STRAIGHT ribs across the entire fin, converging nowhere, reading as a ribbed fan or shell. The reference's
+   rays are fine, curved, converge at the fin's base and are barely visible beyond the first third.
+6. FIN EXTENT AND PROPORTION. Our dorsal fan stands about as tall as the body is deep; the reference's dorsal is a low fin along the back at roughly a quarter of the
+   body depth. Our caudal is a wide ribbed fan; the reference's is a flowing veil whose rays are not individually visible at this size.
+7. TONE WITHIN THE FRAME. Our body is uniform pale pink with almost no gradient. The reference's is warm gold with a clear dorsal-to-belly gradient. This is a
+   WITHIN-FRAME tonal range statement, not the withdrawn cross-frame brightness comparison, and it is made by eye on both crops.
+8. SCALES. Absent in ours at every pose. Visible as clear rows on the reference's flank, with a lateral line.
+9. MOUTH. Ours ends in a small notch at the snout tip that reads as a beak. The reference's is a subtle line under a rounded snout.
+
+THE ORDER I WOULD FIX THEM IN, if asked: the straight line (4) and the eye position (3) are the two that read as WRONG rather than merely different; then the head
+separation (2) and the peduncle (1), which are what make the fish read as one continuous pink mass; then the fin ribs (5) and the dorsal's extent (6), which are
+what make it read as a paper fan; tone (7) and scales (8) last, because they are surface detail on a shape that has to be right first.
