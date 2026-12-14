@@ -157,6 +157,20 @@ void fragment(){
 	// SOFT PROFILE (Dec 13 08:0x): 0.35-0.9 was a near-step, and a step gives a hard edge, and a hard edge is what makes a
 	// finger. 0.20-0.95 is a gradient over most of the spacing, which is what the reference's fold-to-membrane transition is.
 	float ray2 = smoothstep(0.20, 0.95, ray);
+	// FT_NORAY: ZERO THE STRIATION RATHER THAN SCALE IT (Dec 14 16:0x). The striation was eliminated as a MODULATION by
+	// scaling its albedo and alpha depths to a quarter, and Main's correction says that proves it is not a modulation and cannot
+	// prove it is not a BASE. This holds ray2 at its MEASURED MEAN over the pale caudal mask, 0.4464 (ray dump, t 23.50), which
+	// removes every spatial difference the ray pattern makes - albedo striation, alpha striation, the rib-versus-gap alpha split,
+	// the rib transparency and the rayOpaque term - while holding the mean so the fin's level is not confounded with the test.
+	// PREDICTIONS, written before the render, read at FOLD SCALE in the 7 to 14 degree band with the shipped geometry pinned:
+	//   (1) THE DISCRIMINATOR, and it is Main's: the fine-in-sharp correlation should go from +0.306 TOWARD ZERO, not merely lose
+	//       amplitude. A base that drives the coupling, removed, removes the coupling.
+	//   (2) if instead the fold-scale amplitude drops while the correlation stays near +0.306, the striation is a PASSENGER and
+	//       something else drives both the amplitude and the coupling.
+	//   (3) the expectation from the edge-length arm, which took the same correlation to -0.041: edge length and the ray pattern are
+	//       two properties of the same geometry, so a coupling sensitive to one is plausibly carried by the other, and this arm is
+	//       predicted to behave like that one rather than like the mesh arms, which left the correlation within 0.1.
+	if (OS.get_environment("FT_NORAY") != "") ray2 = 0.4464;
 	if (fin < 0.5) {
 
 		// UV SEAM PROBE (Dec 14 05:0x). The body's v runs 0..1 around the circumference and the lookup multiplies it by 25, so v = 0

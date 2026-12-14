@@ -9763,3 +9763,41 @@ METHOD, recorded because Main asked for it: THE PINNING TECHNIQUE. When an arm c
 INPUT TO THE MEASUREMENT rather than to the render, so the shipped root, R, mean direction, half-width and contrast normalisation can
 be forced on both frames and the arm re-read without spending a render. It turned the edge-length arm from confounded to clean at zero
 cost. What it cannot remove is a real change in the object's size, and that has to be stated beside the result.
+
+### ZEROING THE STRIATION IS THE FIRST ARM TO MOVE THE VARIATION THE RIGHT WAY, AND IT FLIPS THE COUPLING (Dec 14 16:1x)
+
+Main's discriminator, registered in the source before the render: zeroing the striation should take the fine-in-sharp correlation from
++0.306 TOWARD ZERO, not merely lose amplitude, because a base that drives the coupling, removed, removes the coupling. ray2 is now held
+at its measured mean 0.4464, which removes every spatial difference the ray pattern makes while holding the fin's level.
+
+  arm        fold amp   sharp third   soft third   correlation   mean steepness   broad spread [95% interval]   CV
+  shipped    1.2944      1.5897        0.9747       +0.306          22.02          18.19 [16.18 - 21.19]        0.264
+  FT_NORAY   2.3544      2.0690        2.8028       -0.316          18.55          26.35 [24.23 - 31.22]        0.497
+
+FOUR THINGS, and the first three were not predicted:
+
+1. THE DISCRIMINATOR FIRED, AND PAST ZERO. The correlation went +0.306 to -0.316, through zero and out the other side. So the striation
+   is not a passenger: it is what provides the positive fine-in-sharp coupling we have. Without it the fine structure sits in the SOFT
+   regions instead. Prediction 1 was "toward zero" and the honest report is that it overshot.
+2. THE VARIATION WENT UP AT BOTH SCALES, which reverses the pattern of every previous arm. Broad spread 18.19 to 26.35 with DISJOINT
+   intervals, a 45 per cent rise and the first arm to move it upward; fold amplitude 1.2944 to 2.3544, an 82 per cent rise; CV 0.264 to
+   0.497. Every arm before this one either did nothing or moved the variation down.
+3. SO THE STRIATION WAS SUPPRESSING THE MARGIN'S MEASURED VARIATION while providing the coupling. Both effects at once, and the two are
+   separable in the numbers: the amplitude rises when it is removed and the sign of the coupling flips.
+4. THE MECHANISM OF THE SUPPRESSION, stated as a reading rather than a finding: a striated fin has many local falls along any ray, so
+   the steepest-fall detector can latch onto a rib rather than the margin, and that scatter flattens the apparent structure. Removing
+   the striation removes the scatter and reveals more of the margin's own shape. Whether what is revealed is REAL structure or simply a
+   cleaner detector is the next question and it is checkable, but the direction of the effect is now established.
+
+WHAT THIS ARM IS NOT: a shipping candidate. Removing the striation removes the fin's visible ray pattern, which is a real feature of
+both the reference and our frame, so this is a diagnostic arm and the frame it produced is not a build anyone would ship.
+
+WHERE IT LEAVES THE DEFICIT: with the striation zeroed our broad spread is 26 against the reference's 66 to 77, so the striation accounts
+for part of the gap and roughly a third of it. And the coupling, which is the part of the target that matters, is now NEGATIVE where the
+reference is +0.635. So the striation is implicated in both quantities, is not sufficient for either, and is not the source of the
+positive coupling the reference has.
+
+THE NEXT QUESTION, stated before the next arm rather than after: does the reference's own margin show the same behaviour when its ray
+pattern is removed? It cannot be removed from a video frame, but the striation's contribution can be estimated by the same ridge detector
+run on a ray-suppressed version of the reference - a local smoothing along the ray direction only. If the reference's coupling survives
+that and ours does not, the difference is in what the margin does between the rays rather than in the rays themselves.
