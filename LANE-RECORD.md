@@ -10406,3 +10406,46 @@ against a moving bright veil.
 
 SO THE SCALLOP COMPARISON IS AVAILABLE, not unavailable - on f_021 or f_024 rather than f_004. The scallop depth and the steepness stay
 unmeasured until the fin is separated from the body inside the region and the overlay is checked again.
+
+### THE WATER TAIL IS A SETUP, NOT A PROPERTY: THE COMPRESSION FINDING DOES NOT SURVIVE (Dec 14 19:1x, Main's challenge)
+
+Main asked which reference frames the recorded water band came from - p75 170.7, p90 207.3, glint above 220 in 5.6 per cent - and warned that
+if they were from the blossom setup the band contains petals, making the compression finding a mixture.
+
+FIRST, THE PROVENANCE, STATED PLAINLY. Those figures are NOT IN THIS LANE'S RECORD and not in this session's transcript except as Main's
+own quotation: a grep of LANE-RECORD.md for 170.7, 207.3, "glint" and "water band" finds nothing, and the transcript search finds only the
+message that asked about them. So I cannot say which frames produced them and I am not going to assert that they were mine. What I can say
+is that 207.3 is EXACTLY the median p90 of the blossom setup measured below, which is suggestive and is not proof.
+
+SECOND, THE MEASUREMENT, DONE ON A CONSTRUCTION RATHER THAN A REGION. tools/watertail.py takes the statistic over BLUE-DOMINANT PIXELS ONLY
+(B - R > 0.06). Water on these frames has B - R about +0.19 and a pale petal is near zero or negative, so the filter cannot contain a petal,
+a fish or a caption, and it needs no horizon, no band and no box. All fifty frames are then comparable on one rule, which is the thing the
+contact sheet showed was missing. Values on the 0-255 scale to match the recorded figures.
+
+    setup                              p75     p90     p99    >220
+    BLOSSOM TANK f_001-f_010  (n=10)   184.7   207.3   232.1    4.7%
+    PLAIN WATER f_021-f_027   (n=7)    153.4   186.4   213.5    0.5%
+    OURS ZBASE                         183.0   202.9   227.1    2.4%
+    all fifty frames (median)          173.3   196.0   233.4    4.7%   (p75 range 58.2 to 227.7)
+
+THREE THINGS FOLLOW, AND THE THIRD IS THE IMPORTANT ONE.
+
+1. The reference's own water varies enormously between setups - p75 from 58 to 228, glint from 0.0 to 25.3 per cent. A single reference water
+   number is not a property of the reference; it is a property of the frame you picked.
+
+2. The petals were not in the statistic. On blue-dominant pixels the blossom setup still reads a fat tail, but that is the water in that tank
+   being genuinely brighter and more variable, not a petal leaking in. So Main's mixture diagnosis was right about the cause and the
+   construction removes it: the difference survives the filter.
+
+3. OURS MATCHES THE BLOSSOM SETUP AND IS NOWHERE NEAR THE PLAIN-WATER SETUP. p75 183.0 against 184.7 and 153.4; p90 202.9 against 207.3 and
+   186.4; glint 2.4 per cent against 4.7 and 0.5. Against the setup our frame actually resembles - the blossom tank - we are inside a few
+   units on p75 and p90 and low on the glint tail. Against the plain-water frames our water is far BRIGHTER than the reference's.
+
+SO "OUR WATER'S TAIL IS COMPRESSED AGAINST THE REFERENCE'S" IS WITHDRAWN AS A GENERAL CLAIM. It is at best a statement about one setup, and
+on the setup where the fin can actually be measured - f_021 to f_027 - the sign is the opposite: the reference's water there is darker and its
+tail thinner than ours. A day of tail work was aimed at a comparison between our water and a water that is not the water behind the fin we
+are trying to match.
+
+WHAT THIS SETTLES AND WHAT IT LEAVES. The lane now has one claim that survives its own noise (no fold-scale structure in either fan, 0.80 to
+2.69 px against a fold scale of 15 to 29 px) and no live water claim at all. Every future comparison names its SETUP and says why that one -
+and for the fin that setup is f_021 to f_027, plain blue water, no blossom within reach.
