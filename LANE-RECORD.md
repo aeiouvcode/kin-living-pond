@@ -9183,3 +9183,22 @@ UNDETERMINED, with the numbers on the table, rather than "finer than the mesh".
 WHAT WOULD SETTLE IT, and it is the next step rather than another analysis: the zeroing pass on the four base-kind candidates with the
 crossing count as the readout, and the count computed on a band-limited residual with the band stated before the render. If zeroing a term
 drops the count toward the reference's 6, that term is the carrier and the period question stops mattering.
+
+### THE SPECTRUM'S NOISE FLOOR: THE HUMP IS REAL AT BINS 4 AND 5, MARGINAL AT BIN 3 (Dec 14 13:1x)
+
+Same spectrum, same window length, computed over three regions known to be smooth, so the floor is measured rather than assumed:
+
+  open water, bottom left     bin1 29.10  bin2 23.38  bins 3-5  4.64  3.84  2.87
+  open water, bottom right    bin1 30.08  bin2 22.20  bins 3-5  5.63  2.38  1.01
+  pale fish body, mid-flank   bin1  5.90  bin2  8.51  bins 3-5  4.52  3.21  1.95
+  PALE CAUDAL                 bin1  3.70  bin2  5.20  bins 3-5  7.90  7.50  5.70
+
+SO THE HUMP IS REAL, and the margin differs by bin: at bin 3 the fin's 7.90 sits against a floor of 4.5 to 5.6, a factor of 1.4 to 1.7,
+which is thin; at bin 4 its 7.50 sits against 2.4 to 3.8, a factor of 2 to 3; at bin 5 its 5.70 sits against 1.0 to 2.9, a factor of 2
+to 5. The structure is established at bins 4 and 5 and marginal at bin 3, and the bins are where the claim belongs from now on rather
+than the crossing count, which is retired for this question because an unsmoothed sign count cannot separate structure from pixel noise
+and no smoothing scale was stated before it ran.
+
+THE READOUT FOR THE ZEROING PASS IS NOW A THRESHOLD THAT CAN BE STATED BEFORE THE RENDERS: a term is the carrier if zeroing it drops the
+pale caudal's bin-4 amplitude from 7.50 toward the floor of 2.4 to 3.8, with bin 5 following it down from 5.70 toward 1.0 to 2.9. Four
+renders, one base-kind term zeroed each, in this order: the rim term, the fan transmission mix, the base gradient, the mesh density.
