@@ -9026,3 +9026,28 @@ cut to a quarter, so it is not modulation. What remains in the pale fin's path i
 gradient and the lighting terms, and the reference's fin has none of this at this resolution, being flat at 0.014 to 0.018 along its
 whole length on both of its fins. Our fin is not too contrasty in any one term; it carries a structure the reference does not have, and
 the next unit is to find which term carries it rather than to tune any of the three already eliminated.
+
+### THE SCALE TEXTURE IS RULED OUT, AND THE FOURTH CANDIDATE IS A SMOOTH TERM THE MEASURE MAY BE MISREADING (Dec 14 13:1x)
+
+FT_NOTEX=1, everything else identical: the frame CHANGES (60157d48db0f against bf3f31cb8942, so the flag reaches the build) and the
+pale caudal's profile contrast does NOT: 0.076, 0.075, 0.085, 0.058, 0.068 against the current 0.075, 0.075, 0.085, 0.058, 0.068,
+identical to three decimals at every position. So the scale texture is not applied to the pale fin - it changes the body, which is why
+the hash moved - and it is not the carrier.
+
+That leaves Main's two candidates down to one: the base gradient, which is a smooth term applied along the whole fin.
+
+AND THAT EXPOSES A PROBLEM WITH MY OWN MEASURE, which has to be said before the next number is trusted. The statistic is a p90-p10 of
+the luminance after subtracting a 15 px moving average. A STEEP SMOOTH RAMP is not removed by a 15 px average; its curvature survives as
+residual, so the measure cannot currently tell texture from a gradient. The pale fin's base mixes toward a tip colour over vB 0.1..0.95,
+which is exactly such a ramp. So part of the 0.058 to 0.085 may be the ramp rather than any structure, and the reference's flat 0.014 to
+0.018 would then mean its ramp is gentler rather than that it has no texture.
+
+MAIN'S SEPARATOR IS THE RIGHT ONE AND IS NEXT: a power spectrum over the fin region. A texture has a characteristic scale and shows a
+peak; a smooth ramp shows falling energy toward high frequency with no peak. One FFT on the region already masked decides it, and it
+costs no render. Until that is done, the class statement stands but its cause is undetermined between a gradient and a texture, and the
+record should not claim the second.
+
+MAIN'S PROFILE READING IS RECORDED AS THE SHARPER FORM OF THE TARGET: the reference is flat from 30 per cent outward (0.018, 0.016,
+0.016, 0.014) with one elevated value at the base (0.067) where the fin meets the body. Ours is 0.075, 0.075, 0.085, 0.058, 0.068 -
+elevated everywhere, ratios 1.1x, 4.2x, 5.3x, 3.6x, 4.9x. The BASE ALREADY AGREES (0.075 against 0.067), so the root is a free control
+that any change must leave alone, and the fix is subtraction rather than addition.
