@@ -11329,3 +11329,35 @@ instead - blossom area over the largest warm component's footprint - is invalid 
 our frames (the fish plus everything merged into it) and 17k to 21k px on the reference's (a blossom cluster), so the reference's coverage came out at 1.00 to 1.08,
 which is nonsense. THE FIX IS AVAILABLE AND NOT YET RUN: the reference has a canopy-free setup of its own, the plain-water frames f_011 to f_027, so its fish
 footprint can be measured there and coverage taken against it on f_001 to f_005.
+
+### THE COVERAGE ANCHOR IS BLOCKED BY A BIGGER FINDING: OUR FISH IS NOT THE SAME BRIGHTNESS AS THE REFERENCE'S (Dec 14 23:5x)
+
+Main's next step was to anchor coverage on the reference's plain-water frames, taking the fish footprint there. Attempted, and it does not close, because the
+mask cannot find the same object on both sides. The numbers that show it, all at matched width 960 with one rule - warm is (R-B > 0.02) and (L > 0.45):
+
+    reference f_021, its plainest water frame:  the largest warm component is 7,628 px, which is 1.0 per cent of the frame
+    our canopy-free gate frame:                 the largest warm component is 227,512 px, which is 21 per cent of the frame
+
+The lane already knows the two fish occupy the same share of the frame, 0.0723 against 0.0753, so the true figures should be about 77,000 and 80,000 px. One side
+is 10 times too small and the other is 3 times too large, from the same rule. The reason is luminance:
+
+    median luma of the fish population   reference f_021 0.694      ours 0.870
+    median saturation                    reference 0.102           ours 0.098
+
+A single luma floor at 0.45 therefore catches a tenth of the reference's fish and all of ours plus everything near it. THE COVERAGE ANCHOR CANNOT BE MEASURED UNTIL
+THERE IS A FISH MASK THAT FINDS THE FISH ON BOTH SIDES, and that is the same blocker, not a separate one.
+
+AND THE BLOSSOM-TO-FISH SEPARATION IS ITSELF A TWO-SIDED DIFFERENCE, measured on populations defined by that same rule:
+
+    reference f_004   fish sat 0.133, luma 0.847     blossoms sat 0.180, luma 0.796   -> blossoms are MORE saturated and DARKER
+    reference f_001   fish sat 0.157, luma 0.764     blossoms sat 0.184, luma 0.780   -> blossoms more saturated, slightly BRIGHTER
+    ours, bspread 1.50   fish sat 0.098, luma 0.853  blossoms sat 0.114, luma 0.847   -> blossoms 0.016 more saturated, 0.006 darker
+
+The saturation gap between blossom and fish is 0.047 and 0.027 in the two reference frames and 0.016 in ours; the luma relation differs in SIGN between the two
+reference frames, so only the saturation gap is quotable and it is a factor of two to three smaller on our side. That is a candidate mechanism for the canopy
+reading as sprites laid over a fish rather than as blooms in front of one, and it is the first property measured today that is a RELATION BETWEEN the two objects
+rather than a marginal of either.
+
+CAVEAT, stated so it is not carried as a target: these populations come from a coarse mask that demonstrably picks a different object on each side (above), and the
+reference's two frames disagree on the sign of the luma relation. The saturation gap is the only figure here that survives both frames, and it needs a fish mask
+that works on both sides before it is a target. The population medians are quoted with their n in the run output.
