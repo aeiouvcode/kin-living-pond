@@ -12205,3 +12205,23 @@ artifact as ours, on both sides, symmetrically. The reference eye in f_024 has a
 THE ACCEPTANCE "catchlight 0.15..0.25 of the pupil's width" IS WITHDRAWN. It was never a property of the reference; it was a property of a
 box edge. Three units chased it. What the frame shows in both eyes is a soft sheen on the pupil's rim (0.15 on the reference, 0.23..0.30
 on ours) and no interior highlight, which is what the build now draws.
+
+## Dec 15 03:5x - the iris colour is not one number, and ours runs the gradient the wrong way
+
+NEW FIELD: iris_outer_colour, sampled from the amber blob's OWN PIXELS in the outer half of the blob's own extent, so a disc and a ring of
+the same material give the same answer. That invariance is the property the old irisR/G/B fields lack and it is asserted, not assumed:
+tools/test_iris_colour.py draws a solid amber disc and the same amber as a ring around a big pupil and requires both to return
+(0.720, 0.450, 0.260). Both do, to the digit.
+
+AND THE REAL FRAMES SAY SOMETHING THE OLD FIELDS COULD NOT:
+                          old field (annulus at 0.6..0.9 of the blob)      irisOuter (outer half of the amber pixels)
+  reference at our scale        0.704 0.442 0.247                              0.782 0.572 0.470
+  ours                          0.805 0.489 0.262                              0.677 0.453 0.309
+THE TWO FIELDS DISAGREE IN SIGN. The old field says our iris is too BRIGHT by +0.10/+0.05; the new one says it is too DARK by
+-0.11/-0.12/-0.16. Both are true because they sample different radii of a gradient:
+  THE REFERENCE'S IRIS RUNS DARK INSIDE TO PALE OUTSIDE - 0.70/0.44/0.25 at the inner part, 0.78/0.57/0.47 at the rim, with blue more
+  than doubling. That is the bright band along the top of its eye.
+  OURS RUNS PALE INSIDE TO DARK OUTSIDE - 0.805/0.489/0.262 then 0.677/0.453/0.309. The ramp in eye.gdshader is
+  mix(bright, dark, smoothstep(1.36, 1.50, ang)), i.e. darkening outward, which is the opposite of the reference.
+So the iris's colour is NOT a scalar and the two red channels are not "the iris is the wrong colour": the direction of the gradient is
+wrong. That is the unit, and it is the same area as the rim sheen Main flagged (0.15 on the reference against 0.23..0.30 on ours).

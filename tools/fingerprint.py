@@ -151,7 +151,8 @@ def measure(path):
             body_range = (l15 - l85, top, bot, y0, y1)
     pw, ph, share = pupil_box(B, L, icy, icx, radius)
     cw, ch, csh = catchlight_box(B, L, icy, icx, radius, pw, iris)
-    return front, body_med, body_px, iris, pupil, radius, body_range, pw, ph, share, cw, ch, csh
+    ioc = iris_outer_colour(B, L, icy, icx, radius)
+    return front, body_med, body_px, iris, pupil, radius, body_range, pw, ph, share, cw, ch, csh, ioc
 
 
 def catchlight_box(B, L, cy, cx, rad, pw, iris=None, margin=0.05, near_k=3.0):
@@ -212,6 +213,32 @@ def catchlight_box(B, L, cy, cx, rad, pw, iris=None, margin=0.05, near_k=3.0):
     # MEASURED THE OTHER WAY, inside the PUPIL's box, where the iris cannot contaminate it: reference catchlight 6 x 3 px = 0.235 of its
     # pupil's width at our magnification (0.286 raw, so the ratio holds across scale), ours 1 x 1 = 1.000 - our catchlight is as wide as
     # our entire pupil. That is the finding the frame is showing.
+
+
+def iris_outer_colour(B, L, cy, cx, rad, inner=0.5):
+    """THE IRIS'S COLOUR, SAMPLED FROM THE AMBER PIXELS THEMSELVES (Dec 15 03:5x), added because the reference-anchored irisR/G/B fields
+    stopped certifying the colour the moment the pupil grew. Those sample a radius annulus at 0.6..0.9 of the amber blob's EQUIVALENT
+    radius from the blob's CENTROID - and once a 9 px pupil sits inside a 15 px iris the blob is a thin ring whose centroid is in the pupil,
+    so the annulus lands on the ring's brightest inner edge and the channels read +0.09 bright with the ALBEDO UNTOUCHED.
+    This one cannot move that way: it takes the amber blob's own pixels, keeps those in the OUTER part of the blob's own extent, and
+    averages them. A disc and a ring of the same material therefore give the same answer, which is the property the old fields lack and
+    the property tools/test_iris_colour.py asserts on synthetics before this is used on the fish.
+    Returns (r, g, b) or None."""
+    if cy is None:
+        return None
+    yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
+    near = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2) < 3.0 * rad
+    amber = (B[:, :, 0] > 0.45) & ((B[:, :, 0] - B[:, :, 2]) > 0.22) & ((B[:, :, 0] - B[:, :, 1]) > 0.12) & near
+    if amber.sum() < 20:
+        return None
+    ys, xs = np.nonzero(amber)
+    d = np.sqrt((ys - cy) ** 2 + (xs - cx) ** 2)
+    outer = amber.copy()
+    keep = d > inner * d.max()
+    outer[ys[~keep], xs[~keep]] = False
+    if outer.sum() < 10:
+        return None
+    return tuple(float(B[:, :, c][outer].mean()) for c in range(3))
 
 
 def pupil_box(B, L, cy, cx, rad, dark=0.10, near_k=3.0):
@@ -280,7 +307,7 @@ def main(d):
     print('%-10s %6s %9s %8s %-22s %8s %5s %-26s' % (
         'frame', 'front', 'bodyMed', 'bodyPx', 'eyeIris', 'eyePupil', 'eyeRad', 'bodyRange'))
     for f in sorted(glob.glob(os.path.join(d, '*.png'))):
-        fr, bm, bp, ir, pu, rad, br, pw, ph, sh, cw, ch, csh = measure(f)
+        fr, bm, bp, ir, pu, rad, br, pw, ph, sh, cw, ch, csh, ioc = measure(f)
         if ir is None:
             irs, pus, rds = 'NOT FOUND', 'NOT FOUND', '-'
         else:
@@ -299,6 +326,7 @@ def main(d):
         print('           catchlight %sx%s  share of pupil %s' % (
             'NONE' if cw is None else cw, 'NONE' if ch is None else ch,
             'NONE' if csh is None else '%.3f' % csh))
+        print('           irisOuter %s' % ('NONE' if ioc is None else '%.3f %.3f %.3f' % ioc))
 
 
 
