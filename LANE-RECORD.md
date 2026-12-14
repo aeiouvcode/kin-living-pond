@@ -12805,3 +12805,26 @@ iris made near-neutral, which is a different construction from a saturation ramp
 
 CORRECTION TO THE FLOOR, recorded so it is not reused: any amber-extent acceptance must be measured within a geometric restriction around the
 pupil, never as the frame's largest component, because on the reference that component is the fish.
+
+### Dec 15 08:3x - CORRECTION: the reference's amber beyond 1.5 pupil radii is its BODY, and its iris is almost not amber at all
+
+My previous entry said "further out we hold half of it, 519 against 997 at 3.2 pupil radii" and drew a shape conclusion from it. That comparison
+was contaminated and the conclusion was wrong. Amber by annulus, same code path, same frames:
+  REFERENCE  0.0-1.0: 0    1.0-1.5: 4     1.5-2.0: 131   2.0-2.5: 317   2.5-3.2: 549   3.2-4.5: 715   4.5-6.0: 845
+  OURS       0.0-1.0: 6    1.0-1.5: 205   1.5-2.0: 191   2.0-2.5: 113   2.5-3.2: 9     3.2-4.5: 10    4.5-6.0: 3
+THE REFERENCE'S AMBER RISES MONOTONICALLY OUTWARD, 4 -> 845, out to six pupil radii and beyond the fitted face at 1.67. That is not an iris, it
+is a GOLD FISH BODY. The reference's iris contributes essentially nothing: 4 px at 1.0-1.5 pupil radii and 131 at 1.5-2.0. Ours contributes a
+distinct annulus - 205 at 1.0-1.5 and 191 at 1.5-2.0 - and then stops dead at 9 px beyond 2.5 because OUR BODY IS PALE.
+
+SO THE REAL DIFFERENCE IS NOT THAT OUR AMBER IS TOO BIG. IT IS THAT THE REFERENCE'S IRIS IS ALMOST NOT AMBER AT ALL - a dark pupil on pale skin
+with a faint warm rim - while ours is a saturated orange annulus on a pale body. The reference only passes the amber gate because its BODY is gold
+and the gate's 3.2-pupil-radius reach finds the body. That is the fourth time a colour shared between subject and background has defeated a gate
+in this lane, and this time it defeated the gate the whole eye instrument is built on.
+
+THE CONSEQUENCE IS THAT eye_geo's OWN AMBER REQUIREMENT IS WHAT PINS OUR MATERIAL. The field refuses any candidate pupil without amber within
+3.2 radii, so the only way to keep the eye measurable has been to keep the iris amber - and that requirement is satisfied on the reference by a
+body, not by an iris. The instrument is asking our fish to have a property the reference's iris does not have.
+THE NEXT UNIT IS THEREFORE THE INSTRUMENT, NOT THE SHADER: replace the amber requirement with something the reference's iris actually satisfies
+- the pupil's own ring contrast plus the fitted falloff - re-verify all FOUR controls including the no-pupil and distractor cases, and only then
+desaturate the iris toward the reference's profile, 0.04 at 1.0-1.2 pupil radii rising to 0.18 at 1.6-1.8.
+Until that is done, any saturation or amber target in this lane is measuring the instrument's own precondition.
