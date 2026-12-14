@@ -11685,3 +11685,34 @@ The bands moved as the change required and were re-baselined deliberately with b
 fishCover 0.1553 -> 0.2431 (the same canopy now covers a quarter of a smaller fish), finMean 0.9385 -> 0.934 and finContrast 0.05101 -> 0.05715. Iris, pupil and eye
 radius are UNCHANGED to the digit, which is the check that the change reached the body and nothing else. The frame before the change is reproducible: FT_DEPTH=1.18
 renders md5 28ac0bd826c8af1317cd9ad96d08122e exactly, verified.
+
+### THE HEAD FRACTION CANNOT BE MEASURED, AND THE ONE EYE FIGURE THAT CAN POINTS THE OTHER WAY (Dec 14 23:5x)
+
+Main predicted the head is now about 1.5 times the reference's share of the body and asked for it measured from the traces. It cannot be measured as asked, and the
+reason is the defect it would quantify.
+
+THE HEAD HAS NO BOUNDARY ON OUR SIDE. Snout-to-operculum needs an operculum, and ours has none (defect 2, re-confirmed on the flipped pair). So the denominator exists
+and the numerator does not. The head fraction is blocked by the same missing feature the head fraction was to be measured against, and no mask or trace gets around it:
+there is no edge in the image where the head ends.
+
+WHAT CAN BE MEASURED ON BOTH SIDES, and it does not support the prediction:
+
+    eye centre distance from the snout, as a fraction of body length
+      REFERENCE  pupil 21 x 17 px centred at x 357, snout at 300, body 286 px  ->  0.200
+      OURS       darkest compact centroid at x 833, snout at 884, body 320 px   ->  0.159
+      ratio 0.80 - OUR EYE SITS CLOSER TO THE SNOUT, not further
+
+    pupil diameter as a fraction of body length
+      REFERENCE  0.066
+      OURS       NOT MEASURABLE, and the reason is a finding: the darkest 150 pixels inside our body spread over a 143 x 161 px box, because the straight dark line
+                 across the flank is as dark as the pupil. A pupil detector cannot separate the eye from the line. That is independent evidence that defect 4 is not
+                 cosmetic - it is dark enough and long enough to defeat the measurement a head comparison would rest on.
+
+SO THE PREDICTION IS NOT CONFIRMED AND NOT REFUTED; it is untestable in the form given. The impression that our head reads large is real, and the measurements say it
+is not the eye's position (ours is nearer the snout) and not the eye's size (unmeasurable, but the eye is small in the sheet). What is left is the head's DEPTH
+relative to the mid-body, which the station table already carries: ours is deepest at station 0.40 of the body and the reference holds its depth, so the head end of
+a tapering cone always reads proportionally larger than the head end of a held profile. That is the same defect as the fall shape, seen from the other end, and it
+argues for doing the fall shape BEFORE any head change rather than after.
+
+ORDER THEREFORE: the taper split (no-op, zero pixel diff), then the plateau end, then re-read the head impression against the new profile. If the head still reads
+large on a held profile, it is a real second change and the operculum comes with it, because that is what gives the head an edge to measure against.
