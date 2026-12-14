@@ -24,9 +24,14 @@ W=/tmp/chk$$
 rm -rf $W && cp -r "$SRC" $W && rm -rf $W/.godot && mkdir -p $W/out
 (cd $W && $HOME/godot/Godot_v4.3-stable_linux.x86_64 --headless --path $W --export-release Web out/index.html > $W/build.log 2>&1)
 mkdir -p $W/shot
+# DELETE THE EXPECTED OUTPUT BEFORE PRODUCING IT (Dec 14 13:0x). A render that fails and leaves the previous frame in place would
+# let the hash pass on a stale artifact, and the hash is one of only two checks here. Absence has to be detectable, or a missing
+# render and a stale one look the same. Same shape as the FrameForge lane's warm fixture directory.
+rm -f $W/shot/*.png
 (cd $W && FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3 FT_SHOT=$W/shot timeout 90 xvfb-run -a -s "-screen 0 600x600x24" \
   $HOME/godot/Godot_v4.3-stable_linux.x86_64 --main-pack $W/out/index.pck --rendering-driver opengl3 --fixed-fps 60 \
   --resolution 412x915 > $W/run.log 2>&1)
+if [ ! -f $W/shot/f_15.10.png ]; then echo "NO FRAME RENDERED - the check could not measure, which is not a pass"; rm -rf $W; exit 2; fi
 H=$(md5sum $W/shot/f_15.10.png | cut -d' ' -f1)
 echo "shipped frame md5 $H"
 # RE-BASELINED Dec 13 15:3x, 07254da9 -> 28ac0bd8, because the scale lattice was broken rather than dimmed: the texture's

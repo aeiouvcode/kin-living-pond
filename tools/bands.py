@@ -48,12 +48,36 @@ BANDS = {
     'irisB':    (0.105, 0.198),
     'eyePupil': (0.290, 0.342),
     'eyeRad':   (3.0, 5.2),
+    # THE FIN FIELDS. A box fixed in advance at the gate's own timestamp (t 15.10), over the pale caudal: y 240..320, x 115..145.
+    # Found by rendering the gate's frame with the FINS HIDDEN and comparing, which is the only way to establish what a field sees:
+    # finMean separates them (0.926 with the fin, 0.741 without), and finContrast does not (0.0556 against 0.0709) but is the field
+    # that catches a STRUCTURE change, which is what the fin units do.
+    # PROVENANCE, and the honest limit: both bands are the single value on the gate's frame with a stated margin, because only one
+    # sample exists at this timestamp. The renderer is bit-deterministic, so repeat runs add no spread; what is missing is the spread
+    # across legitimately different builds. These bands are PROVISIONAL until a few units have passed through them, and they are
+    # narrow on purpose so that a structure change lands outside them.
+    'finMean':     (0.880, 0.965),
+    'finContrast': (0.042, 0.072),
 }
+
+
+def fin_fields(f):
+    """The pale caudal's fixed box: its mean (fin present, right brightness) and its detrended contrast (structure)."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage as ndi
+    im = np.asarray(Image.open(f).convert('RGB'), dtype=np.float32) / 255.0
+    Lm = 0.299 * im[:, :, 0] + 0.587 * im[:, :, 1] + 0.114 * im[:, :, 2]
+    p = Lm[240:320, 115:145]
+    b = ndi.uniform_filter(p, size=15, mode='nearest')
+    r = (p - b).ravel()
+    return float(p.mean()), float(np.percentile(r, 90) - np.percentile(r, 10))
 
 
 def check_one(f):
     fr, bm, bp, ir, pu, rad, br = fingerprint.measure(f)
-    got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad}
+    fm, fc = fin_fields(f)
+    got = {'front': fr, 'bodyMed': bm, 'bodyPx': bp, 'eyePupil': pu, 'eyeRad': rad, 'finMean': fm, 'finContrast': fc}
     if ir is None:
         got.update({'irisR': None, 'irisG': None, 'irisB': None})
     else:
@@ -71,11 +95,11 @@ def check_one(f):
             fails.append('%s %+.4g outside %.4g..%.4g' % (k, v, lo, hi))
         print(' %s=%.4g%s' % (k, v, '' if ok else '!'), end='')
     if br is None:
-        print('  bodyRange=NOT MEASURABLE')
+        print('  bodyRange=NOT MEASURABLE NOT GATED')
     else:
         rng, top, bot, by0, by1 = br
         clipped = (top <= by0 + 1) or (bot >= by1 - 1)
-        print('  bodyRange=%+.3f%s (not gated)' % (rng, ' CLIPPED, lower bound' if clipped else ''))
+        print('  bodyRange=%+.3f NOT GATED%s' % (rng, ' (CLIPPED, lower bound)' if clipped else ''))
     return fails
 
 

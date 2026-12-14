@@ -8965,3 +8965,34 @@ this lane is working on. The gate's coverage statement is therefore: two checks 
 and the fin has NO automated witness. The natural third check is the pale caudal's profile contrast, which already exists as an
 ad-hoc measurement (0.058 to 0.085 against the reference's 0.014 to 0.018) and would need its placement and its tolerance stated
 before it could gate anything.
+
+### THE GATE NOW SEES THE FINS, AND THE METHOD THAT FOUND THE BLIND SPOT HAS A NAME (Dec 14 13:1x)
+
+Main's override: the fin check goes in ahead of the alpha lever, because every claim this lane makes about the fin right now is
+unwitnessed, and a lane changing the thing it cannot measure is the situation the gate exists to prevent.
+
+THE METHOD, named as Main asked: BREAK EACH THING AND SEE WHETHER THE GATE NOTICES. Reading the checks tells you what they claim;
+breaking them tells you what they see. It cost one render per break and it is the only thing that produced a coverage statement:
+with the fins hidden every fingerprint field passed, which no amount of reading would have revealed.
+
+THE FIN FIELDS, on the gate's own frame and no second render: a box fixed in advance over the pale caudal at t 15.10, y 240..320
+x 115..145, reporting two numbers.
+  finMean      the box mean. PROVEN TO SEPARATE FIN FROM NO FIN: 0.926 with the fins, 0.741 with them hidden. Band 0.880..0.965.
+  finContrast  the box's detrended p90-p10. Does NOT separate fin from no fin (0.0556 against 0.0709) and is not meant to: it is the
+               field that catches a STRUCTURE change, which is what the fin units do. Band 0.042..0.072.
+  Both bands are the single value on the gate's frame with a stated margin, and that is a PROVISIONAL state to be named rather than
+  hidden: the renderer is bit-deterministic so repeat runs add no spread, and what is missing is the spread across legitimately
+  different builds. A few units through the gate will set it.
+
+PROOF THE GATE NOW FAILS ON THE FIN: the fins-hidden frame exits 1 with "finMean +0.741 outside 0.88..0.965"; the normal frame exits 0.
+Two checks became eight fields plus the hash, and for the first time one of them sees the thing the lane is working on.
+
+TWO MORE OF MAIN'S CORRECTIONS APPLIED:
+  bodyRange now prints NOT GATED beside its number, because a field printing a number next to checked ones reads as checked, and a
+  clipped lower bound must not be foldable into a check by a reader.
+  check.sh DELETES the expected frame before rendering and exits 2 with "NO FRAME RENDERED - the check could not measure, which is not a
+  pass" if it is absent, so a failed render cannot hide behind a stale artifact. That is the same shape as FrameForge's warm fixture
+  directory, and this lane had already produced two renders with no output before it was closed.
+
+ON THE BAND TIMESTAMP: Main's point is taken and applied. Bands are derived at the timestamp the gate uses, not at a six-frame set and
+then widened, and no second render was added.
