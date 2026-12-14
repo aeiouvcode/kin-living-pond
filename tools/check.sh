@@ -39,4 +39,9 @@ echo "shipped frame md5 $H"
 # Read tools/fingerprint.py beside it for that.
 if [ "$H" = "28ac0bd826c8af1317cd9ad96d08122e" ]; then echo "MATCHES the recorded shipped frame"; else
   echo "DIFFERS from 28ac0bd826c8af1317cd9ad96d08122e - a change reached the shipped build"; fi
+# THE SECOND CHECK: fingerprint fields against BANDS (Dec 14 13:0x). The hash above answers "did anything change" and fails on
+# intended changes too; a band passes an intended change and fails an unintended one, which is the property the hash lacks. Read
+# tools/bands.py's header for where each band came from and which two fields are pose-wide and why.
+echo "== bands"
+if python3 "$SRC/tools/bands.py" $W/shot; then echo "BANDS PASS"; else echo "BANDS FAIL - a field left its band, read the lines above"; fi
 rm -rf $W

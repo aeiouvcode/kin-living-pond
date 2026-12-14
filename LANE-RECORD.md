@@ -8940,3 +8940,28 @@ not exist, so this sandbox cannot push, but the page updates by whatever pushed 
 build.
 
 HANDOFF.md's "Live is g1a78340" line was RIGHT and my correction of it was the error. That line stays, with this note beside it.
+
+### THE GATE NOW RUNS TWO CHECKS, AND THE SECOND ONE CANNOT SEE THE FINS (Dec 14 13:0x)
+
+Wired as Main specified: the hash stays as check one and answers "did anything change", and tools/bands.py is check two, the
+fingerprint's fields against per-field BANDS. A band passes an intended change and fails an unintended one, which is the property the
+hash lacks by construction.
+
+  front 370..400 (six-frame spread 376..382, widened for the gate's own pose)   bodyMed 0.730..0.855 (0.7593..0.8265)
+  bodyPx 18000..45000 (20590..27878, widened for the gate's pose)               eyeIris R 0.595..0.712  G 0.372..0.478  B 0.105..0.198
+  eyePupil 0.290..0.342 (0.3036..0.3267)                                        eyeRad 3.0..5.2 (3.3..4.7)
+  bodyRange NOT BANDED: five of six readings come back CLIPPED, which the fingerprint's own header defines as a lower bound, and a
+  lower bound cannot fail a band. Printed, never gated, and the field needs its box fixed before it can be a check.
+
+  THE TWO WIDENED FIELDS ARE NAMED AS A COST: the gate renders t 15.10 because the hash is bound to that frame, and at that pose the
+  fish is larger (front 395, bodyPx 42700), so those two bands span both measured poses and catch gross movement rather than fine. A
+  second render at the band's own timestamps would tighten them for about 50 s of gate time; that is the next improvement, not a defect.
+
+  MEASURED, NOT ASSUMED: `sh tools/check.sh` now prints the hash line, then the seven fields, then BANDS PASS, in about 15 s.
+
+AND THE LIMITATION THAT MATTERS, found by trying to make it fail: with the FINS HIDDEN the band check still passes, every field inside
+its band. The fingerprint has no field that sees a fin. So a change to the fins passes the gate silently, and the fin is exactly what
+this lane is working on. The gate's coverage statement is therefore: two checks run every time, the hash and seven body-and-eye fields,
+and the fin has NO automated witness. The natural third check is the pale caudal's profile contrast, which already exists as an
+ad-hoc measurement (0.058 to 0.085 against the reference's 0.014 to 0.018) and would need its placement and its tolerance stated
+before it could gate anything.
