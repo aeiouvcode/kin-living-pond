@@ -337,6 +337,21 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 		if fe != "": fans *= float(fe)
 		var ruf_a := (0.030 + 0.008 * kk) if fm else (0.035 + 0.01 * kk)
 		var ruf_f := (4.6 + 0.7 * kk) if fm else (9.0 + kk * 1.3)
+		# FT_FOLDF: THE CAUSATION TEST FOR THE MARGIN'S SHARPNESS (Dec 14 14:3x, Main's call). The spectral test asked whether the
+		# steepness-versus-angle series is periodic and found no fold-scale peak in either image, but a mesh can change the local
+		# edge angle WITHOUT leaving a periodic signature, so the spectrum cannot say whether the mesh causes the margin's
+		# sharpness. This override multiplies the ruffle FREQUENCY only: sheet lengths, the z displacement and the length modulation
+		# are untouched, so the fan's radial extent, mask area and angular span stay fixed and the only variable is fold count.
+		# PREDICTIONS, written before the render:
+		#   (1) the MEAN steepness moves, and its direction is NOT predicted in advance;
+		#   (2) the SPREAD along the arc, p95-p5 at a 30 degree envelope, stays near the shipped 19.16 within the per-ray interval;
+		#   (3) the coefficient of variation stays inside its shipped band of 0.20 to 0.29, since CV is the scale-free version and
+		#       survives any shift of the mean.
+		# A mean shift with an unchanged spread and CV is a clean control result: it closes the mesh as a cause of the margin's
+		# variation rather than merely failing to implicate it. A spread that moves means the mesh does cause it, and the next step
+		# is a per-angle mechanism that follows the mesh's own angular structure.
+		var ffe := OS.get_environment("FT_FOLDF")
+		if ffe != "": ruf_f *= float(ffe)
 		var zv := (0.030 if kk == 0.0 else (0.022 if kk == 1.0 else (0.034 if kk == 2.0 else 0.026))) if fm else 0.0
 		var lf2 := lf
 		if fm:

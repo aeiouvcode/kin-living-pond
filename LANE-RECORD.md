@@ -9545,3 +9545,44 @@ of the steepness and leaves the spread along the arc alone, because it does not 
 
 The target the arm is judged against is now a statement about variation rather than about level: the reference's spread is 66 to 77
 at the three envelope scales and ours is 14 to 19, and a uniform frequency override is not expected to close that.
+
+### FT_FOLDF CLOSES THE MESH AS A CAUSE, AND THE FINE VARIATION LIVES IN THE SHARP REGIONS (Dec 14 14:3x)
+
+TWO RESULTS, both before any interpretation.
+
+1. THE CAUSATION TEST, all three predictions confirmed. FT_FOLDF multiplies the fan mesh's ruffle FREQUENCY only - sheet lengths, the
+   z displacement and the length modulation untouched, so R, mask area and span stay fixed. Run at 0.5, which halves the fold count:
+
+     capture        mean steepness   spread p95-p5   CV      predictions written before the render
+     shipped        22.02            19.16           0.287
+     FT_FOLDF=0.5   22.39            18.34           0.269   mean moves (it did, +1.7 per cent), spread stays near 19.16
+                                                             (18.34), CV stays inside 0.20 to 0.29 (0.269)
+
+   A mean shift with the spread and the CV unchanged is the clean control result Main asked for: THE MESH IS CLOSED AS A CAUSE OF
+   THE MARGIN'S VARIATION, not merely unimplicated. A uniform parameter does not know where it is along the arc, so it cannot produce
+   variation along the arc, and halving the fold count left the spread where it was to within 4 per cent. The mesh's fold frequency
+   is a level knob and the defect is not a level.
+
+2. WHERE THE FINE VARIATION LIVES, which answers Main's one-mechanism-or-two question with a third answer. The steepness series was
+   split into a broad component (30 degree envelope) and a fine component (12 degree high-pass), and the fine amplitude was measured
+   in the sharpest, middle and softest thirds of the broad component:
+
+     ours        broad 20.1 to 26.5      fine 3.66 / 4.08 / 4.04      correlation +0.048   fine-soft over fine-sharp 1.10
+     reference   broad 11.9 to 98.1      fine 27.20 / 10.62 / 2.68    correlation +0.705   fine-soft over fine-sharp 0.10
+
+   Our fine variation is EVENLY spread and independent of the broad level, correlation +0.048. The reference's is CONCENTRATED IN ITS
+   SHARP REGIONS, correlation +0.705, with ten times more fine variation in the sharpest third than in the softest. Main's two cases
+   were fine-in-soft (one mechanism, a margin whose thickness varies with fine structure where it is thick) and fine-even (two
+   mechanisms). The measurement is neither: the fine structure sits where the margin is SHARP.
+
+   THE CAVEAT, because part of this is automatic: a 12 degree high-pass of a positive series scales with the series' level, so a
+   correlation is expected even for pure multiplicative noise. What the proportionality does not explain is the size of the effect -
+   the broad level differs by roughly 3 to 1 between the thirds while the fine amplitude differs by 10 to 1, so the fine-to-level
+   ratio is about 3.5 times larger in the sharp third. The sharp parts of the reference's margin are disproportionately finely
+   structured, not just proportionally.
+
+WHAT IT MEANS FOR THE PER-ANGLE MECHANISM, stated as the reading and not as a decision: sharpness and fine structure travel together
+in the reference, so one mechanism that ties them - a margin whose thickness varies along the arc, sharp and finely broken where it is
+thin - accounts for both scales. The alternative, two independent mechanisms, is what an evenly spread fine component would have
+implied, and that is what our frame looks like: flat, uniform, one sharpness, no coupling. The target is a coupling we do not have,
+and it is now stated as a coupling rather than as two separate gaps.
