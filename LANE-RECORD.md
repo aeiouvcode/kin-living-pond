@@ -12717,3 +12717,32 @@ SO THE NEXT UNIT IS DESATURATION, and the three numbers to move are sat at the i
 ### Two instruments added
 tools/fingerprint.py: eye_eccentricity() and iris_transition_width(). Both return None rather than a number when there is no pupil or too few
 crossings. Both are in pupil diameters so they survive a resize, per the rule that cost this lane a whole unit at v5.
+
+### Dec 15 08:0x - the eccentricity is the aperture, and the dark sclera does not exist
+
+Main's two checks before the desaturation unit, both measured.
+
+THE ECCENTRICITY IS LARGELY THE VISIBLE APERTURE, NOT A MISALIGNMENT. Crossing distance r(theta) over 72 rays from the pupil's centre:
+  reference  median 12.8 px  min 12.0  max 19.0  min/max 0.63  mean short/long 0.79  rays below 0.75x median: 0/72
+  ours       median 15.5 px  min 12.6  max 24.9  min/max 0.51  mean short/long 0.64  rays below 0.75x median: 0/72
+The aperture is asymmetric on BOTH - the reference's own r(theta) runs 12.0 to 19.0 - and no ray stops early. The difference is degree: ours is
+0.64 short-to-long against the reference's 0.79. Both the pupil and the iris centre on pdir in the shader, so the authored geometry IS concentric
+and the 5.30 px eccentricity is the asymmetric aperture shifting the fitted centre. THE NUMBER TO FIX IS THE APERTURE RATIO 0.64 -> 0.79, and
+eccentricity should follow it rather than be chased. That is a seat change and it is its own unit.
+
+THERE IS NO DARK SCLERA RING. Radial luminance and saturation in pupil radii, L/sat:
+  reference  1.0-1.2 0.311/0.04  1.2-1.4 0.510/0.07  1.4-1.6 0.550/0.12  1.6-1.8 0.580/0.18  1.8-2.0 0.618/0.21  2.0-2.2 0.650/0.22  2.2-2.4 0.671/0.22  2.4-2.8 0.668/0.24
+  ours       1.0-1.2 0.298/0.31  1.2-1.4 0.488/0.36  1.4-1.6 0.558/0.32  1.6-1.8 0.608/0.28  1.8-2.0 0.630/0.26  2.0-2.2 0.712/0.21  2.2-2.4 0.777/0.17  2.4-2.8 0.773/0.13
+Luminance rises monotonically on both, so no dark ring appears in the frame. The sclera is 0.16/0.12/0.08 but it occupies only the outer 1 per
+cent of the projected radius - sin(1.42) = 0.989 - which is sub-pixel on a 21 px pupil. Main's dark-ring hypothesis is not supported and nothing
+is built on it.
+
+THE STICKER IS A SATURATION PROFILE WITH THE GRADIENT INVERTED. Ours is 4 to 5 times the reference's in the inner annulus, 0.31 and 0.36 against
+0.04 and 0.07, and the two run in OPPOSITE directions: the reference's saturation RISES outward 0.04 -> 0.24 while ours FALLS 0.36 -> 0.13. Our
+iris is a saturated orange next to the pupil fading to neutral at the rim; the reference's is nearly neutral next to the pupil warming toward the
+rim. That inversion is the target for the desaturation unit, and it is a SHAPE rather than a scalar - a single edge number would have passed a
+profile that is wrong in every band.
+
+TWO POINTS AGAINST THE ALBEDO BEING THE LEVER, still a hypothesis: the iris's own albedo varies 0.832 -> 0.62 across its ramp while the rendered
+saturation runs 0.36 -> 0.13, a 25 per cent albedo change against a 64 per cent rendered change that also runs the other way. That does not yet
+separate albedo from geometry, and the shipped material is not touched until a proper second point settles it.
