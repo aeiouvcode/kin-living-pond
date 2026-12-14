@@ -11633,3 +11633,41 @@ with the longest projected body, and re-measure. Only then is 2.3x a number rath
 WHAT IT ALREADY ESTABLISHES, whatever the pose correction does: the difference is not in the fins and not in the frame's aspect. On a body-only definition with the
 same trace method and the same normalisation, the two bodies differ by a factor, where every silhouette-level comparison tonight came out equal. That is the first
 two-sided shape measurement this lane has, and it points the shape change at rprof's magnitude first, with the peak's position second.
+
+### THE ANALYTIC RATIO: EXACT, NO CAMERA, AND IT NAMES A SINGLE PARAMETER (Dec 14 23:5x)
+
+Main's correction: do not pose-match a render, because the body is parametric and the model's own depth-to-length is computable from rprof, DEPTH and the x stations.
+Done, ported straight from procfish.gd with the parameters our plain-water render used (HEAD_W 0.45, MOUTH 0.8, SNOUT 0.14, HEAD_K 0, DEPTH 1.18):
+
+    body length, snout to peduncle   body_x(1) - body_x(0)                0.7800 world units
+    maximum drawn depth              max over u of hh(u) * (0.97 + 1.08)  0.4596
+    DEPTH-TO-LENGTH                                                       0.589
+    length-to-depth                                                       1.697
+    station of maximum depth                                               u = 0.400, i.e. 40 per cent along
+
+    reference, hand-traced flank                                           0.325, peak at 40 per cent
+    ratio                                                                  1.81x
+
+TWO THINGS THIS SETTLES AND ONE IT OVERTURNS.
+
+SETTLED: the MAGNITUDE is wrong by a factor of 1.81, and it is one parameter. DEPTH that would put the model on the traced flank is 0.651, against 1.18 shipped - a
+45 per cent reduction. That is the whole shape change, in one number, with no camera, no selection rule and no upper bound.
+
+SETTLED: THE PEAK POSITION ALREADY MATCHES. The model peaks at u = 0.400 and the reference's traced flank peaks at station 8 of 20, which is 40 per cent. So
+"move the peak from station 14 to station 11" was a pose artefact of our render, and that part of the plan is withdrawn before it cost an edit. The render said
+0.747 and station 14 against the model's 0.589 and station 0.40: a yaw inflates depth-over-length AND shifts the apparent peak rearward, which is exactly what
+0.747-at-14 against 0.589-at-0.40 shows.
+
+OVERTURNED, and this is the part that matters: DEPTH 1.18 WAS FITTED TO A FIGURE THAT INCLUDED THE FINS. Its own comment says it was set against a reference
+length-over-height of 1.28, i.e. 0.781 depth-to-length, and 0.781 is the reference's WHOLE SILHOUETTE - my full-outline trace earlier tonight gives it a maximum
+depth of 0.541 over a box that includes the caudal fan, and the flank alone is 0.325. Our model's 1.697 length-to-depth matches that comment's 1.80 for our own side,
+so the measurement of OUR body was sound; the reference figure it was fitted to was not the flank. So the deepest-looking knob in the body was set by comparing our
+body to the reference's body-plus-fins, which is the same class of error as the spacing pair, the brightness pair and the body-plan call - and it is the fifth one
+tonight.
+
+CONSEQUENCE: the shape change is DEPTH alone, 1.18 -> 0.651, as a single edit with check.sh after it. hh() carries both fin anchors through top_y and bot_y, so the
+dorsal and anal follow the body down by construction, which is what a deeper-or-shallower trunk should do. No peak edit, no taper split needed for this change -
+the split becomes worth doing only if the peak has to move later.
+
+AND THE ONE-SIDED-EXACTNESS CAVEAT Main asked for: 0.589 is exact for the model. 0.325 is a projected hand trace off a photograph that is side-on by choice, not
+perfectly, with a few pixels of trace error. The comparison is exact on one side and approximate on the other, and the write-up says which is which.
