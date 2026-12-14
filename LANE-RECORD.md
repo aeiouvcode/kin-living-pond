@@ -10104,3 +10104,43 @@ pair used for comparison must be chosen for similar framing by eye.
 STATUS: the water class is the only matched subset and both numbers that survive are measured inside it. Three contaminants are now excluded
 by construction on the reference side - dark fish, blossoms, and text where a frame's arc crosses a caption - and the next comparison must
 print the class shares so a reader can see what was excluded rather than trusting that it was.
+
+### CORRECTION: "MATCHES WITHIN 0.02" IS FALSE PRECISION (Dec 14 17:5x, Main's catch)
+
+Main caught that the sentence I have been carrying - our coupling is -0.121 against the reference's -0.105, so they match within 0.02 - claims a resolution the data does not
+have. A correlation at n = 116 has a standard error near 0.09, so a difference of 0.016 between two correlations is roughly a sixth of one standard error and carries no
+information at all. The interval, not the point, is the finding.
+
+COMPUTED PROPERLY, Fisher z on the rank correlation, 95 per cent:
+
+    reference water   r = -0.105  n = 116   interval [-0.282, +0.079]   width 0.361
+    ours water        r = -0.121  n = 234   interval [-0.245, +0.007]   width 0.253
+
+Both intervals contain zero and they overlap almost completely. So the honest sentence is NOT that our coupling matches theirs. It is: NEITHER FRAME SHOWS EVIDENCE OF
+COUPLING BETWEEN LOCAL SHARPNESS AND FINE AMPLITUDE ON THE WATER CLASS AT THIS SAMPLE SIZE. The correlation is unmeasured, not matched, and the coupling question is not
+closed - it is unanswerable with the points currently available.
+
+WHAT THE EXCLUDED CLASSES LOOK LIKE IN THE SAME FRAME, for contrast, and their intervals do exclude zero:
+
+    reference dark fish  r = +0.345  n = 150   interval [+0.196, +0.479]
+    reference blossoms   r = +0.600  n = 184   interval [+0.499, +0.685]
+
+So there is real coupling in that frame, and it lives entirely in the classes that are not the object of the comparison. That is a stronger and more useful statement than
+"matches within 0.02" because it explains the +0.625 mixture figure instead of accidentally reproducing part of it.
+
+TO ANSWER THE COUPLING QUESTION, if it is worth answering, needs more water-class points: the fin's whole water-facing boundary rather than the upper-left arc the map
+shows. That is the same hand-marking work the framing question needs, and both should be done in one pass if they are done at all.
+
+### AND THE MATCHED SUBSET IS SPATIALLY BIASED TOWARD THE QUIET ARC (Main's second point)
+
+The 116 blue points cover a small arc of a fin whose boundary against water is much longer. The reason is structural, not incidental: the steepest-gradient detector finds a
+water-class edge only where nothing more contrasty is nearby, so wherever a blossom or the dark fish sits in front of the fin, the fin's own edge against water is never
+selected. The matched subset is therefore not merely small, it is biased toward the part of the fin with nothing in front of it - the calmest, least occluded arc.
+
+THE RATIO MUST BE QUOTED WITH THAT CAVEAT. "We carry about a third of the reference's fine contrast" is measured on the quietest arc of one pale fin, at one framing, in
+one frame. That is a narrower claim than "on the fin", and it is the claim I will make. The covered fraction of the fin's water-facing boundary is UNMEASURED - it needs
+the boundary traced, which is the hand-marking work.
+
+WHAT SURVIVES, STATED AT ITS TRUE WIDTH: on a pale fin's margin against water, with nothing occluding it, the reference carries 3.3 times our fine contrast, consistent
+across all five bins of the distribution (8.10-15.84 against 2.62-3.87) and consistent with the earlier scale sweep's flat 3.2-4.2. That is the one established number in
+this lane and its scope is one arc of one fin.
