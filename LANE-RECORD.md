@@ -9051,3 +9051,32 @@ MAIN'S PROFILE READING IS RECORDED AS THE SHARPER FORM OF THE TARGET: the refere
 0.016, 0.014) with one elevated value at the base (0.067) where the fin meets the body. Ours is 0.075, 0.075, 0.085, 0.058, 0.068 -
 elevated everywhere, ratios 1.1x, 4.2x, 5.3x, 3.6x, 4.9x. The BASE ALREADY AGREES (0.075 against 0.067), so the root is a free control
 that any change must leave alone, and the fix is subtraction rather than addition.
+
+### THE DISCRIMINATOR RAN: THE FIN'S VARIATION IS A TEXTURE AT A CHARACTERISTIC SCALE, NOT A RAMP (Dec 14 13:1x)
+
+Two instruments, both on captures already in hand, both asking the question Main set: does the residual oscillate, and at what scale.
+
+ZERO CROSSINGS of the ramp-removed residual along the fin's own axis, after removing a quadratic (a smooth ramp leaves a residual that
+does not oscillate):
+  ours pale caudal, 26 profiles:    median 12   mean 11.8   max 20
+  reference pale fin, 28 profiles:  median  6   mean  6.5   max 17
+Ours oscillates twice as often as the reference's.
+
+POWER SPECTRUM along the same profiles, normalised so bin 1 is 1.0, bins 1 to 12:
+  ours:       3.7  5.2  7.9  7.5  5.7  4.7  4.5  3.5  2.1  1.3  0.9  0.5   -> broad hump at bins 3-5, period 13 to 21 px
+  reference: 14.3 13.7  7.0  3.9  2.4  1.1  1.0  0.6  0.5  0.3  0.2  0.2   -> all the energy at bins 1-2, period 32 px and longer,
+                                                                               falling away with nothing that could be called a peak
+
+READ TOGETHER: the reference's variation is slow, a ramp plus a few long undulations, with almost no energy at the scale ours has. Ours
+carries a broad hump at 13 to 21 px. So the thing to subtract is a TEXTURE AT A CHARACTERISTIC SCALE, not a ramp, and the reference's
+near-flat profile from 30 per cent outward is the same statement seen from the other end.
+
+WHAT THIS DOES NOT YET SAY, and the next edit depends on it: WHICH term carries a 13 to 21 px structure along the fin's axis. The
+emission, the albedo striation, the alpha striation and the scale texture are all eliminated, and each elimination was proved by a frame
+that changed while the profile did not. What is left in the pale fin's path is the base gradient, the fan transmission mix toward
+near-white, the rim term and the mesh's own geometry - and a 13 to 21 px period along a fan whose radius is about 145 px is roughly
+seven to eleven cycles across it, which is the order of a vertex or segment spacing rather than a shader term.
+
+THE ACCEPTANCE CONDITIONS, restated so the next edit cannot quietly break them: the root must stay at 0.075 against the reference's
+0.067, the interior must come down from 0.058 to 0.085 toward 0.014 to 0.018, and the fix is subtraction. The gate now fails a
+vanishing fin, so a change that removes too much will be caught rather than shipped.
