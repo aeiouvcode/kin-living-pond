@@ -12430,3 +12430,29 @@ KNOWN-ANSWER TEST. On the reference it returns pupil_r 8.5, amber 41 x 32, aspec
 of 229 x 282: it has locked onto the frame's largest dark region, not the pupil, and every number from it is nonsense. Reverted unshipped.
 THE RULE I BROKE IS THE FIRST ONE IN THIS FILE'S OWN LIST. A geometric field needs, before anything else, a synthetic where the pupil is a
 disc of known radius and the eye a known ellipse, and a NEGATIVE CONTROL where the darkest region in the frame is not the pupil.
+
+## Dec 15 05:2x - THE AMBER GATE HAS BEEN SELECTING FOR THE WRONG EYE, which conditions every colour number this lane has produced
+
+Stated plainly, because it changes what the earlier results mean.
+
+fingerprint.py defines the eye as the amber blob, and it accepts a blob only if the 0.6..0.9 ring of its equivalent radius is below 0.60
+luminance. A goldfish eye is a saturated ring around a pupil with a PALE DOME outside it - both subjects show that on a geometric annulus,
+saturation falling as luminance rises, the reference 0.557 -> 0.243 and ours 0.711 -> 0.112. So the acceptance passes a SMALL, ROUND,
+saturated eye and REJECTS A CORRECTLY SIZED ONE, because a big enough eye puts its own pale dome inside the ring being tested. The
+elongation unit proved it: uEyeSX 1.57 was applied and every eye field came back NOT MEASURABLE.
+
+WHAT THAT MEANS FOR THE EARLIER WORK, and it is not a small qualification:
+  every irisR/irisG/irisB, irisOuter, eyeRad, eyePupil and eyePupilShare number in this record was measured ON AN EYE THAT WAS TOO SMALL AND
+  TOO ROUND, because the gate found that eye, kept finding it, and the bands went green on it;
+  the colour work was not merely second-order behind the size - IT WAS MEASURED ON THE WRONG SUBJECT;
+  the two red reference channels are red because our amber ring is proportionally WIDER than the reference's (1.19..1.73 x r_pupil against
+  1.05..1.32), which is a property of the small round eye the gate selected for;
+  and any of the colour conclusions could INVERT once the geometry is replaced.
+They are therefore not deprioritised, they are CONDITIONED, and the record says so rather than leaving them standing as if they had been
+measured on the eye the reference shows.
+
+### The third control, from Main
+The geometric replacement needs three synthetics, not two: a pupil of known radius on a known ellipse, the same eye drawn twice as wide
+reporting twice the aspect, and A FRAME WITH NO PUPIL AT ALL, which must return NOT FOUND rather than locking onto whatever is darkest.
+Absence is the case that produced pupil_r 89.2, and a control set that only tests presence would have passed the broken field on both of
+the other two.
