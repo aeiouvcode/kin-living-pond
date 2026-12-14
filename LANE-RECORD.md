@@ -10449,3 +10449,35 @@ are trying to match.
 WHAT THIS SETTLES AND WHAT IT LEAVES. The lane now has one claim that survives its own noise (no fold-scale structure in either fan, 0.80 to
 2.69 px against a fold scale of 15 to 29 px) and no live water claim at all. Every future comparison names its SETUP and says why that one -
 and for the fin that setup is f_021 to f_027, plain blue water, no blossom within reach.
+
+### TRANSLUCENCY COORDINATE: THE OUTER BOUNDARY IS NOW ON THE FISH, THE BODY SEPARATION IS NOT (Dec 14 19:2x)
+
+Built Main's construction as tools/translucency.py on f_021, the first frame where the fin is against plain water. Water colour W is the
+median of the frame's blue-dominant pixels; the body colour B is the median of the non-water pixels furthest along the water-to-fish
+direction; every pixel gets t = <p - W, B - W> / |B - W|^2, so 0 is pure water and 1 is body. Both the coordinate and the boundary are
+computed on the 9 px median-filtered image, so the caption never enters the projection, and the unfiltered image supplies only the final
+luma samples.
+
+THE OUTER BOUNDARY WORKS, AND IT IS THE BEST INSTRUMENT THIS LANE HAS HAD. /downloads/look/translucency_f021.png: the cyan trace follows
+the pale fish's whole silhouette against plain blue water, tightly, including the fins - 2,244 boundary points, 100 per cent of them
+water-facing, no blossom, no caption, no box edge. After six failed margins this is a boundary that is actually on the fish, and it came from
+changing the frame rather than the detector.
+
+THE BODY SEPARATION DOES NOT WORK ON THIS FISH, and the numbers say why plainly:
+  W [0.427 0.627 0.851]   B [0.937 0.855 0.949]   |B-W| 0.567
+  tissue 101,393 px   body core (t > 0.85) 1,393 px   R 294.1 px
+  translucency by distance from the body core: 0-39 px t 0.712, 39-76 t 0.549, 76-133 t 0.590, 133-198 t 0.598, 198-353 t 0.563
+
+The coordinate does not grade: it sits between 0.55 and 0.71 everywhere and the body core is one per cent of the tissue. The magenta specks in
+the overlay are all there is of it. THE CAUSE IS THE ANCHOR, not the construction: B was taken as the brightest non-water pixels, and on a
+pale fish the body's brightest pixels are nearly the same colour as the fin's brightest pixels, so the line from water to body is short and
+everything along it saturates. The construction needs two anchors that are genuinely different - water, and the DENSEST TISSUE, which on
+this fish is better found by hue (the warm cream core) than by distance from water.
+
+WHAT IS THEREFORE AVAILABLE AND WHAT IS NOT. Available: a trustworthy outer boundary of the fish against plain water, which is what every
+margin instrument so far failed to produce. Not available: the split of that boundary into fin edge and body outline, so the scallop is still
+not measurable without a mixture.
+
+NEXT: re-anchor the coordinate on the warm core. The body of this fish is cream, its fins are a cooler translucent white, and the difference
+is a hue difference rather than a distance-from-water difference, so the body anchor should be the median of the tissue pixels with the
+highest R-B among the tissue, not the highest distance from water.
