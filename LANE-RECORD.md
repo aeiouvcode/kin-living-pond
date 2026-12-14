@@ -12406,3 +12406,27 @@ Our amber band is proportionally WIDER than the reference's and absolutely simil
 WHERE THE REFERENCE'S RUNS TO 15. The eye is too small, which is the elongation and size unit, and the colour bands are a second-order
 property of a band that the eye's size sets. THE COLOUR WORK STOPS HERE. Chasing irisR/G further would be tuning a narrow annulus whose
 width the size unit is about to change.
+
+## Dec 15 05:1x - the elongation is BLOCKED ON THE INSTRUMENT, and my first attempt to unblock it failed its own obvious test
+
+### The elongation itself: applied, and the instrument refused it
+uEyeSX 1.57 - the measured ratio 1.81 / 1.15, not a round number - applied to the sphere's own vertex offset before uCenter is added, with
+vL normalised AFTER the scale so the iris and pupil stretch with the ellipse. The scale has to be in the shader rather than on the node: a
+node scale is about the FISH's origin, not the eye's centre, and the vertex shader rebuilds VERTEX anyway so the node's scale would never
+reach the geometry the fragment shader sees.
+RESULT: EVERY EYE FIELD NOT MEASURABLE. The amber acceptance requires the blob's 0.6..0.9 ring to be below 0.60 luminance; an eye big
+enough to be shaped like the reference's includes its own pale dome inside that ring, so the acceptance rejects it. THE INSTRUMENT REFUSES
+THE BUILD THAT IS CLOSEST TO THE REFERENCE, which is the same coupling as the colour unit from the other direction, and it is now
+established twice: any field conditioned on the amber gate cannot measure a correctly sized eye.
+
+### The scale question Main asked, answered
+Both amber boxes are at OUR pixel scale: the reference's raw box is 36 x 20, divided by the measured 1.2155 it is 29.6 x 16.5, which is the
+29 x 16 used everywhere; ours is 15 x 13 measured on its own frame; both crops in shots/ are 8x nearest-neighbour from those same arrays.
+The comparison is the right shape.
+
+### And my attempt to unblock it failed the test Main has required all night
+I wrote eye_geo - find the pupil, measure inside a disc of 2.4 pupil radii, no ring-luminance acceptance - and RAN IT ON THE FISH WITHOUT A
+KNOWN-ANSWER TEST. On the reference it returns pupil_r 8.5, amber 41 x 32, aspect 1.28. On ours it returns pupil_r 89.2 and an amber box
+of 229 x 282: it has locked onto the frame's largest dark region, not the pupil, and every number from it is nonsense. Reverted unshipped.
+THE RULE I BROKE IS THE FIRST ONE IN THIS FILE'S OWN LIST. A geometric field needs, before anything else, a synthetic where the pupil is a
+disc of known radius and the eye a known ellipse, and a NEGATIVE CONTROL where the darkest region in the frame is not the pupil.
