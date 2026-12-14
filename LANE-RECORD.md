@@ -10144,3 +10144,67 @@ the boundary traced, which is the hand-marking work.
 WHAT SURVIVES, STATED AT ITS TRUE WIDTH: on a pale fin's margin against water, with nothing occluding it, the reference carries 3.3 times our fine contrast, consistent
 across all five bins of the distribution (8.10-15.84 against 2.62-3.87) and consistent with the earlier scale sweep's flat 3.2-4.2. That is the one established number in
 this lane and its scope is one arc of one fin.
+
+### THE GAIN IS BUILT, IT WORKS, AND IT IS AIMED AT THE WRONG THING (Dec 14 18:1x)
+
+Main's instruction was to build a GAIN rather than a mapping: one uniform multiplier on the pale fin's fine contrast, no branch on local
+geometry. Built as FT_FINEGAIN, which sets uRayMod and uAlphaMod to the same number - the striation's two channels - about their means.
+Default 1.0 is the shipped frame to the digit: check.sh still prints 28ac0bd8 MATCHES and BANDS PASS with the knob present and unset.
+
+FOUR ARMS, ALL DISTINCT FRAMES, at t 23.50 on the pinned geometry:
+  FG0 dc6f9bc1  FG1 (=ZBASE, shipped) dbb43740  FG2 99266089  FG33 36c4e6a7
+So the gain acts on the frame; the arm guard's failure signal (identical hashes) does not fire.
+
+THE DOSE-RESPONSE IS MONOTONE AND IT IS NOT THE STORY. Fine amplitude at the water-facing margin, x1000 luma, per-ray mean with a
+bootstrap interval, measured by the new tools/fineamp.py at two depths inside the margin (fractions of the fin's radial extent R):
+
+    band 0.02-0.06 of R      FG0 32.04 [29.41-34.79]   FG1 36.21 [33.06-39.39]   FG2 40.13 [36.72-43.64]   FG33 46.20 [42.24-50.25]
+    band 0.20-0.30 of R      FG0 14.72 [13.46-16.05]   FG1 18.60 [17.18-20.04]   FG2 23.13 [21.34-24.92]   FG33 24.34 [22.14-26.75]
+
+TWO THINGS IN THAT TABLE KILL THE PREMISE.
+
+FIRST, THE ZERO CONTROL DOES NOT COLLAPSE. Setting the gain to zero removes the striation completely - albedo becomes a constant and so
+does alpha - and the measured fine amplitude falls only from 36.21 to 32.04 at the rim (11 per cent) and from 18.60 to 14.72 in the
+interior (21 per cent). So the striation is a MINORITY of what this instrument reads. The rest is the striation cutout that erodes the
+free edge, the angular wander of the alpha fade, and the mesh silhouette. A gain on a component worth a fifth of the measurement cannot
+close a deficit in the measurement, and at g 3.3 the interior curve has flattened (23.13 to 24.34 for 1.3 more gain): the channel is at
+its ceiling, still 1.75 short of the reference's 42.65.
+
+SECOND, AND THIS IS THE ONE THAT MATTERS: THE DEFICIT IS NOT AT THE MARGIN. Sweeping the sampling band from the rim inward, on the same
+two frames, same rule, same class:
+
+    band (fraction of R)   reference              ours (shipped)        ratio ref/ours
+    0.02-0.06              28.01 [24.36-31.93]    36.21 [33.06-39.39]   0.77
+    0.06-0.12              34.14 [30.29-38.13]    26.26 [23.99-28.59]   1.30
+    0.12-0.20              36.21 [32.19-40.37]    24.45 [22.81-26.17]   1.48
+    0.20-0.30              42.65 [36.95-48.60]    18.60 [17.18-20.04]   2.29
+    0.30-0.45              28.80 [25.22-32.31]    11.68 [10.67-12.68]   2.47
+
+AT THE MARGIN OURS IS HIGHER THAN THE REFERENCE, by 1.3 times. The two images have fine amplitude with OPPOSITE DEPTH PROFILES: the
+reference's PEAKS in the fan's interior at 0.20-0.30 of R and is still 28.80 at 0.30-0.45, while ours falls monotonically from 36.21 at
+the rim to 11.68 deep inside. The reference's texture fills the fan; ours is a rim effect with a smooth interior. The "3.3 times" was a
+statement about a DEPTH - the ratio crosses 1 somewhere between 0.06 and 0.12 of R and climbs from there - and the band the earlier
+instrument used was evidently deep, which is why it saw a deficit and why a band at the rim sees none.
+
+AND THE EYE AGREES WITH THE DEPTH SWEEP, not with the ratio. /downloads/look/fan_interior_depth_3up.png puts the reference's fan beside
+ours at gain 1.0 and gain 3.3, cropped to the fan and scaled to the same size. The reference is a SOFT VEIL: a diffuse pale pink sheet
+with almost no visible structure anywhere in it. Ours is a HARD PLEATED FAN: distinct radiating ribs, high contrast, the pleats legible
+across the whole fan. At gain 3.3 the ribs are stronger still. There is no reading of that image on which our fan needs MORE fine
+contrast. Our fan needs less, or a different kind of it.
+
+SO THE GAIN IS NOT THE FIX AND MUST NOT SHIP. It does exactly what it was asked to do and it moves the frame in the wrong direction. This
+also puts the lane's only established number under a cloud: "we carry about a third of the reference's fine contrast on a pale fin's
+margin against water" is withdrawn as a statement about the margin, because at the margin we carry 1.3 times MORE. What survives is the
+shape of the depth profile - a textured interior against a rim-only texture - and that is a structural difference, not an amplitude one.
+
+WHY THE INSTRUMENT CANNOT SETTLE IT EITHER WAY. At the rim the quantity it reads on the reference is the angular wander of the fin's
+FADE into water, and on ours it is the ray STRIPES. Those are different physical things and their ratio is not a comparison. The next
+measurement has to separate fold texture from fade wander before any amplitude number is quoted again - which is the same failure this
+lane has recorded three times: a statistic that does not isolate the thing it claims to measure.
+
+HARNESS REAPING (Main, Dec 14 18:1x, after the census lane's 621 orphans). Counted: 146 zombies on this box, 51 of them mine (46 Xvfb,
+2 Godot, 3 timeout) and the rest dbus-launch and dbus-daemon, which xvfb-run also spawns; ZERO live strays; load 0.46 and falling, so no
+render of this session was starved and no measurement above is suspect on those grounds. The cause is that killing the harness mid-run
+leaves xvfb-run's children to a pid 1 that does not reap them, and the cure is prevention rather than a kill: tools/reap.sh now prints
+the godot, Xvfb, zombie and load counts at every harness exit including the failure branches, and its --kill form matches only this
+lane's own Godot pack and only when nothing of ours is mid-run.

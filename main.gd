@@ -1265,6 +1265,17 @@ func _make_model_fish(kind: String) -> Fish:
 	# block near line 1370 reaches no mesh, which is why two renders with it there came back bit-identical.
 	sm.set_shader_parameter("uRayMod", float(OS.get_environment("FT_RAYMOD")) if OS.get_environment("FT_RAYMOD") != "" else 1.0)
 	sm.set_shader_parameter("uAlphaMod", float(OS.get_environment("FT_ALPHAMOD")) if OS.get_environment("FT_ALPHAMOD") != "" else 1.0)
+	# THE FINE-CONTRAST GAIN (Dec 14 18:0x, Main's instruction: build a GAIN, not a mapping). One number that multiplies the pale
+	# fin's striation depth in BOTH channels it lives in - albedo (uRayMod) and alpha (uAlphaMod) - about their means. It is a
+	# uniform multiplier on fine contrast: it has no idea where it is on the fin, so it cannot over-crisp one arc and leave another
+	# alone, and if it is wrong at a given gain it is wrong by the same factor everywhere, which one look at one crop corrects.
+	# The mapping hypothesis - fine amplitude as a function of local sharpness - was withdrawn with the placement finding, and any
+	# term that branches on local geometry to decide how much contrast to add is that hypothesis coming back without its evidence.
+	# Default 1.0 is the shipped frame to the digit, so the guard hash must still MATCH with this knob present and unset.
+	var fgain := float(OS.get_environment("FT_FINEGAIN")) if OS.get_environment("FT_FINEGAIN") != "" else 1.0
+	if OS.get_environment("FT_FINEGAIN") != "":
+		sm.set_shader_parameter("uRayMod", fgain)
+		sm.set_shader_parameter("uAlphaMod", fgain)
 	# THE STRIATION'S RESIDUAL LEVEL, set here because a shader cannot read the environment. FT_RAYRES takes any fraction about
 	# the measured mean 0.4464 so our frame can be read at ANY striation level and the reference compared at a matched residual;
 	# FT_NORAY is the 0 case kept for the arm that was already named.
