@@ -12149,3 +12149,9 @@ inside `if (uEyeVal > 0.5) { ... }` (lines 112..136) or selected only by it does
 That is four uniforms that exist, are settable from main.gd, and do nothing in the build that ships, plus the two that did until today.
 Two instances of this family in one lane is a pattern, not bad luck: THE SHIPPED PATH HAS PARAMETERS WIRED TO NOTHING, and any unit
 spent tuning one is spent on nothing. Read this census before touching an eye uniform.
+
+### The before image for the margin unit is kept in the repo, not in /downloads
+shots/eye_margin_before_d14ba66.png is the eye at d14ba66, side by side with the reference at our magnification: the bead is gone but the
+highlight is still about five times too bright, and that difference is subtle enough that it cannot be judged from memory a few runs
+later. shots/eye_field_after_d86927f.png and shots/eye_radius_before_2dc0647.png are the two earlier states, so the whole eye sequence
+travels in the bundle rather than depending on a scratch directory that may not survive the box.
