@@ -7,6 +7,7 @@ uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
 uniform float uRimW = 0.35;   // the rim-glow weight, so each term in EMISSION can be removed on the shipped path and measured
 uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
+uniform float uIrisLum = 1.0;
 uniform float uIrisDesat = 0.0;   // HOW MUCH OF THE IRIS'S SATURATION IS REMOVED, 0 = shipped. Added for the three-point sweep (Dec 15 08:1x)
 uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0; uniform float uEyeArc = 1.5; uniform float uEyeArcC = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
@@ -136,6 +137,12 @@ void fragment(){
 	// a brightness AND saturation threshold - an iris tuned to the reference's COLOUR stops qualifying as amber at its own edge. That is a
 	// question about the gate, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
+	// THE LUMINANCE SWEEP (Dec 15 09:1x). Two material attempts landed between 0.25 and 0.44 rendered while the reference spans 0.267 to 0.572,
+	// and the albedo changes that produced them also moved the ramp's shape, so no slope could be read from them. This lever moves brightness
+	// ONLY, holding the ramp and the hue fixed, so the question "does the albedo control rendered luminance, and how far" gets an answer before
+	// the material is built a third time. The sweep is capped at 1.2 because 0.832 * 1.2 = 0.998 - past that the red channel CLIPS and a clipped
+	// channel reports insensitivity whatever drives it.
+	iris *= uIrisLum;
 	// DESATURATION IS SWEPT, NOT GUESSED (Dec 15 08:1x). The rendered saturation runs 0.36 next to the pupil against the reference's 0.07, and
 	// falls outward where the reference's rises, so the question is whether the ALBEDO controls rendered saturation at all. Blending toward the
 	// albedo's own luminance keeps the BRIGHTNESS where the amber gate needs it while removing only the channel spread, which is the variable

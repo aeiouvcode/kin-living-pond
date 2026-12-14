@@ -12889,3 +12889,36 @@ settled it. THE NEXT MATERIAL UNIT NEEDS ITS OWN THREE-POINT SWEEP ON LUMINANCE 
 BOTH REVERTED. The shipped eye is unchanged at the orange disc, which is also wrong, but a change that breaks the guard's eye fields and reads
 dark-grey is not an improvement that can be certified, and the lane does not ship uncertifiable changes.
 VISUALS: shots/eye_material.png (reference, orange disc, flat grey) and shots/eye_material2.png (reference, flat grey, steep dome).
+
+### Dec 15 09:1x - THE LUMINANCE SWEEP: the albedo is exhausted before the target, and the lever is emission
+
+Three points on a lever that moves BRIGHTNESS ONLY, holding the ramp and the hue fixed, so the earlier confound - two material attempts that also
+moved the ramp's shape - cannot recur. Measured at the authored position, no detector. New uniform uIrisLum, default 1.0, and the k=1.0 frame
+hashes IDENTICAL to the shipped frame, so the lever is a proven no-op. The sweep is capped at 1.2 because 0.832 * 1.2 = 0.998: past that the red
+channel clips, and a clipped channel reports insensitivity whatever drives it.
+
+  k     L@1.0-1.2  L@1.2-1.4  L@1.4-1.6   sat@1.2-1.4
+  0.5     0.149      0.168      0.205        0.188
+  1.0     0.296      0.340      0.395        0.360
+  1.2     0.352      0.404      0.466        0.417
+  REFERENCE  0.267   0.508      0.572        0.071
+
+THE ALBEDO IS A REAL AND LINEAR LEVER: dL/dk is about 0.33 per unit k at 1.2-1.4 pupil radii, consistent across both intervals. But it is
+EXHAUSTED BEFORE THE TARGET. Reaching the reference's 0.508 from k = 1.2 needs k = 1.52, and the red albedo at k = 1.52 is 0.832 * 1.52 = 1.26,
+which clips. The highest unclipped setting is k = 1.2, where the band reads 0.404. THE TARGET IS 0.508 AND THE MAXIMUM UNCLIPPED RENDER IS 0.404,
+SO NO ALBEDO REACHES IT. The lever has to be the emission term or the ambient, exactly as the saturation question had to be answered before the
+desaturation unit could be built.
+
+THIS IS THE SECOND IMPOSSIBILITY RESULT ON THE SAME MATERIAL IN ONE NIGHT, and both point the same way: the iris's rendered value is set by an
+additive term the albedo cannot override, so albedo changes buy less than they look like they should. The material unit should not be built a third
+time until that term is identified and made a lever.
+
+MAIN'S THREE READINGS FROM THE CROPS, recorded for the next unit because they are not iris tuning at all:
+  1 THE EYE READS AS A BEAD BECAUSE IT STANDS PROUD: the reference's eye is embedded, its boundary defined by the skin's curvature with a darker
+    SOCKET SHADOW on the head where it meets the eye, and the pupil sits down inside that. Ours has the sphere's own silhouette as its boundary,
+    a clean circle on top of the head. A darkened ring on the HEAD is cheap and touches no eye geometry.
+  2 THE PALE RIM IS THINNER IN THE REFERENCE, and bounded on the outside by that socket shadow rather than by skin. Measure its radial width as a
+    fraction of pupil radius on both before the next material attempt, because if the rim narrows it changes what the amber-fraction target means.
+  3 THE HIGHLIGHT IS TOO BROAD AND TOO DIM: the reference's is a small bright point at the upper left of the pupil, ours a soft wash across the
+    upper dome, which is what makes the steep-dome attempt read as polished stone. Same shader term as the luminance lever, so it belongs in the
+    same sweep.
