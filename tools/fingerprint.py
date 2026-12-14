@@ -229,16 +229,30 @@ def iris_outer_colour(B, L, cy, cx, rad, inner=0.5):
     yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
     near = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2) < 3.0 * rad
     amber = (B[:, :, 0] > 0.45) & ((B[:, :, 0] - B[:, :, 2]) > 0.22) & ((B[:, :, 0] - B[:, :, 1]) > 0.12) & near
-    if amber.sum() < 20:
+    # THE ACCEPTED BLOB, NOT EVERY AMBER PIXEL IN THE DISC - and this was the same defect a third time. The first version took d.max()
+    # over the whole amber mask inside the search disc, so on the REFERENCE, whose gold body is amber too, the outer radius was set by a
+    # patch of body well outside the eye and the field read 0.782/0.572/0.470 while the eye's own outer band measures 0.702/0.493/0.373.
+    # The blob is re-derived here with the instrument's own acceptance rule so the denominator is the eye's own extent.
+    la, na = ndi.label(amber)
+    if not na:
         return None
-    ys, xs = np.nonzero(amber)
+    best, bd = None, 1e18
+    for k in range(1, na + 1):
+        m = la == k
+        if m.sum() < 20:
+            continue
+        ay, ax = ndi.center_of_mass(m)
+        dd = (ay - cy) ** 2 + (ax - cx) ** 2
+        if dd < bd:
+            bd, best = dd, m
+    if best is None or best.sum() < 20:
+        return None
+    ys, xs = np.nonzero(best)
     d = np.sqrt((ys - cy) ** 2 + (xs - cx) ** 2)
-    outer = amber.copy()
     keep = d > inner * d.max()
-    outer[ys[~keep], xs[~keep]] = False
-    if outer.sum() < 10:
+    if keep.sum() < 10:
         return None
-    return tuple(float(B[:, :, c][outer].mean()) for c in range(3))
+    return tuple(float(B[:, :, c][ys[keep], xs[keep]].mean()) for c in range(3))
 
 
 def pupil_box(B, L, cy, cx, rad, dark=0.10, near_k=3.0):

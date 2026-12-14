@@ -12225,3 +12225,34 @@ THE TWO FIELDS DISAGREE IN SIGN. The old field says our iris is too BRIGHT by +0
   mix(bright, dark, smoothstep(1.36, 1.50, ang)), i.e. darkening outward, which is the opposite of the reference.
 So the iris's colour is NOT a scalar and the two red channels are not "the iris is the wrong colour": the direction of the gradient is
 wrong. That is the unit, and it is the same area as the rim sheen Main flagged (0.15 on the reference against 0.23..0.30 on ours).
+
+## Dec 15 04:0x - the profile, a fourth contaminated reading of my own, and a ramp inversion that missed and was reverted
+
+### Two instruments disagreeing in sign, in Main's words: suspect the quantity is not constant before either instrument
+Recorded as the rule this lane earned. The old irisR/G/B and the new irisOuter disagreed in SIGN on the same frame with the material
+untouched, and both were right: they sample different radii of a gradient.
+
+### But the new field was contaminated too, the fourth time tonight
+iris_outer_colour took d.max() over every amber pixel in its search disc, and THE REFERENCE'S GOLD BODY IS AMBER, so its outer radius was
+set by a patch of body outside the eye. Corrected to the accepted blob:
+  reference at our scale   0.681 0.462 0.342      (raw 0.681 0.460 0.335 - the two frames agree)
+  ours                     0.677 0.453 0.309
+THE OUTER IRIS ALREADY MATCHES. The "gradient runs the opposite way" reading was partly this contamination.
+
+### The radial profile, which is where the difference actually is
+  band of the blob's own outer radius     reference              ours
+        0.2..0.4                          0.678 0.349 0.133     0.786 0.469 0.234
+        0.4..0.6                          0.661 0.433 0.284     0.784 0.520 0.346
+        0.6..0.8                          0.688 0.466 0.342     0.633 0.412 0.266
+        0.8..1.0                          0.702 0.493 0.373     0.602 0.412 0.286
+The reference holds RED flat (0.68 -> 0.70) while green and blue rise (0.35 -> 0.49, 0.13 -> 0.37). Ours runs red DOWNWARD, 0.79 -> 0.60.
+Main's refinement earned itself here: an endpoint comparison would have said the outer end already matches and found nothing to do.
+
+### The inversion was tried and reverted, with the miss on the record
+Albedo solved from the affine relation, spanning the amber's own angular extent 0.61..1.45. PREDICTED inner 0.68/0.35/0.13, outer
+0.70/0.49/0.37, irisOuter 0.681/0.462/0.342. MEASURED irisOuter 0.673/0.398/0.243 - G and B went the WRONG WAY - and the red channels left
+their bands on the other side (irisG 0.397 against 0.450, irisB 0.190 against 0.256). REVERTED.
+WHY: the affine relation was solved at the ring the old field samples, on a surface facing the camera. The iris's outer band is nearly
+EDGE-ON, where the diffuse term falls and the emission term dominates, so albedo maps to rendered colour through a different relation there.
+Applying one relation across a gradient that changes surface angle is the same mistake as fitting a colour at one radius, one radius further
+out. The next attempt calibrates the relation AT EACH BAND rather than once.

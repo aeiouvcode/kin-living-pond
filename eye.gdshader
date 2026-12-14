@@ -77,6 +77,19 @@ void fragment(){
 	// give a per-channel affine relation (R k 0.5774 e 0.2315, G k 0.6056 e 0.1520, B k 0.7189 e 0.0862) and the albedo that lands on
 	// the reference's own (0.7121, 0.4500, 0.2561) is (0.832, 0.492, 0.236). Measured after the render: (0.7203, 0.4511, 0.2549), which
 	// is +0.008 / +0.001 / -0.001. The emission term is why the relation has an offset and a plain ratio would not have closed it.
+	// THE RAMP INVERSION WAS TRIED AND REVERTED (Dec 15 04:0x). The radial profile said the difference is INSIDE the iris - the reference
+	// holds red flat at 0.68..0.70 while green and blue rise outward (0.35 -> 0.49, 0.13 -> 0.37), and ours ran red DOWNWARD 0.79 -> 0.60 -
+	// and the OUTER iris already matched (ours 0.677/0.453/0.309 against the reference's 0.681/0.462/0.342), which is exactly why an
+	// endpoint-tuned ramp would have found nothing to do.
+	// The albedo for that profile was solved from the per-channel affine relation measured earlier and set to span the amber's own angular
+	// extent. PREDICTION: inner band 0.68/0.35/0.13, outer 0.70/0.49/0.37, irisOuter 0.681/0.462/0.342. MEASURED: irisOuter
+	// 0.673/0.398/0.243 - G and B went the WRONG WAY, and the two red channels fell out of band the other side (irisG 0.397 against the
+	// reference's 0.450, irisB 0.190 against 0.256).
+	// WHY: the affine relation (R k 0.5774 e 0.2315, G k 0.6056 e 0.1520, B k 0.7189 e 0.0862) was solved at the ring the old field
+	// samples, on a surface facing the camera. The iris's outer band is nearly EDGE-ON, where the diffuse term falls and the emission term
+	// emit_tint*0.12*emit_face dominates, so albedo maps to rendered colour through a different relation there. Applying one relation across
+	// a gradient that changes surface angle is the same mistake as fitting a colour at one radius, one radius further out.
+	// Reverted to the ramp that measured closest. The next attempt calibrates the relation AT EACH BAND rather than once.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
 	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a

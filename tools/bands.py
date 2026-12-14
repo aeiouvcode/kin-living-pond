@@ -188,9 +188,11 @@ def check_one(f, fclean=None):
     # pupil is 1 x 2 px and there is no room for a highlight inside it at any threshold. The file's rule that NOT FOUND is a failure
     # applies to a field that SHOULD be measurable; gating this one now would report a red for the thing the frame is telling us is wrong,
     # and it would train the reader to ignore it. It becomes gated in the pupil unit, where the reference's 0.235 of the pupil is the target.
-    # THE IRIS'S OUTER COLOUR, reported and not gated while the gradient is the open question. The reference reads (0.782, 0.572, 0.470)
-    # at our magnification and (0.768, 0.552, 0.447) raw; ours reads (0.677, 0.453, 0.309). See the Dec 15 03:5x entry: the iris's colour
-    # is not one number, and the two fields disagree in SIGN because they sample different radii of a gradient that runs the opposite way.
+    # THE IRIS'S OUTER COLOUR, reported and not gated while the gradient is the open question. CORRECTED NUMBERS (Dec 15 04:0x): the first
+    # reading of this field, reference (0.782, 0.572, 0.470), was ITSELF contaminated - it took d.max() over every amber pixel in the search
+    # disc, and the reference's gold body is amber too, so its outer radius was set by a patch of body outside the eye. Against the accepted
+    # blob the reference reads (0.681, 0.462, 0.342) at our magnification and (0.681, 0.460, 0.335) raw, and ours reads (0.677, 0.453,
+    # 0.309). THE OUTER IRIS ALREADY MATCHES; the difference is in the INNER bands, which is why an endpoint comparison finds nothing.
     print('  %-14s irisOuter %s  NOT GATED (reference 0.782 0.572 0.470)' % ('', 'NONE' if ioc is None else '%.3f %.3f %.3f' % ioc), end='')
     print('  %-14s catchlight %s  NOT GATED (see the Dec 15 03:4x entry: the reference has no highlight inside its pupil either)' % ('', 'NONE - correct, and the reference is NONE too' if cwd is None else '%dx%d of pupil %.3f' % (cwd, chd, cshd)), end='')
     if br is None:
