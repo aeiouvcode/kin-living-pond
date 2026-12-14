@@ -10631,3 +10631,35 @@ of 15 to 29 px.
 
 NEXT, and it follows directly: the fin's colour distance is the number to move, from 0.153 toward 0.49-0.57, and the transmission term is the
 mechanism that holds it down. The measurement to judge any fix is this table, not an overlay.
+
+### THE FIN'S COLOUR DISTANCE DEPENDS ON WHICH PART OF THE FIN, AND THE WATER IS THE CLEANER DIFFERENCE (Dec 14 20:1x)
+
+Before running the transmission arm, the target itself was checked, and it does not hold up as a single number. The 0.153 quoted in the last two
+entries is not a property of our fin; it is a property of the TISSUE FLOOR, because that floor decides whether the class is the fin's bright
+body or its dim translucent outer fade.
+
+FIN t AT FIVE FLOORS, where the floor runs from the water's own luma p99 (f 0.0) up to the frame's p99.5 (f 0.8):
+
+    image            water luma   f0.0        f0.2        f0.4        f0.6        f0.8
+    f_021 (ref)        0.601      0.614       0.627       0.635       0.653       0.693
+    f_024 (ref)        0.601      0.758       0.779       0.798       0.823       0.837
+    OURS, noblo        0.683      0.667       0.853       0.895       0.913       0.997
+    OURS, shipped      0.687      0.774       0.844       0.927       0.983       1.074
+
+ON A LUMA FLOOR OUR FIN SITS AT 0.667 AGAINST THE REFERENCE'S 0.614 AND 0.758 - INSIDE their range. On the t-floor used in the previous two
+entries it sat at 0.153 against 0.486 and 0.568. Both are correct measurements of different parts of the fin: the bright body is as far from
+water on our side as on theirs, and the dim translucent fade is much closer. So "our fin's colour distance" is not one number, the comparison
+of 0.153 against 0.486 is withdrawn, and the transmission arm would have been aimed at a quantity that moves with an arbitrary cut.
+
+WHAT IS FLOOR-INDEPENDENT AND IS THE LARGER DIFFERENCE: THE WATER. Median water luma is 0.601 on both reference frames and 0.683 on ours with
+the blossoms hidden, 0.687 shipped - our water is 0.08 brighter in luma and 0.22 brighter in red (0.643 against 0.427 in mean R). That is a
+scene difference with no cut in it anywhere, and it is the most likely single cause of our fin reading as less distinct from its water: the
+same fin against a brighter water has less contrast to give.
+
+SO THE NEXT UNIT IS AIMED AT THE WATER, NOT THE FIN, and the reason is that the water difference is unambiguous while the fin difference is
+not. That reverses the previous entry's recommendation, which was to lower the fin's transmission toward its own cream; the evidence for that
+recommendation was the t-floor number that has now been shown to be a function of the floor.
+
+RECORDED AS THE PATTERN OF THE DAY, SIXTH INSTANCE: a number was quoted (0.153 against 0.486) whose value was set by a threshold the operator
+chose, and the choice was not stated beside it. The rule that catches it is the one this lane keeps rediscovering - quote the cut with the
+number, and if the number moves when the cut moves, it is not a measurement of the object.
