@@ -12295,3 +12295,35 @@ HALF rather than the outer sliver - so it sits mid-ramp and follows the inner en
 irisOuter fell 0.677/0.453/0.309 -> 0.611/0.357/0.189. A change aimed at the inner bands moved the outer half, which is the part the
 calibration says the ramp does not control. FIX THE EMISSION-DOMINATED OUTER BANDS AT THE EMISSION LEVER FIRST, then re-calibrate the ramp
 for the inner bands against an outer half that is already correct. Reverted to the ramp that measured closest.
+
+## Dec 15 04:3x - CORRECTION: the per-band calibration was invalid, and the "albedo is inert at the outer band" conclusion was wrong
+
+The decomposition Main asked for, at the outer band, each term removed on the shipped path (uRimW added with FT_RIMW so the rim term can be
+removed; FT_EYESPECP and FT_EYEEMIT already live):
+  base 0.602 0.412 0.286 | rim removed 0.575 0.382 0.259 | specular removed 0.602 0.412 0.286 | emission removed 0.602 0.412 0.286
+  all three removed 0.575 0.382 0.259
+  rim term +0.027 +0.030 +0.027   specular +0.000   catchlight emission +0.000   DIFFUSE 0.575 0.382 0.259
+So the outer band is 96 per cent DIFFUSE, and the rim term accounts for 0.027 of the +0.673 offset I had attributed to it. The specular and
+the catchlight contribute nothing there at all.
+
+### The calibration that said otherwise was invalid, and this is why
+The two calibration builds replaced the ramp with a CONSTANT albedo, and then each was measured through ITS OWN amber blob. A brighter
+albedo makes a bigger amber blob, so the two builds were measured over DIFFERENT PIXELS: A1's outer band was not A2's outer band. The tell
+was in the numbers and I did not read it - the darker albedo (0.60) produced the BRIGHTER outer band (0.626 against 0.607), which a diffuse
+surface cannot do. I reported it as a negative slope instead of as a broken measurement.
+RECOMPUTED with the geometry held FIXED to the baseline build's own blob (73 pixels, centre 341.0/332.6, r_max 9.67 px), every render
+measured through the same pixels:
+  band      angle    k (R, G, B)        base (shipped)     reference
+  0.2-0.4   17.5     0.93 0.93 0.99     0.786 0.469 0.234  0.678 0.349 0.133
+  0.4-0.6   30.0     0.69 0.70 0.74     0.784 0.520 0.346  0.662 0.439 0.303
+  0.6-0.8   44.4     0.55 0.56 0.58     0.633 0.412 0.266  0.684 0.456 0.333
+  0.8-1.0   64.2     0.31 0.34 0.38     0.602 0.412 0.286  0.702 0.493 0.373
+THE SLOPE IS POSITIVE AT EVERY BAND and falls smoothly with the surface angle. There is no inert band and no negative slope. The albedo
+controls the whole iris, least at the rim and most at the centre, which is what a diffuse surface under a fixed light does.
+
+### What this retracts
+The "the outer iris is emission-dominated, a rim glow, so the rim term is the lever" reading is WRONG, and so is "a per-band albedo lookup
+is ill-conditioned, it would need albedo 0.977". Both came from the invalid k. The rim term is 0.027 of the outer band. The per-band albedo
+lookup is well conditioned: it needs (0.717, 0.364, 0.134) at the inner band rising to (1.156, 0.726, 0.463) at the rim, and the fact that
+the rim value exceeds 1.0 is the real finding - THE RIM IS UNDER-LIT rather than over-emissive, and the honest lever there is a modest
+emission supplement of about 0.15, not a replacement for the albedo.

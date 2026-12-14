@@ -1409,6 +1409,8 @@ func _make_model_fish(kind: String) -> Fish:
 		# roughness hypothesis taught: one value proves nothing about a lever.
 		var ee := OS.get_environment("FT_EYEEMIT")
 		if ee != "": em.set_shader_parameter("uEyeEmit", float(ee))
+		var rw := OS.get_environment("FT_RIMW")
+		if rw != "": em.set_shader_parameter("uRimW", float(rw))
 		var ea := OS.get_environment("FT_EYEARC")
 		if ea != "": em.set_shader_parameter("uEyeArc", float(ea))
 		var eac := OS.get_environment("FT_EYEARC_C")
