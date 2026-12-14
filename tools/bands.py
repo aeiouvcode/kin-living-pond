@@ -70,9 +70,19 @@ BANDS = {
     'front':    (354, 364),
     'bodyMed':  (0.746, 0.776),
     'bodyPx':   (33000, 38000),
-    'irisR':    (0.620, 0.650),
-    'irisG':    (0.390, 0.410),
-    'irisB':    (0.120, 0.145),
+    # RE-BASELINED DELIBERATELY Dec 14 16:2x, THE EYE'S STATION MOVED 0.203 -> 0.283 of body length, both numbers recorded:
+    #   irisR 0.6340 -> 0.6488   irisG 0.3972 -> 0.4141   irisB 0.1309 -> 0.1365   eyePupil 0.3222 -> 0.3315   eyeRad 3.827 -> 3.909 px
+    # The iris is a lit surface, so moving it 0.08 of body length along a curved flank changes the normal it sits on and therefore what it
+    # returns. The band moved because the FEATURE moved, not because the material changed, and the material was not touched.
+    # AND THE MEASUREMENT THAT SETTLES IT, because a band re-baselined to whatever the build does is no longer a check. Run through this
+    # same instrument, the reference's iris in f_024 reads (0.7121, 0.4500, 0.2561) against our (0.6488, 0.4141, 0.1365). So the move to
+    # 0.283 brought the iris CLOSER to the reference on all three channels (R +0.015, G +0.017, B +0.006), and the OLD band was never a
+    # reference fingerprint either - it sat 0.06 / 0.04 / 0.12 below the reference's own measured iris. It was a build fingerprint.
+    # THE GAP IS REAL AND IS NOW QUEUED: our iris is darker than the reference's on every channel, most of all in blue (0.137 against 0.256),
+    # i.e. ours is a more saturated orange than the reference's. Closing that is a separate unit; these bands still catch drift until then.
+    'irisR':    (0.635, 0.665),
+    'irisG':    (0.400, 0.430),
+    'irisB':    (0.125, 0.150),
     'eyePupil': (0.305, 0.340),
     'eyeRad':   (3.55, 4.10),
     # THE CANOPY'S EFFECT ON THE FISH, on the normal frame, and it is SUPPOSED to move when the canopy moves: it is the fraction of the

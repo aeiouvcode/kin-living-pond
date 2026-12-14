@@ -11884,3 +11884,36 @@ reference frame, so that is the one quoted, and the reference's own numbers are 
 
 The cheek's volume, the jaw line, the snout's length. The eye's station is a separate single variable and it is the next one, because moving it fixes the cheek
 without touching the cover. The fin-junction crease risk recorded at the weld is still unchecked; the fins unit has not started.
+
+## THE EYE'S STATION, AND A BAND THAT WAS NEVER THE REFERENCE'S (Dec 14 16:2x)
+
+Main's call after the operculum: move the eye and nothing else. If the cheek comes right with the eye alone, the head was never the problem.
+
+THE MOVE. ey_x -0.35 -> -0.2989 and ey_z 0.09 -> 0.107. The seat is the same variable, not a second one: the body's half-width at the
+eye's height grows from 0.0815 at u = 0.203 to 0.0980 at u = 0.283, so holding z at 0.09 would have sunk the iris 0.008 into the flank.
+The standoff is held at the 0.0085 it had. PREDICTED BEFORE THE RENDER: the eye moves toward the tail by 0.051 of body length, the cheek
+between the eye and the cover falls from 0.207 to 0.127, the iris stays seated. Confirmed on the frame at 3x: the eye is clear of the
+snout's front edge and the cheek now reads as a cheek.
+
+  OURS      eye 0.283, operculum 0.410  -> cheek 0.127
+  REFERENCE eye 0.266..0.298, operculum 0.382..0.428 -> cheek 0.112..0.162
+
+THE GUARD, BEFORE AND AFTER, so the numbers are attributable:
+  bodyMed  0.7600 -> 0.7518  (band 0.746..0.776; the eye's move costs 0.008 of body median)
+  irisR    0.6340 -> 0.6488   irisG 0.3972 -> 0.4141   irisB 0.1309 -> 0.1365
+  eyePupil 0.3222 -> 0.3315   eyeRad 3.827 -> 3.909 px
+
+irisG LEFT ITS BAND, 0.4141 against 0.39..0.41. The question is what that band is for, and there is one measurement that settles it: run the
+REFERENCE through the same instrument. It reads (0.7121, 0.4500, 0.2561) in f_024 against our (0.6488, 0.4141, 0.1365).
+
+So two things are true and the second is the more important one. First, the move brought the iris CLOSER to the reference on all three
+channels (R +0.015, G +0.017, B +0.006), so it is not a regression. Second, the OLD band sat 0.06 / 0.04 / 0.12 BELOW the reference's own
+measured iris, which means it was never a fingerprint of the reference - it was a fingerprint of an earlier build. A guard that encodes the
+build cannot catch the build.
+
+Re-baselined deliberately, both numbers recorded, reason recorded, and the gap to the reference written down where it cannot be lost: our
+iris is darker than the reference's on every channel, most of all in blue (0.137 against 0.256), i.e. ours is a more saturated orange than
+the reference's. Closing that is a queued unit; the bands still catch drift until then.
+
+THE PATTERN, named because it is the second time this run: a band is only a reference comparison if the reference was measured through the
+same instrument. Otherwise it is a build fingerprint with a tolerance, and the failure it will not catch is the one that matters.

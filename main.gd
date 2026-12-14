@@ -1372,7 +1372,13 @@ func _make_model_fish(kind: String) -> Fish:
 	var eshader: Shader = load("res://eye.gdshader")
 	# THE EYE SITS ON THE FLANK, NOT IN FRONT OF IT (Dec 14 04:4x). z = 0.100 put the sphere well clear of a body whose
 	# half-width at the eye's station is 0.041, so it floated toward the camera; 0.045 puts its centre just outside the surface.
-	var ey_z := 0.09
+	# THE EYE'S STATION (Dec 14 16:2x). The operculum measurement put the eye at 0.203 of body length from the snout tip against the
+	# reference's 0.266..0.298. With SNOUT at 0.0 the fraction is (x + 0.48)/0.64, so 0.283 - the reference's midpoint - is x = -0.2989.
+	# THE SEAT MOVES WITH IT, and that is the same variable, not a second one: the body's half-width at the eye's height grows from
+	# 0.0815 to 0.0980 between those two stations, so holding z at 0.09 would sink the iris 0.008 into the flank. The standoff is kept
+	# at the 0.0085 it has now. PREDICTION, before the render: the eye moves toward the tail by 0.051 of body length, the cheek between
+	# the eye and the cover falls from 0.207 to 0.128, and the iris stays seated with its current standoff.
+	var ey_z := 0.107
 	var ez := OS.get_environment("FT_EYEZ")
 	if ez != "": ey_z = float(ez)
 	var ey_y := 0.045
@@ -1382,7 +1388,7 @@ func _make_model_fish(kind: String) -> Fish:
 	# station runs 340..355 at x = -0.33, 346..359 at -0.35, 354..370 at -0.40 and 361..376 at -0.43, against a body box whose
 	# front edge is x = 363. So -0.35 puts the iris ON the silhouette, four pixels inside its front edge, which is what a fish's
 	# eye looks like; further forward and it floats past the edge again, further back and the body swallows it.
-	var ey_x := -0.35
+	var ey_x := -0.2989
 	var ex := OS.get_environment("FT_EYEX")
 	if ex != "": ey_x = float(ex)
 	for e in [[Vector3(ey_x, ey_y, ey_z), 1.0], [Vector3(ey_x, ey_y, -ey_z), -1.0]]:
