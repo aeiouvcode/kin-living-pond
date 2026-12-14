@@ -7,6 +7,7 @@ uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
 uniform float uRimW = 0.35;   // the rim-glow weight, so each term in EMISSION can be removed on the shipped path and measured
 uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
+uniform float uIrisDesat = 0.0;   // HOW MUCH OF THE IRIS'S SATURATION IS REMOVED, 0 = shipped. Added for the three-point sweep (Dec 15 08:1x)
 uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0; uniform float uEyeArc = 1.5; uniform float uEyeArcC = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
 varying vec3 vL;
 uniform float uChain[14];
@@ -135,6 +136,12 @@ void fragment(){
 	// a brightness AND saturation threshold - an iris tuned to the reference's COLOUR stops qualifying as amber at its own edge. That is a
 	// question about the gate, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
+	// DESATURATION IS SWEPT, NOT GUESSED (Dec 15 08:1x). The rendered saturation runs 0.36 next to the pupil against the reference's 0.07, and
+	// falls outward where the reference's rises, so the question is whether the ALBEDO controls rendered saturation at all. Blending toward the
+	// albedo's own luminance keeps the BRIGHTNESS where the amber gate needs it while removing only the channel spread, which is the variable
+	// the sweep is about. Brightness was the wrong sweep: darkening the iris shrinks the amber blob and the gate stops qualifying, which would
+	// confound the answer with the measurement.
+	iris = mix(iris, vec3(dot(iris, vec3(0.299, 0.587, 0.114))), uIrisDesat);
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
 	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a
 	// 15 px amber field, 22 per cent of it; the reference's own measurement is a pupil 17 x 9 px inside an amber field 29 x 16 px, so 59

@@ -1397,6 +1397,8 @@ func _make_model_fish(kind: String) -> Fish:
 		em.set_shader_parameter("uCenter", c); em.set_shader_parameter("uOut", Vector3(0, 0, sd)); em.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 		em.set_shader_parameter("uEyeVal", 1.0 if OS.get_environment("FT_EYEVAL") != "" else 0.0)
 		var ec := OS.get_environment("FT_EYECUT")
+		var ids := OS.get_environment("FT_IRISDESAT")
+		if ids != "": em.set_shader_parameter("uIrisDesat", float(ids))
 		if ec != "": em.set_shader_parameter("uEyeCut", float(ec))
 		var er := OS.get_environment("FT_EYEROUGH")
 		if er != "": em.set_shader_parameter("uEyeRough", float(er))

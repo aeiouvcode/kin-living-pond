@@ -12746,3 +12746,33 @@ profile that is wrong in every band.
 TWO POINTS AGAINST THE ALBEDO BEING THE LEVER, still a hypothesis: the iris's own albedo varies 0.832 -> 0.62 across its ramp while the rendered
 saturation runs 0.36 -> 0.13, a 25 per cent albedo change against a 64 per cent rendered change that also runs the other way. That does not yet
 separate albedo from geometry, and the shipped material is not touched until a proper second point settles it.
+
+### Dec 15 08:1x - THE THREE-POINT SWEEP: the albedo IS the control, and the target is unreachable by uniform desaturation
+
+Main's condition: three albedo points spanning a wide range, not two, because the question is whether saturation responds to albedo AT ALL and
+that needs a slope. The swept variable is DESATURATION, blending the iris albedo toward its own luminance, not brightness - darkening the iris
+shrinks the amber blob and the gate stops qualifying, which would confound the answer with the measurement. New uniform uIrisDesat, default
+0.0, and FT_IRISDESAT to drive it. THE DEFAULT-ZERO FRAME HASHES IDENTICAL TO THE SHIPPED FRAME (bf3056ed), so the hook is a proven no-op on
+the shipped path.
+
+  desat   L/sat @1.0-1.2  @1.2-1.4    @1.4-1.6    @1.6-1.8    irisRGB            eyeRad  rms   amber px  largest component
+  0.0     0.298/0.311     0.488/0.356 0.558/0.315 0.608/0.281 0.823/0.492/0.243  12.85   0.220 906       519
+  0.5     0.305/0.155     0.489/0.177 0.560/0.163 0.610/0.157 0.719/0.550/0.430  11.17   0.221 780       392
+  0.85    NO PUPIL - eye_geo returns NOT FOUND                                                     382        38
+  REFERENCE  0.311/0.04   0.510/0.07  0.550/0.12  0.580/0.18                      irisOuter 0.782/0.572/0.470
+
+THE ALBEDO IS THE CONTROL AND IT IS LINEAR: saturation halves when the desaturation parameter reaches 0.5, 0.311 -> 0.155, while LUMINANCE IS
+PRESERVED at 0.298 -> 0.305. That is the clean answer to the additive-floor question: whatever additive term exists does not compress the
+channel spread, it only brightens, so albedo moves saturation directly and luminance not at all. The earlier two-point hypothesis that no albedo
+could reach the reference's blue at 0.415 is REFUTED.
+
+AND THE TARGET IS UNREACHABLE BY UNIFORM DESATURATION. sat = 0.311*(1-k), so reaching the reference's 0.04 needs k = 0.87 - and at k = 0.85 the
+amber FRAGMENTS: total amber falls 906 -> 382 px and the largest component collapses 519 -> 38, so eye_geo returns NOT FOUND and the eye stops
+being measurable at all. THE SAME GATE THAT FINDS THE EYE NEEDS THE AMBER TO BE AMBER. A uniform desaturation that reaches the reference's
+saturation destroys the measurement that would certify it.
+
+SO THE CHANGE HAS TO BE A RADIAL SATURATION PROFILE, NOT A SCALAR. The reference's own numbers say why: it carries a saturated band TIGHT
+around the pupil - 0.26 absolute saturation at 0.68 to 0.77 pupil radii, from the geometric annulus table - and is already near-neutral by
+1.0-1.2 pupil radii at 0.04. Ours stays at 0.31 at 1.0-1.2 and is still 0.13 at 2.4-2.8. The reference's amber is a NARROW RING near the pupil;
+ours is a broad saturated disc. That is the same shape the radial profile showed from the other direction, and it is what the desaturation unit
+has to build: saturated where the gate looks, falling away fast outside it.
