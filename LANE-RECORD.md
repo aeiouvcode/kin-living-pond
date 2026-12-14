@@ -12047,3 +12047,27 @@ and it is named in fingerprint.py where the field would have gone.
 ### What this does to the pupil unit
 Acceptance is now three numbers, all from the reference: eyePupilShare 0.586 +-0.04, pupil bbox 17 x 9 +-1 px, and a catchlight of
 0.15..0.25 of the PUPIL's width - plus the frame-level requirement that a visible dark pupil remains after the catchlight.
+
+## Dec 15 02:5x - the catchlight field, with two conditions, proved on a frame where the answer is known to be wrong
+
+Built to Main's spec: bright relative to the IRIS'S OWN MEAN by a stated margin AND inside the PUPIL'S own box.
+
+PROVED ABLE TO FAIL, as asked: on our current frame it reports NONE. Our pupil is 1 x 2 px, so there is no room for a highlight inside
+it at any threshold - and the catchlight we can see in the frame sits on the IRIS, outside the pupil's box, which is exactly what the
+second condition excludes. If it had reported a catchlight, the field would have been reaching outside the pupil.
+
+THE MARGIN IS A MEASUREMENT, NOT A TUNING, and this is the second thing the field found. At margin 0.10 it returned NOTHING ON THE
+REFERENCE ITSELF. The reason: the reference's highlight sits only about 0.08 of full scale above its own iris's mean luminance, while
+ours sits about 0.45 above it. A large soft source gives a broad highlight barely brighter than the iris; a small distant source gives a
+compact bright one. So the margin has to sit below 0.08 to see the reference's highlight at all, and it is set to 0.05 with that reason
+written in the code rather than a number that happened to work.
+
+MEASURED, both sides, margin 0.05:
+  ours                        pupil 1x2,  share 0.067, catchlight NONE (correct: no room inside the pupil)
+  reference at our scale      pupil 17x9, share 0.586, catchlight 4x2 = 0.235 of the pupil's width
+  reference raw               pupil 21x11, share 0.583, catchlight 6x2 = 0.286 of the pupil's width
+Main's predicted 0.15..0.25 is hit at our magnification, and the ratio is stable across scale.
+
+The field is REPORTED AND NOT GATED, for the same reason bodyRange is: on this build it is legitimately absent, and gating it would print
+a red for the very thing the frame is telling us is wrong, which trains the reader to ignore it. It becomes gated in the pupil unit, where
+the reference's 0.235 of the pupil is the target.
