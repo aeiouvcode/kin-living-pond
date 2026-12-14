@@ -10723,3 +10723,56 @@ frames stay as the fin-edge measuring instrument and are not a colour target.
 
 WHAT REMAINS AS THE FIN'S OWN DEFECT, setup-matched and cut-stated: median 0.10 to 0.14 low, span 1.3 times wide. Those are two different faults
 and they need two different terms - one that adds cream, one that narrows the spread - and neither is the water.
+
+### PREDICTION WRITTEN BEFORE THE ARM: THE TRANSMISSION TERM, AIMED AT THE THIN EDGE (Dec 14 20:4x)
+
+Main's reading of the quantile gaps - p10 0.14 to 0.19 below, p50 0.10 to 0.14, p90 0.07 to 0.13, setup-matched against f_013 and f_004 - is that the
+deficit is ONE fault concentrated at the dim end, where the fin is thinnest, and that the wide span is a consequence of the low quantiles falling away
+faster than the high ones rather than a second independent fault. The thin edge is exactly where the transmission term works, so the term comes back
+aimed there rather than at the fin as a whole.
+
+ARM: FT_FANTRANS=1, the shipped-off transmission term, which mixes the fin toward near-white (0.98, 0.97, 0.96) by up to 0.55 from vB 0.35 outward.
+On our water (0.647, 0.682, 0.851) that near-white sits at t about 1.02, so the term raises t at the thin end and barely touches the base.
+
+PREDICTION, stated before the render:
+  p10 rises by about 0.14, from 0.660 to about 0.80
+  p90 rises by about 0.07, from 0.919 to about 0.99
+  span p10-p90 NARROWS from 0.259 to about 0.19, which is f_013's 0.192 to within rounding
+  median rises to about 0.87, matching f_013's 0.871
+
+THE INFORMATIVE FAILURE: if p10 and p90 rise by the SAME amount, the span stays near 0.26, the term is a uniform brightener rather than an edge effect,
+and the target is the fin's ALBEDO rather than its transmission. That failure is worth as much as the success, and it is the reason the prediction is a
+relationship between two quantiles rather than a single number.
+
+A FALSIFIER ON INDEPENDENCE WOULD HAVE VETOED THIS. The previous arm's test - "move the number you aimed at while leaving the other inside its current
+spread" - assumes two independent faults, and it would reject the correct fix for one coupled fault precisely because the right change moves both
+numbers. That is the second well-formed falsifier today that would have vetoed the right answer, which is worth naming: a falsifier built on an
+assumption of independence is a veto against any coupled mechanism.
+
+### THE TRANSMISSION ARM: PREDICTION FAILED, AND THE FAILURE IS THAT THE INSTRUMENT CANNOT SEE THE REGION THE TERM ACTS ON (Dec 14 20:5x)
+
+ARM RESULT: FT_FANTRANS=1, md5 4ef36404b7837504a9ead3591844936e against the shipped dbb4374053c6c112089efd49626b0628.
+
+    image            n      p10     p50     p90    span
+    shipped        2251   0.660   0.774   0.919   0.259
+    FT_FANTRANS=1  2017   0.667   0.777   0.918   0.252
+    f_013 (ref)    6047   0.801   0.871   0.993   0.192
+
+THE PREDICTION WAS p10 +0.14, p90 +0.07, span narrowing to 0.19. Observed: p10 +0.007, p90 -0.001, span 0.252. NEITHER THE SUCCESS CASE NOR THE STATED
+INFORMATIVE FAILURE (a uniform brightening, which would have kept the span and pointed at albedo). A third outcome: essentially nothing moved.
+
+THE TERM DOES ACT, AND WHERE IT ACTS IS THE POINT. Differencing the two frames: 10,338 pixels changed by more than 2/255, 2.74 per cent of the frame, in a
+bbox of x 141-356 and y 190-407 - the pale fan - with mean t 0.676 against a frame mean of 0.006, and luma 0.851 to 0.878. So the transmission term is
+brightening the fan by about 0.027 in luma over ten thousand pixels.
+
+AND THE MEASURED FIN CLASS CANNOT SEE IT. The class is defined as tissue above the WATER'S LUMA p99, and the pixels the term brightens are, by
+construction, the ones that were below that floor - the dim translucent part of the fin, which is exactly where Main located the deficit. The
+instrument and the mechanism are aimed at different parts of the same fin: the term works on the thin edge, the class excludes the thin edge.
+
+That is the third well-formed prediction today that a wrong instrument invalidated rather than the mechanism. It also means the arm is NOT evidence
+that the transmission term is the wrong lever - it is evidence that the class definition cannot test it. The next step is a fin class defined by
+something other than luma: distance from the body along the fin, or the t coordinate itself with the water end anchored, so the thin edge is inside
+the class it is supposed to be measured in.
+
+NOT DONE AND NOT CLAIMED: no statement about whether the transmission term is right or wrong. The arm moved the frame, moved the right pixels, and the
+measurement was blind to them.
