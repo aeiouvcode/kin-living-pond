@@ -459,3 +459,124 @@ def eye_geo(B, L, n_ang=72, step=0.25):
     return {'pupil_r': prad, 'pupil_px': npix,
             'aspect': A_major / B_minor, 'a_pd': A_major / pdia, 'b_pd': B_minor / pdia,
             'rms_pd': rms / pdia, 'Lface': Lface, 'Lbody': Lbody, 'n_cross': len(pts), 'note': 'fit'}
+
+
+def eye_eccentricity(B, L):
+    """IS THE PUPIL CONCENTRIC WITH ITS IRIS? (Dec 15 07:5x, Main's item one.) eye_geo fixes the ellipse's centre at the pupil's centroid,
+    which makes eccentricity unmeasurable BY CONSTRUCTION - the instrument cannot see the thing being asked about. So this fits the same
+    half-maximum crossings with the centre FREE: a general conic Ax^2+Bxy+Cy^2+Dx+Ey=1, whose centre falls out of the fit. The answer is the
+    distance between that centre and the pupil's centroid, in PUPIL DIAMETERS, with the reference's own value beside it.
+    Returns None when there is no pupil or too few crossings, never a zero."""
+    g = eye_geo(B, L)
+    if g is None or g.get('note') != 'fit':
+        return None
+    H, W = L.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    dark = L < 0.10
+    lab, n = ndi.label(dark)
+    best = None
+    for k in range(1, n + 1):
+        m = lab == k
+        if m.sum() < 4:
+            continue
+        ys, xs = np.nonzero(m)
+        r = (xs.max() - xs.min() + ys.max() - ys.min() + 2) / 4.0
+        if abs(r - g['pupil_r']) < 0.6 and (best is None or m.sum() > best[0]):
+            best = (m.sum(), float(ys.mean()), float(xs.mean()))
+    if best is None:
+        return None
+    _, cy, cx = best
+    prad = g['pupil_r']
+    rr = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+    fa = (rr >= 1.05 * prad) & (rr <= 1.30 * prad)
+    Lface = float(np.median(L[fa]))
+    bd = (rr >= 5.0 * prad) & (rr <= 8.0 * prad)
+    Lbody = float(np.median(L[bd])) if bd.sum() > 20 else float(np.median(L))
+    if abs(Lbody - Lface) < 0.02:
+        return None
+    Lmid = 0.5 * (Lface + Lbody)
+    rising = Lbody > Lface
+    P = []
+    for th in np.linspace(0.0, 2.0 * np.pi, 72, endpoint=False):
+        r = 1.2 * prad
+        while r < 6.0 * prad:
+            y = int(round(cy + r * np.sin(th))); x = int(round(cx + r * np.cos(th)))
+            if y < 0 or x < 0 or y >= H or x >= W:
+                break
+            if (L[y, x] > Lmid) if rising else (L[y, x] < Lmid):
+                P.append((r * np.cos(th), r * np.sin(th)))
+                break
+            r += 0.25
+    if len(P) < 12:
+        return None
+    P = np.array(P, dtype=float)
+    M = np.stack([P[:, 0] ** 2, P[:, 0] * P[:, 1], P[:, 1] ** 2, P[:, 0], P[:, 1]], axis=1)
+    coef, *_ = np.linalg.lstsq(M, np.ones(len(P)), rcond=None)
+    A, Bc, C, D, E = coef
+    det = 4.0 * A * C - Bc * Bc
+    if abs(det) < 1e-12:
+        return None
+    ex = (Bc * E - 2.0 * C * D) / det
+    ey = (Bc * D - 2.0 * A * E) / det
+    dist = float(np.hypot(ex, ey))
+    return {'pupil_r': prad, 'centre_offset_px': dist, 'centre_offset_pd': dist / (2.0 * prad),
+            'fit_centre': (cy + ey, cx + ex), 'pupil_centre': (cy, cx)}
+
+
+def iris_transition_width(B, L, n_ang=24):
+    """HOW MANY PIXELS DOES THE IRIS TAKE TO BECOME BODY? (Dec 15 07:5x, Main's item two.) In the reference the pale gold fades into the
+    head over many pixels and there is no visible edge; in ours the amber stops in one or two pixels. "Hard edge" is therefore a number:
+    along each ray from the pupil's centre, find where the luminance has covered 10 per cent and 90 per cent of the way from the face's own
+    value to the body's, and report the gap. Reported in PIXELS and in PUPIL DIAMETERS, with the reference beside it.
+    The 10-90 per cent definition is used because it does not depend on where a single threshold happens to sit."""
+    g = eye_geo(B, L)
+    if g is None or g.get('note') != 'fit':
+        return None
+    H, W = L.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    dark = L < 0.10
+    lab, n = ndi.label(dark)
+    best = None
+    for k in range(1, n + 1):
+        m = lab == k
+        if m.sum() < 4:
+            continue
+        ys, xs = np.nonzero(m)
+        r = (xs.max() - xs.min() + ys.max() - ys.min() + 2) / 4.0
+        if abs(r - g['pupil_r']) < 0.6 and (best is None or m.sum() > best[0]):
+            best = (m.sum(), float(ys.mean()), float(xs.mean()))
+    if best is None:
+        return None
+    _, cy, cx = best
+    prad = g['pupil_r']
+    rr = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+    fa = (rr >= 1.05 * prad) & (rr <= 1.30 * prad)
+    Lface = float(np.median(L[fa]))
+    bd = (rr >= 5.0 * prad) & (rr <= 8.0 * prad)
+    Lbody = float(np.median(L[bd])) if bd.sum() > 20 else float(np.median(L))
+    if abs(Lbody - Lface) < 0.02:
+        return None
+    lo, hi = Lface + 0.10 * (Lbody - Lface), Lface + 0.90 * (Lbody - Lface)
+    widths = []
+    for th in np.linspace(0.0, 2.0 * np.pi, n_ang, endpoint=False):
+        r10 = r90 = None
+        r = 1.0 * prad
+        while r < 6.0 * prad:
+            y = int(round(cy + r * np.sin(th))); x = int(round(cx + r * np.cos(th)))
+            if y < 0 or x < 0 or y >= H or x >= W:
+                break
+            v = L[y, x]
+            hit10 = v > lo if Lbody > Lface else v < lo
+            hit90 = v > hi if Lbody > Lface else v < hi
+            if hit10 and r10 is None:
+                r10 = r
+            if hit90 and r90 is None and r10 is not None:
+                r90 = r
+                break
+            r += 0.25
+        if r10 is not None and r90 is not None:
+            widths.append(r90 - r10)
+    if len(widths) < 6:
+        return None
+    w = float(np.median(widths))
+    return {'width_px': w, 'width_pd': w / (2.0 * prad), 'n': len(widths), 'spread_px': (float(np.percentile(widths, 25)), float(np.percentile(widths, 75)))}

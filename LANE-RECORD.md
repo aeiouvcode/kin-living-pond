@@ -12669,3 +12669,51 @@ THE GUARD NOW READS EIGHT RED LINES, up from two, and the split is stated so the
 THE BANDS ARE NOT RE-BASED IN THIS COMMIT. bands.py derives each band from six rendered timestamps of the current build, so re-deriving them is
 its own unit; and re-basing them in the commit that moved the geometry is the exact error this lane named - a calibration that changes the
 material also changes the measurement. bodyMed's band in particular must NOT be widened, because its movement is a defect rather than a target.
+
+## Dec 15 07:5x - a face-extent change that MISSED and was reverted, plus Main's two measurements, both of which work
+
+### The miss first
+The geometric profile gave a single-variable target: our fitted face reads 1.021 x 0.842 pupil diameters (2.06 x 1.68 pupil radii) against the
+reference's 0.835 x 0.586 (1.67 x 1.17), so the iris's angular edge was moved from smoothstep(1.42, 1.54) to smoothstep(0.90, 1.00), since
+sin 0.90/sin 1.42 = 0.79, the factor the fit asked for.
+PREDICTION: a_pd 1.030 -> 0.83, b_pd 0.777 -> 0.63, aspect about unchanged, rms DOWN from 0.220.
+MEASURED: a_pd 1.021 -> 1.044 (UP, not down), b_pd 0.842 -> 0.872 (up), rms 0.220 -> 0.240 (worse), amber 906 -> 669 px, share 0.513 -> 0.645.
+THE MISS IS EXPLAINED AND IT IS INSTRUCTIVE: past 0.90 rad the surface is no longer iris but SCLERA, which is near-black (0.16, 0.12, 0.08).
+So the face gained a dark RING just outside its edge, and the half-maximum between the face and the body is then crossed further out, past that
+ring. Narrowing the iris added a darker thing to cross instead of moving the edge in. The fit measures a luminance crossing, and I moved the
+colour boundary; those are not the same boundary once the surface beyond it is darker than both sides.
+REVERTED, not shipped.
+
+### Main's item one: concentricity, and it is a real defect
+eye_geo fixes the ellipse's centre at the pupil's centroid, which makes eccentricity unmeasurable BY CONSTRUCTION - the instrument could not see
+the thing being asked about. eye_eccentricity() therefore fits the same crossings with the centre FREE (a general conic, centre from the fit):
+  REFERENCE      0.71 px = 0.035 pupil diameters
+  REF at scale   0.50 px = 0.029
+  OURS eye2.28   5.30 px = 0.252 pupil diameters
+SEVEN TIMES THE REFERENCE'S. At a 21 px pupil that is 5.3 px, which is what Main saw by eye as a fish looking sideways. The pupil and the iris
+are both centred on pdir in the shader, so this is not an authored offset: it is the BODY occluding one side of the sphere, which pulls the
+fitted face's centre away from the pupil while leaving the pupil where it is. It is a SEAT question, not a shading one.
+
+### Main's item two: the transition width, which does NOT reproduce the impression
+iris_transition_width() walks 24 rays from the pupil's centre and reports the 10-90 per cent luminance distance:
+  REFERENCE      1.9 px = 0.094 pupil diameters (IQR 1.0..2.2)
+  REF at scale   1.0 px = 0.059
+  OURS eye2.28   2.5 px = 0.119 (IQR 1.0..10.4)
+OURS IS WIDER THAN THE REFERENCE, not narrower. The reference's luminance edge is about 1.9 px on a 20 px pupil - sharp. So the "fades over
+many pixels" impression is NOT an edge-width effect in luminance, and a gradient or a fresnel term aimed at widening the transition would be
+aimed at the wrong quantity.
+
+### What the pasted-on quality actually is: saturation contrast
+Measured across the fitted boundary, iris edge against body:
+  REFERENCE  iris edge L 0.446 sat 0.100 rgb 0.494/0.427/0.415  | body L 0.548 sat 0.161 rgb 0.633/0.517/0.484  | dL 0.102 dsat 0.060
+  OURS       iris edge L 0.615 sat 0.254 rgb 0.719/0.580/0.524  | body L 0.699 sat 0.220 rgb 0.784/0.664/0.660  | dL 0.084 dsat 0.035
+Our iris edge is 2.5x the reference's SATURATION - 0.254 against 0.100 - while its luminance step is smaller. The reference's iris edge is
+almost NEUTRAL (0.494/0.427/0.415, barely warm); ours is a saturated orange (0.719/0.580/0.524). THAT is the sticker. The disc does not read
+as pasted on because its edge is hard, it reads that way because it is a saturated colour sitting on a pale body, where the reference's iris is
+desaturated enough to belong to the same fish. Same direction as irisOuter 0.639/0.397/0.215 against the reference's 0.782/0.572/0.470.
+SO THE NEXT UNIT IS DESATURATION, and the three numbers to move are sat at the iris edge 0.254 -> 0.100, irisOuter 0.639/0.397/0.215 ->
+0.782/0.572/0.470, and eccentricity 0.252 -> 0.035 pupil diameters, which is a seat change and may have to be its own unit.
+
+### Two instruments added
+tools/fingerprint.py: eye_eccentricity() and iris_transition_width(). Both return None rather than a number when there is no pupil or too few
+crossings. Both are in pupil diameters so they survive a resize, per the rule that cost this lane a whole unit at v5.
