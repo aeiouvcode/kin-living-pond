@@ -196,6 +196,45 @@ def longest_run(r):
     return a % n, b - a
 
 
+def series_spectrum(angs, gmag, R, rng, smooth_deg=30.0, nb=40):
+    """THE STEEPNESS-VERSUS-ANGLE SERIES AND ITS SPECTRUM (Main, Dec 14 14:1x).
+
+    A pleated fin's margin varies in sharpness along its arc: where a pleat faces the viewer the edge is thin and sharp, where it
+    is edge-on the edge is thicker and softer. If that is what the reference's steepness distribution is, the steepness-versus-angle
+    series carries the fold structure directly - measured on the margin, threshold-free, with no period search in the radius at all.
+
+    The series is the per-ray steepness, normalised the same way as the mean (by the fin's radial extent and the image's luma
+    range), with a smooth envelope removed at a STATED angular scale, and the same power spectrum applied to it that was applied to
+    the radial profiles. The bins are periods in DEGREES: bin k is (arc span / k) degrees.
+    """
+    ok = ~np.isnan(gmag)
+    if ok.sum() < 60:
+        return None
+    s = np.abs(gmag[ok]) * R / rng
+    a = angs[ok]
+    deg_per = abs(np.degrees(a[1] - a[0]))
+    win = max(5, int(round(smooth_deg / deg_per)))
+    if win % 2 == 0:
+        win += 1
+    env = ndi.uniform_filter1d(s, size=win, mode='nearest')
+    res = s - env
+    core = res[win:-win]
+    if core.size < 40:
+        return None
+    mag = np.abs(np.fft.rfft(core))
+    if mag[1] <= 0:
+        return None
+    span_deg = np.degrees(abs(a[-1] - a[0]))
+    bins = mag[1:nb + 1] / mag[1]
+    top = int(np.argmax(bins[1:20])) + 2      # ignore bin 1, the envelope's own residue
+    return dict(n=int(ok.sum()), spread=round(float(np.percentile(res, 95) - np.percentile(res, 5)), 2),
+                cv=round(float(res.std() / max(1e-9, s.mean())), 4),
+                bins=[round(float(v), 3) for v in bins[:12]],
+                top_bin=top, top_period_deg=round(span_deg / top, 2),
+                contrast=round(float(bins[top - 1] / max(1e-9, float(np.median(bins[1:20])))), 2),
+                span_deg=round(span_deg, 1), mean=round(float(s.mean()), 2))
+
+
 def count_lobes(rr, prom=PROM):
     mx = ndi.maximum_filter1d(rr, size=5)
     peaks = (rr == mx)
@@ -341,6 +380,19 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom
             lo_ = hi_ = float('nan')
         print('  %-6.2f %-6d %-6.2f %-8.0f %-9d %.1f [%.1f-%.1f]' % (
             f, sc['lobes'], sc['depth'], np.degrees(abs(angs[-1] - angs[0])), sc['n'], float(per_ray.mean()), lo_, hi_))
+    # THE STEEPNESS SERIES, threshold-free, geometry frozen: Main's test of whether the folds are in the margin's sharpness.
+    rt0, span0, _ = geom0
+    mean0 = 0.5 * (span0[0] + span0[1])
+    angs0, r0, g0 = margin_gradient(L, rt0, span0[2], None, half=HALF, mean=mean0)
+    ss = series_spectrum(angs0, g0, span0[2], rng, smooth_deg=(smooth or 30.0))
+    if ss:
+        print()
+        print('  STEEPNESS SERIES along the arc, geometry frozen and gate off:')
+        print('    mean %.2f   spread p95-p5 %.2f   coefficient of variation %.3f   %d rays over %.0f deg'
+              % (ss['mean'], ss['spread'], ss['cv'], ss['n'], ss['span_deg']))
+        print('    spectrum bins 1-12: %s' % ' '.join('%.2f' % v for v in ss['bins']))
+        print('    top bin %d = period %.2f deg, contrast %.2f against the median bin'
+              % (ss['top_bin'], ss['top_period_deg'], ss['contrast']))
     if gcounts:
         vals = sorted(set(gcounts.values()))
         print('  STABILITY: gradient counts %s at f 0.25/0.50/0.75 -> %s' % (

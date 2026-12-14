@@ -9503,3 +9503,45 @@ same margin, and this entry says which sample each number came from.
 THE COUNT, threshold-free at last: 47 lobes on ours against 34 on the reference over the same 120 degree window, and STABLE at all
 three thresholds because the detector no longer depends on them. It is stable, but it is still extensive and the arcs are still not
 anatomically matched, so it is not yet quotable and the matched sector remains the job for it.
+
+### THE FOLDS ARE NOT IN THE STEEPNESS SERIES EITHER, AND WHAT IS LEFT IS A DIFFERENCE OF KIND (Dec 14 14:2x)
+
+Main's test, run with the instrument already built: geometry frozen, gate off, the per-ray steepness along the arc as a series
+instead of collapsed to a mean, and the same power spectrum applied to it. If the reference's wide steepness distribution is the fold
+structure, the series carries a period. It does not.
+
+  envelope   ours: mean / spread p95-p5 / CV / spectrum bins 1-12 / top bin
+  30 deg     22.02 / 19.16 / 0.287 / 1.00 1.80 2.85 1.30 1.28 0.86 2.29 1.11 0.35 0.58 0.53 0.69 / bin 3 = 40 deg, contrast 4.61
+  20 deg     22.02 / 17.50 / 0.251 / 1.00 0.66 1.24 4.20 2.59 1.11 0.93 0.84 1.06 1.85 1.14 0.96 / bin 4 = 30 deg, contrast 4.37
+  12 deg     22.02 / 13.77 / 0.205 / 1.00 4.16 9.56 5.12 15.06 11.46 1.93 13.52 13.67 7.67 15.57 17.17 / bin 12 = 10 deg, contrast 1.80
+
+  envelope   reference
+  30 deg     57.15 / 77.28 / 0.424 / 1.00 1.32 1.96 1.56 0.81 0.54 0.65 0.47 0.07 0.58 0.41 0.36 / bin 3 = 40 deg, contrast 4.74
+  20 deg     57.15 / 74.16 / 0.381 / 1.00 1.14 2.13 4.15 3.77 2.66 1.91 0.72 1.68 2.01 0.90 0.97 / bin 4 = 30 deg, contrast 3.65
+  12 deg     57.15 / 66.15 / 0.328 / 1.00 1.05 2.27 4.13 5.64 7.09 8.38 4.72 3.28 3.70 7.97 10.65 / bin 12 = 10 deg, contrast 2.58
+
+READING IT. At a 20 or 30 degree envelope BOTH images peak at 30 to 40 degrees, which is three or four lobes across the arc - the
+fan's own large-scale shape, not folds. At a 12 degree envelope both are dominated by the highest bins with weak contrast, 1.80 and
+2.58, which is what a per-ray steepness on a noisy edge looks like, not a lattice. No envelope scale produces a fold-scale peak in
+either image. THE FOLD READING IS DEAD FOR A REASON rather than for want of an instrument: the margin's sharpness does not vary at a
+fold scale in either frame.
+
+WHAT SURVIVES, and it is the difference of kind Main named rather than a ratio: at EVERY envelope scale the reference's steepness
+varies four to five times more along its arc than ours - spread 66 to 77 against 14 to 19, coefficient of variation 0.33 to 0.42
+against 0.20 to 0.29. Ours is a margin with one sharpness; the reference's is a margin whose sharpness ranges. The variation is
+broad-band at 30 to 40 degrees, so what the reference has that we do not is a large-scale modulation of edge sharpness, not a
+pleated lattice.
+
+PREDICTION FOR FT_FOLDF, WRITTEN BEFORE THE ARM RENDERS (Main, Dec 14 14:1x, and it is his prediction that this instrument now
+supports). FT_FOLDF is a UNIFORM parameter: a frequency override applied to the whole fan mesh. A uniform parameter moves the MEAN
+of the steepness and leaves the spread along the arc alone, because it does not know where it is along the arc. So:
+
+  - our mean steepness (22.02 with the whole margin counted) should move, and the direction is not predicted in advance;
+  - our spread along the arc should stay near its current 19.16 at a 30 degree envelope, within the per-ray interval, whatever the
+    override does;
+  - therefore the arm is read on the SPREAD, not the mean. Read on the mean it will look like a partial success - the number moves,
+    the reference is still four to five times wider - while the actual defect, that our margin has no variation along its arc, is
+    untouched. The spread is the readout and the mean is reported beside it.
+
+The target the arm is judged against is now a statement about variation rather than about level: the reference's spread is 66 to 77
+at the three envelope scales and ours is 14 to 19, and a uniform frequency override is not expected to close that.
