@@ -1729,6 +1729,10 @@ THE OVERLAP ARM DID WHAT MAIN PREDICTED, and the blob count shows it: OV11 befor
 34 and CY15 after reads 48, 39, 30, 30, at unchanged coverage. Adjacent blossoms merged into fewer, larger
 masses, which is exactly "clusters that read as separate rosettes become a continuous mass".
 
+WITHDRAWN Dec 14: every spacing-to-size figure in the two entries below, on both sides. The comparison was our DRAWN spacing against the reference's VISIBLE
+spacing, which cannot be the same statistic; see the Dec 14 entry "THE SPACING ANCHOR, MEASURED BEFORE THE ARM". Read the numbers below as the history of a target
+that was never established, not as a target.
+
 SO THE ONE STATION THAT IS ROBUSTLY WRONG IS BLOSSOM SIZE: 6.05 per cent of frame width against the
 reference's 2.3 to 3.0, and it is wrong at every filter size and on every comparable frame. It also explains
 the spacing ratio without a second cause: at HALF the blossom size and the same world spacing, our
@@ -11354,7 +11358,8 @@ AND THE BLOSSOM-TO-FISH SEPARATION IS ITSELF A TWO-SIDED DIFFERENCE, measured on
     ours, bspread 1.50   fish sat 0.098, luma 0.853  blossoms sat 0.114, luma 0.847   -> blossoms 0.016 more saturated, 0.006 darker
 
 The saturation gap between blossom and fish is 0.047 and 0.027 in the two reference frames and 0.016 in ours; the luma relation differs in SIGN between the two
-reference frames, so only the saturation gap is quotable and it is a factor of two to three smaller on our side. That is a candidate mechanism for the canopy
+reference frames. NEITHER FIGURE IS QUOTABLE - see the correction two entries below, where the gap changes sign under a different mask. This paragraph is kept as
+the record of an attempt, not as a finding. That is a candidate mechanism for the canopy
 reading as sprites laid over a fish rather than as blooms in front of one, and it is the first property measured today that is a RELATION BETWEEN the two objects
 rather than a marginal of either.
 
@@ -11388,3 +11393,36 @@ for us and 0.006 to 0.011 for the reference. Both fail on the reference in the s
 background by a luma rule at all: its fish sits 0.13 to 0.21 above its water while ours sits 0.19 to 0.20 above, and the reference's fish luma distribution is wide
 enough that any floor inside it cuts the fish in half. Finding the reference's fish needs a rule fitted on its own plain-water frames - a hand seed plus a local
 search, the way the reference's eye method already works - and that is a unit of work, not a line.
+
+## RETRACTIONS: EVERY NUMBER IN THIS DOC THAT IS NOW UNSUPPORTED (Dec 14 23:5x, ordered by Main)
+
+Main's rule: anything written into the doc as an open item with a number attached comes out, not gets a caveat. This section is the register. A number is
+unsupported if the comparison that produced it put a different object on each side, or was never anchored on the reference at all.
+
+  WITHDRAWN   spacing-to-size 0.60 (ours) against 1.70 to 2.40 (reference), and every arm that moved it, including 0.60 -> 1.25 on Dec 12.
+              WHY: ours was measured on the DRAWN field, the reference's can only be measured on VISIBLE blossoms, because its hidden ones cannot be seen.
+              Measured properly, on unmerged components at matched width, the reference is 3.17 mean sd 0.91 and ours 2.59 mean sd 0.22 - a difference of
+              1.4 standard errors, inside the reference's own frame-to-frame spread. There is no established spacing defect and no spacing target.
+
+  WITHDRAWN   coverage of the fish by the canopy as an absolute figure (0.1553 shipped, 0.6371 at bspread 1.50, and the proxy 1.00 to 1.08).
+              WHY: the differential figure is sound on OUR side only, because no canopy-free reference frame exists; the proxy meant to supply the
+              reference side measured the largest warm component, which is not the fish on either side (131k to 227k px on ours, 17k to 21k px on theirs).
+              fishCover remains a GUARD BAND on our own build, which is a different thing from a reference target, and it is legitimate there.
+
+  WITHDRAWN   the fish being 0.176 brighter than the reference's, and any claim that our fish is too bright.
+              WHY: an absolute luma compared across frames whose water differs by 0.082. Normalised by each frame's own water, ours is 0.194 to 0.199
+              against the reference's 0.129 to 0.209 - inside their spread. Not an open item and not a target.
+
+  WITHDRAWN   the blossom-to-fish saturation gap, 0.047 and 0.027 (reference) against 0.016 (ours).
+              WHY: it changes SIGN under a different mask (+0.035, +0.008, +0.008 on three reference frames against +0.012 and -0.035 on ours). A quantity
+              that changes sign with the instrument is unmeasured, not a small effect with an error bar. Candidate, no number.
+
+  WITHDRAWN   every "the reference's fish is at ..." figure produced by a luma mask, including the fish share 0.0753 used as a validation target.
+              WHY: the reference's fish sits 0.13 to 0.21 above its own water while the spread WITHIN its fish is wider than that offset, so any global floor
+              lands inside the fish's distribution and cuts it in half. Otsu returns 0.004 of the frame and a water-relative floor 0.006 to 0.011, both
+              against a share that should be near 0.075. The 0.0753 itself came from a measurement whose mask is now in question.
+
+WHAT SURVIVES, and it is a short list: the merge-free blossom span (closed at bspread 1.50 or above, 13.5 with a 95 per cent interval of 10.7 to 16.4 against
+the reference's 16.1, 13.2 to 18.9, measured per blossom with merged blobs split on BOTH sides), the visible lobe count (ours 96 to 163 against the
+reference's 68 to 99), the below-floor surplus (ours 34 to 77 against the reference's 20 to 26, sd 2.9), and the guard's ability to certify a canopy change.
+Those four are the only numbers this lane should quote.
