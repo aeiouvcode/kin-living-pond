@@ -9102,3 +9102,34 @@ term is not a BASE, because a base term applied at full strength survives any sc
 remaining candidates - base gradient, fan transmission mix, rim term, geometry - are exactly the base kind, so the next test must ZERO
 each term rather than scale it: zero the rim, render, count crossings; zero the fan mix, render, count crossings. Four renders, and the
 crossing count is the readout because it separates oscillation from ramp in one number.
+
+### THE ANGLE RESOLVES THE MISMATCH: THE PROFILES CROSS THE MESH AT 58 DEGREES AND THE MESH IS CONFIRMED (Dec 14 13:1x)
+
+Main's one number, measured: the angle between the profile axis and the fin's own long axis.
+
+  profile axis (root to tip as I defined it)   -0.964, +0.265   164.6 deg from +x
+  the fin's long axis (PCA principal axis of the mask)  -0.277, +0.961   106.1 deg from +x
+  ANGLE BETWEEN THEM                           58.5 deg
+
+So the profiles run 58.5 degrees off the fin's length, and a lattice crossed obliquely stretches by 1/cos:
+
+  14 segments over a 143 px run is 10.2 px per segment along the axis; crossed at 58.5 deg the apparent period is
+  10.2 / cos(58.5) = 19.5 px, and the run holds 143 / 19.5 = 7.3 cycles.
+
+Measured: 13 to 21 px period and 7 to 11 cycles. The stretched figure sits inside both ranges, at the top of the period range and the
+bottom of the count range. THE MESH IS THE CARRIER, by arithmetic and with no render spent, and the mismatch I reported an hour ago was
+my own measurement axis rather than the mesh.
+
+THE CAVEAT, stated because the conclusion rests on it: the PCA principal axis of a fan-shaped mask is a proxy for the fan's radial
+direction, not the radial direction itself. For a sector it passes near the bisector, which is radial at mid-fan, so it is a fair proxy
+and it is not an exact one. The number to trust is the pair of ranges, which agree.
+
+WHAT IT MEANS FOR THE FIX, now that the acceptance conditions can say something: the structure is the mesh at 14 segments along the
+length, seen obliquely. A shader subtraction cannot remove it. The two candidate fixes are mesh density and normal smoothing, and which
+one applies depends on whether the lattice reaches the frame through faceted normals or through the geometry itself - one render with a
+denser mesh at the same size answers that, and it is the first thing the next pass does.
+
+AND THE OBLIQUITY IS ITSELF A FINDING ABOUT THE MEASUREMENT, not just about this frame: every profile measurement this lane has taken
+along a fin has been taken 58 degrees off the fin's own axis, so the periods reported from them are all stretched by 1.9. That does not
+change the CONTRAST figures, which are amplitude and not period, so the comparison to the reference stands; it does change what the
+spectrum's bin numbers mean, and any future profile on a fin must report the angle to the fin's axis beside its period.
