@@ -11945,3 +11945,40 @@ both true - a large pupil AND a small iris - and together they are why the eye r
 
 eyeRad stays a build band at 3.55..4.20 so the guard keeps working, labelled in bands.py for what it is, with the reference's 7.55 recorded
 next to it. Making the eye match it is a queued unit and it is the one that will change the head most.
+
+## Dec 15 02:0x - the iris field: filled, colour-solved, and three findings about the instrument
+
+Unit: the iris field's extent and its colour, one object, both numbers from the reference.
+
+BEFORE (2dc0647): amber field bbox 9x8 px, area 49, eyeRad 4.11, irisRGB (0.7087, 0.4585, 0.2499),
+inside a dark sclera rim that took 113 of the eye's 201 px face.
+AFTER: amber field bbox 15x13, area 116, eyeRad 6.077, irisRGB (0.7203, 0.4511, 0.2549) against the
+reference's (0.7121, 0.4500, 0.2561) - +0.008 / +0.001 / -0.001. BANDS PASS.
+REFERENCE, scaled to our magnification by the body-area ratio 1.2155 (largest body-coloured component:
+27650 px against 18715 px; the bodyPx field's 1.2072 agrees to 0.7 per cent): amber bbox 29x16, area 182,
+rad 7.61, pupil 17x9, and NO dark rim outside the amber.
+VERDICT: PARTIAL. The face is filled and the colour is matched, but the amber is 80 per cent of the
+reference's radius, and at frame level the eye now reads as a copper bead with a pinhole pupil, which is
+WORSE than the live build. Not deployable in this state.
+
+### Finding 1: a parameter whose value is invisible because another term clamps it
+The iris's angular boundary moved from 1.20..1.32 to 1.42..1.54 rad and eyeRad came back BIT-IDENTICAL at
+6.206. The eye is a sphere seated with its centre just outside the flank, so the visible face ends where the
+body surface cuts the sphere, not where the shader stops drawing iris. 6.21 px is how much of this sphere
+stands proud of the flank. THE KNOB FOR THE EYE'S SIZE IS THE SPHERE'S RADIUS. Same family as a parameter set
+on a material no mesh draws; the tell is a frame that does not move while the shader does.
+
+### Finding 2: a field that is not invariant to a parameter it does not control
+The pupil boundary moved 0.19..0.235 -> 0.58..0.64 rad with the ALBEDO UNTOUCHED, and the guard read
+irisRGB 0.7203 -> 0.7569 and eyeRad 6.08 -> 3.29. eyeRad is sqrt(area/pi) of the amber blob, so a pupil
+growing inside that blob shrinks it while the iris does not move; the iris ring is sampled at 0.6..0.9 of
+the blob's radius from its centroid, so the same change moves the sampled radius onto the annulus's
+brightest inner edge. Two fields that move when only the PUPIL changes are not measures of the iris. The
+pupil unit is BLOCKED on a pupil field in tools/fingerprint.py - an addition, not a redefinition.
+
+### Finding 3: a colour matched at one sample radius is not the material's colour
+The Dec 14 iris-colour match held at the iris's OLD extent. Filling the face moved the sampled ring off the
+ramp's midpoint and the field read +0.04 bright, so the old match was a match of the ramp's midpoint at one
+radius. Solved properly instead of nudged: two renders with the ramp held fixed gave a per-channel affine
+relation (R k 0.5774 e 0.2315, G k 0.6056 e 0.1520, B k 0.7189 e 0.0862; the emission term is why a plain
+ratio would not have closed it) and the albedo landing on the reference is (0.832, 0.492, 0.236).

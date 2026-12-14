@@ -36,8 +36,56 @@ void fragment(){
 	// a saturated orange where the reference's is a paler amber. The albedo is set from the render ratio the old pair showed (rendered /
 	// albedo was 0.763 R, 0.753 G, 0.979 B on the outer colour): 0.712/0.763 = 0.93, 0.450/0.753 = 0.60, 0.256/0.979 = 0.26.
 	// PREDICTION before the render: the three channels land within 0.02 of (0.712, 0.450, 0.256).
-	vec3 iris = mix(vec3(0.93,0.60,0.282), vec3(0.62,0.34,0.16), smoothstep(0.25,0.75,ang));
-	vec3 col = mix(sclera, iris, 1.0 - smoothstep(0.62, 0.72, ang));
+	// THE IRIS FIELD'S EXTENT AND ITS RAMP, BOTH FROM THE REFERENCE'S OWN RADIAL PROFILE (Dec 15 01:3x).
+	// The reference frame f_024 was scaled to our magnification by the measured body-area ratio 1.2155 (largest body-coloured
+	// component in each frame: 27650 px against 18715 px, agreeing with the 1.2072 that the bodyPx field gives to within 0.7 per
+	// cent) and read through the same amber gate as fingerprint.py's eyeRad. Its eye is: a dark pupil 17 x 9 px, an amber field
+	// 29 x 16 px, and NO dark rim outside the amber - the amber runs out to the eye's own silhouette and then the body starts.
+	// Ours was: a pupil 6 x 6, an amber field 9 x 8, and a dark rim that took 113 of the eye's 201 px face - the amber stopped at
+	// ang 0.72, which is 0.66 of the eye's radius in projection, so 44 per cent of the face was sclera the reference does not have.
+	// The ramp was also inverted against the reference: the reference's amber is brightest at mid radius and only desaturates at the
+	// outer edge, while ours darkened from ang 0.25 outward, which put the pale end exactly where the reference has none.
+	// THE CEILING OF THIS KNOB, stated so the next unit is not mistaken for a failure: the sphere's silhouette is 7.34 px in
+	// projection, calibrated from the old amber edge (4.5 px at sin(0.67) = 0.621). The amber can therefore reach at most 7.3 px
+	// and the reference's 7.55 px is OUT OF REACH until the eye's width grows. This unit's target is eyeRad 4.11 -> 6.9 +- 0.3 px.
+	// PREDICTION, before the render: amber bbox 9 x 8 -> 14 x 14 px, amber area 49 -> ~150 px, eyeRad 4.11 -> 6.9, the iris ring
+	// the instrument samples (0.6..0.9 of the blob) moves outward but stays on the bright end of the ramp so irisRGB holds inside
+	// the reference bands, the eye's silhouette does not move so front and bodyPx are unchanged to the digit, and bodyMed may rise
+	// slightly because the eye sits in the top right corner of its box.
+	// THE FIRST RENDER OF THIS UNIT MISSED ITS OWN PREDICTION AND THE MISS IS THE USEFUL PART (Dec 15 01:4x). Predicted eyeRad 6.9,
+	// measured 6.206; predicted irisRGB held inside the reference bands, measured (0.7483, 0.5035, 0.2731) against the reference's
+	// (0.7121, 0.4500, 0.2561) - BRIGHTER, not darker. One cause for both: the ramp's dark end sat at ang 1.05..1.30, which is INSIDE the
+	// filled field, so the amber gate's R > 0.45 floor cut the blob at 6.2 px while the shader drew the iris out to 7.0, and the sampled
+	// ring, freed of the dark end, read the bright albedo itself. THE COLOUR BAND WAS FITTED AT ONE SAMPLE RADIUS AND IS NOT INVARIANT TO
+	// THE IRIS'S SIZE - the old match was a match of the old ramp's midpoint, not of the iris's colour.
+	// SO BOTH NUMBERS ARE RE-DERIVED FROM THE REFERENCE, not nudged to fit: the pale end is held to the eye's own edge and darkens only
+	// in the last 0.14 rad, which is where the reference's amber desaturates, and the albedo is set from this render's measured ratio
+	// (rendered/albedo was 0.804 R, 0.840 G, 0.968 B): 0.712/0.804 = 0.885, 0.450/0.840 = 0.536, 0.256/0.968 = 0.264.
+	// PREDICTION, before this render: irisRGB lands within 0.02 of (0.712, 0.450, 0.256), eyeRad 6.206 -> 7.15 +- 0.15 which is 95 per
+	// cent of the reference's 7.55, and eyePupil stays where the bigger iris put it.
+	// RESULT, AND THE SECOND MISS OF THIS UNIT: irisRGB (0.7425, 0.4766, 0.2760) - R and G over the reference, B exactly on the band's
+	// edge - and eyeRad BIT-IDENTICAL at 6.206 for a boundary moved from 1.20..1.32 to 1.42..1.54. THE IRIS'S ANGULAR BOUNDARY IS A
+	// NO-OP PAST THE OCCLUSION LINE: the eye is a sphere seated with its centre just outside the flank, so the visible face ends where
+	// the body surface cuts the sphere, not where the shader stops drawing iris. 6.21 px is how much of this sphere stands proud of the
+	// flank. The knob for the eye's SIZE is therefore the sphere's radius, not this angle - the same shape as a parameter set on a
+	// material no mesh draws, and the frame was bit-identical while the shader changed, which is what that looks like.
+	// A THIRD COUPLING, and it changes what the size field means: eyeRad MOVES WITH THE IRIS'S ALBEDO, because it is the area of pixels
+	// passing a fixed RGB gate, not a geometric extent - 6.206 px at albedo 0.885, 5.47 px at 0.708, 6.077 px at 0.832. So it is only
+	// comparable to the reference's 7.55 px AT MATCHED COLOUR, which is why the colour was solved before the size is judged.
+	// THE COLOUR, SOLVED RATHER THAN NUDGED: two renders with the ramp held fixed, albedo 0.885 -> 0.7425 and 0.708 -> 0.6403 on R,
+	// give a per-channel affine relation (R k 0.5774 e 0.2315, G k 0.6056 e 0.1520, B k 0.7189 e 0.0862) and the albedo that lands on
+	// the reference's own (0.7121, 0.4500, 0.2561) is (0.832, 0.492, 0.236). Measured after the render: (0.7203, 0.4511, 0.2549), which
+	// is +0.008 / +0.001 / -0.001. The emission term is why the relation has an offset and a plain ratio would not have closed it.
+	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
+	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
+	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a
+	// 15 px amber field, 22 per cent of it; the reference's own measurement is a pupil 17 x 9 px inside an amber field 29 x 16 px, so 59
+	// per cent. Moving this boundary from 0.19..0.235 rad to 0.58..0.64 was rendered and REVERTED, not because it was wrong on the frame
+	// but because the guard cannot certify it: with the albedo untouched it read irisRGB 0.7203 -> 0.7569 and eyeRad 6.08 -> 3.29. eyeRad
+	// is the square root of the amber blob's AREA, so a pupil growing inside that blob shrinks it without the iris moving, and the iris
+	// ring is sampled at 0.6..0.9 of that blob's radius from its centroid, so the same change moves the sampled radius onto the annulus's
+	// brightest inner edge. Two fields that move when only the PUPIL changes are not measures of the iris. The pupil unit waits on a pupil
+	// field in tools/fingerprint.py - an addition to the instrument, not a redefinition of these two.
 	col = mix(col, vec3(0.015,0.012,0.012), 1.0 - smoothstep(0.19, 0.235, ang));
 	col = mix(col, col*0.3, uDark*0.3);
 	// THE EYE HAS TO READ AGAINST A NEAR-BLACK HEAD (Dec 13 14:0x). A dark eye on a black head has nothing to read against,

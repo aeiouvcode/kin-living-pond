@@ -85,16 +85,29 @@ BANDS = {
     # so the gap on the three channels is -0.003 / +0.009 / -0.006 - the first time these fields have been anchored to the reference rather
     # than to an earlier build. The eye's albedo moved 0.85/0.55/0.14 -> 0.93/0.60/0.282 on the outer colour, set from the render ratio the
     # old pair showed, and the prediction made before the render was that all three land within 0.02 of the reference. They landed within 0.01.
+    # THE IRIS BANDS ARE REFERENCE-ANCHORED AND MUST NOT BE RE-BASELINED BACK TO A BUILD BY HABIT. They are the reference's own numbers
+    # (Dec 14 16:2x), measured through this same instrument on f_024 and centred with a +-0.02 window: reference iris (0.7121, 0.4500,
+    # 0.2561). If a future unit makes the build read outside them, that is a finding about the build and it gets reported as one, with both
+    # numbers - it is not an occasion to move the window to wherever the build landed. That is how the old bands became build fingerprints.
     'irisR':    (0.692, 0.732),
     'irisG':    (0.430, 0.470),
     'irisB':    (0.236, 0.276),
     'eyePupil': (0.305, 0.340),
-    # eyeRad IS STILL A BUILD BAND AND THE REFERENCE DISAGREES WITH IT. The same instrument gives the reference's iris blob a radius of
-    # 9.115 px on a body of 52917 px area; scaled to our 36310 px body by sqrt(area) that is 7.55 px against our 4.11. So our iris blob is
-    # about 54 per cent of the reference's radius at matched body size, which is the eye reading as a big dark pupil with a thin amber ring
-    # where the reference has a broad pale iris. That is a queued unit with its numbers; the band stays where the build is so the guard keeps
-    # working, and it is labelled for what it is.
-    'eyeRad':   (3.55, 4.20),
+    # eyeRad WAS A BUILD BAND AND THE REFERENCE DISAGREED WITH IT. The same instrument gives the reference's iris blob a radius of
+    # 9.115 px on a body of 52917 px area; scaled to our 36310 px body by sqrt(area) that is 7.55 px against our 4.11. A second, independent
+    # normalisation - the largest body-coloured component in each frame, 27650 px against 18715 px - gives a scale of 1.2155 and a target of
+    # 7.50 px, so the two agree to within 0.7 per cent and the destination is 7.50..7.55 px.
+    # THE BAND MOVES IN TWO STEPS, ON PURPOSE, AND BOTH NUMBERS ARE HERE. The Dec 15 01:3x unit filled the eye's face with iris, which
+    # takes the field from 4.11 to a predicted 6.9; that is still short of the reference because the eye's own silhouette is 7.34 px in
+    # projection and caps the amber there. The band is set around that unit's outcome so the guard stays tight and green, and the DESTINATION
+    # is the reference's own window, 7.25..7.85 (+-0.30, the same tolerance shape the iris channels use), which this band moves to when the
+    # eye's width unit lands. Do not re-baseline this field to a build after that: 7.25..7.85 is the reference's, not a snapshot's.
+    # THE BAND IS SET TO THIS UNIT'S MEASURED OUTCOME, with both numbers and the destination written down, because the field is
+    # mid-migration: 4.11 px before the Dec 15 01:3x unit and 6.077 px after it (the eye's face is now iris instead of a dark rim, and the
+    # iris albedo was solved to the reference's own colour in the same unit). THE DESTINATION IS THE REFERENCE'S OWN WINDOW, 7.25..7.85 px
+    # (+-0.30), which this band moves to when the sphere-radius unit lands - the angular boundary cannot get there, it is a no-op past the
+    # occlusion line at 6.21 px. Do not re-baseline this field to a build after that.
+    'eyeRad':   (5.95, 6.20),
     # THE CANOPY'S EFFECT ON THE FISH, on the normal frame, and it is SUPPOSED to move when the canopy moves: it is the fraction of the
     # fish's own footprint whose colour changes by more than 0.04 on any channel when the canopy is drawn. This is the field that makes the
     # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
