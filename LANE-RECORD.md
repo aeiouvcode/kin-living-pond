@@ -12973,3 +12973,26 @@ THE LEVERS THAT CAN, in the order worth trying:
   3 a FLATTER eye, so the iris faces the camera more - a geometry change, and the largest of the three.
 None of these is an albedo sweep, so the material unit does not start with a fourth sweep. It starts with the fresnel term, which is the only one
 of the three that acts only on the eye.
+
+### Dec 15 09:4x - the junction acceptance, stated before the work
+
+Main's ruling, recorded as the pre-stated acceptance for the next unit so it is fixed before anything is built:
+
+  THE JUNCTION DELTA, measured as the luminance change across 1.4 to 2.0 pupil radii: OURS 0.267 -> TARGET 0.047.
+  THE BODY'S PEAK: OURS 0.797 -> TARGET 0.672.
+Both numbers already exist in the table above; neither needs a new instrument. The delta is the better acceptance of the two because it measures
+the thing the eye is judged on - whether the sphere's silhouette or the skin's own curvature is the eye's boundary - rather than any single band.
+
+TWO CAUTIONS ON THE FRESNEL TERM, from Main, both to be honoured before it is built:
+  1 A fresnel rim on the eye sphere brightens at grazing angles ALL THE WAY ROUND, including the sclera at the sphere's outer edge, which would put
+    a bright halo exactly where the sphere meets the head and make the bead WORSE. It must be gated to the iris BY ANGLE rather than by radius, and
+    the render has to be checked at the sphere's own outer rim in the same pass: the luminance just inside the silhouette must NOT rise while the
+    iris's outer band does. That is the failure mode to watch for and it is invisible to the annulus table.
+  2 The reference's junction is soft because its two sides are within 0.01 of each other, not because either side moves much. So the cheapest path
+    to 0.047 may be LOWERING THE BODY around the eye rather than RAISING THE IRIS, and if both are available the combination is what makes the step
+    vanish. THE BODY SIDE GETS ITS OWN ONE-VARIABLE RENDER FIRST, so it is known which one did the work.
+
+THE BODY-SIDE WORK IS NOT A TWEAK: proc.gdshader has no eye-position uniform at all - grepped, there is nothing to hang it on - so it needs a
+uniform, a hook in main.gd passing the eye's position, and a darkening term in the body's fragment shader. Three coordinated edits. It was NOT
+started at the end of this run for that reason: there was not enough window left to build it, render it, measure the junction delta and inspect the
+crop, and a half-built body term would have been left unverified.
