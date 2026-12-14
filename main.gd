@@ -1265,6 +1265,12 @@ func _make_model_fish(kind: String) -> Fish:
 	# block near line 1370 reaches no mesh, which is why two renders with it there came back bit-identical.
 	sm.set_shader_parameter("uRayMod", float(OS.get_environment("FT_RAYMOD")) if OS.get_environment("FT_RAYMOD") != "" else 1.0)
 	sm.set_shader_parameter("uAlphaMod", float(OS.get_environment("FT_ALPHAMOD")) if OS.get_environment("FT_ALPHAMOD") != "" else 1.0)
+	# THE STRIATION'S RESIDUAL LEVEL, set here because a shader cannot read the environment. FT_RAYRES takes any fraction about
+	# the measured mean 0.4464 so our frame can be read at ANY striation level and the reference compared at a matched residual;
+	# FT_NORAY is the 0 case kept for the arm that was already named.
+	var rres := float(OS.get_environment("FT_RAYRES")) if OS.get_environment("FT_RAYRES") != "" else 1.0
+	if OS.get_environment("FT_NORAY") != "": rres = 0.0
+	sm.set_shader_parameter("uRayRes", rres)
 	sm.set_shader_parameter("uDbg", dbg)
 	var sc := 0.95
 	if OS.get_environment("FT_SCALE") != "": sc = float(OS.get_environment("FT_SCALE"))

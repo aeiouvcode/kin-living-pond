@@ -9801,3 +9801,42 @@ THE NEXT QUESTION, stated before the next arm rather than after: does the refere
 pattern is removed? It cannot be removed from a video frame, but the striation's contribution can be estimated by the same ridge detector
 run on a ray-suppressed version of the reference - a local smoothing along the ray direction only. If the reference's coupling survives
 that and ours does not, the difference is in what the margin does between the rays rather than in the rays themselves.
+
+### THE STRIATION ARM WAS INVALID AND ITS RESULT IS WITHDRAWN: I WROTE GDScript INSIDE A SHADER (Dec 14 16:5x)
+
+THE ERROR. The FT_NORAY line and then the FT_RAYRES block were written as GDScript inside proc.gdshader - `var rayres := 1.0`,
+`OS.get_environment(...)`, `if rre != ""`. A shader cannot read the environment and does not use that syntax, so the shader failed to
+compile at load and Godot drew the fish with a fallback material. The tell was in front of me and I did not read it: the three graded
+arms rendered BIT-IDENTICAL frames, sha256 8de507d2 three times, and I recorded the first of them as a striation removal.
+
+WHAT IS WITHDRAWN. The whole entry of Dec 14 16:1x: the coupling flipping from +0.306 to -0.316, the fold amplitude rising 1.2944 to
+2.3544, the broad spread rising 18.19 to 26.35 with disjoint intervals, the CV going 0.264 to 0.497, and the reading that the striation
+suppresses measured variation while providing the coupling. Every one of those numbers came from the fallback material. Main's fraction
+correction - a sixth rather than a third - is moot for the same reason: the arm closed none of the gap.
+
+WHY THE GUARD DID NOT CATCH IT. The gate exists for exactly this and I did not run it. `sh tools/check.sh` is the standing rule after
+EVERY edit in a geometry or shading session, and after the shader edit I built and rendered directly, so the one instrument that would
+have said "the shipped frame no longer matches" was never asked. Running it now, after the fix, it prints md5 28ac0bd8 MATCHES and BANDS
+PASS, which is what it would have said nothing about before - it would have FAILED, and that failure was the whole warning.
+
+THE FIX. The striation level is a uniform, uRayRes, default 1.0, set from main.gd beside the other pale-fin knobs, with FT_RAYRES for any
+fraction and FT_NORAY for the 0 case. The guard proves identity at 1.0 to the digit.
+
+THE CORRECTED GRADED CURVE, geometry pinned to the shipped values on every frame, all three frames distinct by hash:
+
+  striation level   fold amp   ray band   sharp third   soft third   coupling   broad spread [95% interval]
+  0.0               1.4006     1.1969     1.4320        1.1817       +0.084     17.89 [17.0 - 20.6]
+  0.5               1.4375     1.1790     1.6449        1.3485       +0.164     18.45 [17.4 - 20.5]
+  1.0               1.2944     1.0816     1.5897        0.9747       +0.306     18.19 [16.2 - 20.4]
+  reference         6.3661     3.3695    13.9592        1.9115       +0.635
+
+WHAT THE ARM ACTUALLY SAYS, and it is much less than the withdrawn version: the coupling falls as the striation is removed, +0.306 to
++0.164 to +0.084, so the striation carries about two thirds of the coupling we have and does NOT cross zero - it is a contributor, not
+the driver. The broad spread does not move at all, 17.89 to 18.45 with every interval overlapping, so the striation closes NONE of the
+broad-spread gap, and the fold amplitude moves by less than 0.15. So the striation is implicated in the coupling at roughly the two-thirds
+level and in nothing else.
+
+THE LESSON THAT GOES IN THE RECORD WITH THE FAILURE, because it is the second time in this lane that a plausible-looking table came from
+something other than the thing under test: A SHADER-LEVEL EDIT MUST BE FOLLOWED BY THE GUARD BEFORE ANY MEASUREMENT IS TRUSTED, and a set
+of arms that render bit-identical frames is a failure signal rather than a null result. The guard was built for this and it works; what
+failed was the discipline of running it.

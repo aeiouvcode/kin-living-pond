@@ -19,6 +19,12 @@ uniform float uAlphaMod = 1.0;
 // on top of it. So the four base-kind candidates in the pale fin's path are tested by ZEROING them, one render each. Two of
 // the four had no switch and these are those two. Both are 1.0 by default and both are exactly the shipped expression at
 // 1.0, so the shipped frame is bit-identical with them present; the guard proves it by hash.
+// THE STRIATION'S RESIDUAL LEVEL (Dec 14 16:4x). A SHADER CANNOT READ THE ENVIRONMENT, and the first version of this knob
+// tried to: it was written in GDScript inside a .gdshader, so the shader failed to compile at load and Godot drew the mesh with a
+// fallback material. Three arms rendered bit-identical frames and the FT_NORAY result in the record came from that broken shader
+// rather than from a striation removal. The level is a uniform now, set from main.gd, and the guard's hash is what proves it is
+// identity at 1.0.
+uniform float uRayRes = 1.0;   // residual fraction of the striation about its measured mean 0.4464
 uniform float uRimAdd = 1.0;    // 0 removes the additive rim light at the fan's margin (vB above 0.90)
 uniform float uBaseGrad = 1.0;  // 0 holds the pale fin's albedo at its base colour, removing the base-to-tip mix
 uniform float uNoFog = 0.0;
@@ -170,7 +176,12 @@ void fragment(){
 	//   (3) the expectation from the edge-length arm, which took the same correlation to -0.041: edge length and the ray pattern are
 	//       two properties of the same geometry, so a coupling sensitive to one is plausibly carried by the other, and this arm is
 	//       predicted to behave like that one rather than like the mesh arms, which left the correlation within 0.1.
-	if (OS.get_environment("FT_NORAY") != "") ray2 = 0.4464;
+	// FT_RAYRES: THE GRADED STRIATION LEVEL (Dec 14 16:3x, Main's correction). FT_NORAY removes our striation COMPLETELY while a
+	// ray-direction smoothing on the reference removes its striation only PARTIALLY, so a surviving coupling on their side against a
+	// collapsed one on ours would have two explanations the numbers could not separate. ray2 is therefore re-expressed as a residual
+	// fraction about its measured mean, so our frame can be read at ANY striation level and the reference's point compared against the
+	// point on our curve with the same residual rather than against the endpoint. 0 is the total removal FT_NORAY performed.
+	ray2 = 0.4464 + uRayRes * (ray2 - 0.4464);   // uRayRes 1.0 is the shipped striation to the digit; 0.0 removes it
 	if (fin < 0.5) {
 
 		// UV SEAM PROBE (Dec 14 05:0x). The body's v runs 0..1 around the circumference and the lookup multiplies it by 25, so v = 0
