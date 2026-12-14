@@ -10329,3 +10329,37 @@ that has now cost this lane five measurements is excluded by construction rather
 
 NEXT: build the connected-region margin, verify it on the overlay for both images BEFORE any number is quoted, and only then re-take the
 scallop depth and the steepness.
+
+### THE CONNECTED-REGION MARGIN: ON THE SUBJECT AT LAST, AND STILL NOT THE FREE EDGE (Dec 14 18:5x)
+
+Built as tools/margin2.py, the design scallop.py's header has named since it was written. Grow the connected bright region from the root,
+take its boundary, classify every boundary segment by what lies beyond it (water / dark fish / not-water), keep only the water-facing run,
+and measure the scallop depth and steepness there. Four things had to be handled and the file handles all four: the caption and the ribs are
+removed before the grow by a 9 px median filter (the unfiltered image is still what every luma sample is taken from, and --dumptext writes
+the mask out for inspection); the root is snapped to a bright pixel within 12 px of where it was asked to be; the "what lies beyond"
+question is answered by WALKING OUTWARD until the luma settles at the water level, because a translucent fin's fade runs tens of pixels and
+a fixed 6 px sample is still on the fin; and the boundary is split three ways so the body seam and the rib base are not counted as free edge.
+
+IT IS A REAL IMPROVEMENT AND IT IS NOT ENOUGH. The overlay is /downloads/look/margin2_overlay.png. The boundary now follows the subject
+instead of wandering over the frame, which is the failure that killed the gradient ridge. But two leaks remain, and both are visible:
+
+  (1) ON OURS THE BLOSSOMS FUSE TO THE FAN. The flowers beside the fan are bright enough to pass the same threshold and they touch it, so
+      the region is one object and the boundary runs around the flower cluster. The scallop depth then measures flower outlines.
+  (2) ON THE REFERENCE THE REGION MEETS THE SEARCH BOX. The boundary includes a straight vertical run down the left where the region was
+      clipped by the crop, and a straight edge is not a scallop. Removing the clip makes it worse rather than better: unclipped, the
+      reference's region grows to 88,839 px with R 322.6 and swallows the veil, the blossoms and the bright background together, because at
+      a threshold between water and peak, everything bright in that frame is connected.
+
+SO THE NUMBERS FROM THIS INSTRUMENT ARE NOT QUOTABLE YET, and the two runs disagree with each other in the way the leaks predict: clipped,
+ours reads a scallop depth of 0.205 of R and the reference 0.211; unclipped on the reference, 0.233 with an arc of 212 degrees, which is
+not a fin's free edge by any reading. The near-agreement in the clipped pair is exactly the kind of coincidence that a leak produces.
+
+THE FIX IS SPECIFIC. A box that contains the whole fin with margin on every side, so the region never touches it; boundary points within
+3 px of the box edge discarded as crop artefacts rather than classified; and the chroma guard only where blossoms actually fuse, since on
+ours the blossoms are measurably bluer than the fan (R-B -0.155 against -0.016) and a floor at -0.10 separates them, while on the
+reference the same guard would be an unvalidated change to the object being measured. Each of those three is a construction, not a filter
+applied after the fact, which is the pattern this lane keeps relearning.
+
+WHAT THIS COSTS. The scallop depth and the steepness remain UNMEASURED, as Main has already ruled, and the fineamp depth sweep stays
+unconfirmed behind them. The interior result is the only thing standing: no fold-scale structure in either fan, correlation length 0.80 to
+2.69 px against a fold scale of 15 to 29 px.
