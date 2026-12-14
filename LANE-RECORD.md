@@ -11155,3 +11155,32 @@ it looked.
 
 A SECOND DIFFERENCE THE DROPOUTS REVEAL: we carry 50 to 73 blobs below the floor against the reference's 20 to 26. Our canopy is not only more uniform, it
 has two to three times as many small blossoms, which is the same "dense field of tiny sprites" reading from the other side.
+
+### THE SPREAD KNOB IS BRACKETED, AND THE PARAMETERIZATION IS STATED (Dec 14 23:2x)
+
+THE PARAMETERIZATION, stated because Main is right that "half-width" is ambiguous and the two forms behave differently above 1: the draw is
+size_f = exp(rng.randf_range(-bspread, bspread)), i.e. MULTIPLICATIVE ON A LOG SCALE. Every value is positive at any bspread - exp(-1.10) = 0.33 to
+exp(1.10) = 3.00 - so there is no clamping and no dropping, bspread above 1 is legal, and the 1.10 anomaly was not a parameterization failure. It was noise:
+at bspread 0.80 three seeds gave spans 8.0, 14.4 and 10.7 at matched width, a spread as large as the effect.
+
+BRACKETED RATHER THAN EXTRAPOLATED, as instructed - one setting clearly below the target and one clearly above:
+
+    setting                 span p90-p10 (matched width 960)   n      below floor
+    shipped (flat +-30%)    8.7                                  95        56
+    bspread 0.80  seed 7    8.0                                 110        50
+    bspread 0.80  seed 11  14.4                                 110        73
+    bspread 0.80  seed 12  10.7                                  91        68
+    bspread 2.00  seed 7   19.2                                  66        34
+    bspread 2.00  seed 11  27.8                                  93        75
+    reference, 5 frames    18.5, 18.5, 22.1, 22.7, 20.6        36-51     20-26
+
+THE TARGET 18.5 TO 22.7 FALLS INSIDE THE 2.0 RANGE. bspread 2.0 seed 7 lands at 19.2 with 34 below the floor, both inside the reference's ranges; seed 11
+lands at 27.8 with 75 below. So the knob brackets the target and the seed variance at a fixed setting (19.2 against 27.8) is as large as the gap to be closed.
+
+AND THE DROP-OUTS MOVE WITH THE SPREAD, which is the branch Main asked to be stated before the run: at bspread 2.0 seed 7 the below-floor count falls from
+our 50 to 73 down to 34, toward the reference's 20 to 26. So widening the population thins the small end at the same time, and the two defects - uniformity
+and small-blossom surplus - are at least partly one knob rather than two. Seed 11 does not follow (75 below floor at the same setting), which is the same
+seed variance showing up in the second quantity.
+
+WHAT IS ESTABLISHED: the size-span target is real, matched, pooled and bracketed, and a log-uniform spread between 0.80 and 2.0 contains it. WHAT IS NOT:
+which exact setting, because at n = 2 seeds per setting the between-seed spread exceeds the between-setting difference near the target.
