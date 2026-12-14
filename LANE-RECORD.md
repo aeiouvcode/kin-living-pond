@@ -9875,3 +9875,43 @@ STATUS: the deficit is a margin that carries a third of the reference's fine con
 inverted at every scale finer than the fold band. Every uniform and every additive parameter in the pale fin's construction has been
 eliminated at its own scale. What the next term has to do is now stated in three numbers rather than as an impression: raise the fine
 amplitude between the rays by about three, and flip its correlation with the broad level from -0.08 to +0.61.
+
+### THE SWEEP: THE AMPLITUDE DEFICIT IS SCALE-FREE AT 3.5 TIMES, AND OUR COUPLING IS INVERTED BELOW ABOUT 11 DEGREES (Dec 14 17:0x)
+
+Main's point was that a correlation which changes sign with the cutoff is a curve and not a value, so reporting +0.306 or -0.080 alone repeats
+the error the band-edge item was written about. The sweep, same frames, no renders, fine amplitude against the broad level as a function of
+the high-pass cutoff:
+
+  cutoff deg    ours     reference   reference/ours amplitude
+  2            -0.051     +0.464            3.78
+  3            -0.045     +0.470            3.58
+  4            -0.045     +0.509            3.41
+  5            -0.058     +0.551            3.32
+  6            -0.075     +0.579            3.26
+  8            -0.080     +0.625            3.21
+  10           -0.039     +0.674            3.24
+  12           +0.048     +0.705            3.43
+  16           +0.198     +0.725            4.00
+  20           +0.284     +0.718            4.20
+
+TWO STATEMENTS, and they are the whole description:
+1. THE REFERENCE IS POSITIVE AT EVERY CUTOFF, rising from +0.464 at 2 degrees to +0.725 at 16 and flat after: its fine structure tracks the
+   margin's sharpness at every scale measured.
+2. OURS IS NEGATIVE FROM 2 TO 10 DEGREES, crosses zero between 10 and 12, and only becomes positive at 16 and 20. So our fine structure
+   ANTI-correlates with the broad level at every scale finer than about 11 degrees.
+
+Main predicted the crossing at 6 or 7 degrees; it is at about 11, and that is a miss worth recording as a miss. The band-pass figure of
++0.306 for 7 to 14 degrees was a band-pass result and never a high-pass one, which is exactly why the two numbers appeared to disagree.
+
+AND THE AMPLITUDE RATIO IS THE QUIET RESULT: reference over ours runs 3.21 to 4.20 across a tenfold range of scales, with no trend. That is a
+SCALE-FREE amplitude deficit - our margin carries about a third of the reference's fine contrast at every scale from 2 to 20 degrees - which
+is a different kind of statement from "short by 4.9 times in fold amplitude and 8.8 in the sharp third". Those two figures were measuring
+different bands, and the sweep shows the underlying quantity is flat across them.
+
+WHAT A TERM HAS TO DO, in the form the sweep supports: multiply the margin's fine structure by about 3.3 uniformly in scale, and invert its
+relationship with the broad level below 11 degrees so that a sharper margin is also a finer-broken one at every scale. The first half is a
+gain; the second half is the coupling, and no gain produces it - which is consistent with every uniform arm in this lane having moved the
+level and left the coupling where it was.
+
+The chart is in /downloads/look/coupling_vs_cutoff.png: two curves, the reference rising and always positive, ours flat and negative to 10
+degrees and turning up only at the coarsest scales.
