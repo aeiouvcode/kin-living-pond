@@ -9840,3 +9840,38 @@ THE LESSON THAT GOES IN THE RECORD WITH THE FAILURE, because it is the second ti
 something other than the thing under test: A SHADER-LEVEL EDIT MUST BE FOLLOWED BY THE GUARD BEFORE ANY MEASUREMENT IS TRUSTED, and a set
 of arms that render bit-identical frames is a failure signal rather than a null result. The guard was built for this and it works; what
 failed was the discipline of running it.
+
+### THE ARM GUARD IS MECHANICAL, AND THE RAY-SUPPRESSED COMPARISON ANSWERS MAIN'S QUESTION (Dec 14 16:6x)
+
+1. THE ARM GUARD, built because remembering is not a guard. `tools/arm.sh LABEL OUTDIR "ENV=VAL ..."` renders one arm, hashes its
+   frame, and REFUSES to record it when the hash matches another arm's frame whose parameter string differs - exit 3, nothing recorded,
+   the clash printed. Re-running the same parameters is a repeat and is allowed. A knob at its identity value renders identically by
+   construction, so the caller can declare that with ARM_IDENT_OK=1, which records the arm marked DECLARED IDENTITY and still prints the
+   clash rather than hiding it. Both paths are tested: FT_RAYRES=1.0 against the shipped arm was refused with nothing recorded, and the
+   same arm with ARM_IDENT_OK=1 was recorded as a declared identity. Two tables in this lane came from something other than the thing
+   under test; this is the guard that stops the third from entering a record.
+
+2. THE RAY-SUPPRESSED COMPARISON, done in the SERIES domain so the two sides are matched in the quantity removed rather than in the
+   operation performed. The 3 to 5 degree band - the ray spacing, about 3.9 degrees on our fan - is subtracted from the steepness series
+   on both sides, and the fine-in-sharp coupling is recomputed:
+
+     frame               fine-in-sharp, all bands   ray band removed   fine amplitude all -> without the ray band
+     ours shipped                -0.080                  -0.075              3.274 -> 2.375
+     ours striation 0            -0.100                  -0.002              4.041 -> 2.872
+     reference                   +0.625                  +0.614             10.513 -> 7.957
+
+   THE REFERENCE'S COUPLING SURVIVES RAY SUPPRESSION, +0.625 to +0.614, and OURS IS NEGATIVE at this scale on both arms. So the
+   difference between the two margins is not in the rays: with the rays' band removed from both, the reference still couples and we still
+   do not. What is left between the rays is where the difference lives, and it is 3.3 times larger in the reference by amplitude
+   (7.957 against 2.375) and opposite in sign by coupling (+0.614 against -0.075).
+
+3. A CORRECTION TO MY OWN LAST REPORT, found by this run: with an 8 degree high-pass, which includes everything finer than 8 degrees, our
+   coupling is NEGATIVE, -0.080. The +0.306 quoted earlier is specific to the 7 to 14 degree band and does not survive widening the band
+   to include the finer content. So the correct statement of our position is that we have a positive coupling in one narrow band and a
+   negative one everywhere finer, where the reference is positive across all of it. That is a sharper description of the deficit than
+   "two thirds of the coupling" and it replaces it.
+
+STATUS: the deficit is a margin that carries a third of the reference's fine contrast between the rays, with the sign of its coupling
+inverted at every scale finer than the fold band. Every uniform and every additive parameter in the pale fin's construction has been
+eliminated at its own scale. What the next term has to do is now stated in three numbers rather than as an impression: raise the fine
+amplitude between the rays by about three, and flip its correlation with the broad level from -0.08 to +0.61.
