@@ -12367,3 +12367,42 @@ THE TWO ACCEPTANCES CONFLICT. The colour bands want a darker iris; the amber ext
 brightness AND saturation threshold, an iris tuned to the reference's colour stops qualifying as amber at its own edge. That is a question
 about the GATE, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest, with the profile and the green
 colour channels recorded so the next attempt starts from the measurement rather than from the ramp.
+
+## Dec 15 05:0x - Main's saturation prediction confirmed, and the geometric profile says the colour work has hit the eye's SIZE
+
+### First: the amber-conditioned profile cannot explain the amber mask
+The fine profile of the last entry sampled only pixels that had ALREADY passed the amber gate, so it is conditioned on the thing it was
+being asked to explain. It could not see why the blob shrank. Recomputed on a GEOMETRIC annulus - every pixel between the pupil's edge and
+2.4 pupil radii, no gate - with luminance, saturation and hue per bin:
+
+REFERENCE, r_pupil 6.5 px:
+  bin           n    L      sat    hue   R     G     B     gate
+  1.05-1.19    40   0.322  0.557   15   0.466 0.271 0.206  amber
+  1.19-1.32    48   0.386  0.466   13   0.526 0.336 0.281  amber
+  1.32-1.46    52   0.466  0.347   12   0.586 0.422 0.383  NOT
+  1.46-1.59    56   0.518  0.192    1   0.597 0.484 0.482  NOT
+  1.59-1.73    60   0.551  0.129  348   0.604 0.526 0.541  NOT
+  ...out to 2.40, L 0.589, sat 0.243, hue 221 (pale blue-grey, the water)
+OURS (shipped ramp), r_pupil 4.5 px:
+  1.05-1.19    20   0.298  0.711   25   0.439 0.259 0.127  NOT (R just under 0.45)
+  1.19-1.32    20   0.429  0.609   25   0.595 0.383 0.233  amber
+  1.32-1.46    28   0.484  0.561   24   0.655 0.435 0.287  amber
+  1.46-1.59    24   0.531  0.466   22   0.684 0.485 0.365  amber
+  1.59-1.73    24   0.562  0.414   21   0.706 0.517 0.413  amber
+  1.73-1.86    36   0.597  0.302   16   0.716 0.556 0.500  NOT
+  1.86-2.00    28   0.660  0.170    2   0.746 0.624 0.619  NOT
+  ...out to 2.40, L 0.806, sat 0.112, hue 336 (pale warm grey, the flank)
+
+### MAIN'S PREDICTION IS CONFIRMED: saturation falls where luminance rises, on BOTH subjects
+The reference goes L 0.322 -> 0.589 while saturation falls 0.557 -> 0.243, and ours goes L 0.298 -> 0.806 while saturation falls 0.711 ->
+0.112. The amber gate is brightness AND saturation, so on both eyes it can only ever pass a NARROW ANNULUS just outside the pupil, and
+everything further out is pale and fails. That is a property of the eye, not a defect in the gate, and it is why a ramp tuned to the
+reference's colour narrows the band instead of widening it.
+
+### What that says about the remaining difference: it is SIZE, not colour
+  reference amber band   1.05..1.32 x r_pupil, r_pupil 6.5 px  ->  amber out to 8.6 px, pale dome to ~15 px
+  ours      amber band   1.19..1.73 x r_pupil, r_pupil 4.5 px  ->  amber out to 7.8 px, pale dome to ~11 px
+Our amber band is proportionally WIDER than the reference's and absolutely similar in radius, and OUR EYE'S PALE DOME STOPS AT 11 px
+WHERE THE REFERENCE'S RUNS TO 15. The eye is too small, which is the elongation and size unit, and the colour bands are a second-order
+property of a band that the eye's size sets. THE COLOUR WORK STOPS HERE. Chasing irisR/G further would be tuning a narrow annulus whose
+width the size unit is about to change.
