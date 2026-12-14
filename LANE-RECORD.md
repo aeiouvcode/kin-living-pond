@@ -9993,3 +9993,43 @@ WHAT THAT MEANS FOR THE NEXT STEP: the honest next move is to locate the pale fa
 necessary, and repeat the 20-quantile shape there. If the lumps recur in the same relative positions, they are the fin's structure and the
 mechanism is positional. If they move, the reference's own curve is not stable and the placement finding is one frame deep. Either way it
 comes before a term.
+
+### THE MAP SHOWS THE REFERENCE'S "MARGIN" IS TWO DIFFERENT EDGES MIXED TOGETHER (Dec 14 17:3x)
+
+Main asked for the fine-amplitude field as an image rather than another thousand checks, and looking at it changes what the reference's
+numbers mean.
+
+THE MAP, /downloads/look/fine_amplitude_map.png: each margin point is coloured by its fine amplitude on a blue-to-red ramp, with the same
+series plotted underneath as a curve. Ours is on the left, the reference on the right.
+
+OURS: the dots trace the pale fan's outline and scatter along it, and at the bottom they follow the BLOSSOM cluster in front of the fin
+rather than the fin itself. The colours are mixed everywhere - blue, green, red and yellow interleaved - which is exactly the flat
+histogram: no coherent high-amplitude region.
+
+THE REFERENCE: the dots run along the upper-left boundary as BLUE (low amplitude) and then, along the bottom, they follow the outline of
+the DARK MOOR and turn GREEN, RED and YELLOW. The high-amplitude points are not on the pale fin's free edge against water at all - they
+are on the boundary between the pale fish and the black fish behind it.
+
+WHAT THAT MEANS, and it is a caveat on every reference number in this record since the margin instrument was built: THE REFERENCE'S
+"MARGIN" IS A MIXTURE OF TWO DIFFERENT EDGES - pale fin against water, which is a soft low-contrast boundary, and pale fin against a
+near-black fish, which is a hard high-contrast one. The instrument takes the steepest falling gradient along each ray, and against the
+moor that fall is far steeper, so the sharp quintiles are probably populated by the dark-fish boundary and the soft quintiles by the water
+boundary. That would produce exactly the curve observed: a real rise with sharpness, lumpy, with the whole rise in the top bins.
+
+So the placement finding is not withdrawn - the deficit is still in the sharp parts - but the interpretation changes: the reference may
+carry its fine structure where its margin is hard-edged because a hard edge IS a different object, not because a soft edge carries more
+structure when it is sharper. That is the difference between "our margin lacks structure where it is sharp" and "we are comparing our soft
+margin to a hard edge on their side", and only the first is a fixable deficit.
+
+THE CAMERA QUESTION IS UNANSWERED AND THE TEST I RAN CANNOT ANSWER IT. Phase correlation between consecutive reference frames gives whole-frame
+shifts of (-138,-108), (+42,+51), (0,0) and (-175,0), and three "background" patches give shifts that disagree with each other - which is
+what happens when the correlation is dominated by moving content: the pond's ripples and drifting blossoms. So the patches do not hold a
+fixed reference and the test is inconclusive rather than negative. What would settle it is a landmark - the tank's rim, a plant, the bottom
+stones - compared by eye across two frames, and that is the honest next check rather than a phase correlation on a moving pond.
+
+THE NEXT MEASUREMENT, which is now better than marking frames by hand: SPLIT THE REFERENCE'S MARGIN BY WHAT IS ON THE FAR SIDE. For each
+margin point, ask whether the luma a few pixels beyond the fall is water-like (near the background level) or dark-fish-like (far below it),
+and run the quintile histogram within each class separately. If the coupling survives inside the water-only class, it is a property of a
+soft margin and the finding stands. If it lives entirely in the dark-fish class, then the reference's "coupling" is the presence of a
+second fish behind the fin, and the deficit this lane has been chasing is a comparison artefact - which would be a large and important
+correction, and is exactly the kind of thing the image was requested to catch.
