@@ -12635,9 +12635,11 @@ The lever already existed - main.gd reads FT_EYE and scales the eye sphere's rad
 PREDICTION BEFORE THE RENDER: eye_k 2.28 gives pupil 9x9 -> about 20.5x20.5 px and the amber field 15x13 -> about 34x30, with the internal
 face/pupil ratio unchanged because both scale together. Risk named in advance: a bigger sphere may break its seat on the head's front edge.
 MEASURED: pupil 21.0 x 21.0 (predicted 20.5), pupil/sqrt(body) 0.1016 against the reference's 0.0993 - THE TARGET IS MET, 2.3 per cent over.
-body 42662 -> 42713 px, so the eye stayed inside the body's silhouette and the seat did not break. The amber field's extent could not be read
-from the mask (it returns a 1 px component through the quick lookup) but eyeRad went 4.82 -> 12.85 and share 0.600 -> 0.526, and the amber
-did not grow 2.28x with the pupil, which is the finding below.
+body 42662 -> 42713 px, so the eye stayed inside the body's silhouette and the seat did not break. The amber field's BOX could not be read this
+unit - the quick mask lookup returned a 1 px component, so the box is not quoted - but eyeRad, which is the square root of the amber blob's
+AREA, went 4.82 -> 12.85, a factor of 2.67. THE AMBER GREW MORE THAN THE PUPIL DID (2.67 against 2.28), which is why share fell 0.600 -> 0.526:
+the face grew into the head rather than carrying the pupil alone. That is a real consequence and not a defect, but it means the face's relative
+extent moved while the unit was aimed only at size, and the next unit has to measure both.
 
 THE VISUAL, which is the point of the unit (shots/eye_size_2p28.png, /downloads/eye_size_2p28.png, reference left, baseline middle, 2.28x
 right): the eye now has the reference's PRESENCE. At 1x it was a dark speck with a thin ring; at 2.28x it reads as an eye at roughly the
