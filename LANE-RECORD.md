@@ -10808,3 +10808,42 @@ deficit is not that our thin edge is too dark on average; it is that it is not e
 WHAT THIS MEANS FOR THE NEXT UNIT: the transmission amplitude sweep Main asked for would now measure how much of the wrong shape can be added, so it is
 worth one point rather than three - the shape finding is the informative one and it comes before the amplitude question. The target is a term that
 flattens the outer shell toward uniformity, which is a different kind of term: it has to act on the variation across the thin edge, not on its level.
+
+### OUR OUTER SHELL'S VARIANCE IS NOISE AND THE REFERENCE'S IS STRUCTURE; AND THE TERM'S SHAPE SURVIVES 2x AMPLITUDE (Dec 14 21:2x)
+
+TWO MEASUREMENTS, BOTH OF WHICH MAIN ASKED FOR.
+
+(1) THE ALONGCORR MEASURE ON THE OUTER SHELL - is our patchiness structure or noise? Same high-pass and autocorrelation as before, restricted to the
+geodesic shell (depth > 0.7 of the fin's maximum), along horizontal runs inside the mask:
+
+    image              shell px   rows   correlation length   ac[1]    ac[2]    ac[3]
+    OURS shipped         1689      11        1.79 px        +0.425   -0.114   -0.173
+    OURS ftrans 0.55     1769      21        2.50 px        +0.727   +0.220   -0.224
+    ref f_004             313       6        3.39 px        +0.716   +0.395   +0.102
+    ref f_013             116       0         unusable (no run long enough)
+
+OUR OUTER SHELL DECORRELATES IN 1.79 px - the noise end of Main's criterion, one to two pixels - while the reference's decorrelates in 3.39 px, the
+structure end. So our thin edge's patchiness is NOISE, NOT GEOMETRY, and the fix is sampling rather than pleats. CAVEAT, stated because the sample is
+small: 11 rows on our side and 6 on the reference's, and the reference's shell is only 313 px. The direction is clear and the margin is 1.9x, but the
+reference's length rests on six scanlines.
+
+(2) THE ONE-POINT SWEEP AT TWICE THE AMPLITUDE - is the shape amplitude-invariant? FT_FANTRANS=1.10, md5 b9953717702cf8aeaf0d61c3e3428416:
+
+    arm                  outer p10   outer p50   outer p90   outer span   outer px
+    shipped                 0.722       0.827       0.992       0.270        1689
+    ftrans 0.55             0.773       0.938       1.098       0.324        1769
+    ftrans 1.10             0.701       0.849       0.944       0.243        2817
+
+THE p10-BELOW-p90 PATTERN PERSISTS AT DOUBLE THE AMPLITUDE, so the mechanism is the wrong shape at any amplitude and can be dropped. That is the
+answer the sweep was for.
+
+BUT THE CLASS MOVED BETWEEN ARMS and that must be said with the numbers: the outer shell grew from 1,769 to 2,817 px because the tissue mask is grown
+from a LUMA floor and the term changes luma, so brightening the fin pulled more pixels into the mask and the class moved with the very thing it was
+measuring. This is the SAME failure as the body anchor moving under the opacity arm, and it is the reason the 1.10 row reads LOWER than the 0.55 row
+rather than higher: it is measuring a different, larger shell. The shape conclusion survives because the p10-below-p90 pattern holds in all three
+rows, but the amplitude comparison does not.
+
+THE CLASS MUST BE BUILT FROM SOMETHING THE ARM CANNOT MOVE. A geodesic distance is pose-independent, but the MASK it is computed on is not arm-independent
+while that mask comes from luma. The next version has to seed the tissue from a region whose definition does not depend on the quantity under test -
+candidate: the fin's own alpha or the mesh's own extent, both of which exist on our side and not on the reference's, which means the class will have to
+be defined differently on each side and that difference stated.
