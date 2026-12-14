@@ -11566,3 +11566,41 @@ THE PLAN, grouped as Main set it, in the order the changes go in:
 THE COMPARISON'S REMAINING LIMIT, kept in the record because the next person needs to know which comparison a figure came from: the two crops are matched on
 BOUNDING-BOX WIDTH, and box width includes the caudal fan, so this is not a body-length match. The depth-to-length being worked to in change 1 is therefore
 approximate, taken from this pair and from the reference's f_024 by eye.
+
+### THE MESH IS ALREADY A CURVE, AND THE SILHOUETTE SAYS MY BODY-PLAN CALL WAS HALF WRONG (Dec 14 23:5x)
+
+Main's first question was whether the body is generated from a depth profile along its length or is a deformed primitive, because that decides whether the shape
+change is one variable or five. IT IS A PROFILE. procfish.gd:
+
+    rprof(u)      the depth profile, u from 0 at the tail end of the body to 1 at the snout, returns base * (1 - 0.80 * smoothstep(0.46,1,u)^1.1)
+    hh(u)         0.19 * rprof(u) * DEPTH * (1 - HEAD_K * head_bell(u))     half-depth at station u
+    ww(u)         0.125 * rprof(u)                                          half-width
+    yc(u)         the centre line: -0.035 forward of u 0.22, +0.045 behind u 0.6
+    body_x(u)     the station's x, with SNOUT projecting the front rings forward
+    top_y/bot_y   the drawn silhouette's edges, yc +/- hh with asymmetric factors 0.97 and 1.08
+
+So the magnitude, the position of maximum depth and the narrowing toward the tail are all rprof, ONE curve, and the shape change is one variable - with the caveat
+that rprof's maximum is at u = 0.46 by construction, and the rear taper is the single expression (1 - 0.80*smoothstep(0.46,1,u)^1.1) which sets both where the peak
+is and how fast it falls. Moving the peak means editing that expression, and the peduncle is its tail end.
+
+AND THE SILHOUETTE MEASUREMENT PARTLY WITHDRAWS MY BODY-PLAN CALL. Traced silhouettes, filled, ours flipped to face the same way, depth sampled at 21 stations along
+the bounding box and divided by the box length (/downloads/fish_silhouettes.png):
+
+    REF f_024   box 344x190  aspect 0.55  max depth 0.541 at station 11/20
+    OURS plain  box 478x261  aspect 0.55  max depth 0.531 at station 16/20
+    REF profile  0.03 0.10 0.16 0.19 0.22 0.27 0.28 0.33 0.36 0.50 0.52 0.54 0.42 0.37 0.40 0.40 0.31 0.25 0.24 0.19 0.01
+    OURS profile 0.01 0.08 0.23 0.21 0.18 0.15 0.14 0.29 0.35 0.40 0.42 0.43 0.45 0.47 0.49 0.52 0.53 0.48 0.39 0.33 0.01
+
+The bounding-box ASPECT IS IDENTICAL, 0.55 both, and the maximum depth is 0.541 against 0.531. So "ours is a deep-bodied short trunk against a slender elongated
+body" is NOT supported by the matched comparison: overall the two silhouettes are the same depth for their length. What differs is WHERE the mass sits - the
+reference peaks at station 11 and then falls away, ours rises monotonically to station 16. The body-plan call came from stretched crops and is withdrawn as stated;
+what survives is a distribution difference along the length, not a proportion difference overall.
+
+AND A THIRD THING THE SILHOUETTE SHOWS, which matters for the edit: BOTH silhouettes are dominated by fins, not by the body. Our body-only render (FT_HIDEFINS=1)
+gives a box aspect of 0.76 over its own length, deeper than the reference's entire silhouette including fins, but that comparison is NOT MATCHED - we can hide our
+fins and the reference's cannot be hidden - so it is evidence about our body in isolation, not a two-sided finding.
+
+CONSEQUENCE FOR THE SHAPE CHANGE: the target for rprof cannot be read off the reference's silhouette, because that silhouette is body plus fins and the depth peak at
+station 11 may be its dorsal fin rather than its flank. The target that IS two-sided is the full-silhouette depth-vs-station curve above, which says move the peak
+from station 16 to station 11. Whether rprof can do that without the fins taking over again is the first thing to test: change the curve, re-measure the full
+silhouette, and see whether the peak moves.
