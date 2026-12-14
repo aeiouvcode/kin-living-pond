@@ -1011,6 +1011,13 @@ func _set_mode(i: int):
 				# rather than a field at many depths. The per-blossom multiplier was a flat +-30 per cent; FT_BSPREAD replaces it with a
 				# LOG-UNIFORM draw of half-width bspread, so the spread is set by construction and stated rather than tuned. Unset keeps
 				# the original draw EXACTLY - one rng draw either way - so the shipped frame is bit-identical and the guard must MATCH.
+				# DEFAULT NOW 1.5 (Dec 14 23:5x). The shipped draw was a flat +-30 per cent, which spans 6.8 px from p10 to p90 per blossom at matched width
+				# against the reference's 16.1 (mean of five frames of the blossom tank, per-blossom after splitting merged blobs - see tools/blossoms.py). 1.5 is
+				# the SMALLEST setting that reaches the reference on the merge-free measure: pooled lobe span 13.5, 95 per cent CI 10.7 to 16.4, against the
+				# reference's 16.1, 13.2 to 18.9. 2.0 is not distinguishable from it on the span (15.0, 10.6 to 19.4) but costs 40 per cent more mutual overlap
+				# between drawn blossoms at an identical drawn count - 3,227 touching pairs against 2,296 at seed 12 - and its seed spread is 2.4 times wider
+				# (sd 2.8 against 1.2). FT_BSPREAD=0 returns the flat draw EXACTLY, one rng draw either way, so the frame before this change is still
+				# reproducible and the guard hash it was recorded with still names it.
 				var bspread := float(OS.get_environment("FT_BSPREAD")) if OS.get_environment("FT_BSPREAD") != "" else 0.0
 				var size_f: float = rng.randf_range(0.70, 1.30)
 				if bspread > 0.0:
@@ -1088,6 +1095,29 @@ func _set_mode(i: int):
 				# RESTING TILT IS BOUNDED BY THE APPARENT WIDTH, not by taste: at +-0.52 rad plus the
 				# +-0.20 rad sway the worst case is 0.72 rad off the view axis, so no blossom is squashed
 				# below 0.55 of its width. Below that a pale quad reads as a bright scratch.
+	# MERGE PREDICTOR (Dec 14 23:4x, asked for before the seed run). A wider size draw does not change how many blossoms are DRAWN, only how big they
+	# are, so a falling detected count at high bspread cannot be the knob changing the population - it has to be blossoms touching and reading as one
+	# blob. This prints the drawn count and, from the drawn list itself, how many pairs are close enough to merge, so the detector's lobe count can be
+	# checked against a prediction made by construction instead of against itself. NO rng draw is taken here, so the shipped frame is unchanged and the
+	# guard must still MATCH. Pairs are counted at three cutoffs because the merge boundary is not sharp: two masks touch at 1.00 of r1+r2 and are
+	# certainly one blob by 0.70.
+	if OS.get_environment("FT_BDUMP") != "":
+		var nf := 0
+		var npet := 0
+		for b in blossoms:
+			if bool(b["petal"]): npet += 1
+			else: nf += 1
+		var ks := [1.00, 0.85, 0.70]
+		var pairs := [0, 0, 0]
+		for bi in range(blossoms.size()):
+			for bj in range(bi + 1, blossoms.size()):
+				var dx: float = float(blossoms[bi]["x"]) - float(blossoms[bj]["x"])
+				var dy: float = float(blossoms[bi]["y"]) - float(blossoms[bj]["y"])
+				var d := sqrt(dx * dx + dy * dy)
+				var rr: float = float(blossoms[bi]["r"]) + float(blossoms[bj]["r"])
+				for bk in range(3):
+					if d < float(ks[bk]) * rr: pairs[bk] += 1
+		print("BDUMP drawn=", blossoms.size(), " flowers=", nf, " petals=", npet, " touching pairs at 1.00/0.85/0.70 of r1+r2: ", pairs[0], "/", pairs[1], "/", pairs[2])
 	# SINGLE-BLOSSOM INSTRUMENT (Dec 12 18:10): one blossom, centred, motionless, at its FIELD SIZE, on the
 	# flat water. The boundary is then the alpha edge of one object - nothing to isolate, no cluster to
 	# contaminate, no asset to misread. This is a RENDER path, not a texture dump, because the first attempt

@@ -23,6 +23,11 @@ SRC=${1:-$HOME/godot/fishp}
 W=/tmp/chk$$
 rm -rf $W && cp -r "$SRC" $W && rm -rf $W/.godot && mkdir -p $W/out
 (cd $W && $HOME/godot/Godot_v4.3-stable_linux.x86_64 --headless --path $W --export-release Web out/index.html > $W/build.log 2>&1)
+# A PARSE ERROR MUST NOT LOOK LIKE A SLOW RENDER (Dec 14 23:2x). The export step exits 0 even when main.gd fails to parse - it packages a build with no
+# script in it - and the render then hangs until the inner timeout kills it, so the whole check exits 124 with no output at all. That happened once on this
+# lane today, on a duplicated loop variable, and the only symptom was ninety silent seconds. The build log is checked here, before the render, so a script
+# error is named instead of timing out.
+if grep -q 'Parse Error' $W/build.log; then grep -m5 'Parse Error' $W/build.log; echo "MAIN.GD DID NOT PARSE - the export succeeded with no script in it"; rm -rf $W; exit 3; fi
 mkdir -p $W/shot
 # DELETE THE EXPECTED OUTPUT BEFORE PRODUCING IT (Dec 14 13:0x). A render that fails and leaves the previous frame in place would
 # let the hash pass on a stale artifact, and the hash is one of only two checks here. Absence has to be detectable, or a missing

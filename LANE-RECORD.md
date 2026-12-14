@@ -11184,3 +11184,72 @@ seed variance showing up in the second quantity.
 
 WHAT IS ESTABLISHED: the size-span target is real, matched, pooled and bracketed, and a log-uniform spread between 0.80 and 2.0 contains it. WHAT IS NOT:
 which exact setting, because at n = 2 seeds per setting the between-seed spread exceeds the between-setting difference near the target.
+
+### MERGING, AND WHAT IT DOES TO THE SPAN TARGET (Dec 14 23:4x)
+
+Main's prediction: a wider size draw should not change how many blossoms are DRAWN, only how big they are, so the detected count falling at bspread 2.00 is
+blossoms merging into single blobs - and p90 is exactly the statistic a merge inflates.
+
+THE FIRST HALF IS EXACTLY RIGHT AND THE CODE PROVES IT. FT_BDUMP prints the drawn field. Same seed, two settings, identical drawn count:
+seed 12 at bspread 1.50 -> drawn 395 (flowers 309, petals 86);  seed 12 at bspread 2.00 -> drawn 395 (flowers 309, petals 86). The knob does not touch
+the population.
+
+THE PREDICTED MERGE INDICATOR IS THE WRONG INSTRUMENT, and the reason is the field's own structure. FT_BDUMP also counts drawn pairs closer than
+1.00/0.85/0.70 of r1+r2: 1,930/1,514/1,105 at bspread 1.50 seed 11, 3,227/2,562/1,917 at 2.00 seed 12. Those are not merges. The detector finds 15 to 21
+merged components on the same frames. A pair count two orders of magnitude larger than the merged-component count is counting the field's STACKING - the
+clusters that pack six to nine blossoms inside one blossom's own radius, which the code has recorded since Dec 12 as spacing-to-size 0.60 against the
+reference's 1.70 to 2.40. Cluster-mates sit on top of each other and produce no extra visible blob. So drawn-minus-detected is not a merge count either:
+drawn 370 to 402 against 96 to 163 visible lobes means about sixty per cent of drawn blossoms are hidden inside their own cluster, and that is the number
+the pair count was really measuring.
+
+THE MERGE COUNT THAT IS VALID IS DETECTOR-SIDE, and it is now in tools/blossoms.py: every connected pink blob is split into lobes at the peaks of its own
+distance transform - one interior maximum for one blossom however scalloped its rim, two for two touching blossoms - and each lobe is measured separately.
+The span is printed on raw components and on lobes, so the change is attributable.
+
+LOBE (MERGE-FREE) SPAN, per-blossom p90-p10 in px at matched width 960, with a 95 per cent interval on the mean of the frames:
+
+    setting      frames                        mean   sd     95 pct CI         merged/frame   lobes/frame
+    shipped      1                             6.8     -      -                 14             141
+    bspread 0.80 3   9.5, 9.5, 11.5           10.2    1.2   7.3 - 13.0          11-21          118-161
+    bspread 1.50 3  14.6, 13.7, 12.3          13.5    1.2  10.7 - 16.4          15-20          121-126
+    bspread 2.00 4  13.0, 19.0, 13.3, 14.6    15.0    2.8  10.6 - 19.4          18-19           96-163
+    reference    5  17.4, 18.9, 15.8, 15.5, 12.7  16.1  2.3  13.2 - 18.9     13-24           68-99
+
+SO THE TARGET MOVED WHEN THE MEASUREMENT WAS CORRECTED, AND THAT IS THE FINDING. Merging inflated the raw span on BOTH sides and by more on the reference,
+which merges harder: raw-to-lobe drop is 1.1, 0.4, 6.3, 7.2 and 7.9 px on the five reference frames, against 6.2 and 8.8 px on our two bspread 2.00
+frames and nothing at all at 0.80. Against the raw target of 18.5 to 22.7, bspread 2.00 looked like the setting that hit it. Against the merge-free target
+of 12.7 to 18.9, 1.50 already reaches it and 2.00 is not distinguishable from 1.50. The span target is therefore essentially CLOSED at 1.50 or above, and the
+remaining uncertainty is larger than the difference between those two settings.
+
+WHY 1.50 RATHER THAN 2.00, as the setting to hold: identical drawn count at seed 12, 40 per cent more mutual overlap at 2.00 (3,227 touching pairs against
+2,296), and a seed spread 2.4 times wider (sd 2.8 against 1.2). The smaller change buys the same measured result.
+
+### THE ONE-KNOB CLAIM IS WITHDRAWN (pooled, as asked)
+
+Below-floor blobs (area under 40 px at width 960), per frame:
+
+    bspread 0.80  50, 73, 68        mean 63.7  sd 12.1
+    bspread 1.50  49, 77, 54        mean 60.0  sd 14.9
+    bspread 2.00  34, 75, 64, 39    mean 53.0  sd 19.7
+    reference     20, 20, 21, 25, 26  mean 22.4  sd  2.9
+
+Pooled 0.80 against 2.00 is a difference of 10.7 with a standard error of 12.1, which is 0.88 SE. The earlier "widening thins the small end" reading came
+from ONE seed and does not survive pooling: the below-floor count is at least as seed-sensitive as the span, and no setting here moves it toward the
+reference's 22.4. So the two defects are NOT one knob. This one needs its own lever.
+
+### THE COUNT DEFECT, STATED SEPARATELY AND CORRECTED DOWNWARD
+
+Visible blossoms per frame, lobes after splitting: ours 96 to 163 (mean 132 across eleven frames), reference 68 to 99 (mean 81). That is a ratio of 1.64, not
+the 2 to 3 times the raw component counts suggested - part of the raw ratio was merging, which the reference does more of. Ours overlaps the reference's
+range at the low end (96 against 99). Real, and separate from the span, but smaller than it first looked.
+
+### THE BANDS FAIL ON THIS CHANGE, AND ON ANY CHANGE (open, for Main)
+
+Setting bspread 1.50 as the default moves the guard frame to md5 25a37225 and BANDS FAIL on front, bodyPx, irisR, irisG, irisB and finContrast. The default is
+therefore LEFT AT 0.0 and the knob stays environment-gated; the shipped frame still hashes 28ac0bd8 and the guard MATCHES.
+
+The failures do not discriminate this change from any other, which is the real problem. Rendering the same build with FT_NOBLOSSOM=1 also fails, on front,
+irisB and finContrast - so the bands fail on a frame that simply has no canopy in it. irisB reads 0.1994 both with bspread 1.50 and with no blossoms at all,
+against 0.1309 on the shipped frame: the iris measurement moves by half its own value when the CANOPY changes, which means that band is measuring blossom
+light in the eye region rather than the eye. bodyPx grows to 4.8e4 with larger blossoms, so the body mask is taking canopy pixels as body. Those three fields
+cannot serve as regression instruments for a canopy edit, and re-baselining them to pass would absorb the very contamination that makes them useless.
