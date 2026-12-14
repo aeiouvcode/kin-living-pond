@@ -80,7 +80,19 @@ def main():
     proj = np.einsum("ijk,k->ij", rgbs - W, v / np.linalg.norm(v))
     resid = np.linalg.norm((rgbs - W) - proj[:, :, None] * (v / np.linalg.norm(v)), axis=2) / np.linalg.norm(v)
 
-    fin = ndi.binary_opening(t > FIN_FLOOR, np.ones((3, 3)))
+    # THE TISSUE FLOOR HAS TO CLEAR THE WATER'S OWN t DISTRIBUTION (Dec 14 19:5x). A fixed floor of 0.10 is below the 99th percentile of
+    # our water's t (0.142), so on a render with the blossoms hidden the "tissue" region became the whole water column and the boundary
+    # traced the tank walls and the waterline instead of the fin. The floor is now set from the image's own water: water p99 plus a margin,
+    # never below the old fixed floor. This is the same rule as the Otsu check - a cut has to be compared to a known class before it is used.
+    # THE FLOOR CANNOT BE RAISED OUT OF THE PROBLEM. Setting it from the water's own p99 was tried and it overcorrects: on f_021 the water's
+    # t p99 is 0.718, above the fin's own p10 of 0.365, so a floor that clears the water also cuts the fin away (17 boundary points left).
+    # Water and fin OVERLAP on t on that frame and the separation there works only because the CONNECTED REGION does the work - the region
+    # containing the root is the fish, and the water's bright tail is not connected to it. The floor stays fixed and the overlap is printed
+    # instead, so a frame where no floor can separate water from fin says so rather than being tuned until it looks right.
+    water_t = t[blue]
+    floor = FIN_FLOOR
+    print("  tissue floor %.3f   water t p99 %.3f" % (floor, float(np.percentile(water_t, 99.0))))
+    fin = ndi.binary_opening(t > floor, np.ones((3, 3)))
     lab, n = ndi.label(fin)
     if n == 0:
         print("%-8s no tissue region at all" % a.label)

@@ -10517,3 +10517,43 @@ WHAT THE SCALLOP READS TODAY, AND WHY IT IS NOT QUOTED. On the reference, 46.10 
 176.22 px = 0.412 of R over 78 degrees on f_024 - a 2.6-fold disagreement between two frames of the SAME setup. Even with a working boundary
 the reference's own scallop depth is not stable enough to compare against, so the number stays unmeasured until the frame choice is settled
 and the arc is matched.
+
+### SETUP-MATCHED RENDER: THE SEPARATION WORKS, AND IT EXPOSES A COLOUR DEFECT IN OUR WATER (Dec 14 19:5x)
+
+Rendered ours with FT_NOBLOSSOM=1 - one setup against one setup, our fin's free edge against plain water, which is the first like-for-like
+comparison this lane has made. md5 495ab228acca05a9ed1b975c9fcff643 against the shipped dbb4374053c6c112089efd49626b0628, so the arm acted.
+
+HIDING THE BLOSSOMS FIXES THE SEPARATION ON OUR SIDE. Three-class check, t and the perpendicular residual:
+
+    image                 water t p99   fin t median   body t median   fin/body t overlap   verdict
+    f_021 (reference)        0.718         0.639          0.901            -0.090            separated
+    f_024 (reference)        0.633         0.508          0.907            -0.093            separated
+    OURS, blossoms hidden    0.413         0.153          1.013            -0.335            separated, widest gap of the four
+    OURS, shipped            0.833         0.261          0.982            +0.250            OVERLAP - stop
+
+So the shipped frame's overlap was the BLOSSOMS: with them hidden our fin and body separate more cleanly than either reference frame does. The
+stop condition was real and it was caused by the setup, which is the second time today that changing the frame did what no instrument change
+could.
+
+AND IT EXPOSES THE DEFECT THAT WILL KEEP BITING. On our render the FIN's own t median is 0.153 while our water's t p99 is 0.413 - the fin sits
+INSIDE the water's colour tail. On the reference the fin's median is 0.639 and 0.508 against water p99 of 0.718 and 0.633, so there the fin
+sits at the top of the water's range and is connected to it only through the region grow. IN PLAIN TERMS: OUR PALE FIN IS TOO CLOSE IN COLOUR
+TO OUR WATER. That is a defect in the water's colour or the fin's opacity, not in any detector, and it is the same finding as the earlier one
+that our water's t reaches p90 0.466 against the reference's 0.278. Every separation method from here will fight it.
+
+THE SCALLOP, REPORTED AS MAIN ASKED - arc length AND period count, so the comparison is amplitude per period rather than amplitude over arc:
+
+    image                  fin-edge points   arc     scallop depth   of R    lobes   lobes/deg
+    f_021                      2086          149 deg     46.10 px     0.157     80      0.54
+    f_024                      3828           78 deg    176.22 px     0.412     57      0.73
+    OURS, blossoms hidden      2044           46 deg    139.89 px     0.253     62      1.35
+
+THE ARCS ARE STILL NOT MATCHED AND THE PERIOD COUNTS ARE NOT EITHER, so this is a table of three different measurements, not a comparison: 149
+degrees with 80 periods, 78 with 57, 46 with 62. What it does say, and this is worth keeping, is that our fin carries 1.35 scallop periods per
+degree against the reference's 0.54 and 0.73 - so if the lobe count is to be believed at all, our free edge is cut roughly twice as often per
+degree as theirs. That is the same direction as the rib density reading taken at a matched window earlier (ours 0.392 per degree against the
+reference's 0.283), and it is the first time two different instruments have agreed on a direction in this area.
+
+A FLOOR CANNOT BE TUNED OUT OF THE OVERLAP. Setting the tissue floor from the water's own p99 was tried and it overcorrects: on f_021 the
+water's p99 is 0.718, above the fin's p10 of 0.365, so a floor that clears the water also cuts the fin away - 17 boundary points left. The
+floor stays fixed at 0.10 and the overlap is printed instead, so a frame where no floor can separate water from fin says so.
