@@ -10557,3 +10557,41 @@ reference's 0.283), and it is the first time two different instruments have agre
 A FLOOR CANNOT BE TUNED OUT OF THE OVERLAP. Setting the tissue floor from the water's own p99 was tried and it overcorrects: on f_021 the
 water's p99 is 0.718, above the fin's p10 of 0.365, so a floor that clears the water also cuts the fin away - 17 boundary points left. The
 floor stays fixed at 0.10 and the overlap is printed instead, so a frame where no floor can separate water from fin says so.
+
+### THE OPACITY LEVER IS A CLEAN NEGATIVE, AND THE ANCHOR IS NOT STABLE UNDER FIN CHANGES (Dec 14 19:5x)
+
+Main's direction was to raise the fin's own median so it separates from ORDINARY water - the fin sits in the dense part of our water's
+distribution, not in its tail - and to report the fin's median and the water's median and p99 before and after. Arm: FT_AFADE from 0.55 to
+0.90, with FT_NOBLOSSOM=1 so the setup stays matched. md5 ff74c828c310b88f004c1ae84bfb42c5 against the baseline's
+495ab228acca05a9ed1b975c9fcff643, so the arm acted on the frame.
+
+THE FIN DID NOT MOVE:
+
+    quantity            afade 0.55    afade 0.90
+    water t median         0.002         0.001
+    water t p99            0.413         0.413
+    fin t median           0.153         0.155
+    fin t p10-p90      0.110-0.318   0.107-0.257
+
+So the free edge's opacity is not the lever. Raising it from 0.55 to 0.90 moves the fin's median t by 0.002, which is nothing, and the water's
+median and p99 do not move at all. The reason is visible in the shader: the fin's colour is not simply its albedo times alpha. The
+transmission term deliberately mixes the fin toward the WATER COLOUR with position along the fin - "light through a thin fin picks up the
+water's colour" - so the fin's rendered colour is pulled toward water by construction, and more opacity at the edge does not undo that. The
+lever is the transmission mix, not uAFade.
+
+AND THE ARM EXPOSED AN INSTABILITY IN THE INSTRUMENT THAT MUST BE RECORDED BEFORE ANY FURTHER NUMBER: the BODY ANCHOR MOVED WHEN THE FIN
+CHANGED. Body t median went 1.013 to 0.352 and its pixel count 8,155 to 4,041, with the fin/body overlap flipping from -0.335 to +0.140. The
+anchor is the top decile of R-B within the tissue, so anything that warms the fin pulls fin pixels into the "body" class and moves the
+water-to-body axis itself. That makes t a RELATIVE coordinate whose zero and unit both depend on the image being measured, and it means a
+comparison of t across arms is not a comparison of the same quantity unless the anchor is held fixed. Every t figure quoted so far was
+computed with a per-image anchor; the within-image separations stand, and the cross-arm comparisons do not.
+
+WHAT THAT COSTS AND WHAT IT DOES NOT. The within-image findings stand: fin and body separate on t with no overlap on both reference frames
+and on our blossom-free render. The claim that our fin sits in the dense part of our water's distribution stands, since it is a within-image
+statement. What does not stand is any statement of the form "the fin's t went from A to B between two arms", including this one - the fin's
+median did not move, but the body anchor did, and that is a different measurement rather than a null result.
+
+NEXT LEVER, NAMED SO IT IS NOT GUESSED AT: the transmission mix, which is the term that pulls the fin's colour toward the water. Either it
+comes down, so the fin keeps more of its own cream albedo and its t rises toward the body's, or the water colour moves away from the fin. The
+first is a fin change and the second is a scene change; the reference's fin sits at the top of its water's range, so the fin change is the one
+that matches what the reference does.
