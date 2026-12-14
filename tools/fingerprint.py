@@ -154,20 +154,23 @@ def measure(path):
     return front, body_med, body_px, iris, pupil, radius, body_range, pw, ph, share, cw, ch, csh
 
 
-def catchlight_box(B, L, cy, cx, rad, pw, iris, margin=0.05, near_k=3.0):
-    """THE CATCHLIGHT, WITH TWO CONDITIONS SO IT CANNOT GRAB THE IRIS (Dec 15 02:5x). The absolute version was built and reverted
-    because one threshold cannot separate a highlight from an iris when the two sides are lit differently: at luminance > 0.55 inside
-    the eye's amber box it returned 19 x 17 px on our 15 x 13 eye and 36 x 20 on the reference's 29 x 16 - the whole eye on both sides.
-    So: (1) brighter than the IRIS'S OWN MEAN by a stated margin, and (2) INSIDE THE PUPIL'S OWN BOX, where the iris cannot reach.
-    THE MARGIN IS 0.05 AND THE CHOICE IS A MEASUREMENT, NOT A TUNING. At 0.10 the field returns NOTHING ON THE REFERENCE ITSELF, which is
-    the finding rather than a nuisance: the reference's highlight sits only about 0.08 of full scale above its own iris's mean luminance,
-    while ours sits about 0.45 above it. A large soft source gives a broad highlight that is barely brighter than the iris; a small distant
-    one gives a compact bright one. So the margin has to be below 0.08 to see the reference's highlight at all, and 0.05 is that with a
-    little room. Returns (None, None, None) when there is no highlight inside the pupil, WHICH IS THE CORRECT ANSWER ON A FRAME WHOSE PUPIL
-    IS TOO SMALL TO HOLD ONE."""
-    if cy is None or pw is None or iris is None:
+def catchlight_box(B, L, cy, cx, rad, pw, iris=None, margin=0.05, near_k=3.0):
+    """THE CATCHLIGHT, BOX-INDEPENDENT (Dec 15 03:4x), the third definition and the first one tested on images whose answer is known.
+
+    The first two definitions were both wrong in the same way and neither was caught until it had cost three units:
+      v1 opened at 2x2 and reported NOT FOUND on a 2 px pupil - an instrument that erases the defect it aims at;
+      v2 searched the pupil's box widened by one pixel, and on a 9 px pupil inside a 15 px iris that pixel IS THE IRIS, so the field
+         reported a highlight five times too bright that did not exist. Tightening it then broke the other side, because the reference's
+         highlight sits ON its pupil's rim.
+    Both versions decided what counts as a highlight against the IRIS's mean, from a box whose size was a parameter. This one decides it
+    against the PUPIL'S OWN MEAN - the pupil is uniformly dark on both sides, so the base is dark on both sides - and searches a disc of
+    1.2x the pupil's own half-width around the pupil's own centroid, which has no free parameter and no box edge to fall off.
+
+    Tested before use by tools/test_catchlight.py on three synthetic images: a highlight inside the pupil, a highlight ON the pupil's rim,
+    and a NEGATIVE CONTROL with no highlight inside and a bright ring outside. The negative control is the one that matters: it is the exact
+    case both earlier versions got wrong, and a field that has only ever been run on unknown inputs has unknown behaviour."""
+    if cy is None:
         return None, None, None
-    iris_L = 0.299 * iris[0] + 0.587 * iris[1] + 0.114 * iris[2]
     yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
     near = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2) < near_k * rad
     dark = (L < 0.10) & near
@@ -176,23 +179,29 @@ def catchlight_box(B, L, cy, cx, rad, pw, iris, margin=0.05, near_k=3.0):
         return None, None, None
     sz = ndi.sum(dark, ld, range(1, nd + 1))
     pys, pxs = np.nonzero(ld == (int(np.argmax(sz)) + 1))
-    # NO WIDENING, AND THIS IS THE THIRD DEFECT FOUND IN THIS FIELD (Dec 15 03:3x). The first version opened at 2x2 and erased a 2 px
-    # pupil; the second widened the pupil's box by one pixel "so a highlight on the pupil's rim still counts", and on a 9 px pupil inside
-    # a 15 px iris that one pixel IS THE IRIS. Measured both ways on the same frame: inside the true pupil the brightest pixel is 0.641
-    # against an iris mean of 0.558, a margin of +0.083, which is the reference's +0.08 to the thousandth; the widened box reports +0.354
-    # and puts its brightest pixel at the box's top-right CORNER, off the pupil and on the iris. So the "highlight five times too bright"
-    # that the last three units chased was this line. The box is the pupil's own, exactly.
-    m = np.zeros_like(L, dtype=bool)
-    sl = (slice(pys.min(), pys.max() + 1), slice(pxs.min(), pxs.max() + 1))
-    m[sl] = L[sl] > iris_L + margin
+    ph = (pys.max() - pys.min() + 1) / 2.0
+    pwid = (pxs.max() - pxs.min() + 1) / 2.0
+    pcy, pcx = (pys.min() + pys.max()) / 2.0, (pxs.min() + pxs.max()) / 2.0
+    pupil_mean = float(L[pys, pxs].mean())
+    # the search disc is the pupil's own, so no box edge can leak the iris in
+    disc = np.sqrt((yy - pcy) ** 2 + (xx - pcx) ** 2) <= max(ph, pwid) + 2.0
+    # A COMPONENT THAT TOUCHES THE SEARCH DISC'S EDGE IS NOT A HIGHLIGHT INSIDE THE PUPIL, IT IS THE IRIS OR THE BACKGROUND. The negative
+    # control in tools/test_catchlight.py found this in one run: without the rule the field returned 21 x 21 on all three synthetics, i.e.
+    # the whole disc, because the background is brighter than the pupil and the disc is wider than the pupil. This is the same failure as
+    # both earlier versions in a third form - taking whatever is bright near the pupil - and the rule is what makes "near" mean "inside".
+    edge = disc & ~ndi.binary_erosion(disc, np.ones((3, 3)))
+    m = disc & (L > pupil_mean + margin)
     lab, n = ndi.label(m)
     if not n:
         return None, None, None
-    sz = ndi.sum(m, lab, range(1, n + 1))
-    ys, xs = np.nonzero(lab == (int(np.argmax(sz)) + 1))
+    keep = [k for k in range(1, n + 1) if not (lab[edge] == k).any()]
+    if not keep:
+        return None, None, None
+    sz = ndi.sum(m, lab, keep)
+    ys, xs = np.nonzero(lab == keep[int(np.argmax(sz))])
     cw = int(xs.max() - xs.min() + 1)
     ch = int(ys.max() - ys.min() + 1)
-    return cw, ch, cw / float(pw)
+    return cw, ch, cw / float(pxs.max() - pxs.min() + 1)
     # THE CATCHLIGHT FIELD IS NOT SHIPPED, and the reason is a measurement rather than a lack of time (Dec 15 02:4x). A bright-region
     # bbox at luminance > 0.55 inside the eye's amber box returns 19 x 17 px on our eye (box 15 x 13) and 36 x 20 on the reference's
     # (box 29 x 16) - i.e. it returns THE WHOLE EYE on both sides. It cannot separate a catchlight from an iris with one absolute

@@ -12181,3 +12181,27 @@ iris's - and until it exists the catchlight size is NOT comparable across the tw
 
 KEPT: uEyeEmit at 0.02 with the FT_EYEEMIT hook. The choice is free on the measurement (both ends of the range land on the reference's
 margin), so it is made for the dimmer highlight the reference shows rather than for a number, and it is reversible with one env var.
+
+## Dec 15 03:4x - the field now passes a known-answer test, and the test then retired the acceptance it was built for
+
+THE BOX-INDEPENDENT FIELD, third definition. It decides what counts as a highlight against the PUPIL'S OWN MEAN (uniformly dark on both
+sides) and searches a disc of the pupil's own half-width plus two pixels around the pupil's own centroid, with one rule added because the
+negative control failed in its first run: A COMPONENT THAT TOUCHES THE SEARCH DISC'S EDGE IS NOT A HIGHLIGHT, IT IS THE IRIS OR THE
+BACKGROUND. Without it the field returned 21 x 21 - the whole disc - on all three synthetics.
+
+tools/test_catchlight.py, three synthetics with known answers:
+  S1 highlight well inside a dark pupil of known radius        -> 4 x 2   OK
+  S3 NEGATIVE CONTROL, no highlight inside, bright ring outside -> NOTHING OK
+  S2 highlight contiguous with the iris, on the pupil's rim     -> NOTHING, asserted as a DOCUMENTED LIMITATION: a patch brighter than
+     the iris that touches it is one connected component and no brightness rule can separate them. The reference presents this case,
+     which is why both earlier box rules broke on it in opposite directions.
+
+### The test then retired the acceptance: THE REFERENCE HAS NO CATCHLIGHT INSIDE ITS PUPIL
+Printed the luminance map of the reference's own pupil box, x 348..368 y 117..127. The interior is 0.00 to 0.04 across every row. The only
+bright pixels are at the box's EDGE - 0.57 and 0.56 at the corners, 0.15 on the rim - and those are the iris. OURS is the same: interior
+0.05 to 0.07, bright values only at the box's right edge, 0.91 and 0.83, the iris.
+So the reference's "highlight", the +0.08 over its iris mean and the 4 x 2 at 0.235 of its pupil, WAS THE IRIS AT THE BOX'S RIM - the same
+artifact as ours, on both sides, symmetrically. The reference eye in f_024 has a dark pupil with NO catchlight in it.
+THE ACCEPTANCE "catchlight 0.15..0.25 of the pupil's width" IS WITHDRAWN. It was never a property of the reference; it was a property of a
+box edge. Three units chased it. What the frame shows in both eyes is a soft sheen on the pupil's rim (0.15 on the reference, 0.23..0.30
+on ours) and no interior highlight, which is what the build now draws.
