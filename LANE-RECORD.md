@@ -10208,3 +10208,45 @@ render of this session was starved and no measurement above is suspect on those 
 leaves xvfb-run's children to a pid 1 that does not reap them, and the cure is prevention rather than a kill: tools/reap.sh now prints
 the godot, Xvfb, zombie and load counts at every harness exit including the failure branches, and its --kill form matches only this
 lane's own Godot pack and only when nothing of ours is mid-run.
+
+### GRAIN, NOT STRUCTURE - AND THE GAP THE EYE SEES IS NOT IN THE INTERIOR AT ALL (Dec 14 18:2x, Main's decisive test)
+
+Main's test: run the along-width autocorrelation on the reference's fan interior. If the interior's high-frequency energy decorrelates in
+one or two pixels it is grain and the fix is a mottle term; if it has a correlation length of several pixels it is structure and the
+geometry-versus-shading question is the right one. Built as tools/alongcorr.py: the fin's own margin geometry, the rays whose far side is
+water, sampled on a uniform 0.25 degree grid at depths 0.18 to 0.32 of R, each row high-passed by removing a 6 degree moving average, then
+autocorrelated along the row with lag converted to pixels.
+
+THE ANSWER IS GRAIN, and it is not close. Five reference frames, same box and root, correlation length as the first zero crossing:
+
+    f_004  2.69 px      f_013  0.80 px      f_020  1.88 px      f_024  1.42 px      f_030  2.39 px
+    median 1.88 px, spread 0.80 to 2.69, n = 5
+
+A fold at the lane's own nine-degree scale is 15 to 29 px of arc at three quarters of R on these fans. The measured correlation length is
+an order of magnitude below that, so NOTHING AT FOLD SCALE SURVIVES IN THE REFERENCE'S INTERIOR. The energy there is compression noise,
+sensor grain and the soft mottle of a translucent veil, exactly as Main's reading of the crop predicted, and no lag-8 bump appears in any
+frame, so it is not an H.264 block grid either.
+
+OURS IS FINER STILL AND DOES NOT MOVE WITH THE STRIATION: 1.45 px shipped, 1.46 px with the striation zeroed to nothing. The striation
+therefore contributes nothing at all to the interior's structure, which is the same thing the depth sweep said from the other direction -
+it is a rim effect.
+
+BUT THE AMOUNT IS NOT CLEARLY DEFICIENT, and this is the part that changes the plan. The rms residual, which is the same energy the
+correlation length is computed on, is 0.0276 on ours against a five-frame reference range of 0.0123 to 0.0469, median 0.0355. Ours sits
+INSIDE the reference's own frame-to-frame spread. So "add mottle" would be aimed at the low end of a range we are already inside, and the
+two instruments disagree about the size of the gap: 2.29 times by fineamp at this depth, 1.46 times by rms here. Neither is a settled
+number and neither supports building a term on its own.
+
+WHAT THAT LEAVES. Neither pleats nor shading contrast nor a mottle term has a clear measured deficit behind it in the interior, because
+the reference's interior has no fold-scale structure to be deficient in. The difference the eye sees - a soft translucent veil against a
+hard folded object - must therefore be carried by the RIBS themselves, which are visible in our fan's shading and in its silhouette, and
+the silhouette is geometry, measurable with no render and no shading at all. Main's geometry-versus-shading question is the right one after
+all; it is just that the interior's fine energy was never part of it.
+
+NEXT: the fan's free edge scalloping at a MATCHED arc on both images, which scallop.py already measures and which is pure silhouette - the
+pleats either cut the outline into lobes or they do not. The lane's open problem there is that the two arcs are not anatomically matched
+(13 lobes over 272 degrees against 7 over 60), so the first step is a matched window, not a lobe count.
+
+CAVEAT ON THE LENGTHS: the angular sampling is 0.18 to 0.45 px per lag, finer than the images' own pixels, so bilinear interpolation puts
+a floor of about one sample under every correlation length - at most 0.45 px on the reference and 0.30 px on ours. It cannot manufacture
+a 1.9 px reading, and it inflates ours LESS than the reference, so it does not account for the direction of the difference.
