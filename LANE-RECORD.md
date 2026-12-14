@@ -10942,3 +10942,32 @@ the reference's frame-to-frame spread on that quantity has to be measured across
 
 THE LESSON, AND IT IS THE DAY'S PATTERN IN ITS FINAL FORM: every quantity this lane has tried to compare has turned out to need a matched set on BOTH sides
 before it can be compared at all, and each time the missing matched set was supplied the effect shrank or reversed.
+
+### THE EDGE SPAN ACROSS THE BLOSSOM SETUP: NO TARGET, AND A FLAW FOUND IN THE STANDING RESULT (Dec 14 22:0x)
+
+THE DISTRIBUTION, every frame in the blossom setup that could be measured, sorted by edge span, with pixel counts and horizontal run counts, no mean:
+
+    frame    edge span   edge px   runs   body span   body px   edge/body
+    f_004       0.052      313       6      0.077      1398      0.68
+    f_009       0.074      617       0      0.056      1402      1.33
+    f_007       0.085      675      11      0.105       715      0.81
+    f_002       0.121      519       0      0.255      1048      0.47
+    f_010       0.140      354       2      0.123       818      1.13
+    f_005       0.171      636       5      0.044      1186      3.88
+    f_006       0.181     1284      14      0.032      1368      5.72
+    f_001       0.232      417       5      0.146       463      1.59
+    OURS        0.270     1689      11      0.098       240      2.76
+
+THE REFERENCE'S OWN EDGE SPAN RUNS 0.052 TO 0.232 ACROSS EIGHT FRAMES OF ONE SETUP - a spread of 4.5 times - and the edge/body ratio runs 0.47 to 5.72,
+a spread of twelve. Ours at 0.270 is the largest value in the set but only 16 per cent above the reference's own maximum (f_001 at 0.232), and our ratio
+2.76 sits inside their range. SO THE THIN EDGE HAS NO TARGET: the frame-to-frame spread inside the reference is four times the gap between our value and
+their largest. No mean is quoted and none should be: the set is not unimodal and its mean would be a value no frame holds.
+
+AND A FLAW IN THE LANE'S ONLY STANDING RESULT, found while checking this. The alongcorr high-pass is a 6 degree moving average, and 6 degrees is a
+different number of PIXELS on the two images - about 11 px at the reference's radius and about 7 px on ours - because the two fans are different sizes in
+their frames. The fold scale is 15 to 29 px. A 7 to 11 px moving average sits right at that scale, so it removes much of the very structure the result
+claims is absent, and it removes MORE on our side than on the reference's. "No fold-scale structure in either fan" is therefore not safe until it is
+re-run with the high-pass expressed so that it is the same angular width on both, and wider than the fold scale.
+
+That is the honest state: the one number the lane was resting on has a scale confound in its high-pass, and the ribs visible in our fan at fold scale are
+exactly what that window would have removed.
