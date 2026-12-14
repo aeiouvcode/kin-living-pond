@@ -12858,3 +12858,34 @@ nothing about our eye's shading that distinguishes it from noise.
 
 STATE OF THE SUITE: tools/test_eye_geo.py carries SIX controls and the shipped instrument passes FOUR. E and F fail by design until the detector
 is rebuilt. That is recorded here so a reader does not mistake it for a regression: the two failures ARE the specification for the next unit.
+
+## Dec 15 09:0x - the material unit: the numbers were met twice, the object was wrong once and too dark once, and the luminance response is compressed
+
+Measured at the AUTHORED position rather than through the detector, per Main: our eye's centre is known from where it was placed, so the material
+can be validated against the reference's profile at the same location with no detection involved and no dependency on an instrument about to be
+rebuilt.
+
+  reference   iris amber 3.0%  | L/sat 0.267/0.037 | 0.508/0.071 | 0.572/0.123
+  before      iris amber 41.5% | L/sat 0.296/0.303 | 0.340/0.360 | 0.395/0.398
+  ATTEMPT 1   iris amber  0.2% | L/sat 0.332/0.048 | 0.382/0.067 | 0.441/0.083   -> reverted
+  ATTEMPT 2   iris amber  0.0% | L/sat 0.247/0.031 | 0.304/0.047 | 0.389/0.065   -> reverted
+
+ATTEMPT 1 MATCHED THE SATURATION NUMBERS AND READ GREY. amber 0.2 per cent against the reference's 3.0, saturation 0.048 / 0.067 / 0.083 against
+0.037 / 0.071 / 0.123 - inside the targets on the first two bands - and the crop shows a dead grey disc. THAT IS THE FAILURE THE DESCRIPTION WAS
+WRITTEN TO CATCH: three numbers can all be satisfied by an object that reads wrong. Main's instruction to state the target as a description as
+well as a table earned itself in the first attempt.
+
+ATTEMPT 2 STEEPENED THE ALBEDO AND THE DOME APPEARED, BUT THE EYE IS TOO DARK. The crop now shows a lit dome with a highlight and a shadowed
+lower edge - a real improvement over both the flat grey and the orange disc - and the iris is far darker than the reference's pale gold, 0.304 /
+0.389 against 0.508 / 0.572.
+
+AND THE LUMINANCE RESPONSE IS COMPRESSED, which is the finding to carry: raising the albedo's luminance by 0.46 - from (0.68,0.62,0.57) at 0.632 to
+(0.88,0.78,0.66) at 0.86 - moved the rendered luminance at 1.2-1.4 pupil radii only from 0.382 to 0.304, and at 1.4-1.6 only from 0.441 to 0.389.
+In fact it went DOWN, because the two attempts also moved the ramp's shape, so the albedo alone cannot be read as the lever from these two points.
+What is certain is that the rendered range is narrow: every attempt lands between 0.25 and 0.44 while the reference spans 0.267 to 0.572. Reaching
+0.572 needs a lever this material does not have - the emission term or the ambient - exactly as the saturation question did before the sweep
+settled it. THE NEXT MATERIAL UNIT NEEDS ITS OWN THREE-POINT SWEEP ON LUMINANCE BEFORE IT IS BUILT, for the same reason the desaturation unit did.
+
+BOTH REVERTED. The shipped eye is unchanged at the orange disc, which is also wrong, but a change that breaks the guard's eye fields and reads
+dark-grey is not an improvement that can be certified, and the lane does not ship uncertifiable changes.
+VISUALS: shots/eye_material.png (reference, orange disc, flat grey) and shots/eye_material2.png (reference, flat grey, steep dome).
