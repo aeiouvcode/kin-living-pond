@@ -12256,3 +12256,28 @@ WHY: the affine relation was solved at the ring the old field samples, on a surf
 EDGE-ON, where the diffuse term falls and the emission term dominates, so albedo maps to rendered colour through a different relation there.
 Applying one relation across a gradient that changes surface angle is the same mistake as fitting a colour at one radius, one radius further
 out. The next attempt calibrates the relation AT EACH BAND rather than once.
+
+## Dec 15 04:1x - the per-band calibration: the relation is angle-dependent, and at the outer band the albedo is inert
+
+Two calibration builds with the ramp replaced by a constant albedo, A1 (0.85, 0.50, 0.25) and A2 (0.60, 0.35, 0.18), four bands measured
+in each, and the affine relation solved per band per channel. Main asked for the surface angle beside each band, and it is the answer:
+
+  band       angle    A1 rendered        A2 rendered        k (slope)          e (offset)          reference
+  0.2-0.4    17.5 deg 0.802 0.476 0.248  0.641 0.387 0.214  0.64 0.59 0.49    +0.255 +0.179 +0.126   0.678 0.349 0.133
+  0.4-0.6    30.0 deg 0.798 0.526 0.356  0.647 0.422 0.281  0.60 0.69 1.09    +0.285 +0.180 +0.085   0.662 0.439 0.303
+  0.6-0.8    44.4 deg 0.643 0.417 0.275  0.569 0.361 0.228  0.30 0.37 0.66    +0.391 +0.231 +0.109   0.684 0.456 0.333
+  0.8-1.0    64.2 deg 0.607 0.416 0.292  0.626 0.435 0.317  -0.08 -0.13 -0.36  +0.673 +0.479 +0.382   0.702 0.493 0.373
+
+IT IS THE ANGLE, NOT THE RADIUS. The slope falls monotonically as the surface turns away from the camera, 0.64 at 17 degrees to -0.08 at
+64, and at the outer band it is NEGATIVE - within noise of ZERO. The outer iris's colour is set almost entirely by the offset, +0.673
+against an albedo slope of nothing.
+
+WHAT THAT MEANS FOR THE FIX, and it is not a per-band albedo lookup. A lookup would need albedo 0.977 at the 0.6-0.8 band to reach the
+reference's 0.684, which is ill-conditioned nonsense: as k falls the albedo needed to hit a target diverges. THE OUTER IRIS IS
+EMISSION-DOMINATED, and the term is `vec3(1.0,0.8,0.55)*fr*0.35` with fr = pow(1-N.V, 2.5), maximal at the silhouette. The outer iris's
+colour is a RIM GLOW, not a material, so it has to be set at the rim term - whose own colour (1.0, 0.8, 0.55) has B/R 0.55 against the
+reference's outer band 0.53, which is the first place in this lane where a reference number and a shader constant were nearly the same
+thing. The inner two bands, where k is 0.6 and stable, take an albedo change of about (0.66, 0.29, 0.01) at the inner end.
+THE RAMP INVERSION THAT FAILED EARLIER NOW HAS ITS EXPLANATION: it moved the outer end, where albedo does nothing and the emission term
+dominates, so G and B went whichever way the emission took them. It was not the relation being wrong everywhere, it was the lever being
+attached to nothing at exactly the radius being changed.
