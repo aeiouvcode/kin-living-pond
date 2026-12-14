@@ -13,12 +13,15 @@ the steepest falling gradient along each ray with the threshold only gating that
 lobes over 272 deg on ours against 7 over 60 deg on the reference - arcs and pixel scales unmatched, so that pair is not a
 comparison and must not be read as one. Matching the angular window and normalising the edge gradient by each fin's radial extent
 are the two steps that would make the pair comparable. What the file DOES produce is the steepness: gradient per pixel times the fin's radial extent divided by the image's own luma
-range, a per-ray mean with a bootstrap interval, which is intensive and so does not scale with the arc. Measured at f 0.25, 0.50
-and 0.75 over a +/-60 degree window: ours 24.0 [23.0-24.9], 23.1 [22.5-23.7], 10.2 [9.5-11.0]; the reference 105.0 [99.5-110.4],
-69.8 [66.1-73.6], 47.6 [44.5-50.6]. The DIRECTION is robust - the reference's margin is sharper at every threshold and no interval
-approaches a ratio of 1, so it is between three and five times sharper relative to its own size and contrast. The MAGNITUDE is a
-range and not a point, 3.0 to 4.7, driven by the threshold rather than by sampling. Do not quote a midpoint. The LOBE COUNT is
-extensive, scales with the arc, fails its own threshold sweep on both images, and must not be quoted at all.
+range, a per-ray mean with a bootstrap interval, which is intensive and so does not scale with the arc. THE NUMBER TO QUOTE is the
+threshold-free one, with the geometry frozen and the gate off, where the three thresholds return identical values because neither
+channel can act: ours 22.0 [21.5-22.6] against the reference 57.1 [53.6-60.8], a ratio of 2.6 with non-overlapping per-ray
+intervals. The gate-on values are higher for the reference (96.9, 69.8, 57.9 at f 0.25/0.50/0.75) because a higher threshold admits
+rays whose fall bottoms out higher, which are the margin's softer parts, so those figures describe the sharp part of its own
+distribution rather than a different margin. The two channels are separable with --fixgeom (freeze root, R and mean direction at
+their f 0.50 values) and --nogate (drop the gate); with both applied the three thresholds agree exactly, which is the instrument's
+null check. The LOBE COUNT is stable at all three thresholds once the detector is threshold-free but is extensive and scales with
+the arc, so it is not quotable until the two arcs are anatomically matched.
 
 WHY THIS EXISTS. The spectrum criterion was withdrawn on Dec 14 13:3x because the pale caudal's interior luma carries no stable
 periodic structure (1 to 2 per cent amplitude, dominant period wandering 6.5 to 16.9 px with no trend in luma, G or R-B). What
@@ -165,7 +168,7 @@ def margin_gradient(L, root, R, thr, fall=4, gmin=-0.008, half=None, mean=None):
         j = int(np.argmin(g))
         if g[j] > gmin or j < 4 or j + fall >= len(v):
             continue
-        if not (v[j + 1:j + 1 + fall] < thr).all():
+        if thr is not None and not (v[j + 1:j + 1 + fall] < thr).all():
             continue
         out[i] = rs[j]
         grad[i] = g[j]
@@ -244,7 +247,7 @@ def scallop(angs, r, smooth_deg=None):
                 r_med=round(float(np.median(filled)), 1), n=int(ok.sum()))
 
 
-def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
+def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None, fixgeom=False, nogate=False):
     A, L = luma(path)
     x0, x1, y0, y1 = box
     sub = L[y0:y1, x0:x1]
@@ -306,13 +309,22 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
     print('  95 per cent interval over the rays, which widens as the sample narrows. lobes are extensive and do scale with the arc.')
     print('  %-6s %-6s %-6s %-8s %-9s %s' % ('f', 'lobes', 'depth', 'arc deg', 'angles', 'steepness [95% interval]'))
     gcounts = {}
+    # THE TWO CHANNELS THE THRESHOLD CAN ACT THROUGH, separated on Main's reading of Dec 14 13:5x: it can change WHICH RAYS ARE
+    # ADMITTED (the gate "the fall must end below the threshold"), and it can change THE ROOT AND R, which are taken from a mask
+    # built at that threshold, so the normalisation itself moves. --fixgeom freezes the root, R and mean direction at their f 0.50
+    # values, which leaves the gate as the only channel; --nogate then removes that too, and the three thresholds must return
+    # identical numbers or something else depends on the threshold that nobody has accounted for.
+    geom0 = mask_and_root(L, box, bg + 0.5 * (peak - bg), root)
     for f in FRACS:
         thr = bg + f * (peak - bg)
-        rt, span, m = mask_and_root(L, box, thr, root)
+        if fixgeom:
+            rt, span, m = geom0
+        else:
+            rt, span, m = mask_and_root(L, box, thr, root)
         if rt is None:
             continue
         mean = 0.5 * (span[0] + span[1])
-        angs, r, gmag = margin_gradient(L, rt, span[2], thr, half=HALF, mean=mean)
+        angs, r, gmag = margin_gradient(L, rt, span[2], (None if nogate else thr), half=HALF, mean=mean)
         sc = scallop(angs, r, smooth)
         if sc is None:
             print('  %-6.2f no ridge found over the window' % f)
@@ -350,10 +362,12 @@ def main():
     ap.add_argument('--root', nargs=2, type=float, default=None)
     ap.add_argument('--dump', default=None)
     ap.add_argument('--smooth', type=float, default=None, help='envelope scale in degrees')
+    ap.add_argument('--fixgeom', action='store_true', help='freeze root, R and mean direction at their f 0.50 values')
+    ap.add_argument('--nogate', action='store_true', help='drop the threshold gate entirely, so the margin is threshold-free')
     ap.add_argument('--bgbox', nargs=4, type=int, default=None, metavar=('X0', 'X1', 'Y0', 'Y1'),
                     help='a patch of open water, used for the background instead of the box percentile')
     a = ap.parse_args()
-    run(a.image, a.box, a.label, a.root, a.dump, a.bgbox, a.smooth)
+    run(a.image, a.box, a.label, a.root, a.dump, a.bgbox, a.smooth, a.fixgeom, a.nogate)
 
 
 if __name__ == '__main__':

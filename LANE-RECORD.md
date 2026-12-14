@@ -9463,3 +9463,43 @@ because the forced window already covers the most unoccluded part of both fans. 
 narrowing: a matched sector takes the per-ray mean over fewer rays, which widens its interval, so a matched figure of 3.9 with a
 wide interval is a confirmation and not a change. If instead the ratio collapses toward 1, the band was an occlusion artifact and
 the hard-arc reading is wrong - and that is worth knowing too.
+
+### THE THRESHOLD'S THREE CHANNELS, SEPARATED: A NULL CHECK THAT PASSES AND A THIRD CHANNEL MAIN DID NOT NAME (Dec 14 14:1x)
+
+Main read the narrow intervals against the wide threshold spread as the threshold changing WHICH RAYS ARE ADMITTED rather than how
+steep each admitted ray reads, and predicted that fixing the ray population by anatomy would make the spread collapse. Two
+switches separate his channel from any other, and both are now in the instrument: --fixgeom freezes the root, R and mean direction
+at their f 0.50 values, and --nogate removes the threshold gate entirely.
+
+THE NULL CHECK PASSES. With the geometry frozen AND the gate off, the three thresholds return identical numbers, which is what they
+must if the threshold has no other route into the measurement:
+
+  ours       22.0 [21.5 - 22.6]   47 lobes   695 angles   identical at f 0.25, 0.50, 0.75
+  reference  57.1 [53.6 - 60.8]   34 lobes   718 angles   identical at f 0.25, 0.50, 0.75
+
+So the instrument has no hidden threshold dependence, and the comparison at the all-rays cut is a single number with an interval
+rather than a range over populations: THE REFERENCE'S MARGIN IS 2.6 TIMES SHARPER, 57.1 against 22.0, WITH NON-OVERLAPPING PER-RAY
+INTERVALS.
+
+A THIRD CHANNEL, AND IT WAS THE LARGER ONE ON OUR OWN FRAME. Freezing the geometry alone collapses our spread from 57 per cent to
+5.5 per cent - 21.9, 23.1, 22.7 - so almost all of our original band came from the ROOT AND R being taken from a mask built at that
+threshold: the normalisation itself moved with the cut, which is neither of the two channels named. On the reference the same freeze
+does not collapse it, 96.9, 69.8, 57.9, so there the gate is doing the work, exactly as Main described: a higher threshold admits
+rays whose steepest fall bottoms out higher, which are softer edges, and they pull the mean down toward the all-rays figure of 57.1.
+
+WHAT THE TWO MARGINS ACTUALLY DIFFER IN, which the channels now separate cleanly:
+
+  ours       the gate changes almost nothing, 21.9 to 23.1 across the sweep: the margin's steepness is UNIFORM
+  reference  the gate moves it from 96.9 to 57.9: the margin's steepness is DISTRIBUTED, with sharp parts and soft parts
+
+So the reference is not uniformly sharper than ours, it is sharper where it is sharp and reaches our value where it is soft. That is
+a different statement from "three to five times sharper" and it is the one the numbers support.
+
+THE FIGURE FOR THE RECORD, restated: the reference's margin is 2.6 times sharper than ours with the whole margin counted and
+non-overlapping intervals, and up to 4.4 times sharper when only the sharpest part of its own distribution is admitted. The earlier
+"three to five" was a range over ray populations and is superseded; it was not wrong, it was a range over different samples of the
+same margin, and this entry says which sample each number came from.
+
+THE COUNT, threshold-free at last: 47 lobes on ours against 34 on the reference over the same 120 degree window, and STABLE at all
+three thresholds because the detector no longer depends on them. It is stable, but it is still extensive and the arcs are still not
+anatomically matched, so it is not yet quotable and the matched sector remains the job for it.
