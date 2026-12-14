@@ -8917,3 +8917,26 @@ The same two checks apply to the uRayMod albedo knob already in the tree: its k 
 has not been measured, so the 0.25 comparison above carries an exposure component of 0.14*(1-0.25)*(0.40 - m) that has not been
 quantified. It is small (the fin mean moved 0.888 to 0.887, which bounds it at 0.001 in the frame) but it is not zero and it is not
 stated in that entry. Recorded rather than left for someone to find.
+
+### CORRECTION, AND IT IS MINE: THE PAGE IS LIVE AND SERVING BUILD 1a78340 (Dec 14 13:0x)
+
+I told Main twice that there was no live URL and that nothing was serving the build, and recorded it in HANDOFF.md as a correction.
+That was wrong, and the way it was wrong is worth keeping.
+
+WHAT IS ACTUALLY THERE: https://aeiouvcode.github.io/kin-living-pond/goldfish-godot-proc/index.html returns 200 and its own title,
+"KIN Goldfish", with the text "Your browser does not support the canvas tag ... The following features required to run Godot projects
+on the Web are missing: WebGL2 ... build 1a78340". So the page is served, it is the Godot web export, and it names the build it is
+serving: 1a78340, which is exactly goldfish-godot-proc/g1a78340.pck in the site repo. Main's fleet audit found the same thing
+independently.
+
+WHY I GOT IT WRONG: my check was a crawler fetch that returned CRAWL_EMPTY_CONTENT, and I read "no text for a crawler" as "not served".
+A Godot web export is a canvas plus a loader script, so it has almost no text for a crawler even when it is perfectly live. The second
+fetch, asking for the title and the first lines instead of a text length, answers it in one call. THE RULE: for a page whose content is
+drawn by script, a crawler's empty text is not evidence of anything; read the title, the loader's error text, or the served build name.
+
+WHAT IT MEANS: the page renders build 1a78340, the Dec 11 build, not the current deep2 work. So there IS a URL to give the user, and it
+is three days of measurement behind. The deploy path is not blocked, it is a stale script: deploy.sh needs a token at a path that does
+not exist, so this sandbox cannot push, but the page updates by whatever pushed on Dec 11 and the repo tree and the page agree at that
+build.
+
+HANDOFF.md's "Live is g1a78340" line was RIGHT and my correction of it was the error. That line stays, with this note beside it.

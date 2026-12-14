@@ -12,8 +12,10 @@ State as of 2026-12-11 18:25 IST.
 >    tree `cd5ebb31` equals the remote's. So the site repo's main IS on the remote, pushed 2026-12-11 20:43 IST when a token
 >    existed, and its tree carries `goldfish-godot-proc/g1a78340.pck` and the rest of that build.
 >
-> Read "Live is g1a78340" as "those files are in the repository", not as "a page is served": the Pages URL returned no content to
-> a crawler, consistent with Pages being off. The `origin/main` this clone showed as `3fad160` was a stale remote-tracking ref that
+> Read "Live is g1a78340" as BOTH: the files are in the repository AND the page is served. This note originally said the opposite
+> and was WRONG (corrected Dec 14 13:0x): the Pages URL returns 200, titles itself "KIN Goldfish", names build 1a78340, and needs
+> WebGL2, which a crawler lacks - so the earlier CRAWL_EMPTY_CONTENT was a crawler artefact on a canvas page, not evidence of
+> nothing being served. The page is live and is three days behind the current work. The `origin/main` this clone showed as `3fad160` was a stale remote-tracking ref that
 > had never been fetched; one fetch moved it to `97b9496`. Never read a push's success, or a remote's state, off a
 > remote-tracking ref.
 
