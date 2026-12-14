@@ -11778,3 +11778,29 @@ THE COST OF THIS FIX, stated so it is not discovered later: the seam is now on t
 fish will have the same defect in a new place. The proper fix is continuous normals across the seam - analytic normals for the body's parametric surface, or
 averaging the two seam vertices after generate_normals - and that is worth doing before the scales go in, because the scales unit adds a lateral line along the
 flank and a normal discontinuity there would corrupt it exactly where the lateral line is meant to live.
+
+### CONTINUOUS NORMALS ACROSS THE SEAM, AND THE DEFECT MEASURED BEFORE IT WAS REMOVED (Dec 14 23:5x)
+
+Main's ruling: do the normal fix next rather than before the scales, because a latent defect you have scheduled for later is one that will be found in a screenshot
+first, and because everything built after a correctness fix inherits correctness.
+
+THE MECHANISM. The body is a closed ring written as nv+1 vertices, so j = 0 and j = nv are the same point in space held as two separate vertices, and
+generate_normals() averages each only with the faces on its own side. Rotating the parameterisation moved that discontinuity to the belly; it did not remove it.
+
+THE FIX. weld_seam_normals() runs after st.commit(): it buckets every vertex by its position to 1e-4, and for any bucket holding more than one vertex it replaces
+each normal with the normalised mean of the group. A POSITION WELD, NOT A TOPOLOGY CHANGE - no vertex is merged, no triangle is added or removed, and the UVs
+are untouched, because merging the seam vertices would move the seam into the texture instead. Only the normal array is replaced, and the ArrayMesh is rebuilt
+from it.
+
+THE DEFECT'S SIZE, MEASURED RATHER THAN ASSERTED. FT_WELDDBG prints the worst angle between coincident vertices' normals BEFORE the weld:
+
+    WELD vertices 5052  welded 149  groups 4960  worst coincident-normal disagreement before the weld 35.91 degrees
+
+So the seam carried a 35.91 degree normal discontinuity, and after the weld that number is zero by construction - the two sides are assigned the same vector, so
+no pose can show a crease. That is this unit's acceptance, and unlike the darkest-150 box it is exact and cannot be satisfied by hiding anything.
+
+BANDS PASS, shipped frame md5 14395615d7e9262e75b970b89e5a86f1. The rotated parameterisation is KEPT, as Main instructed: the belly is a better place for a seam
+than the flank, and the two changes are compatible - the rotation makes the residual less visible, the weld makes it absent.
+
+WHAT THIS UNBLOCKS. The scales unit adds a lateral line along the flank, and a normal discontinuity is exactly what would corrupt it there. That unit no longer
+has to know about the seam.

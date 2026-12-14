@@ -247,6 +247,55 @@ static func emit_grid(st: SurfaceTool, g: Dictionary, base_index: int) -> int:
 # THE FAN RATIO IS PER FISH (Dec 14 04:0x). A single global ratio helped the pale fish and hurt the moor, whose fan is large and
 # prominent in the reference - its fan share fell from 0.69 to 0.51 alongside the pale one. The ratio is a property of the animal,
 # so it is an argument and each gets its own mesh.
+# CONTINUOUS NORMALS ACROSS THE SEAM (Dec 14 23:5x). The body is a closed ring written as nv+1 vertices, so j = 0 and j = nv are the same
+# point in space held as two separate vertices, and generate_normals() averages each only with the faces on its own side. That leaves a
+# normal discontinuity along the seam, which drew a crease down the flank until the parameterisation was rotated to put the seam on the
+# belly. Rotating hid it; this fixes it. Every vertex sharing a position with another within 1e-4 has its normal replaced by the normalised
+# mean of the group, so the two sides agree exactly and no pose can show the crease.
+# IT IS A POSITION WELD, NOT A TOPOLOGY CHANGE: no vertex is merged, no triangle is added or removed and the UVs stay as they were, because
+# merging the seam vertices would move the seam into the texture instead. Only the normal array is touched.
+static func weld_seam_normals(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh.get_surface_count() == 0:
+		return mesh
+	var arr: Array = mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	if verts.size() == 0 or norms.size() != verts.size():
+		return mesh
+	var buckets := {}
+	for i in verts.size():
+		var v := verts[i]
+		var key := Vector3i(roundi(v.x * 10000.0), roundi(v.y * 10000.0), roundi(v.z * 10000.0))
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(i)
+	var welded := 0
+	var max_group_deg := 0.0
+	for key in buckets:
+		var ids: Array = buckets[key]
+		if ids.size() < 2:
+			continue
+		var sum := Vector3.ZERO
+		for i in ids:
+			sum += norms[i]
+		var worst := 0.0
+		for a2 in ids:
+			for b2 in ids:
+				worst = maxf(worst, rad_to_deg(norms[a2].angle_to(norms[b2])))
+		max_group_deg = maxf(max_group_deg, worst)
+		if sum.length() < 1e-6:
+			continue
+		sum = sum.normalized()
+		for i in ids:
+			norms[i] = sum
+		welded += ids.size()
+	arr[Mesh.ARRAY_NORMAL] = norms
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if OS.get_environment("FT_WELDDBG") != "":
+		print("WELD vertices ", verts.size(), " welded ", welded, " groups ", buckets.size(), " worst coincident-normal disagreement before the weld ", snappedf(max_group_deg, 0.01), " degrees")
+	return out
+
 static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	var dk := float(OS.get_environment("FT_DEPTH"))
 	if dk > 0.0: DEPTH = dk
@@ -452,7 +501,7 @@ static func build(fan_scale: float = 1.0) -> ArrayMesh:
 	# caught the original defect on day one, and it runs on every build: if the blue channel leaves 0..1 the encoding
 	# is wrong and NO measurement taken from a fid dump can be trusted until it is fixed.
 	st.generate_normals()
-	var mesh := st.commit()
+	var mesh := weld_seam_normals(st.commit())
 	# NORMAL CONTINUITY AS A FUNCTION OF j (Dec 14 05:4x). The ring mean was the wrong statistic - a closed ring's normals sum to
 	# nearly zero, so its direction is the ring's asymmetry rather than the surface's. This measures the angle between the normals of
 	# the SAME j on adjacent stations, so every vertex is compared with its own neighbour along the body and nothing is averaged over
