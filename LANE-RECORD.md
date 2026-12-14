@@ -12124,3 +12124,28 @@ consistent with clipping: at 1.4 the emission saturates the pixel to 1.0, at 0.2
 around 0.62. So the highlight is the emission PLUS a base that is already as bright as the iris - the reflection is the iris's own
 specular, and the emission rides on top of it. To reach +0.08 the multiplier needs to be about 0.02, not 0.25. That is the next unit's
 number and it is derived from two measurements rather than fitted.
+
+## Dec 15 03:2x - a clipped channel reports insensitivity whatever drives it, and the shader's uniform census
+
+### The generalisation, from Main, earned by the falsified roughness hypothesis
+WHEN A LARGE PERTURBATION PRODUCES A SMALL CHANGE, CHECK WHETHER THE QUANTITY IS CLIPPED BEFORE CONCLUDING THE LEVER IS WEAK. The
+emission multiplier went 1.4 -> 0.25, a 5.6x cut, and the margin moved only 0.45 -> 0.35, which reads as "not the emission". It was
+the emission: at 1.4 the pixel was saturated at 1.0, so the channel could not respond at all, and at 0.25 it is base + 0.25k = 0.912.
+A saturated channel is a number that is true and cannot respond - the same shape as a column sitting on its own resolution floor. The
+measurement was right and the inference was wrong, and the only defence is to look for a ceiling before reading a small response as a
+weak lever.
+
+### The uniform census Main asked for, because this is the second dead parameter in this lane
+Every uniform in eye.gdshader, and whether the SHIPPED path honours it. The shipped path never sets uEyeVal, so anything read only
+inside `if (uEyeVal > 0.5) { ... }` (lines 112..136) or selected only by it does nothing in the build that ships.
+  uPhase uAmp uBend uLimp uT uShim uLook uOut uCenter uChain   LIVE - vertex and the head's breathing
+  uDark                                                        LIVE - line 149, tints the fish's dark morph
+  uEyeRough uEyeSpecP                                          LIVE since Dec 15 03:1x (were DEAD before, honoured only under uEyeVal)
+  uEyeVal                                                      the switch itself
+  uEyeCut        line 113, INSIDE the block                    DEAD ON THE SHIPPED PATH
+  uEyeArc        line 127, INSIDE the block                    DEAD ON THE SHIPPED PATH
+  uEyeArcC       line 132, INSIDE the block                    DEAD ON THE SHIPPED PATH
+  uEyeSpec       line 162, the SECOND argument of the emission mix, selected only when uEyeVal > 0.5   DEAD ON THE SHIPPED PATH
+That is four uniforms that exist, are settable from main.gd, and do nothing in the build that ships, plus the two that did until today.
+Two instances of this family in one lane is a pattern, not bad luck: THE SHIPPED PATH HAS PARAMETERS WIRED TO NOTHING, and any unit
+spent tuning one is spent on nothing. Read this census before touching an eye uniform.
