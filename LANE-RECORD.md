@@ -10663,3 +10663,32 @@ recommendation was the t-floor number that has now been shown to be a function o
 RECORDED AS THE PATTERN OF THE DAY, SIXTH INSTANCE: a number was quoted (0.153 against 0.486) whose value was set by a threshold the operator
 chose, and the choice was not stated beside it. The rule that catches it is the one this lane keeps rediscovering - quote the cut with the
 number, and if the number moves when the cut moves, it is not a measurement of the object.
+
+### MAIN'S CONSTANT-RESIDUAL PREDICTION IS TESTABLE AND FALSE, AND THE RESIDUAL TRACKS THE SETUP (Dec 14 20:2x)
+
+Main predicted, before the arm, that if the perpendicular component is a constant it should stay near 0.092 and the angle should fall out of the
+arithmetic - atan(0.092/0.49) = 10.6 degrees, inside the reference's band. Tested on the luma floor, where the fin class is stable, over five
+images including one from a different setup:
+
+    image            fin t   residual   angle off the axis   water luma
+    f_021 (ref)      0.614     0.120         11.0 deg          0.601
+    f_024 (ref)      0.758     0.117          8.8 deg          0.601
+    f_013 (ref)      0.871     0.282         17.9 deg          0.682
+    OURS, noblo      0.667     0.252         20.7 deg          0.683
+    OURS, shipped    0.774     0.289         20.5 deg          0.687
+
+THE RESIDUAL IS NOT CONSTANT. It is 0.117 to 0.120 on the two plain-water reference frames and 0.252 to 0.289 on ours - it more than doubles -
+so the simple two-component model of a fixed offset plus a variable cream content does not hold. The angle does not fall out of t alone.
+
+AND IT TRACKS THE SETUP RATHER THAN THE MATERIAL: f_013 is a REFERENCE frame, and on the same fin with the same pipeline it reads a residual of
+0.282 and 17.9 degrees, which is our side's range, not the reference's. f_013 is a BLOSSOM-SETUP frame - water luma 0.682, the same as ours at
+0.683 and 0.687, against 0.601 on the two plain-water frames. So the residual rises with the water's brightness across images from BOTH sides,
+and the split is by setup, not by which build the frame came from.
+
+WHAT THAT LEAVES, AND IT IS THE SAME CONCLUSION AS THE PREVIOUS ENTRY FROM A SECOND DIRECTION: the one quantity in this whole family that is not a
+function of a chosen cut and not a function of which part of the fin was selected is the WATER ITSELF, and our water is 0.08 brighter in luma and
+0.22 brighter in red than the plain-water reference frames. Both the fin's low on-axis distance and its large off-axis residual are consistent
+with that single difference.
+
+The floor-dependence and the setup-dependence together mean t and the residual are descriptive of a frame and not comparable between builds
+until the water matches. The next unit is the water.
