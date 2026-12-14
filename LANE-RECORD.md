@@ -11804,3 +11804,25 @@ than the flank, and the two changes are compatible - the rotation makes the resi
 
 WHAT THIS UNBLOCKS. The scales unit adds a lateral line along the flank, and a normal discontinuity is exactly what would corrupt it there. That unit no longer
 has to know about the seam.
+
+### THE PUPIL NUMBER, AND OUR EYE IS NOT TOO LARGE (Dec 14 23:5x)
+
+The question open since the analytic ratio: is our eye proportionally too big? Main's impression from the sheets was that it is. It is not.
+
+METHOD, and both automatic routes failed, recorded as failures rather than skipped. Darkest-150 over the whole body fails on ours because the shadowed body
+edge and the fin shadows are as dark as the pupil, so the box never collapses. The amber-blob detector fails on the REFERENCE because its whole body is amber
+and the largest amber component is the flank, 16,697 px against a pupil of a few hundred. So the eye was located by hand from a gridded zoom and measured
+inside a fixed box - judgement for the LOCATION, measurement for the SIZE.
+
+    OURS      native body length 141 px, from a fins-hidden render of the same build at the same pose
+              pupil 12 x 9 px = 10.5 px mean diameter, stable at thresholds 0.20, 0.24 and 0.28; 13 x 10 at 0.32
+              -> 0.074 of body length
+    REFERENCE body 286 px, pupil 21 x 17 px = 19 px mean diameter
+              -> 0.066 of body length
+
+RATIO 1.12. Our pupil is twelve per cent larger than the reference's as a fraction of body length, which is inside the error of a hand-located box on a 141 px
+fish - one pixel on that pupil is 0.007 of body length, so the whole difference is about one pixel. THERE IS NO EYE-SIZE DEFECT.
+
+WHICH MEANS THE ENORMOUS-EYE IMPRESSION WAS THE STRETCHED CROP AND THE BLUNT HEAD. The eye reads large because there is no operculum, no jaw line and no snout
+volume for it to sit in, so it is the only feature on an otherwise blank head. That is defect 2 plus the mouth finding, not the eye - and it means the head
+change does not need to touch the eye at all, which is one fewer variable in the change after this one.
