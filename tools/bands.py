@@ -80,7 +80,7 @@ BANDS = {
     # guard able to certify the canopy at all, and it carries a finding: the shipped flat draw covers 0.1553 of the fish and bspread 1.50
     # covers 0.6371, so widening the canopy four times over does not only change blossom sizes, it puts four times as much canopy in front
     # of the fish. Any unit that changes the canopy must re-baseline this band ON PURPOSE with both numbers, as with the fin bands.
-    'fishCover': (0.18, 0.31),
+    'fishCover': (0.13, 0.25),
     # THE FIN FIELDS. A box fixed in advance at the gate's own timestamp (t 15.10), over the pale caudal: y 240..320, x 115..145, now read
     # on the canopy-free frame. finMean separates a fin from no fin (0.926 with the fin, 0.741 without) and finContrast does not, but
     # finContrast is the field that catches a STRUCTURE change. FINMEAN AS A FLOOR: "does a fin exist" is invariant across every fin this

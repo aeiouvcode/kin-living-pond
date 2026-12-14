@@ -11716,3 +11716,34 @@ argues for doing the fall shape BEFORE any head change rather than after.
 
 ORDER THEREFORE: the taper split (no-op, zero pixel diff), then the plateau end, then re-read the head impression against the new profile. If the head still reads
 large on a held profile, it is a real second change and the operculum comes with it, because that is what gives the head an edge to measure against.
+
+### THE TAPER SPLIT AND THE PLATEAU END: THE REAR DEFECT IS FIXED AND THE ERROR MOVED TO THE FRONT (Dec 14 23:5x)
+
+THE SPLIT, AS A NO-OP WITH ITS GUARD. rprof's fall was one expression, 0.46 both where it started and the only thing setting its shape, with 0.80 and 1.1 anonymous.
+It is now three named terms - PEAK_U, FALL, FALLP - and the guard is the one Main set: the shipped frame md5 before the split was 9de4b4a085a639afad1d85f61a7235fb
+and after the split it is 9de4b4a085a639afad1d85f61a7235fb. BIT-IDENTICAL, so zero pixel diff by construction rather than by a tolerance. The split did not reorder
+the floating-point operations because it only renamed the constants in place.
+
+THE PLATEAU END. FALLP 1.1 -> 2.5, one number, chosen analytically before any render. Mean absolute difference against the reference's normalised profile:
+
+    FALLP 1.1   mean 0.094   max 0.272 at station 17   st16 0.47  st18 0.28  st20 0.20
+    FALLP 2.0   mean 0.067   max 0.202 at station 1    st16 0.62  st18 0.34  st20 0.20
+    FALLP 2.5   mean 0.063   max 0.202 at station 1    st16 0.68  st18 0.37  st20 0.20
+    FALLP 3.0   mean 0.066   max 0.202 at station 1    st16 0.74  st18 0.40  st20 0.20
+    REFERENCE                                          st16 0.70  st18 0.52  st20 0.21
+
+2.5 is the minimum of the mean and it puts station 16 at 0.68 against the reference's 0.70. The important line is the MAXIMUM: it moves from station 17, which is
+the rear taper, to station 1, which is the HEAD taper. So the rear defect is closed and what remains is the front, which is the separate change already queued. The
+residual at station 18, 0.37 against 0.52, says the shoulder is still slightly too fast even at 2.5 and that a shoulder width rather than an exponent is the next
+refinement there.
+
+CHECKED AND APPLIED. BANDS PASS after one deliberate re-baseline: fishCover 0.2431 -> 0.1615, because a fuller body means the same canopy covers less of it. Shipped
+frame md5 84dfba23d999622931c31e4f98ffc736.
+
+RE-READ AT THE MATCHED POSE, as Main asked. The body now holds its depth through the mid-body and narrows into the tail instead of tapering from 0.46, and the head
+reads less large than it did on the cone - so the head impression WAS partly an artefact of the taper, which is what the reordering was for. The head is still blunt
+and still has no operculum. Eye position re-measured on the new profile: 0.153 of body length from the snout against the reference's 0.200, unchanged in substance
+from 0.159 before the change, so the eye genuinely sits closer to the snout and that finding stands on a held profile as well as on a cone.
+
+AND THE FLANK LINE'S ACCEPTANCE CRITERION IS NOW ARMED. Pupil still NOT MEASURABLE on the new profile: the darkest 150 pixels inside the body spread over a 143 x 161
+box, against the reference's pupil at 21 x 17. When the line is fixed, that box should collapse to something pupil-shaped, and that is the acceptance for the line fix.

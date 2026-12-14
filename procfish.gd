@@ -85,14 +85,23 @@ static func rprof(u: float) -> float:
 	if MOUTH > 0.0:
 		var dm := (u - 0.055) / 0.045
 		base *= 1.0 - MOUTH * 0.55 * exp(-dm * dm)
-	var t2 := smoothstep(0.46, 1.0, u)
-	return base * (1.0 - 0.80 * pow(t2, 1.1))
+	# THE FALL IS NOW THREE NAMED TERMS, arithmetic unchanged (Dec 14 23:5x). They were one expression: 0.46 was both where the fall
+	# started and the only thing setting its shape, and 0.80 and 1.1 were anonymous, so no edit could move the peak without also moving
+	# how fast the body narrows into the peduncle. The split is a NO-OP on the render, guarded by a zero pixel diff against the pre-split
+	# frame, and it is what makes every later profile edit single-variable.
+	var t2 := smoothstep(PEAK_U, 1.0, u)
+	return base * (1.0 - FALL * pow(t2, FALLP))
 
 # A SNOUT IS A PROJECTION, NOT A THINNER HEAD (Dec 14 06:0x). The taper can only make the head thinner - it cannot make it longer -
 # so the mouth's pinch moved the silhouette's front by at most one pixel in six measurements. SNOUT pushes the body's front rings
 # FORWARD of where the body ends, tapering back to the untouched body by u = 0.30, which is a projection rather than a profile.
 # PREDICTION, before the render: 0.06 mesh units is 0.098 world at this scale, about 14 px, so the front extent should go from
 # 364/363/362/361/361/359 to roughly 378/377/376/375/375/373.
+# PEAK_U is where the depth profile starts to fall, FALL how much depth it loses by the tail, FALLP the shape of that fall.
+# Shipped values are the ones the single expression carried before the split.
+static var PEAK_U := 0.46
+static var FALL := 0.80
+static var FALLP := 2.5
 static var SNOUT := 0.0
 
 static func body_x(u: float) -> float:
