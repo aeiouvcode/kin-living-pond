@@ -346,3 +346,116 @@ def main(d):
 
 if __name__ == '__main__':
     main(sys.argv[1] if len(sys.argv) > 1 else '.')
+
+
+def eye_geo(B, L, n_ang=72, step=0.25):
+    """THE GEOMETRIC EYE FIELD (Dec 15 06:1x). The eye and the body are THE SAME COLOUR in a gold fish, so no colour gate separates the face
+    from the body - that is a structural fact about the subject and it is why five versions of this instrument failed. What IS separable is
+    the pupil, by darkness and compactness. So the pupil supplies the centre and the RADIAL FALLOFF supplies the shape: for each direction
+    the luminance is walked outward from the pupil until it crosses the HALF-MAXIMUM between the face's own luminance and the body's, and an
+    ellipse is fitted to those crossings. The semi-axes are then FIT PARAMETERS with a goodness measure, not a crossing point that happens to
+    look plausible; a bad fit shows up as a bad fit.
+
+    EVERYTHING IS REPORTED IN PUPIL DIAMETERS. v5 of this instrument returned 15 x 6 on the reference scaled and 30 x 31 on the same eye raw -
+    a measure that changes when the image is resized is not a measure of the object. The aspect is a ratio and is scale-free; the semi-axes are
+    divided by the pupil's own diameter so the size means the same thing at any resolution.
+
+    THE HALF-MAXIMUM IS NOT A TUNED THRESHOLD: Lface and Lbody are both measured from the frame, so the crossing moves with the material instead
+    of staying at a fixed 0.60 that silently became a different criterion on every build.
+
+    Returns None when no pupil passes the v4 conditions - and the NO-PUPIL control is why that branch exists: absence must return NOT FOUND
+    rather than locking onto whatever is darkest.
+    """
+    H, W = L.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    amber = (B[:, :, 0] > 0.45) & ((B[:, :, 0] - B[:, :, 2]) > 0.22) & ((B[:, :, 0] - B[:, :, 1]) > 0.12)
+    dark = L < 0.10
+    lab, n = ndi.label(dark)
+    if not n:
+        return None
+    short = float(min(H, W))
+    best = None
+    for k in range(1, n + 1):
+        m = lab == k
+        npix = int(m.sum())
+        if npix < 4:
+            continue
+        ys, xs = np.nonzero(m)
+        if xs.min() == 0 or ys.min() == 0 or xs.max() == W - 1 or ys.max() == H - 1:
+            continue                                   # touching the frame edge is not the eye
+        rad = 0.5 * (xs.max() - xs.min() + 1 + ys.max() - ys.min() + 1) / 2.0
+        if rad > 0.05 * short or rad < 0.6:
+            continue
+        fill = npix / ((xs.max() - xs.min() + 1) * (ys.max() - ys.min() + 1))
+        if fill < 0.5:
+            continue
+        cy, cx = float(ys.mean()), float(xs.mean())
+        rr = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+        ring = (rr >= 1.15 * rad) & (rr <= 1.9 * rad)
+        if ring.sum() < 8:
+            continue
+        Lb = float(L[m].mean())
+        if L[ring].mean() < 1.6 * Lb + 1e-6:
+            continue                                   # a dark patch on a dark field, not a pupil in a face
+        if not amber[rr < 3.2 * rad].any():
+            continue                                   # no amber within reach: not the eye. THE DISTRACTOR TEST.
+        score = npix
+        if best is None or score > best[0]:
+            best = (score, cy, cx, rad, npix)
+    if best is None:
+        return None
+    _, cy, cx, prad, npix = best
+    pdia = 2.0 * prad
+
+    # the face's own luminance JUST outside the pupil, and the body's far from it - both measured, neither assumed. The band is tight
+    # (1.05..1.30 pupil radii) because a wider one reaches past a small face and its median becomes the BODY's: at 1.05..1.50 on control A
+    # the median landed on the dome and the field reported "no luminance step" on a frame that has one. Lmid's exact value matters for the
+    # ellipse's SIZE and not for its ASPECT, because a wrong Lmid shifts every crossing along its own ray by a similar factor.
+    rr = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+    fa = (rr >= 1.05 * prad) & (rr <= 1.30 * prad)
+    Lface = float(np.median(L[fa])) if fa.any() else float(L[np.abs(L - 0.5).argmin() // W, 0])
+    bd = (rr >= 5.0 * prad) & (rr <= 8.0 * prad)
+    Lbody = float(np.median(L[bd])) if bd.sum() > 20 else float(np.median(L))
+    if abs(Lbody - Lface) < 0.02:
+        return {'pupil_r': prad, 'pupil_px': npix, 'aspect': None, 'a_pd': None, 'b_pd': None,
+                'rms_pd': None, 'Lface': Lface, 'Lbody': Lbody, 'note': 'no luminance step between face and body'}
+    Lmid = 0.5 * (Lface + Lbody)
+    rising = Lbody > Lface
+
+    pts = []
+    ang = np.linspace(0.0, 2.0 * np.pi, n_ang, endpoint=False)
+    for th in ang:
+        r = 1.2 * prad
+        hit = None
+        while r < 6.0 * prad:
+            y = int(round(cy + r * np.sin(th)))
+            x = int(round(cx + r * np.cos(th)))
+            if y < 0 or x < 0 or y >= H or x >= W:
+                break
+            if (L[y, x] > Lmid) if rising else (L[y, x] < Lmid):
+                hit = r
+                break
+            r += step
+        if hit is not None:
+            pts.append((hit * np.cos(th), hit * np.sin(th)))
+    if len(pts) < 12:
+        return {'pupil_r': prad, 'pupil_px': npix, 'aspect': None, 'a_pd': None, 'b_pd': None,
+                'rms_pd': None, 'Lface': Lface, 'Lbody': Lbody, 'note': 'only %d crossings' % len(pts)}
+
+    # ellipse through the crossings with the centre FIXED at the pupil centroid: A x^2 + B xy + C y^2 = 1
+    P = np.array(pts, dtype=float)
+    M = np.stack([P[:, 0] ** 2, P[:, 0] * P[:, 1], P[:, 1] ** 2], axis=1)
+    coef, *_ = np.linalg.lstsq(M, np.ones(len(P)), rcond=None)
+    A, Bc, C = coef
+    disc = np.sqrt(max((A - C) ** 2 + Bc ** 2, 0.0))
+    l1, l2 = 0.5 * (A + C - disc), 0.5 * (A + C + disc)
+    if l1 <= 1e-9 or l2 <= 1e-9:
+        return {'pupil_r': prad, 'pupil_px': npix, 'aspect': None, 'a_pd': None, 'b_pd': None,
+                'rms_pd': None, 'Lface': Lface, 'Lbody': Lbody, 'note': 'degenerate conic'}
+    sa, sb = 1.0 / np.sqrt(l1), 1.0 / np.sqrt(l2)
+    A_major, B_minor = max(sa, sb), min(sa, sb)
+    pred = np.sqrt(M @ coef)
+    rms = float(np.sqrt(np.mean((pred - 1.0) ** 2)) * 0.5 * (A_major + B_minor))
+    return {'pupil_r': prad, 'pupil_px': npix,
+            'aspect': A_major / B_minor, 'a_pd': A_major / pdia, 'b_pd': B_minor / pdia,
+            'rms_pd': rms / pdia, 'Lface': Lface, 'Lbody': Lbody, 'n_cross': len(pts), 'note': 'fit'}

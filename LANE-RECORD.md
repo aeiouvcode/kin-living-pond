@@ -12486,3 +12486,39 @@ region whose luminance profile falls away the way a dome's does, fitted rather t
 a known pupil on a known ellipse, the same eye twice as wide reporting twice the aspect, and NO PUPIL returning NOT FOUND.
 NOT SHIPPED: the test file was removed with the field it tested, so the tree has no failing test and no half-working instrument. uEyeSX
 1.57 remains unapplied because it cannot be measured without this.
+
+## Dec 15 06:2x - THE GEOMETRIC EYE FIELD: four controls pass, scale invariance is fixed on the real eye, and the overlay shows the actual defect
+
+Built the field as a FITTED elliptical falloff rather than another threshold, on Main's spec. tools/test_eye_geo.py was written BEFORE the
+field and carries FOUR controls, the fourth being Main's: v3 passed a three-control set and then picked a 10 px dark blob in the tank, because
+each synthetic held exactly one candidate and a tank holds many. A control that cannot fail the way the real input fails is passing for the
+wrong reason.
+
+  A  pupil r8 on a round eye            -> r 8.5, aspect 1.00   OK
+  B  the same eye drawn twice as wide   -> r 8.5, aspect 2.04   OK  (the aspect is a ratio, so "twice as wide" is a statement about a ratio)
+  C  NO PUPIL, dark band and dark patch -> NOT FOUND            OK  (absence returns absence, it does not lock onto the darkest thing)
+  D  pupil + larger dark blob, one at the frame edge, one beside the eye -> r 8.5, aspect 1.00  OK
+
+SCALE INVARIANCE, which is what v5 failed (15 x 6 on the reference scaled against 30 x 31 on the same eye raw - aspect 2.5 against 0.97):
+  ref f_024 raw 960x720   pupil_r 10.0  aspect 1.426  a 0.835  b 0.586  rms 0.055
+  ref f_024 at our scale  pupil_r  8.5  aspect 1.395  a 0.816  b 0.585  rms 0.049
+The same eye at two resolutions now gives the same aspect to within 0.03. Everything is reported in PUPIL DIAMETERS, because a measure that
+changes when the image is resized is not a measure of the object.
+
+FIXED ALONG THE WAY: Lface was first sampled in the annulus 1.05..1.50 pupil radii, which reaches past a face that is 1.35 pupil radii across,
+so the median landed on the BODY and control A reported "no luminance step" on a frame that has one. At 1.05..1.30 it is the face's own
+luminance. Lmid's exact value moves the ellipse's SIZE and not its ASPECT: a wrong Lmid shifts every crossing along its own ray by a similar
+factor, which is why the aspect is the robust parameter and the size is not.
+
+THE OVERLAY IS THE RESULT (shots/eye_geo_fit.png, /downloads/eye_geo_fit.png). Reference left, ours right, both 4x, green = the dark blob the
+field chose, magenta = the fitted face. On the reference the pupil sits INSIDE a clear amber disc that spans about a quarter of the head. On
+OURS the green dot is almost the whole eye: there is no amber face around it at all, just a dark speck on pale skin. Ours fits at rms 0.203
+against the reference's 0.055 because THERE IS NO FALLOFF TO FIT - the fit is describing noise around a dot.
+That is the defect, and it is upstream of aspect and of size: THE FACE IS NOT DRAWN. Every aspect ratio this lane has argued about has been a
+ratio measured on a face that does not exist on our frame.
+
+STILL UNRECONCILED, named rather than smoothed: the field's chosen dark blob on the raw reference is radius 10.0 px (a box about 20 x 20),
+while v4's amber-relative pupil_box reports 21 x 11 there. The two instruments are not looking at the same pixels, and until they are, the
+reference's own aspect (1.43) rests on a pupil that has not been agreed. Ours has the same question but a weaker one: 9 x 9 both ways.
+
+NOT DONE: uEyeSX 1.57 remains UNAPPLIED, correctly - there is no face to elongate. The colour numbers stay conditioned.
