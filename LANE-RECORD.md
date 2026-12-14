@@ -10033,3 +10033,42 @@ and run the quintile histogram within each class separately. If the coupling sur
 soft margin and the finding stands. If it lives entirely in the dark-fish class, then the reference's "coupling" is the presence of a
 second fish behind the fin, and the deficit this lane has been chasing is a comparison artefact - which would be a large and important
 correction, and is exactly the kind of thing the image was requested to catch.
+
+### THE THREE-WAY SPLIT: THE COUPLING DIFFERENCE IS A COMPARISON ARTEFACT, AND THE AMPLITUDE DEFICIT SURVIVES (Dec 14 17:4x)
+
+Main asked for the margin split three ways by what is on the far side of the fall - water, dark fish, anything else - with the quintile
+histogram inside each class and the counts. This is the most consequential result of the day and it takes back the finding the last three
+units were built on.
+
+  frame       class      n    Q1      Q2      Q3      Q4      Q5     Q5/Q1   correlation
+  ours        water     234  2.62    3.87    4.08    2.39    2.52    0.96     -0.121
+  ours        darkfish    0  -
+  ours        other     103  3.99    3.65    3.90    3.15    3.74    0.94     -0.061
+  reference   water     116  8.10   15.84   12.77    3.93   10.16    1.25     -0.105
+  reference   darkfish   63 13.52   21.31   41.91   33.63   26.34    1.95     +0.345
+  reference   other     181  3.03    3.12    1.50    5.83   10.78    3.56     +0.600
+
+  class shares: ours water 78 per cent, dark fish 0, other 22. Reference water 41, dark fish 34, other 26.
+
+1. THE COUPLING DOES NOT SURVIVE INSIDE THE WATER CLASS, ON EITHER SIDE. Ours -0.121, the reference -0.105. ON THE MATCHED SUBSET - a pale
+   fin's margin against water, which is the only thing the two frames have in common - THE TWO MARGINS BEHAVE THE SAME. The reference's
+   +0.625 overall was carried by its dark-fish boundary (+0.345) and by its "other" class (+0.600), which is blossoms, glare and the tank
+   edge. So the coupling difference this lane has chased for four units - the fine-in-sharp correlation, the placement finding, the mapping
+   term it was about to build - IS A COMPARISON ARTEFACT. Both frames were mixtures and the mixtures had different compositions.
+
+2. THE AMPLITUDE DEFICIT SURVIVES, and it survives on the matched subset. Inside the water class the reference runs 8.10 to 15.84 against
+   our 2.62 to 3.87, a factor of about 3.3, which is the same factor the scale sweep found. So "we carry about a third of the reference's
+   fine contrast at a soft margin" stands, and it now stands on a comparison where both sides are the same kind of edge.
+
+3. WHAT DOES NOT SURVIVE: the quintile curve, the 20-bin lumpy rise, the "placement not amount" reading, the "reference carries structure
+   where its edge is hard" reading, and the case for a mapping term built on local sharpness. Every one of those was computed on the mixture.
+   The 20-bin rho of +0.750 was real and it was measuring the presence of a second fish behind the fin.
+
+4. THE CORRECTION IS TO THE INSTRUMENT, NOT ONLY TO THE READING: the margin detector takes the steepest falling gradient along a ray and
+   cannot tell a fin's edge from a fish's edge. Any future comparison between two frames must stratify by what is beyond the fall BEFORE
+   any statistic is computed, and the water class is the only one that is the same object in both.
+
+WHAT IS LEFT STANDING, stated as what can be defended: on a pale fin's margin against water, our fine amplitude is about a third of the
+reference's, and our coupling with the local sharpness is the same as the reference's within 0.02. The deficit is AMOUNT at a soft margin,
+which is what the very first scale sweep said before the placement work complicated it, and the coupling work that followed was measuring
+the other fish.
