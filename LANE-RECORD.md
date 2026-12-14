@@ -11293,3 +11293,39 @@ BANDS RE-DERIVED ON THE CANOPY-FREE FRAME, with the old readings quoted beside t
 0.8101, bodyPx 42939, iris 0.634/0.397/0.131 (unchanged at this pose), eyePupil 0.3222, eyeRad 3.83, finMean 0.9385, finContrast 0.05101, and
 fishCover 0.1553 with a band of 0.10..0.22. Every band excludes its sensitivity arm. tools/check.sh passes: shipped frame md5 28ac0bd8 MATCHES and
 all fields are inside their bands.
+
+### THE SPACING ANCHOR, MEASURED BEFORE THE ARM, AND IT DOES NOT SUPPORT THE TARGET (Dec 14 23:5x)
+
+Main asked for the reference's anchor before the spacing arm, on the principle that a co-criterion you have not anchored gets fitted after the fact. Done, and the
+anchor refuses the premise.
+
+THE STATISTIC, defined once and applied identically to both sides at matched width 960: for each blossom, the distance to its nearest neighbour's centre divided by
+the two radii summed; the median over the frame. It is scale-free because both terms are pixels in the same frame.
+
+WHICH BLOSSOMS COUNT MATTERS, and getting it wrong inverted the answer. Measured over ALL lobes, including the ones created by splitting a merged blob, the
+reference reads 0.93 to 0.99 and ours 1.30 to 1.51 - ours LOOSER, the opposite of the recorded claim. That reading is an artefact: a lobe created by splitting a
+touching pair sits closer than one radius from its partner BY CONSTRUCTION, so the side that merges more (the reference, 13 to 24 merged components against our 11
+to 21) is dragged toward zero. It is the same confound that inflated the span, in a different statistic. Restricted to UNMERGED components only:
+
+    reference   2.16, 3.28, 2.41, 4.44, 3.54    mean 3.17  sd 0.91
+    ours        2.81, 2.85, 2.39, 2.64, 2.58, 2.26   mean 2.59  sd 0.22
+
+Ours is 18 per cent tighter, and the difference is 0.58 with a standard error of 0.42 - 1.4 SE. NOT DISTINGUISHABLE, and the reference's own frame-to-frame spread
+(sd 0.91) is four times our entire build-to-build range (sd 0.22). So the visible spacing does not separate the two sides.
+
+AND THE RECORDED PAIR IS AN APPLES-TO-ORANGES COMPARISON, which is how it survived for two days. The code has carried "spacing-to-size 0.60 against the reference's
+1.70 to 2.40" since Dec 12. Our 0.60 was measured on the DRAWN field - nearest neighbour 5.1 px for a 25 px blossom, 370 blossoms drawn. The reference's figure can
+only ever have been measured on VISIBLE blossoms, because its hidden ones cannot be seen. Comparing our drawn spacing to their visible spacing is exactly the defect
+that killed four targets on this lane, and it is the reason the recorded number said the canopy was packed 3x too tightly while the visible blossoms say it is not.
+
+WHAT ACTUALLY DIFFERS, and it is measurable: how many drawn blossoms stay hidden. We draw 370 to 402 and show 96 to 163 lobes, a hidden fraction of 0.56 to 0.75.
+The reference shows 68 to 99 with 28 to 47 per cent of its components carrying two or more lobes, so its hidden fraction is small - the recorded Dec 12 note said as
+much (six to nine blossoms inside one blossom's radius). THAT is the quantity behind the dense-field reading, and its reference side is bounded rather than measured,
+which is the honest limit of this anchor.
+
+COVERAGE OF THE FISH: NOT ANCHORED, and the attempt is recorded as a failure rather than quietly dropped. The differential that works on our side (canopy-free frame
+against normal frame, 0.1553 shipped against 0.6371 at bspread 1.50) has no reference counterpart because no canopy-free reference frame exists. The proxy I built
+instead - blossom area over the largest warm component's footprint - is invalid on both sides: the largest warm component is not the fish, it is 131k to 227k px on
+our frames (the fish plus everything merged into it) and 17k to 21k px on the reference's (a blossom cluster), so the reference's coverage came out at 1.00 to 1.08,
+which is nonsense. THE FIX IS AVAILABLE AND NOT YET RUN: the reference has a canopy-free setup of its own, the plain-water frames f_011 to f_027, so its fish
+footprint can be measured there and coverage taken against it on f_001 to f_005.

@@ -107,12 +107,21 @@ def run(path, label, width=None):
 
     radii, widths, excl = [], [], 0
     raw_radii = []
+    cents = []
+    big_area = 0
+    big_box = None
     small = 0
     comps = 0
     merged = 0
     for i in range(1, n + 1):
         comp = lab == i
         area = int(comp.sum())
+        if area > big_area:
+            # THE FISH IS THE LARGEST WARM COMPONENT. Its area and box are what the coverage statistic is measured against, recorded before
+            # the radius limit excludes it from the size list so the two measurements cannot interfere.
+            big_area = area
+            ys_, xs_ = np.nonzero(comp)
+            big_box = (int(ys_.min()), int(ys_.max()), int(xs_.min()), int(xs_.max()))
         if area < MIN_AREA:
             small += 1
             continue
@@ -140,6 +149,12 @@ def run(path, label, width=None):
             w = (peak - water) / g
             radii.append(rl)
             widths.append(w)
+            ys2, xs2 = np.nonzero(lobe)
+            if len(lobes) == 1:
+                # SPACING IS MEASURED ON UNMERGED COMPONENTS ONLY. A lobe created by splitting a merged blob sits closer than one radius
+                # from its partner BY CONSTRUCTION, so including split lobes pulls the spacing of whichever side merges more toward zero -
+                # the same confound that inflated the span, in a different statistic. Only components that came out as ONE lobe are used.
+                cents.append((float(xs2.mean()), float(ys2.mean()), rl))
     if len(radii) < 8:
         print("%-10s only %d blossoms measured - no number" % (label, len(radii)))
         return
@@ -154,6 +169,27 @@ def run(path, label, width=None):
           % (len(radii), np.percentile(radii, 10), np.median(radii), np.percentile(radii, 90)))
     print("           edge width p10 %.2f  median %.2f  p90 %.2f   Spearman(size, width) rho %+.3f  p %.4f"
           % (np.percentile(widths, 10), np.median(widths), np.percentile(widths, 90), rho, p))
+    # SPACING AND COVERAGE, the two statistics the spacing arm is judged on, both defined identically on both sides.
+    #   spacing-to-size  median over UNMERGED blossoms of the nearest-neighbour centre distance divided by the two radii summed. This is the quantity
+    #                    the code has recorded since Dec 12 as 0.60 against the reference's 1.70 to 2.40, now measured rather than quoted; it
+    #                    does not depend on the frame's scale because both terms are in the same pixels.
+    #   coverage         blossom area whose centre falls inside the FISH's box, over the fish's own footprint area. A LOWER BOUND on our side:
+    #                    a blossom drawn in front of the fish merges into the fish's component and is not counted as a blossom at all, which is
+    #                    exactly where coverage matters most. Stated here so the number is never read as exact.
+    if len(cents) >= 8:
+        P = np.array([(c[0], c[1], c[2]) for c in cents])
+        d = np.hypot(P[:, None, 0] - P[None, :, 0], P[:, None, 1] - P[None, :, 1])
+        np.fill_diagonal(d, np.inf)
+        j = np.argmin(d, axis=1)
+        ratio = d[np.arange(len(P)), j] / (P[:, 2] + P[j, 2])
+        print("           spacing-to-size median %.2f (p25 %.2f p75 %.2f)   nearest-neighbour px median %.1f"
+              % (float(np.median(ratio)), float(np.percentile(ratio, 25)), float(np.percentile(ratio, 75)),
+                 float(np.median(d[np.arange(len(P)), j]))))
+        if big_box is not None and big_area > 0:
+            y0, y1, x0, x1 = big_box
+            inside = sum(np.pi * c[2] ** 2 for c in cents if y0 <= c[1] <= y1 and x0 <= c[0] <= x1)
+            print("           coverage of the fish %.4f (blossom area over the fish footprint, LOWER BOUND)   fish footprint %d px"
+                  % (inside / float(big_area), big_area))
     # the size histogram, five bins over the pooled range
     edges = np.linspace(radii.min(), radii.max(), 6)
     hist, _ = np.histogram(radii, bins=edges)
