@@ -9423,3 +9423,43 @@ because it is the first threshold-free edge figure this lane has had, and it is 
 
 WHAT IS ESTABLISHED: the readout is the count, the count requires a threshold-free detector, and the detector is built and
 producing a margin. What is not established: any comparison between the two images, because the arcs and the scale are unmatched.
+
+### THE FIRST CROSS-IMAGE FIGURE THIS LANE HAS: THE REFERENCE'S FIN MARGIN IS THREE TO FIVE TIMES SHARPER (Dec 14 14:0x)
+
+Main's distinction decides what the forced window was worth: a COUNT is extensive and scales with the arc looked at, so 23 lobes
+over 120 degrees and 14 over 120 degrees are counts over different amounts of edge and the mismatch is fatal for the count. A
+STEEPNESS is intensive, a per-ray mean of a local property, so it does not scale with the arc and a symmetric window on each fan is
+a fair sample of it. The numbers behave exactly that way - the counts scatter across thresholds while the steepness ratio holds -
+which is why the forced window stands for one readout and not the other.
+
+THE MEASUREMENT. The margin is the steepest falling gradient along each ray; the gradient is normalised twice, by the fin's own
+radial extent so pixel scale drops out and by the image's own luma range so contrast drops out. Window +/-60 degrees about each
+fan's own mean direction, 120 degrees on both. Steepness is the per-ray mean with a bootstrap 95 per cent interval over the rays:
+
+  f      ours                        reference                     ratio
+  0.25   24.0  [23.0 - 24.9]         105.0  [99.5 - 110.4]          4.4
+  0.50   23.1  [22.5 - 23.7]          69.8  [ 66.1 - 73.6]          3.0
+  0.75   10.2  [  9.5 - 11.0]         47.6  [ 44.5 - 50.6]          4.7
+
+TWO SENTENCES, because they carry different certainty and must not be merged into one.
+1. THE DIRECTION IS ROBUST: at every threshold the reference's margin is sharper than ours, and no per-ray interval comes anywhere
+   near a ratio of 1. The reference's edge is between three and five times sharper relative to its own size and its own contrast.
+2. THE MAGNITUDE IS A RANGE AND NOT A POINT: 3.0 to 4.7 is a 57 per cent spread, and it is driven by the threshold, not by
+   sampling, because the per-ray intervals inside each threshold are 2 to 4 per cent wide. Quoting 3.8, or any midpoint, would be
+   the same error as quoting a fifteen-ray median as if it were a measurement. The record says three to five.
+
+WHAT THIS IS CONSISTENT WITH, stated as consistency and not as proof: the hard-outer-arc reading that came from the eye - a hard
+white pleated shell against a soft tank - now has a number that points the same way, and the number is a property of the margin
+rather than of the interior, which is where the eye said the difference lived all along.
+
+WHAT THE COUNT IS WORTH ON THIS PAIR OF IMAGES: nothing yet, and possibly nothing ever. It fails its own stability sweep at 23/32/19
+and 14/14/26, and a matched sector will be NARROWER than either fan because ours has blossoms in front and the reference has the
+black fish below and blossom clusters over it. A narrow sector makes an extensive count noisier, not more reliable. If it never
+becomes quotable, the honest outcome is that the count was the wrong readout for a fin occluded in both frames, and that the
+steepness range plus the hard-arc reading is what this lane established. That is a result, not an incomplete count.
+
+PREDICTION FOR THE MATCHED RUN, with Main's clause added: the ratio stays in the three to five band rather than collapsing toward 1,
+because the forced window already covers the most unoccluded part of both fans. What would move it WITHIN the band is the sample
+narrowing: a matched sector takes the per-ray mean over fewer rays, which widens its interval, so a matched figure of 3.9 with a
+wide interval is a confirmation and not a change. If instead the ratio collapses toward 1, the band was an occlusion artifact and
+the hard-arc reading is wrong - and that is worth knowing too.

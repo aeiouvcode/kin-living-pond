@@ -1,6 +1,6 @@
 """THE FIN'S FREE-EDGE MARGIN: SCALLOP DEPTH AND FOLD COUNT, ON ONE RULE FOR BOTH IMAGES.
 
-THIS FILE DOES NOT YET PRODUCE A COMPARABLE NUMBER AND MUST NOT BE QUOTED FOR ONE. Three cuts are recorded in LANE-RECORD (Dec 14
+THIS FILE PRODUCES ONE COMPARABLE NUMBER AND ONLY ONE, the normalised edge steepness, and nothing else in its output may be quoted. Three cuts are recorded in LANE-RECORD (Dec 14
 13:4x) and all three failed: the margin traced the search box and the body before a fin-to-water transition was required; the
 envelope was wrong twice, a 25 degree average leaving the fan's own lobes in and a fourth-order polynomial unable to follow a
 margin that swings from 55 to 155 px; and with the threshold made comparable between the two images the depth still reads 30 to
@@ -12,8 +12,13 @@ boundary as the free edge, so a ray only has to find where that boundary lies. T
 the steepest falling gradient along each ray with the threshold only gating that the fall ends below it. It runs, and it gives 13
 lobes over 272 deg on ours against 7 over 60 deg on the reference - arcs and pixel scales unmatched, so that pair is not a
 comparison and must not be read as one. Matching the angular window and normalising the edge gradient by each fin's radial extent
-are the two steps that would make the pair comparable. Until then this file is the record of four failures, worth more than no
-file and worth nothing as a measurement.
+are the two steps that would make the pair comparable. What the file DOES produce is the steepness: gradient per pixel times the fin's radial extent divided by the image's own luma
+range, a per-ray mean with a bootstrap interval, which is intensive and so does not scale with the arc. Measured at f 0.25, 0.50
+and 0.75 over a +/-60 degree window: ours 24.0 [23.0-24.9], 23.1 [22.5-23.7], 10.2 [9.5-11.0]; the reference 105.0 [99.5-110.4],
+69.8 [66.1-73.6], 47.6 [44.5-50.6]. The DIRECTION is robust - the reference's margin is sharper at every threshold and no interval
+approaches a ratio of 1, so it is between three and five times sharper relative to its own size and contrast. The MAGNITUDE is a
+range and not a point, 3.0 to 4.7, driven by the threshold rather than by sampling. Do not quote a midpoint. The LOBE COUNT is
+extensive, scales with the arc, fails its own threshold sweep on both images, and must not be quoted at all.
 
 WHY THIS EXISTS. The spectrum criterion was withdrawn on Dec 14 13:3x because the pale caudal's interior luma carries no stable
 periodic structure (1 to 2 per cent amplitude, dominant period wandering 6.5 to 16.9 px with no trend in luma, G or R-B). What
@@ -297,7 +302,9 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
     # is relative to its own size and its own contrast, which is the only form in which a 412-wide frame and a 960-wide frame
     # can be compared at all.
     rng = peak - bg
-    print('  %-6s %-6s %-6s %-8s %-9s %-9s %s' % ('f', 'lobes', 'depth', 'arc deg', 'angles', 'grad x R', 'steepness'))
+    print('  steepness is a PER-RAY MEAN of a local property, so it does not scale with the arc; its interval is the bootstrap')
+    print('  95 per cent interval over the rays, which widens as the sample narrows. lobes are extensive and do scale with the arc.')
+    print('  %-6s %-6s %-6s %-8s %-9s %s' % ('f', 'lobes', 'depth', 'arc deg', 'angles', 'steepness [95% interval]'))
     gcounts = {}
     for f in FRACS:
         thr = bg + f * (peak - bg)
@@ -311,9 +318,17 @@ def run(path, box, label, root=None, dump=None, bgbox=None, smooth=None):
             print('  %-6.2f no ridge found over the window' % f)
             continue
         gcounts[f] = sc['lobes']
-        gxr = float(np.nanmean(gmag)) * span[2]
-        print('  %-6.2f %-6d %-6.2f %-8.0f %-9d %-9.2f %.1f' % (
-            f, sc['lobes'], sc['depth'], np.degrees(abs(angs[-1] - angs[0])), sc['n'], gxr, abs(gxr) / rng))
+        per_ray = np.abs(gmag[~np.isnan(gmag)]) * span[2] / rng
+        n = len(per_ray)
+        if n >= 5:
+            rng_ = np.random.default_rng(12345)
+            idx = rng_.integers(0, n, size=(2000, n))
+            bm = per_ray[idx].mean(1)
+            lo_, hi_ = np.percentile(bm, 2.5), np.percentile(bm, 97.5)
+        else:
+            lo_ = hi_ = float('nan')
+        print('  %-6.2f %-6d %-6.2f %-8.0f %-9d %.1f [%.1f-%.1f]' % (
+            f, sc['lobes'], sc['depth'], np.degrees(abs(angs[-1] - angs[0])), sc['n'], float(per_ray.mean()), lo_, hi_))
     if gcounts:
         vals = sorted(set(gcounts.values()))
         print('  STABILITY: gradient counts %s at f 0.25/0.50/0.75 -> %s' % (
