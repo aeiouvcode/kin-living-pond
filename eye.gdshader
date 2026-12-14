@@ -103,6 +103,20 @@ void fragment(){
 	// cannot be fixed by the ramp while the outer half is set by a term the ramp does not control - the outer iris is emission-dominated
 	// (albedo slope -0.08 at 64 degrees), so the ORDER IS THE OTHER WAY ROUND: fix the outer bands at the emission lever first, then
 	// re-calibrate the ramp for the inner bands against an outer half that is already correct.
+	// THE RAMP THAT HITS THE BAND TARGETS WAS BUILT AND REVERTED (Dec 15 04:4x), and what it hit instead is a conflict in the
+	// instrument. Two renders:
+	//   ramp rising outward to albedo (1.000, 0.726, 0.463) with the rim supplement uRimW 1.00: irisR 0.7305, INSIDE its band for the
+	//     first time in this lane, but irisOuter 0.747/0.576/0.428 against the reference's 0.681/0.462/0.342 - overshot by
+	//     +0.07/+0.11/+0.09 - and irisB 0.2907 above its band. The supplement at 1.00 added far more than the 0.05 the calibration
+	//     predicted from the rim term's measured 0.027 at weight 0.35.
+	//   same ramp, supplement back to 0.35: THE EYE IS NOT MEASURABLE AT ALL. Every eye field comes back NOT FOUND, because the amber
+	//     blob's own acceptance rejects it: fingerprint.py requires the 0.6..0.9 ring to be BELOW 0.60 luminance, and an iris that hits
+	//     the reference's band targets at every radius is brighter than that at the ring the instrument samples.
+	// SO THE BAND TARGETS AND THE INSTRUMENT'S OWN GATE ARE IN CONFLICT: an iris bright enough to match the reference's outer bands is
+	// too bright to be accepted as an amber blob. Either the reference's bands are being read on a blob that would fail the same gate
+	// (they are not - its ring reads 0.47..0.50), or our iris is bright at a radius the reference's is not, which the bands cannot see
+	// because they are means over four coarse annuli. That is the next question and it is a measurement, not a lever.
+	// REVERTED to the ramp that measures. uRimW stays at 0.35 and the FT_RIMW hook stays, since the decomposition needed it.
 	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
 	vec3 col = mix(sclera, iris, 1.0 - smoothstep(1.42, 1.54, ang));
 	// THE PUPIL'S SHARE IS MEASURED BUT NOT SHIPPED YET (Dec 15 02:0x). With the face filled, our pupil was about 3 px across in a

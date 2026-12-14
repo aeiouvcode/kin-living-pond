@@ -12327,3 +12327,23 @@ is ill-conditioned, it would need albedo 0.977". Both came from the invalid k. T
 lookup is well conditioned: it needs (0.717, 0.364, 0.134) at the inner band rising to (1.156, 0.726, 0.463) at the rim, and the fact that
 the rim value exceeds 1.0 is the real finding - THE RIM IS UNDER-LIT rather than over-emissive, and the honest lever there is a modest
 emission supplement of about 0.15, not a replacement for the albedo.
+
+## Dec 15 04:4x - the ramp that hits the band targets, and the conflict it exposed
+
+Main's rule, recorded in the form it earned: WHEN A NUMBER IMPLIES A PHYSICAL IMPOSSIBILITY, THE MEASUREMENT IS THE SUSPECT BEFORE THE
+PHYSICS IS. A darker albedo producing a brighter outer band is arithmetically forbidden for a diffuse surface; I read it as a negative
+slope instead of as a broken calibration.
+
+Two renders of the ramp built from the valid k table, rising outward to albedo (1.000, 0.726, 0.463):
+  1. rim supplement uRimW 1.00: irisR 0.7305 - INSIDE its reference band for the first time in this lane - but irisOuter
+     0.747/0.576/0.428 against the reference's 0.681/0.462/0.342, overshot by +0.07/+0.11/+0.09, irisB 0.2907 above band. The supplement
+     added far more than the 0.05 the calibration predicted from the rim term's measured 0.027 at weight 0.35.
+  2. same ramp, supplement back to 0.35: THE EYE IS NOT MEASURABLE. Every eye field comes back NOT FOUND, because fingerprint.py's amber
+     acceptance requires the 0.6..0.9 ring to be BELOW 0.60 luminance and an iris that hits the reference's bands at every radius is
+     brighter than that where the instrument samples.
+THE BAND TARGETS AND THE INSTRUMENT'S OWN GATE ARE IN CONFLICT. Either the reference's bands are read on a blob that would fail the same
+gate - they are not, its ring reads 0.47..0.50 - or our iris is bright at a RADIUS the reference's is not, which the four coarse annuli
+cannot see because they are means. That is the next question and it is a measurement, not a lever: the radial profile at fine spacing,
+ours against the reference, with the instrument's ring marked on it.
+REVERTED to the ramp that measures. uRimW stays at 0.35 and the FT_RIMW hook stays, since the decomposition needed it. The one durable
+gain from this unit is irisR reaching its band at uRimW 1.00, which says the direction is right and the magnitude is not.
