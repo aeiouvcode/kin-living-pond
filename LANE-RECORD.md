@@ -9673,3 +9673,39 @@ correlates negatively with our steepness, and edge length, which moves the sprea
 remains the target and remains unsourced. The next pass looks for what else in the pale fin's construction varies along the arc, and the
 one thing it must not do is invent a field: the two candidates that failed were the two that exist, so the third has to be found in the
 source rather than fitted to the frame.
+
+### THE EDGE-LENGTH ELIMINATION SURVIVES ITS OWN CONFOUND CHECK (Dec 14 15:3x)
+
+Main asked the same question of FT_EDGEAMP that I had asked of FT_FANMESH two units earlier: did the arm hold R, the mask area and the
+span? It is the right question and the answer is that it did not hold them exactly.
+
+  capture     root          R        mask area    span
+  shipped     250.7, 287.8  133.5 px  17808 px    -26.2 to 315.4 deg
+  FT_EDGEAMP3 250.7, 287.8  133.8 px  18692 px    -26.2 to 314.6 deg
+
+The root and the span are effectively identical and R moves 0.3 px, but the MASK AREA grows 5 per cent, because a longer sheet really
+does make the fan bigger. So the arm changed the geometry as well as the margin's length modulation, and by Main's rule the disjoint
+intervals would have proved only that the frame changed.
+
+THE FIX IS TO PIN THE GEOMETRY, and it costs no render because the geometry is an input to the measurement rather than to the render.
+With the shipped root, R, mean direction and half-width forced on BOTH frames, and the contrast normalisation held in turn:
+
+  capture     contrast used       n     spread [95% interval]     mean     CV
+  shipped     its own             337   18.19 [16.18 - 21.19]      22.02    0.264
+  shipped     shipped's           337   18.19 [16.33 - 20.39]      22.02    0.264
+  FT_EDGEAMP3 its own             339   13.92 [12.86 - 15.22]      21.10    0.232
+  FT_EDGEAMP3 shipped's           339   13.92 [12.92 - 15.21]      21.10    0.232
+
+THE INTERVALS ARE STILL DISJOINT, the effect survives both normalisations, and the CV moves the same way, 0.264 to 0.232. So the
+elimination STANDS and it is not a geometry artifact: with the only remaining difference being the frame itself, tripling the fan's
+edge-length modulation reduces the spread of margin steepness by 23 per cent and reduces its coefficient of variation too.
+
+WHAT THE PINNING COSTS, stated so it is not hidden: the fan is genuinely 5 per cent larger in area, so the rays at the pinned radii
+cross a slightly different part of the fin near the outer angles. That is a real difference between the two objects, and it is the one
+thing the pinning cannot remove. It is not the kind of difference that produces a 23 per cent drop in a statistic measured along the
+same radii, but it is the difference that a later reader should know was there.
+
+SO THE STATUS OF THIS MECHANISM IS ELIMINATED RATHER THAN NOT TESTED, and it is the first elimination in this lane whose effect is
+larger than its interval. The reading that goes with it - a longer sheet presents a more uniformly steep margin, so the edge-length
+modulation is a source of SMOOTHNESS rather than of variation - is a plausible mechanism attached to an arm that survived its confound
+check, which is the standard Main set and the reason the check was worth running.
