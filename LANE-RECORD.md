@@ -11000,3 +11000,30 @@ quarters of its radius.
 WHAT THAT MEANS FOR THE BUILD. The gate has done its job and the answer is negative: there is nothing here to reduce. So the next unit is the frame
 comparison, with the defect named in one sentence before a shader is touched, and with the knowledge that the rib difference, if it is real, lives
 somewhere this instrument did not look - another radius, the silhouette, or the contrast between rib and gap rather than their angular arrangement.
+
+### THE INNER-THIRD SENTENCE TESTED: "NO RIDGE PATTERN AT ALL" IS WRONG, THE CONTRAST IS HALVED (Dec 14 22:2x)
+
+The defect sentence taken from looking was: at the fan's inner third, our fan shows a bright pleated ridge pattern against a darker membrane while the
+reference at the same place shows an even translucent sheet with no ridge pattern at all. Main's constraint was to measure the rib-to-membrane contrast on
+both at the same resampled scale before spending the unit, because "none at all" and "lower contrast" are different defects with different fixes.
+
+Measured at 0.30 of the fan's radius on the 200 px resampled images, angular profile at 0.25 degree steps, so both are at the same place and the same scale:
+
+    image       p10     p50     p90     rib/gap   Michelson
+    OURS       0.901   0.937   1.000     1.11       0.052
+    REF f_013  0.908   0.929   0.958     1.05       0.026
+
+THE STRONG FORM OF THE SENTENCE IS WRONG. The reference's inner third is not featureless: its Michelson contrast is 0.026, exactly HALF ours at 0.052. So
+the defect is CONTRAST REDUCTION, not rib removal, and by Main's own rule that is the branch that says reduce rather than remove. The eye reads 0.026 as
+"an even sheet" and 0.052 as "a pleated ridge pattern", which is why the sentence came out the way it did - but a factor of two is a different fix from a
+factor of infinity.
+
+ALSO RECORDED, AND IT LIMITS THE CROP: the crop is centred at 0.30 R along the fan's mean direction, and on our frame that centre falls partly on the
+body's smooth pink mass rather than on the fan's ribs, so the side-by-side may not be comparing like with like. The numbers above are taken on the same
+radius and the same angular span on both, so they are not affected by the crop's centring; the crop is illustration and Main is judging it as such.
+
+THE PRE-REGISTRATION LESSON, in the form Main asked for. The foldgate criterion was written before looking and was still useless, because it specified the
+wrong SIGN of the statistic: a periodic profile is anti-correlated at its half-period, so a criterion demanding a positive autocorrelation at the fold
+period could only ever return ABSENT - on any image, including one with perfect folds. Pre-registration made it wrong on time rather than wrong after the
+fact, which is not the same as right. THE RULE: a criterion has to be run against a case whose answer is already known - a synthetic profile with a stated
+period, or an image where the structure is obvious to the eye - before it is used to judge anything.
