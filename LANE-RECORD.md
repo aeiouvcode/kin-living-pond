@@ -12559,3 +12559,42 @@ extent must come from the fitted falloff, not from a colour mask.
 NOT YET MEASURED, and it will not be quoted until it is: the eye's total extent relative to HEAD LENGTH. A head-relative number read off a
 gridded crop by eye is exactly the kind of unmeasured number this lane forbids, so the face unit starts by measuring head length with a stated
 method (silhouette against the water, snout tip to the rear edge of the operculum) on both frames before the target is stated in that unit.
+
+## Dec 15 07:0x - THE DISCRIMINATOR ANSWERED WITHOUT A HEAD LENGTH: the body is the same size and the pupil is 2.2x too small
+
+Main asked whether the 1.82x belongs to the eye or to the whole fish, and said to answer it before stating a target. Two attempts at a head
+length failed and are recorded rather than discarded, because both are the family of failure this lane keeps finding:
+
+  THE WARM MASK MEASURED THE FRAME, NOT THE FISH. (R-B) > 0.04 selected a 628,124 px component with bbox 0..959 x 0..719 - every pixel. The
+  water in f_024 is rgb 0.427 0.627 0.851 and the fish's head 0.906 0.722 0.659, so the frame is warm in R across the board and R-B does not
+  separate them. Blue dominance does: water B-R = +0.420, body -0.141, head -0.247.
+  THE OPERCULUM CRITERION PICKED THE PUPIL'S OWN EDGE. Strongest |dL/dx| in the head band came back at x=339 on our frame, where the pupil
+  sits at x=343 with radius 4.5 - the instrument found the eye it was supposed to look past. The same "whatever is nearest and strongest"
+  defect, this time in a gradient instead of a colour gate. No head length is quoted from it.
+
+THE QUESTION DOES NOT NEED A HEAD LENGTH. Body area normalises away framing, resolution and camera distance at once:
+  REFERENCE fish component (B-R < 0.02): 40,210 px, bbox 366 x 200
+  OURS      fish component (B-R < 0.02): 42,662 px, bbox 324 x 271
+  body area ratio reference/ours = 0.94. THE BODIES ARE THE SAME SIZE.
+  pupil diameter / sqrt(body area): reference 19.9/sqrt(40210) = 0.0993, ours 9.0/sqrt(42662) = 0.0436, ratio 2.28.
+  pupil area / body area: reference 7.735e-03, ours 1.491e-03, ratio 5.19.
+
+SO THE DEFICIT IS THE EYE'S AND NOT THE FISH'S. The whole fish is not rendered too small; the eye is 2.2x too small for the body it sits on.
+Growing the eye is the correct move and it does not need the fish to change size.
+
+THIS SUPERSEDES THE 1.82x QUOTED IN THE PREVIOUS ENTRY. That number came from dividing the reference's pupil by the measured 1.2155 frame
+scale factor, which assumed our fish sits at a different scale than the reference's. The body areas contradict the assumption - they agree to
+6 per cent - so the scale-free 2.21x at equal body area is the number to carry, and 1.82x is withdrawn.
+
+STILL TRUE AND STILL NEEDED: the eye's extent relative to head length, as the number a viewer judges. It is not the discriminator any more,
+which is what Main asked it to stop being, but the target should still be stated in that unit as well as in pupil diameters.
+
+INSTRUMENT MIXING, corrected per Main: the 1.67 x 1.17 reference face is a FITTED FALLOFF extent and ours at 1.67 x 1.33 is an AMBER MASK
+extent. They are not the same quantity - one is where luminance stops falling like a dome, the other is where amber stops being amber - so
+"ours is 8 per cent too round" is not a valid comparison. The same instrument now runs on both: our fit's rms is 0.203 pupil diameters against
+the reference's 0.055, four times worse, because there is no falloff on our frame to fit. THE PROPORTION QUESTION IS THEREFORE UNANSWERABLE
+UNTIL THE FACE EXISTS AT A MEASURABLE SIZE, and that is the honest statement rather than an 8 per cent deficit computed across two instruments.
+
+RULE EARNED (third occurrence, so it is a rule now): WHERE A COLOUR IS SHARED BETWEEN SUBJECT AND BACKGROUND, THAT COLOUR CAN NEVER BOUND THE
+SUBJECT. On the reference the amber component containing the eye is 292 x 122 px and 16,697 px - the whole fish - while on ours it is 15 x 12
+and 73 px. The mask measures the eye on one frame and the fish on the other.
