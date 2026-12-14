@@ -11747,3 +11747,34 @@ from 0.159 before the change, so the eye genuinely sits closer to the snout and 
 
 AND THE FLANK LINE'S ACCEPTANCE CRITERION IS NOW ARMED. Pupil still NOT MEASURABLE on the new profile: the darkest 150 pixels inside the body spread over a 143 x 161
 box, against the reference's pupil at 21 x 17. When the line is fixed, that box should collapse to something pupil-shaped, and that is the acceptance for the line fix.
+
+### THE FLANK LINE IS THE UV SEAM, AND IT IS FIXED BY MOVING IT OFF THE FLANK (Dec 14 23:5x)
+
+Main's instruction: fix the line by DELETING it, and establish first whether it is geometry or texture, because that changes the scales unit.
+
+IT IS GEOMETRY, AND NOT THE GEOMETRY I EXPECTED. Excluded by test, each one render:
+
+    FT_NOTEX=1      darkest-150 box still 144 x 160   not the texture
+    FT_NONORM=1     still 143 x 160                   not the normal map
+    BEXP 0.82->1.0  still 143 x 160                   not the cross-section cusp the code blames at line 135. Reverted to 0.82, so this
+                                                      unit is one change.
+    FT_NOSPEC=1     body mask collapses to 139 px     the test broke the mask rather than the line, no evidence either way
+
+WHAT IT IS. The body is built as rings of nv+1 vertices with th = TAU*j/nv, so j = 0 and j = nv are the same point in space but two different vertices, and
+generate_normals() averages only within each side. That is a normal discontinuity along the seam, and th = 0 sits at (sy, cz) = (0, +1), the cross-section's
+extreme in +z - the flank facing the camera. So the seam was drawn down the middle of the flank as a crease, and it is the chevron pair in every crop.
+
+THE FIX AND THE PROOF. Rotating the parameterisation by -PI/2 puts the seam at (sy, cz) = (-1, 0), the belly. Before, a dark crease crossed the flank with a
+second arm making a chevron; after, the flank is smooth. A/B at /downloads/line_fixed_ab.png, same crop, same BEXP, same build otherwise. BANDS PASS, shipped
+frame md5 ed759d294741701e027e930a626d4866.
+
+THE ACCEPTANCE CRITERION WE DESIGNED DOES NOT FIRE, and that is a bad instrument rather than a failed fix. The darkest-150-pixels box was to collapse to
+something pupil-shaped once the line went. It does not: it is still 175 x 159 after the fix, because the shadowed body edge and the fin shadows are as dark as
+the pupil, so the darkest pixels are never the pupil alone. The criterion assumed the pupil is the only dark thing in the frame, which it is not - the same class
+of error as every mask tonight. The pupil needs a proper finder; the fingerprint already has one, its amber-blob detector, which returns eyeRad 3.827 px on the
+gate frame.
+
+THE COST OF THIS FIX, stated so it is not discovered later: the seam is now on the BELLY, so the crease will show from underneath, and a pose looking up at the
+fish will have the same defect in a new place. The proper fix is continuous normals across the seam - analytic normals for the body's parametric surface, or
+averaging the two seam vertices after generate_normals - and that is worth doing before the scales go in, because the scales unit adds a lateral line along the
+flank and a normal discontinuity there would corrupt it exactly where the lateral line is meant to live.

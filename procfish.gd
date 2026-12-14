@@ -130,7 +130,7 @@ static func add_body(st: SurfaceTool, nu: int, nv: int):
 		var u := float(i) / nu
 		var x := body_x(u)
 		for j in nv + 1:
-			var th := TAU * float(j) / nv
+			var th := TAU * float(j) / nv - PI * 0.5
 			var c := cos(th); var s := sin(th)
 			# THE CROSS-SECTION EXPONENT WAS MAKING A CREASE DOWN THE FLANK (Dec 14 05:0x). sign(c)*|c|^0.82 has a CUSP where c
 			# passes through zero, i.e. along th = 90 degrees, which on this body is the flank facing the camera, and the same for
