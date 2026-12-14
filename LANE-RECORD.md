@@ -11121,3 +11121,37 @@ canopy. The target is therefore 18.5 to 22.7 measured at n >= 36, and our 16.0 a
 WHAT THAT MEANS: the arm cannot be judged from one frame per setting, and the fix is to POOL. Pool our radii across three or four seeds and the reference's
 across the five big frames, and compare the pooled distributions at n >= 100 on each side. That is the same matched-set discipline the whole day has been
 about, applied to the population rather than to a single frame.
+
+### POOLED AND SCALE-MATCHED, THE BLOSSOM SIZE SPAN IS THE FIRST TARGET TO SURVIVE (Dec 14 23:1x)
+
+Two checks before pooling, both Main's, and both changed the number.
+
+FIRST, THE FLOOR WAS MEASURING THE FRAME RATHER THAN THE CANOPY. The 40 px area floor is identical in pixels but not in RELATIVE size when one frame is 412
+wide and the other 960: it removes blossoms 2.3 times larger on the small frame. So every frame is now resampled to width 960 before anything is measured, and
+the drop-out count is printed beside every span.
+
+SECOND, THE FIVE BIG REFERENCE FRAMES ARE ONE SETUP. f_001 to f_005 are the same blossom tank - the same canopy, the same two fish, the captions changing
+from RYUKIN to "They come whimsically" between them - so pooling them mixes nothing. The pool is legitimate and the grouping is stated.
+
+AT MATCHED WIDTH, POOLED, WITH DROP-OUTS REPORTED:
+
+    ours, shipped            span  8.7   n=95    below floor 56
+    ours, bspread 0.80 s7    span  8.0   n=110   below floor 50
+    ours, bspread 0.80 s11   span 14.4   n=110   below floor 73
+    ours, bspread 0.80 s12   span 10.7   n= 91   below floor 68
+    ref f_001                span 18.5   n= 46   below floor 20
+    ref f_002                span 18.5   n= 36   below floor 20
+    ref f_003                span 22.1   n= 47   below floor 21
+    ref f_004                span 22.7   n= 42   below floor 25
+    ref f_005                span 20.6   n= 51   below floor 26
+
+THE RANGES DO NOT OVERLAP. Our four measurements run 8.0 to 14.4; the reference's five run 18.5 to 22.7. That is the first target today whose matched sets
+separate, and it survives every check that killed the others: the scale is matched, the floor is the same relative size, the pool is within one setup, and
+both sides have n >= 36 at the frame level and 91 to 110 at ours.
+
+AND THE ARM IS SHORT, not wrong: bspread 0.80 lifts the span from 8.7 to 8.0 to 14.4 across seeds, whose median is 9.7 - about half the reference's 20.6.
+The earlier 6.0 to 16.0 reading was partly the floor confound; at matched width the shipped frame is 8.7, not 6.0, and the arm's real effect is smaller than
+it looked.
+
+A SECOND DIFFERENCE THE DROPOUTS REVEAL: we carry 50 to 73 blobs below the floor against the reference's 20 to 26. Our canopy is not only more uniform, it
+has two to three times as many small blossoms, which is the same "dense field of tiny sprites" reading from the other side.
