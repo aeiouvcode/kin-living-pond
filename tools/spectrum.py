@@ -2,43 +2,45 @@
 
 WHY THIS FILE EXISTS. The spectrum that retired the ramp hypothesis and set the shape criterion was computed in a throwaway
 script that was never saved, so the numbers in the record for Dec 14 13:1x could not be reproduced from the repository. An
-instrument that exists only in a transcript is not an instrument. This is that measurement written down, with the two
-faults found while rewriting it fixed and stated.
+instrument that exists only in a transcript is not an instrument. This is that measurement written down, with the faults found
+while rewriting it fixed and stated.
 
-WHAT NAMES THE REGION. The renderer, not a hand-placed polygon and not a brightness rule: FT_FIDDBG paints each fin by its
-own id, vFid 1 is the caudal on both fish, so the red class of the fid dump is the caudal fan and the upper of its two
-components is the pale fish's. The body comes from the same dump's white class, upper component.
+WHAT NAMES THE REGION. The renderer, not a hand-placed polygon and not a brightness rule: FT_FIDDBG paints each fin by its own
+id, vFid 1 is the caudal on both fish, so the red class of the fid dump is the caudal fan and the upper of its two components is
+the pale fish's. The body comes from the same dump's white class, upper component.
 
-WHAT SETS THE ROOT AND THE EXTENT. The fan is a fan from a known root, so the radial direction at a point is the vector
-from the root through that point (Main, Dec 14 13:1x: drop the PCA proxy). The root is the centroid of the fan pixels
-that touch the body - the attachment - found by dilating the body mask and intersecting. R is the distance from the root
-to the farthest fan pixel, and the profile runs 0.22R to 0.83R, the span measured in the record.
+WHAT SETS THE ROOT AND THE EXTENT. The fan is a fan from a known root, so the radial direction at a point is the vector from the
+root through that point (Main, Dec 14 13:1x: drop the PCA proxy). The root is the centroid of the fan pixels that touch the body
+- the attachment - found by dilating the body mask and intersecting. R is the distance from the root to the farthest fan pixel,
+and the profile runs 0.22R outward for 65 samples.
 
-FAULT ONE, FIXED: THE ANGULAR SPAN WAS COMPUTED ON WRAPPED ANGLES. atan2 returns -180..180, and a caudal fan behind a
-fish spans that seam, so percentiles taken directly on the raw angles returned a span of -177.8 to +177.9 degrees - the
-whole circle - and the rays were sent in every direction including back through the body. The span is now computed on
-angles relative to the fan's circular mean direction.
+FAULT ONE, FIXED: THE ANGULAR SPAN WAS COMPUTED ON WRAPPED ANGLES. atan2 returns -180..180 and a caudal fan behind a fish spans
+that seam, so percentiles on the raw angles returned -177.8 to +177.9 degrees - the whole circle - and the rays went in every
+direction, including back through the body. The span is now computed on angles relative to the fan's circular mean direction.
 
-FAULT TWO, FIXED: NO PROFILE WAS CHECKED FOR BEING ON THE FIN. With the wrapped span, the mean coverage of the sampled
-points inside the fan's own mask was 0.33, so two thirds of every "profile" was water or body and the spectrum described
-the frame rather than the fin. Every ray is now tested and a ray with less than 90 per cent of its samples inside the
-fan's mask is dropped, with the count of kept rays reported. Fewer than 8 kept rays is a refusal, not a result.
+FAULT TWO, FIXED: NO PROFILE WAS CHECKED FOR BEING ON THE FIN. With the wrapped span the mean coverage of the sampled points
+inside the fan's own mask was 0.33, so two thirds of every "profile" was water or body. Every ray is now tested and a ray whose
+samples fall below the coverage floor is dropped, with the count reported.
 
-WHY THE MEDIAN AND NOT THE MEAN. Over the 15 rays that pass, the mean of the normalised bins is 1.00 4.15 5.13 6.03 6.74
-and the median is 1.00 0.71 1.81 1.57 1.49: one or two profiles whose residual is dominated by an edge move the mean by a
-factor of four. The median is the reported statistic and the mean is printed beside it so the spread stays visible.
+FAULT THREE, FIXED ON MAIN'S INSTRUCTION (Dec 14 13:2x): FIFTEEN RAYS IS NOT A SAMPLE. With 26 rays requested only 15 cleared the
+floor, and one or two edge-dominated profiles move the mean by a factor of four, so a single median per bin was being treated as a
+criterion. The ray count is now 400, every ray is kept with its coverage, and each bin is reported as a median with a bootstrap
+95 per cent interval over the rays that clear the floor. A criterion quoted without its sample size and its interval in the same
+sentence gets quoted later without them. The floor's own effect is shown by reporting the median at three floors, because a floor
+that keeps only the rays with the most fin in them is a biased subset rather than a random one.
 
-WHY 65 SAMPLES AT 1.0 PX, AND WHY 1.5 PX WAS TRIED AND REJECTED. The recorded bins are stated in pixels - "bins 3 to 5,
-period 13 to 21 px" - and that is a 65 px window: bin 3 is 21.7 px and bin 5 is 13.0 px, which is the record's own
-arithmetic. A 65-sample window at 1.5 px is 97 px long and reaches 0.95R from the root, past the fan's edge: the coverage
-floor dropped every ray and the run refused to report, which is the fault it exists to catch.
+WHY 65 SAMPLES AT 1.0 PX, AND WHY 1.5 PX WAS TRIED AND REJECTED. The recorded bins are stated in pixels - "bins 3 to 5, period
+13 to 21 px" - and that is a 65 px window: bin 3 is 21.7 px and bin 5 is 13.0 px, which is the record's own arithmetic. A
+65-sample window at 1.5 px is 97 px long and reaches 0.95R from the root, past the fan's edge: the coverage floor dropped every
+ray and the run refused to report, which is the fault it exists to catch.
 
-THE RAMP IS REMOVED BEFORE THE TRANSFORM. The residual is the profile minus its own 10-sample (15 px) moving average, the
-filter the record names, so a smooth base-to-tip gradient contributes curvature and not a peak.
+THE RAMP IS REMOVED BEFORE THE TRANSFORM. The residual is the profile minus its own 10-sample (15 px) moving average, the filter
+the record names, so a smooth base-to-tip gradient contributes curvature and not a peak.
 
 USAGE
   python3 tools/spectrum.py --pair FRAME.png FID.png --label name [--pair ...] [--json]
-  python3 tools/spectrum.py --pair FRAME.png FID.png --dump      # write an overlay of the root, the rays and the mask
+  python3 tools/spectrum.py --pair FRAME.png FID.png --dump out.png     # overlay the root and the kept rays
+  python3 tools/spectrum.py --pair FRAME.png FID.png --body OTHERFID.png
 """
 
 import argparse
@@ -52,10 +54,12 @@ NSAMP = 65          # samples along each profile
 STEP = 1.0          # px between samples, so the window is 65 px: bin 3 is 21.7 px and bin 5 is 13.0 px
 MAVG = 10           # moving-average window in samples, 15 px
 NBIN = 5            # bins reported, all normalised by bin 1
-R0F, R1F = 0.22, 0.83   # profile start and end as fractions of the fan's radial extent
-NRAY = 26           # rays requested across the fan
-COV_MIN = 0.90      # a ray must keep this share of its samples inside the fan's mask
-RAYS_MIN = 8        # fewer than this and there is no result to report
+R0F = 0.22          # profile start as a fraction of the fan's radial extent
+NRAY = 400          # rays requested across the fan
+COV_MIN = 0.90      # the coverage floor a ray must clear to be counted
+FLOORS = (0.90, 0.95, 0.99)
+RAYS_MIN = 30       # fewer than this and there is no result to report
+BOOT = 2000         # bootstrap resamples for the median's interval
 
 
 def load(p):
@@ -133,30 +137,43 @@ def geometry(fm, bm):
     return dict(root=root, R=R, mean=mean, lo=lo, hi=hi, att=int(att.sum()))
 
 
-def fin_profiles(L, fm, g):
+def fin_rays(L, fm, g, nray=NRAY):
+    """Every ray, with its coverage. The floor is applied at report time so its effect can be shown."""
     radii = R0F * g['R'] + np.arange(NSAMP) * STEP
-    kept, bins, covs = [], [], []
-    for a in np.linspace(g['mean'] + g['lo'], g['mean'] + g['hi'], NRAY):
+    covs, bins, paths = [], [], []
+    for a in np.linspace(g['mean'] + g['lo'], g['mean'] + g['hi'], nray):
         x = g['root'][0] + radii * np.cos(a)
         y = g['root'][1] + radii * np.sin(a)
         cov = float(fm[np.clip(y.astype(int), 0, fm.shape[0] - 1), np.clip(x.astype(int), 0, fm.shape[1] - 1)].mean())
-        if cov < COV_MIN:
-            continue
         s = spectrum(bilinear(L, x, y))
         if s is None:
             continue
-        kept.append((x, y))
         covs.append(cov)
         bins.append(s)
-    return np.array(bins), kept, covs
+        paths.append((x, y))
+    return np.array(covs), np.array(bins), paths
 
 
-def body_profiles(L, bm):
+def med_ci(v, boot=BOOT, rng=None):
+    """Median of v per column with a bootstrap 95 per cent interval on the median."""
+    v = np.asarray(v, dtype=float)
+    if v.ndim == 1:
+        v = v[:, None]
+    n = v.shape[0]
+    med = np.median(v, 0)
+    if n < 5:
+        return med, np.full_like(med, np.nan), np.full_like(med, np.nan)
+    rng = rng or np.random.default_rng(12345)
+    idx = rng.integers(0, n, size=(boot, n))
+    bm = np.median(v[idx], axis=1)
+    return med, np.percentile(bm, 2.5, axis=0), np.percentile(bm, 97.5, axis=0)
+
+
+def body_rays(L, bm, nray=NRAY):
     by, bx = np.nonzero(bm)
     x0, x1, y0, y1 = bx.min(), bx.max(), by.min(), by.max()
     w = x1 - x0
-    win = (NSAMP - 1) * STEP
-    rows = np.linspace(y0 + 0.25 * (y1 - y0), y1 - 0.25 * (y1 - y0), NRAY)
+    rows = np.linspace(y0 + 0.25 * (y1 - y0), y1 - 0.25 * (y1 - y0), nray)
     bins = []
     for y in rows:
         best = None
@@ -179,8 +196,8 @@ def run(frame, fidpath, label, dump=None, bodyfrom=None):
     _, L = load(frame)
     fm = caudal_mask(fidpath)
     # THE BODY MAY COME FROM ANOTHER DUMP. A flag that changes only the fins leaves the body untouched, and a dump rendered
-    # without the water removed has no usable body class (the whole frame comes back one white component), so the body mask
-    # is allowed to come from the baseline dump. Stated rather than silent: the body control then cannot move with the flag.
+    # without the water removed has no usable body class (the whole frame comes back one white component), so the body mask is
+    # allowed to come from the baseline dump. Stated rather than silent: the body control then cannot move with the flag.
     bm = body_mask(bodyfrom or fidpath)
     res = {'label': label, 'frame': frame, 'fid': fidpath}
     if fm is None or bm is None:
@@ -190,32 +207,52 @@ def run(frame, fidpath, label, dump=None, bodyfrom=None):
     if g is None:
         res['error'] = 'the fan does not touch the body, so there is no root'
         return res
-    bins, kept, covs = fin_profiles(L, fm, g)
+    covs, bins, paths = fin_rays(L, fm, g)
     res['fin'] = dict(root=[round(float(g['root'][0]), 1), round(float(g['root'][1]), 1)], R=round(g['R'], 1),
                       span_deg=[round(float(np.degrees(g['lo'])), 1), round(float(np.degrees(g['hi'])), 1)],
-                      mask_px=int(fm.sum()), rays_kept=int(len(kept)),
-                      coverage=[round(c, 2) for c in covs])
-    if len(bins) < RAYS_MIN:
-        res['fin']['error'] = 'only %d rays stayed on the fin, below the floor of %d' % (len(bins), RAYS_MIN)
-    else:
-        res['fin']['median'] = [round(float(v), 3) for v in np.median(bins, 0)]
-        res['fin']['mean'] = [round(float(v), 3) for v in bins.mean(0)]
-        res['fin']['peak_bin'] = int(np.argmax(np.median(bins, 0))) + 1
-        res['fin']['peak_bin_mean'] = int(np.argmax(bins.mean(0))) + 1
-    bb, box = body_profiles(L, bm)
+                      mask_px=int(fm.sum()), rays=int(len(covs)),
+                      cov_median=round(float(np.median(covs)), 3) if len(covs) else None)
+    for fl in FLOORS:
+        sel = covs >= fl
+        key = 'floor_%d' % round(fl * 100)
+        if int(sel.sum()) < RAYS_MIN:
+            res['fin'][key] = dict(n=int(sel.sum()), error='below the ray floor')
+            continue
+        med, lo, hi = med_ci(bins[sel])
+        res['fin'][key] = dict(n=int(sel.sum()),
+                               median=[round(float(v), 3) for v in med],
+                               ci_lo=[round(float(v), 3) for v in lo],
+                               ci_hi=[round(float(v), 3) for v in hi],
+                               peak_bin=int(np.argmax(med)) + 1)
+    bb, box = body_rays(L, bm)
     res['body'] = dict(box=[int(v) for v in box], n=int(len(bb)))
-    if len(bb):
-        res['body']['median'] = [round(float(v), 3) for v in np.median(bb, 0)]
-        res['body']['peak_bin'] = int(np.argmax(np.median(bb, 0))) + 1
+    if len(bb) >= 5:
+        med, lo, hi = med_ci(bb)
+        res['body'].update(dict(median=[round(float(v), 3) for v in med],
+                                ci_lo=[round(float(v), 3) for v in lo],
+                                ci_hi=[round(float(v), 3) for v in hi],
+                                peak_bin=int(np.argmax(med)) + 1))
     if dump:
         im = Image.open(frame).convert('RGB')
         d = ImageDraw.Draw(im)
-        for k in kept:
-            d.line([(float(k[0][0]), float(k[1][0])), (float(k[0][-1]), float(k[1][-1]))], fill=(0,255,255), width=1)
-        d.ellipse([g['root'][0]-4, g['root'][1]-4, g['root'][0]+4, g['root'][1]+4], outline=(0,255,0), width=2)
+        for k in paths:
+            d.line([(float(k[0][0]), float(k[1][0])), (float(k[0][-1]), float(k[1][-1]))], fill=(0, 255, 255), width=1)
+        d.ellipse([g['root'][0] - 4, g['root'][1] - 4, g['root'][0] + 4, g['root'][1] + 4], outline=(0, 255, 0), width=2)
         im.save(dump)
         res['dump'] = dump
     return res
+
+
+def fmt_block(b):
+    if b is None or 'error' in b:
+        return 'n/a'
+    return ' '.join('%5.2f' % v for v in b['median'])
+
+
+def fmt_ci(b):
+    if b is None or 'error' in b:
+        return 'n/a'
+    return ' '.join('%4.2f-%4.2f' % (lo, hi) for lo, hi in zip(b['ci_lo'], b['ci_hi']))
 
 
 def main():
@@ -233,29 +270,39 @@ def main():
     if a.json:
         print(json.dumps(out, indent=1))
         return
-    print('median over the rays that stay on the fin; power spectrum of the 15 px detrended profile, 65 samples at 1.5 px,')
-    print('normalised by its own bin 1. peak is the bin with the largest median.')
-    print('%-20s %-5s %-30s %-5s | %-30s %-5s' % ('capture', 'rays', 'fin bins 1-5 (median)', 'peak', 'body bins 1-5', 'peak'))
-    for r in out:
-        if 'error' in r:
-            print('%-20s %s' % (r['label'], r['error']))
-            continue
-        f = r['fin']
-        if 'error' in f:
-            print('%-20s %s' % (r['label'], f['error']))
-            continue
-        b = r.get('body', {})
-        print('%-20s %-5d %-30s %-5s | %-30s %-5s' % (
-            r['label'], f['rays_kept'],
-            ' '.join('%5.2f' % v for v in f['median']), f['peak_bin'],
-            ' '.join('%5.2f' % v for v in b.get('median', [])) or 'n/a', b.get('peak_bin', '-')))
+    print('%d rays requested per capture; median of the normalised power spectrum per bin, with the bootstrap 95%% interval' % NRAY)
+    print('over the rays that clear the coverage floor. bins 1-5 are periods 65.0 32.5 21.7 16.3 13.0 px.')
+    for fl in FLOORS:
+        key = 'floor_%d' % round(fl * 100)
+        print()
+        print('COVERAGE FLOOR %.2f' % fl)
+        print('%-18s %-5s %-30s %-5s | %-30s' % ('capture', 'rays', 'fin bins 1-5 (median)', 'peak', 'body bins 1-5 (median)'))
+        for r in out:
+            if 'error' in r:
+                print('%-18s %s' % (r['label'], r['error']))
+                continue
+            f = r['fin'].get(key, {})
+            if 'error' in f:
+                print('%-18s %s' % (r['label'], f['error']))
+                continue
+            b = r.get('body', {})
+            print('%-18s %-5d %-30s %-5s | %-30s' % (r['label'], f['n'], fmt_block(f), f['peak_bin'],
+                                                     ' '.join('%5.2f' % v for v in b.get('median', [])) or 'n/a'))
+        print('%-18s %-5s %-30s %-5s |' % ('  intervals', '', ' '.join('bin%d ' % (i + 1) for i in range(NBIN)), ''))
+        for r in out:
+            if 'error' in r:
+                continue
+            f = r['fin'].get(key, {})
+            if 'error' in f:
+                continue
+            print('%-18s %-5s %-30s %-5s |' % (r['label'], '', fmt_ci(f), ''))
     print()
     for r in out:
-        if 'error' in r or 'error' in r.get('fin', {}):
+        if 'error' in r:
             continue
         f = r['fin']
-        print('%-20s root %s  R %.1f px  span %s deg  fan %d px  mean-peak bin %d  body n %d' % (
-            r['label'], f['root'], f['R'], f['span_deg'], f['mask_px'], f['peak_bin_mean'], r['body']['n']))
+        print('%-18s root %s  R %.1f px  span %s deg  fan %d px  rays %d  median coverage %.3f' % (
+            r['label'], f['root'], f['R'], f['span_deg'], f['mask_px'], f['rays'], f['cov_median']))
 
 
 if __name__ == '__main__':

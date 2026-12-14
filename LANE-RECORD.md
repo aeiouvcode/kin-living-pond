@@ -9294,3 +9294,57 @@ that is the only way to tell a ramp from a texture here; (b) rerun the mesh test
 bin rather than the bin number, so the two are compared at the same scale; (c) state the shape criterion in the form the evidence
 supports - the carrier is the term whose zeroing removes the bins 3-4 excess - and drop the "toward bin 1" clause, which this pass
 falsified.
+
+### THE RAYS RUN ALONG THE FOLDS, AND ON THE RIGHT AXIS THERE IS NO PERIOD: THE BINS 3-4 CRITERION IS WITHDRAWN (Dec 14 13:3x)
+
+Main read the overlay and asked whether the rays run parallel to the folds rather than across them, since both radiate from very
+near the same point. He was right, and the check he asked for is the one that settles it.
+
+1. THE RADIAL PROFILES ARE ALONG-FOLD, AND THEY DISAGREE WITH EACH OTHER. Three surviving rays at the 0.99 coverage floor, their
+   residuals after the 15 px moving average, 65 samples at 1.0 px:
+
+     ray  43  coverage 1.00  residual rms 0.0117  spectrum bins 1-8: 1.00 1.32 7.19 0.34 1.71 4.53 1.21 1.90
+     ray 133  coverage 1.00  residual rms 0.0127  spectrum bins 1-8: 1.00 1.30 1.55 0.68 1.47 1.26 0.53 0.84
+     ray 306  coverage 1.00  residual rms 0.0311  spectrum bins 1-8: 1.00 2.00 3.10 3.28 2.60 1.19 0.09 0.68
+
+   One is a single-bin spike, one is flat, one has a hump at bins 3-4. No two agree, none shows a stable period, and the residuals
+   are 1 to 3 levels out of 255. A set of near-parallel samples of a radial pattern disagrees with itself depending on where each
+   one starts, which is exactly what Main predicted and exactly why the median over 15 rays was carrying so much weight.
+
+2. THE ARC AXIS MAIN PROPOSED WAS BUILT AND IT DOES NOT FIND A PERIOD EITHER. Arcs at constant radius inside the fin mask, 1 px arc
+   steps, split into contiguous on-fin runs of at least 40 px, 15 px detrend, dominant period over bins 2-25 with its contrast
+   against the median of those bins:
+
+     r/R     luma period  contrast   R-B period  contrast   G period  contrast
+     0.35        13.5        3.46        13.5       2.99        13.5      3.57
+     0.45         6.5        1.85         8.2       2.06         6.5      1.80
+     0.55        13.1        2.78        16.9       3.21        13.1      2.88
+     0.65        10.2        2.85        10.0       3.32        10.2      3.36
+     0.75        10.2        2.56        11.1       3.78        10.2      2.35
+
+   A fan of N folds gives a period proportional to the radius and a CONSTANT fold count across the span. The measured count wanders
+   from 10 to 30 with no trend in any channel, the period jumps between 6.5 and 16.9 px without monotone order, and the contrasts
+   are 2 to 4 against a median bin. There is no stable periodic fold structure in the pale caudal's pixels at 6 to 17 px, in luma,
+   in green, or in R-B, at an amplitude of 1 to 2 per cent.
+
+3. SO THE CRITERION IS WITHDRAWN. The bins 3-4 excess that set the shape test was measured along a fold and is not a fold-spacing
+   measurement; a 15-ray median over an along-fold axis produced it, and its interval was never reported. Every conclusion resting
+   on it goes with it: the "texture at a characteristic scale" reading, the crossing count that was already retired, and the
+   attribution of the base gradient to the bins 3-4 structure, which on this axis is a change in along-fold shading drift rather
+   than in fold structure. No carrier claim stands.
+
+4. WHAT THE EYE IS ACTUALLY READING, stated as the next hypothesis and not as a finding. The folds are plainly visible in the crop
+   while the interior luma varies by 1 to 2 per cent, so what is visible is being read from the fin's SHAPE - the silhouette's
+   scalloping and the hard outer arc Main named earlier ("a hard white pleated shell ... an outer arc that stops dead") - and from
+   the alpha composite at the margin, not from an interior grating. The measurable quantities are therefore scallop depth and margin
+   softness, not a period. tools/perimeter_shape.py already measures perimeter over hull (1.879 to 1.649 in the record), so the
+   instrument for this exists and needs its reference number stated, not another instrument built.
+
+5. THE FOLD-ONLY MESH KNOB IS STILL WORTH HAVING, with a different readout. Main's point that the coarser folds in the mesh-zeroed
+   capture are the carrier signature is recorded and NOT withdrawn: what changes is that its readout has to be the scallop depth and
+   the fold count visible in the silhouette, because the interior spectrum has no period to move. FT_FOLDF, a frequency-only
+   override inside the fan mesh that leaves R, mask area and span untouched, is the clean one-arm test, and it is the next render.
+
+STATUS: the shape criterion, the noise floor it was measured against, and the carrier question are all withdrawn as instruments.
+What survives from this pass is the rim elimination by support (a term whose support lies outside the measured span cannot carry
+structure inside it), the source-read elimination of the fan transmission mix, and the instrument itself, which is what found this.
