@@ -15944,3 +15944,32 @@ the headless frames every figure here was measured on are darker than the frame 
 frame is the truth. The one check available is the global level: headless shipped frame mean L 0.6969, the Web
 export in Chrome at a different animation time 0.699. Close enough to say the global level is not wildly off, and
 nowhere near enough to settle it. This should be settled before the pair is shown.
+
+## THE BROWSER-VERSUS-HEADLESS CHECK: NOT YET A MATCHED COMPARISON, and what it did show
+
+Dec 15. Main's gate: a headless frame is only evidence if it matches the frame the user sees. The check needs the
+SAME POSE in both, so I froze the animation clock at t = 15.1 in the build and rendered both.
+
+**FREEZING t DOES NOT FREEZE THE POSE.** With t pinned, the headless frame and the Chrome frame still differ in
+52.0 per cent of pixels (mean absolute difference 0.132). So the fish's position is driven by accumulated state,
+not by the value of t, and pinning t leaves the two runs at different poses. Every pixel-level comparison between
+them is therefore between different parts of the scene and means nothing.
+
+The one datum that survives, and it is not enough: at (222,263) the headless frame reads (0.043, 0.043, 0.039) -
+the square - and the Chrome frame reads (0.918, 0.820, 0.859), a warm pale colour with no square. Different poses,
+so this is consistent with the square being headless-only and does not establish it.
+
+A pose-independent rule applied identically to both, pale bright region in the upper 60 per cent, largest
+component, filled:
+
+  headless frozen   p90 0.920  p99 0.999  max 1.000   >=0.95: 5.22% of the region, largest blob 1482 px
+  browser frozen    p90 0.915  p99 0.962  max 1.000   >=0.95: 1.60% of the region, largest blob  285 px
+  REFERENCE         p90 0.845  p99 0.890  max 0.964   >=0.95: 0.01%, largest blob 5 px
+
+The browser sits closer to the reference than headless does on the same rule, which points the same way as the
+square but proves nothing: the regions are 136k and 60k pixels, so the populations are not the same objects and
+the percentages are not comparable.
+
+TO FINISH THE CHECK PROPERLY the pose has to be driven from t rather than accumulated, or the fish's state has to
+be pinned alongside the clock, and then the same region measured in both. Until that is done, every headless
+figure in this file is evidence about a software rasteriser and not yet about the frame the owner sees.
