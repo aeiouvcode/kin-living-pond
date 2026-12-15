@@ -15506,3 +15506,41 @@ against the reference's 0.1 that is small enough to stop chasing.
 Looked at the rotated frame at PC 0.32: the body reads warm peach rather than pink, the fins carry the same warmth, and
 the eye still reads. Visibly closer to a goldfish than the shipped frame; visibly not the reference's saturated orange
 yet. The measurement and the eye agree, which is the only way this is allowed to be called done.
+
+## Dec 15 13:2x - THE STRUCTURE STATISTIC: the reference's body is BRIGHT-HEAVY, ours is DARK-HEAVY, and that is what reads as peach
+
+Main's instruction was to add a statistic that can tell a shaded body from a flat one with the same means, before the next
+threshold is set. Four candidates measured on the validated mask:
+
+  body                 sd      IQR     p95-p5   skew     sd/mean
+  shipped             0.1058  0.1785  0.3170   +0.511   0.186
+  rot28 PC0.32        0.1023  0.1695  0.3055   +0.497   0.169
+  REFERENCE           0.1341  0.2220  0.4222   -0.292   0.198
+
+### The skew is the one that matters, because it changes SIGN
+
+**Ours is +0.50 and the reference's is -0.29.** A positive skew is a long bright tail above a dark mass; a negative skew
+is a long DARK tail below a bright mass. So our body is mostly dark with a small bright region, and the reference's is
+mostly bright with a small dark region. That is a difference of STRUCTURE, and no combination of hue, chroma and mean L
+can express it - which is exactly the blind spot Main named.
+
+The sd ratio is 0.76 against the reference, which is the same 76 per cent the range gave. So sd is a second view of the
+same flatness and the skew is the new information.
+
+### Which explains the picture without contradicting the numbers
+
+A body with a long bright tail and no dark tail is a smooth gradient with its brightest part spread thin. Orange across a
+smooth narrow gradient reads as peach, and a body whose mass sits above the mean with no dark tail has no distinct
+underside. Both of Main's visual objections - "dusty peach" and "washed out" - are what skew +0.50 looks like.
+
+**Every threshold from here on carries the skew, not only the mean.** A candidate that matches hue and chroma and moves
+the skew the wrong way is not a candidate.
+
+### And the contrast target, restated in two numbers
+
+  shadow L  ours 0.478 -> reference 0.458
+  lit L     ours 0.803 -> reference 0.888
+  range     ours 0.325 -> reference 0.430, a factor of 1.32
+
+The two ends have to move in OPPOSITE directions, which is a gamma or an exposure plus a contrast curve and not a level.
+That is the next unit and it is the cheapest remaining lever.
