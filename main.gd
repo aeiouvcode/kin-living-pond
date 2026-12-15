@@ -199,7 +199,14 @@ func _ready():
 	# only on the lit side, so the key is the one knob that should move lit L and the swing while leaving the shadow and the
 	# shadow/lit hue split where they are. 1.1 is the shipped value and must be byte-identical.
 	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 1.1
-	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = keyen; add_child(l)
+	# FT_KEYP / FT_KEYY (Dec 15 12:2x). The key's DIRECTION, as distinct from its intensity. The visible flank faces the
+	# camera; at pitch -50 the light comes steeply from above, so most of that flank can sit near the terminator, which is
+	# what a bottom-heavy luminance distribution looks like (median at 0.284 of its own range against the reference's
+	# 0.581). A rotation has its own N dot L and should move the middle without moving the darkest occluded end, which an
+	# intensity cannot do. -50 and -30 are the shipped values and must be byte-identical.
+	var keyp := float(OS.get_environment("FT_KEYP")) if OS.get_environment("FT_KEYP") != "" else -50.0
+	var keyy := float(OS.get_environment("FT_KEYY")) if OS.get_environment("FT_KEYY") != "" else -30.0
+	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(keyp, keyy, 0); l.light_energy = keyen; add_child(l)
 	# SHADOW PROBE (Dec 14 05:0x). A thin fin sheet beside the body casts a straight soft-edged band of roughly constant width, which
 	# is exactly what the unexplained line across the body looks like, so the shadow can be removed on its own.
 	if OS.get_environment("FT_NOSHADOW") != "": l.shadow_enabled = false

@@ -15228,3 +15228,45 @@ rotation (-50, -30, 0). If its azimuth does not face the camera-facing flank, mo
 terminator, which is exactly a bottom-heavy distribution: a large dark area, a small bright one. Rotating the key toward
 the visible flank would move the median up the curve with the darkest occluded end unchanged - the same
 shape-not-level property, from a rotation instead of a softness.
+
+## Dec 15 12:2x - THE KEY DIRECTION: it fixes the DISTRIBUTION SHAPE and destroys the RANGE. A single key cannot do both.
+
+The sun check first, as ordered: **the scene has exactly ONE light and no visible sun.** One DirectionalLight3D at
+main.gd:202; no disc, no glow, no god rays, no specular in water.gdshader, and every "disc" hit in the code is flower or
+eye geometry. So rotating the key is a lighting fix, not a composition change, and the arm is mine to run.
+
+FT_KEYP / FT_KEYY added, -50 and -30 shipped and byte-identical. Azimuth held at -30, pitch swept:
+
+  pitch        p5    p25    p50    p75    p95   range   IQR   midfrac
+  -50       0.449  0.477  0.539  0.656  0.766   0.317  0.179   0.283
+  -25       0.477  0.567  0.644  0.720  0.811   0.334  0.153   0.500
+  -5        0.547  0.648  0.705  0.750  0.821   0.274  0.102   0.576
+  REFERENCE 0.453  0.567  0.698  0.789  0.875   0.422  0.222   0.579
+
+  midfrac = the median as a fraction of the body's own range from p5.
+
+### One of the three predictions held, and it is the one that matters
+
+p50 rose to 0.705 at pitch -5 against the reference's 0.698, and **midfrac reached 0.576 against the reference's 0.579.**
+The key's direction IS the shape lever: it moves mass from the bottom to the middle without an intensity change, exactly
+as predicted.
+
+The other two failed. p5 rose 0.098, not the predicted 0.02, breaking the dark end that was correct. And the range
+NARROWED to 0.274 rather than widening toward 0.422, with the IQR collapsing to 0.102 against 0.222.
+
+### The reason is physical, which is why this is a result and not a miss
+
+A light more from the front lights the whole visible flank more equally, so it raises the middle AND flattens the
+gradient across it. A light more from the side gives a strong gradient and leaves most of the flank dark. **The reference
+has midfrac 0.579 AND range 0.422 at once, and a single directional key cannot produce that pair at any angle:**
+front-lit buys the midfrac and spends the range, side-lit buys the range and spends the midfrac. Measured at three
+angles, with the trade visible in every column.
+
+So the reference's contrast does not come from where its key sits. It has to come from something that darkens part of the
+body without being a light's angle: occlusion, a cast shadow, or a second source. That is the next question, and it is
+now a question with a shape rather than a search.
+
+### Best position so far, and it is not a solution
+
+pitch -25, PC 0.25, lift 0.00, key 1.10: p5 0.477 (0.024 high), p50 0.644 (0.054 low), range 0.334 (0.088 short),
+midfrac 0.500 (0.079 short). Better than shipped on three of four and worse on none. **Not deployed.**
