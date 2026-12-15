@@ -1759,6 +1759,7 @@ func _matidx_apply(mode: int) -> void:
 
 
 func _process(dt: float):
+	dt = 0.0   # ARM: FREEZE_MARKER deterministic measurement pose; see LANE-RECORD Dec 16 01:3x
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
 		_dumped = true
 		_dump_tree(self, 0)
