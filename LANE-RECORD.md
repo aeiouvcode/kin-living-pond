@@ -13210,3 +13210,31 @@ THE DEPTH SWEEP, which Main asked for as a curve rather than an endpoint:
   z 0.095 -> 298 px | 0.107 -> 536 | 0.125 -> 762 | 0.145 -> 783
 STEEP between 0.095 and 0.125 and SATURATING after it: 0.02 of depth nearly triples the visible eye, and 0.02 more adds 21 px. So the eye's
 character is very sensitive to depth in that band and 0.125 is on the shoulder, which is where a parameter should sit.
+
+## Dec 15 12:0x - THE PUPIL WAS ALREADY RIGHT, and the number that said otherwise was a percentile of a clipped shape
+
+Main approved the pupil change on the strength of "pupil radius 13.6 against the reference's 9.2". I ran it and it OVERSHOT badly, and the reason
+overturns my own claim.
+  build          eye px   pupil px   ring px   ratio   equivalent pupil radius
+  z 0.125         762       284       478      0.37        9.5 px     <- shipped
+  pupil 0.36..0.42 762      149       613      0.20        6.9 px     <- REVERTED
+  REFERENCE       869       305       564      0.35        9.9 px
+THE SHIPPED PUPIL IS RIGHT TO 4 PER CENT: equivalent radius 9.5 against 9.9, area 284 against 305, ratio 0.37 against 0.35. The change to
+smoothstep(0.36, 0.42) took it to 6.9 px and 0.20, an overshoot, and it is reverted.
+
+THE "13.6 VERSUS 9.2" FIGURE WAS WRONG AND IT WAS MINE. It came from the 90th percentile of the radius of the dark pixels - a measure that is only a
+radius when the shape is a complete disc. Our pupil is clipped by the lens and the body, so the percentile reports the extent of a partial shape and
+not its size. THE EQUIVALENT-AREA RADIUS, sqrt(area/pi), is the honest one for a clipped shape, and on that measure the pupil never was too big.
+So Main's own "pupil too big" reading and my confirmation of it were both resting on the ratio and the percentile, and the areas say otherwise. The
+ratio 0.37 against 0.35 was right for the right reason and I talked myself out of it with a worse instrument.
+
+WHAT THIS DOES TO THE RING: our ring is 478 px of area against the reference's 564, which is CLOSE. So the ring is not missing and not narrow - it
+is DARK. Its luminance is 0.303 against the reference's 0.488. That is Main's point one and it is now the only measured difference in the eye besides
+the skin, and it is a colour question rather than a shape one.
+
+RECORDED FOR LATER, FROM MAIN'S READING OF THE FRAME, none of them claimed as fixed:
+  1 THE RING'S LUMINANCE, 0.303 -> 0.488. The first honest colour number in this lane, because it is inside the object.
+  2 POLYGON FACETING on the disc's outer rim, visible at 412 and MORE visible once the ring becomes a bright thin band, because a bright annulus shows
+    its segments where a dark edge hides them. The eye's segment budget has to be part of the ring's luminance pass or the fix will expose it.
+  3 THE PUPIL IS FLAT BLACK WITH A HARD EDGE AND ONE DOT; the reference has a soft gradient into the ring and a broader sheen. That is why the
+    reference reads as wet and ours as painted.
