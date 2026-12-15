@@ -12996,3 +12996,38 @@ THE BODY-SIDE WORK IS NOT A TWEAK: proc.gdshader has no eye-position uniform at 
 uniform, a hook in main.gd passing the eye's position, and a darkening term in the body's fragment shader. Three coordinated edits. It was NOT
 started at the end of this run for that reason: there was not enough window left to build it, render it, measure the junction delta and inspect the
 crop, and a half-built body term would have been left unverified.
+
+## Dec 15 10:0x - THE BODY SIDE, MEASURED FIRST AS MAIN ASKED: it moves the peak, cannot move the junction, and greys the head when it tries
+
+Main's instruction was to try the body side as a separate one-variable render before combining, so it is known which side did the work. Done, four
+points. The term is a broad falloff on the distance from each body vertex to the NEAR eye's seat (uEyeC, set from the eye loop where sd >= 0),
+which is the same local space the eye sphere is placed in. uSocket = 0 is the shipped expression exactly, and the default frame HASHES IDENTICAL to
+the shipped frame, so the plumbing is a proven no-op.
+
+  socket strength / radius    junction delta (target 0.047)    body peak (target 0.672)    local minimum
+  shipped (0)                 0.267                           0.797                       none
+  0.35 / 0.10                 0.267                           0.797                       none   <- NO EFFECT AT ALL
+  0.35 / 0.18                 0.247                           0.760                       none
+  0.35 / 0.30                 0.219                           0.706                       none
+  0.50 / 0.30                 0.198                           0.666                       YES, a ring
+
+TWO THINGS THIS SETTLES.
+
+FIRST, AT A RADIUS THAT STAYS LOCAL THE TERM DOES ALMOST NOTHING. At 0.10 the frame is byte-identical in the annulus table to the shipped one -
+the falloff never reaches the skin being measured - and at 0.18 it buys 0.037 of peak and 0.020 of delta.
+
+SECOND, AND THIS IS THE CONFOUND TO NAME: at 0.30 the peak does reach 0.706, but THE WHOLE HEAD GOES GREY. The crop shows it plainly - the head
+reads as a grey slab, not a fish with a shaded socket - because 0.30 local units covers essentially the entire head. So the peak number that looked
+like progress was bought by darkening the subject, not by shaping the junction. The default radius is therefore set to 0.18, the widest value
+tested that stays local, so a later use cannot inherit the confound by accident.
+
+AND THE JUNCTION DELTA CANNOT BE REACHED FROM THE BODY SIDE AT ALL, which is the answer to Main's question about which side does the work. The
+delta is 1.4-1.6 -> 1.8-2.0, and our 1.4-1.6 band is 0.395 against the reference's 0.572. The body side can only LOWER the outer bands; it cannot
+RAISE the inner one, and the inner one is where most of the 0.267 lives. Lowering the outer bands to the reference's level buys at most
+0.267 - (0.662 - 0.619) = 0.224, and the measured 0.219 at 0.30 agrees. To reach 0.047 the LOW band has to rise from 0.395 to about 0.55, which
+is the iris's own luminance - the fresnel/edge-on problem - and no amount of skin shading substitutes for it.
+SO THE ORDER IS NOW THE REVERSE OF WHAT WAS PLANNED: THE IRIS SIDE IS THE BINDING CONSTRAINT AND THE BODY SIDE IS THE SMALL CORRECTION. That is
+exactly what testing the body side first was for.
+
+VISUALS: shots/eye_socket.png (reference, shipped, 0.35/0.30, 0.50/0.30 - the greying is unmistakable) and shots/eye_socket2.png (reference,
+shipped, 0.35/0.10, 0.35/0.18).

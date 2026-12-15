@@ -1395,6 +1395,14 @@ func _make_model_fish(kind: String) -> Fish:
 		var em := ShaderMaterial.new(); em.shader = eshader
 		var c: Vector3 = e[0]; var sd: float = e[1]
 		em.set_shader_parameter("uCenter", c); em.set_shader_parameter("uOut", Vector3(0, 0, sd)); em.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+		# THE BODY LEARNS WHERE THE EYE IS (Dec 15 09:5x), so the skin around it can be shaded without touching the eye sphere. Set from the
+		# NEAR eye only (sd >= 0), because the far one is behind the head and its falloff would land on the flank in the wrong place.
+		if sd >= 0.0 and f.body_mat != null:
+			f.body_mat.set_shader_parameter("uEyeC", c)
+			var sk := OS.get_environment("FT_SOCKET")
+			if sk != "": f.body_mat.set_shader_parameter("uSocket", float(sk))
+			var sr := OS.get_environment("FT_SOCKETR")
+			if sr != "": f.body_mat.set_shader_parameter("uSocketR", float(sr))
 		em.set_shader_parameter("uEyeVal", 1.0 if OS.get_environment("FT_EYEVAL") != "" else 0.0)
 		var ec := OS.get_environment("FT_EYECUT")
 		var ilum := OS.get_environment("FT_IRISLUM")

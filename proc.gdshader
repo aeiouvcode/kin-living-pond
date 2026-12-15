@@ -1,6 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
+// THE JUNCTION AROUND THE EYE (Dec 15 09:5x). Measured: across 1.4 to 2.0 pupil radii the reference's skin changes by 0.047 and ours by 0.267,
+// 5.7 times steeper, and ours peaks at 0.797 against the reference's 0.672. There is NO socket shadow in either frame - the profile has no local
+// minimum on either - so this is not a ring: it is the skin coming DOWN toward the iris's own luminance and rising away, which is what makes the
+// step vanish rather than deepen. uSocket = 0 is the shipped expression exactly, so the guard's hash proves the default is a no-op.
+uniform vec3 uEyeC = vec3(0.0);
+uniform float uSocket = 0.0;      // strength of the falloff; 0 = shipped
+uniform float uSocketR = 0.18;    // local units. 0.18 is the widest tested that stays local; 0.30 greys the WHOLE HEAD - see LANE-RECORD
 uniform float uDbg = 0.0;
 // THE PALE FIN'S ALBEDO STRIATION DEPTH (Dec 14 05:1x). The shipped pale-fin albedo was base*(0.90 + 0.14*ray2). Written as
 // base*(0.956 + uRayMod*0.14*(ray2-0.40)) it is identical at uRayMod = 1.0, because 0.956 - 0.14*0.40 = 0.90 and the
@@ -287,7 +294,13 @@ void fragment(){
 		float op = smoothstep(0.014, 0.0, abs(vUV.x - (0.30 + 0.05*sin(vUV.y*6.2831853*2.0)*0.0 + 0.05*(1.0-abs(sin(vUV.y*6.2831853)))))) * side;
 		float cheek = smoothstep(0.30, 0.18, vUV.x) * side;
 		col *= (1.0 - 0.35*op) * (1.0 - 0.05*cheek);
-		ROUGHNESS = mix(0.45, 0.55, uDark); SPECULAR = mix(0.4, 0.10, uDark);
+		if (uSocket > 0.0) {
+		// darkest at the eye's edge, full brightness by 1.9 radii, so the skin approaches the iris instead of meeting it at an edge
+		float de = length(vLoc - uEyeC);
+		float k = 1.0 - smoothstep(uSocketR * 0.5, uSocketR * 1.9, de);
+		col *= mix(1.0, 1.0 - uSocket, k);
+	}
+	ROUGHNESS = mix(0.45, 0.55, uDark); SPECULAR = mix(0.4, 0.10, uDark);
 		// FT_HL=2 tests where the remaining blue lives. The albedo, the backlight and the rim moved R-B by 0.001, so it is
 		// not any of them; a glossy body reflecting a pale blue tank is the remaining candidate, and roughness is the term
 		// that decides how much of that reflection reaches the eye.
