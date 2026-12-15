@@ -13648,3 +13648,34 @@ have made it smaller - which is the opposite of what the raw pixel counts sugges
 of raw pixels pointed the wrong way for the same reason: they are different widths.
 
 r is unchanged by the normalisation, as expected for a scale-free statistic: -0.792 and +0.282.
+
+## Transmission arm, step 1 (read): the BODY has no thickness-dependent light transport at all
+
+Asked what the body material does with thickness today. Read, no edit.
+
+THE BODY PATH HAS NO TRANSMISSION TERM. All the transmission work in proc.gdshader is on the FINS:
+lines 351-421, keyed to vFid and gated to the caudal fan (step(vFid,1.5)), with the amplitude a
+continuous uniform and the reference measurement taken on f_004's fan. None of it touches the
+body, which is the branch at lines 235-313.
+
+The only light-transport-like term on the body is BACKLIGHT, line 312:
+
+    BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
+
+A CONSTANT. It adds the same light to every point of the body regardless of how thick the body is
+there, so it cannot produce a thickness dependence in either direction. This is why the body's
+r(thickness, L) is +0.282: with no thickness term, the only thing varying along the body is the
+surface normal against the key, which is what an opaque diffuse surface does.
+
+So the arm is a real one. The finding is that a transmission term does not exist on the body
+rather than that one exists and is inert - which would have been the fourth
+parameter-that-does-not-control-its-thing tonight.
+
+TWO CONSTRAINTS ON ADDING IT, both from the file's own history:
+- BACKLIGHT is written twice (line 312 for the pale body, line 534 for the fins). A body
+  transmission term must not be written into the fin branch or it will move the fan, which has
+  its own measured transmission.
+- Main's rule stands: match the FAMILY, not the sample. r is a discriminator between opaque
+  diffuse and translucent, so it is the acceptance test; an L-of-thickness curve would bake in the
+  head-versus-tail residual (0.69 against 0.82 at the same 0.076/0.078 thickness) as if it were
+  physics, and would be matching one photograph's lighting geometry rather than the animal.
