@@ -15635,3 +15635,42 @@ through the distribution. The level has to be fixed before the contrast, not aft
      -0.242.
   2. THEN stretch, and expect a small clip fraction because the body will finally have room above it.
   3. Report the clip fraction with every contrast arm from now on. A stretch that clips is not a stretch.
+
+## Dec 15 13:5x - THE AMBIENT-TO-KEY RATIO: p5 RISES instead of falling, and Main's own failure condition fires
+
+Pitch -11, rot 28, PC 0.32, lift 0, sweeping the ambient-to-key ratio:
+
+  config                p5      p50     p95     range    sd      SKEW     clip
+  amb 0.80 key 1.10   0.564   0.722   0.852   0.288   0.085   -0.242     1.0%
+  amb 0.50 key 1.60   0.620   0.806   0.938   0.319   0.098   -0.461    18.6%
+  amb 0.35 key 2.00   0.663   0.868   0.987   0.324   0.099   -0.762    31.3%
+  REFERENCE           0.453   0.698   0.875   0.422   0.134   -0.292       -
+
+### The prediction was that p5 falls toward 0.453. It RISES, monotonically.
+
+0.564 -> 0.620 -> 0.663. Cutting the ambient to 44 per cent and doubling the key makes the darkest decile BRIGHTER, not
+darker, because **the key reaches the shadow at grazing incidence and its increase dominates the ambient's decrease.**
+That is the same fact measured earlier when the key arm moved shadow L +0.098 per unit key, now confirmed in the
+opposite direction: the shadow cannot be pushed down by raising the key, and lowering the ambient alone was already
+measured as weak (0.030 for a 44 per cent cut).
+
+### And Main's stated failure condition fires
+
+"If the clip fraction rises anyway, the lights are already near the ceiling in linear space and the range is not
+reachable from this form." It rises: 1.0 per cent -> 18.6 -> 31.3, and p95 reaches 0.987, against the reference's 0.875.
+
+**So the range is NOT reachable from this form by any ratio of these lights.** Not by the ambient, not by the key, not by
+the pair, and not by a post curve without clipping a quarter of the body. That is the third independent route to the same
+conclusion - the pitch sweep, the contrast stretch and now the light ratio - and three routes agreeing is what turns a
+limitation into a finding.
+
+### The complete structure of the frame, with what each knob owns
+
+  PITCH      owns the SKEW. -11 lands -0.242 against the reference's -0.292. Measured, and it works.
+  HUE ROT    owns the HUE. 28 degrees lands 20.5/18.2 against 14.6/14.5. Measured, and it works.
+  PEARL CHROMA owns the CHROMA. 0.32 lands 0.1657/0.2060 against 0.1804/0.1908. Measured, and it works.
+  RANGE      belongs to the FORM. 0.29 to 0.32 against 0.422, unreachable by pitch, by light ratio, by post curve
+             without clipping, or by any level. Three routes agree.
+
+So the fish can be the reference's COLOUR and the reference's SKEW, and it cannot be the reference's TONAL RANGE without
+being a different shape. That is the honest end of the lighting programme, and it is the thing to tell the owner.
