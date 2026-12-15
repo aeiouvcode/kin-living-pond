@@ -15973,3 +15973,27 @@ the percentages are not comparable.
 TO FINISH THE CHECK PROPERLY the pose has to be driven from t rather than accumulated, or the fish's state has to
 be pinned alongside the clock, and then the same region measured in both. Until that is done, every headless
 figure in this file is evidence about a software rasteriser and not yet about the frame the owner sees.
+
+## THE GATE NOTE: what the browser comparison has established, what it has not, and why the blob is the evidence
+
+Dec 15, closing the browser unit for this run.
+
+**PIN THE STATE, NOT THE CLOCK.** Freezing t at 15.1 leaves headless and Chrome 52.0 per cent of pixels apart
+because the fish's position is accumulated state rather than a function of t. The next attempt pins what the
+integration accumulates - position, velocity, phase, RNG seed - at the start of the run so both renderers begin
+from identical values. If the two renderers then still diverge, the divergence is in the integration itself and
+NO pixel comparison between them can ever be valid; that would be the finding, and it would move the instrument
+to the browser rather than trying to make headless match.
+
+**THE PIXEL IS A HINT, THE BLOB SIZE IS CLOSE TO PROOF.** The pixel at (222,263) reads (0.043, 0.043, 0.039) in
+headless and (0.918, 0.820, 0.859) in Chrome, but the two frames are at different poses, so that comparison is
+between different parts of the scene. The blob sizes survive that objection: 1482 px in headless, 285 px in
+Chrome, 5 px in the reference. A POSE DIFFERENCE MOVES A FEATURE, IT DOES NOT GROW IT BY FIVE TIMES. So the
+headless renderer is producing a bright structure about five times larger than the browser's, and the browser is
+already much closer to the reference. What is still missing is the same region measured on a pinned pose.
+
+**AND THE DECISION TO HAVE READY:** the owner judges on a phone in a browser. If headless cannot be made to match,
+the honest answer is to move the instrument to the browser for look decisions and keep headless only for what it
+can prove - geometry, shader compilation, the silhouette, the material index. Nothing about the six axes goes to
+him until the gate passes, because if headless is measuring a software rasteriser then the last-stage grading is a
+measurement of the wrong artifact.
