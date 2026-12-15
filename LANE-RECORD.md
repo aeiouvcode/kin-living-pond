@@ -16857,3 +16857,28 @@ that actually reaches +0.144, and if it flattens the centre on the way it is the
 distance is the one.
 
 RULE: an edge term judged on an eroded mask is judged on a region that excludes its own subject.
+
+## Dec 15 16:4x - THE NORMALS DO CARRY THE STRUCTURE: N.V runs 0.806 at the limb to 0.965 at the centre
+
+The diagnostic that decides whether a view-angle term can produce the reference's gradient at all. uThickDbg 1 dumps
+vec3(nv, pxs, geo) with nv = clamp(dot(NORMAL, VIEW), 0, 1); captured in the browser at the pin, read on the pale body
+mask in the same normalised depth bands:
+
+| normalised depth | 0.00 | 0.12 | 0.25 | 0.38 | 0.50 | 0.62 | 0.75 | 0.88 | edge-centre |
+|---|---|---|---|---|---|---|---|---|---|
+| N.V | 0.806 | 0.853 | 0.875 | 0.890 | 0.913 | 0.910 | 0.934 | 0.965 | -0.159 |
+| 1 - N.V | 0.194 | 0.147 | 0.125 | 0.110 | 0.087 | 0.090 | 0.066 | 0.035 | +0.159 |
+
+So the body's normals DO vary across the visible width, and (1 - N.V) has a 5.5 to 1 edge-to-centre ratio - the shape a
+limb term needs is present in the geometry. At uLimbP 2.0 that ratio becomes 31 to 1, which is steeper than the
+reference's own gradient (0.725 to 0.552, a ratio of 1.3 in luminance).
+
+WHICH MEANS THE LIMB TERM'S SHAPE IS RIGHT AND ITS AMPLITUDE RESPONSE IS NOT LINEAR. At K4.0 P2.0 the measured deltas
+were +0.031 at the limb and +0.015 at the centre, a ratio of 2 to 1, where the factor's own ratio is 31 to 1. The
+linear response the factor predicts is not what the composite delivers, so scaling K until the limb reaches +0.144 will
+also raise the centre, and the ratio will not improve. The next question is not which term, it is WHERE THE LINEARITY
+GOES: the body's EMISSION is added before the tone/display transform, and the same transform that compresses the top of
+the distribution may be compressing exactly this term.
+
+The thickness term, by contrast, has geo running 0.373 at the limb to 0.125 at the centre (a 3 to 1 ratio) and it
+lifted the whole body uniformly - because geo is the half-depth at a station ALONG the body, as recorded above.
