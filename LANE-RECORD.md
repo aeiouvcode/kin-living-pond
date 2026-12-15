@@ -13915,3 +13915,49 @@ that matters most: fin contamination in the old mask produced spikes far larger 
 
 STILL PENDING: Main's eye check on /downloads/ref_mask_overlay.png. No correlation re-derived from
 this mask yet.
+
+## Re-derived on the validated mask: r falls from -0.792 to -0.450, and the body-vs-water premise is BACKWARDS
+
+Main's eye check passed the overlay with two caveats. Both were checked; one was right and one exposed
+a much larger correction.
+
+1. THE PELVIC LOBE IS REAL. The bottom edge is flat at y=411-413 through x=445, then steps to 437 at
+x=450, reaches 447 at x=460, and returns to 425 by x=500. A 24 px drop in five pixels and a 34 px lobe
+centred near x=470. Main's eye was right: the seeded growth does run below the belly line there. My
+"more than 6 px below the local median" test returned zero columns because a 25-column median follows
+a 34 px lobe rather than flagging it - the test was too weak to see what the raw edge showed at once.
+Recorded as a mask caveat: the lobe is present and it should be tightened before any measurement
+depends on the belly boundary.
+
+2. THE HEAD IS DROPPED, as Main said: the mask starts at x=306 while the snout runs to about x=275
+with the eye at 345. The eleven stations from x=350 to 630 are all inside it, so the correlation is
+unaffected, but the mask is NOT the whole body and is not recorded as such.
+
+3. BODY vs WATER LUMINANCE SEPARATION - AND THIS CONTRADICTS THE INFERENCE DRAWN FROM OUR FAILURE:
+
+     REFERENCE  body L 0.677   water L 0.683   separation -0.006
+     OURS       body L 0.557   water L 0.729   separation -0.172
+
+THE REFERENCE'S FISH SITS AT ITS WATER'S OWN LUMINANCE TO WITHIN 0.006. OURS SEPARATES BY 0.172, WHICH
+IS TWENTY-EIGHT TIMES THE REFERENCE'S MARGIN. Main read our one-pixel seeded growth as proof that "the
+subject does not separate from its ground" and proposed a value target requiring our body to sit clear
+of the water by enough that a threshold rule could find it. THE MEASUREMENT SAYS THE OPPOSITE: we
+already separate far more than the reference does, and the reference's mask needed a HUE rule because
+its luminance separation is nil. Our mask failed for a different reason - the seed pixel at the magenta
+centroid is not fish-hue, a point artefact of where the centroid lands, not a property of the picture.
+
+So the proposed value target is withdrawn before it entered anything: matching the reference on this
+measure would mean REDUCING our body-to-water separation toward zero, which is the opposite of the
+stated intent. Recorded as a retraction of a target, not as a change of mind.
+
+4. THE REFERENCE'S CORRELATION ON THE VALIDATED MASK:
+
+     stations (x, thickness, L): (350,61,0.46) (376,71,0.69) (402,93,0.58) (428,111,0.57)
+                                 (454,155,0.50) (480,171,0.51) (506,141,0.50) (532,125,0.64)
+                                 (558,123,0.68) (584,93,0.77) (610,71,0.79)
+     n = 11,  r(thickness, L) = -0.450
+
+DOWN FROM -0.792, SO MORE THAN HALF THE VARIANCE THE OLD NUMBER CLAIMED WAS AN ARTEFACT OF THE
+CONTAMINATED SPANS. r squared falls from 0.63 to 0.20. The sign survives - thinner is still brighter -
+so translucency is not refuted, but the evidence for it is much weaker than the number this unit was
+authorised on, and the arm cannot be justified at r squared 0.20 without another source of support.
