@@ -17092,3 +17092,50 @@ RULE: A CAPTURE ROUTE THAT CANNOT PIN THE POSE IS NOT A CAPTURE ROUTE, IT IS A R
 NEXT RUN, BEFORE ANY CAPTURE WORK: get --screenshot working again (the 17:18 command plus a flag is still the cheapest
 route), or prove pose pinning under X before trusting a scrot frame. Both arms (ALPHA ONE, WATER HIDDEN) are built and
 guarded and remain unphotographed, with their predictions already written.
+
+### Dec 15 18:1x - THE INSTRUMENT IS RESTORED, ALPHA-ONE KILLS THE BLEND, AND THE WATER-HIDDEN FRAME FINDS THE SHAPE
+
+INSTRUMENT (replaces `--screenshot --virtual-time-budget`, which deadlocks on this page): /tmp/cdp_shot.py drives
+chrome over CDP - launch headless with --remote-debugging-port, attach, Page.navigate,
+Emulation.setVirtualTimePolicy(budget 90000), wait for Emulation.virtualTimeBudgetExpired, then Page.captureScreenshot.
+21 s of real time per capture. PROOF IT IS THE SAME INSTRUMENT: the control build through CDP against its own
+--screenshot capture at 17:18 agrees to 0.002 in every band -
+  wBL 17:18 --screenshot  0.574 0.565 0.559 0.562 0.576 0.585 0.592 0.605  -0.031
+  wBL now CDP             0.576 0.565 0.561 0.562 0.576 0.586 0.592 0.606  -0.030
+Gate held (curl 200 in the same call as the capture) and guards held on every arm.
+
+END-STATE TARGET (Main, recorded as the target rather than a fallback): a build that renders a deterministic frame from
+its own clock and STOPS REQUESTING FRAMES once drawn, so it is measurable on any browser, any machine, a real phone,
+with no flag and no protocol. FT_WARP already proves the build can pin its own clock. AN INSTRUMENT THAT DEPENDS ON
+BROWSER FLAGS BREAKS WHEN THE BROWSER CHANGES, which is exactly what happened tonight; one that depends on the build's
+own clock only breaks when the build breaks.
+
+ARM 1 - ALPHA FORCED TO 1.0 (ALPHA_ONE_MARKER, 1 hit in the built pck, zero SHADER ERROR). PREDICTION WAS: profile takes
+the emission's limb-bright sign, edge-centre from -0.036 toward +0.10 to +0.15. RESULT:
+  BASE       0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   edge-centre -0.036
+  ALPHA 1.0  0.604 0.599 0.595 0.596 0.609 0.619 0.627 0.638   edge-centre -0.034
+  delta     -0.009 -0.006 -0.006 -0.006 -0.006 -0.005 -0.006 -0.010
+THE PREDICTION IS FALSIFIED. Forcing the translucent body opaque moves the level by 0.007 and the gradient by 0.002.
+The straight-alpha composite is NOT what hides the emission's 2.45:1.
+
+ARM 2 - WATER VOLUME HIDDEN (q.visible = false unconditional, main.gd:806; guard: source line printed, zero SHADER
+ERROR - the pck string guard does not apply to GDScript, as recorded above).
+  BASE (water on)   0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   edge-centre -0.036   background 0.534
+  WATER HIDDEN      0.401 0.455 0.469 0.492 0.528 0.559 0.613 0.628   edge-centre -0.227   background 0.090
+  delta            -0.211 -0.150 -0.133 -0.110 -0.087 -0.065 -0.021 -0.020
+NORMALISED TO ITS OWN BACKGROUND, because the arm changes the background as well as the blend: the water-hidden
+background is 0.090 and the body sits 0.311 to 0.538 above it in EVERY band, so none of that profile is background
+bleed.
+
+THE FINDING: WITH THE WATER IN FRONT REMOVED, THE BODY'S OWN GRADIENT IS LIMB-DARK BY 0.227 - the same sign as the
+pixel, SEVEN TIMES the magnitude. The water in front was doing two things at once: adding a near-uniform pedestal that
+set the level, and diluting the body's own variation down to the 0.036 this lane has chased all afternoon. The body's
+own limb-to-centre falloff is the largest number in this lane's profile work and it points the WRONG WAY against the
+reference's +0.173.
+
+TARGET NOW EXACT: the body's own shading must go from limb-dark 0.227 to limb-bright 0.173, a swing of 0.40 in the
+material; the water in front then dilutes it back to whatever the composite needs. N·V is the leading candidate with a
+measured magnitude - 0.806 at the limb against 0.965 at the centre, limb-dark by 0.159, right sign and right order.
+NEXT BUILD: dump N·V per band beside the water-hidden profile; prediction to write first - the water-hidden profile's
+shape IS N·V's shape scaled, so the correlation across the eight bands should be near 1 and the scale is the only free
+number.
