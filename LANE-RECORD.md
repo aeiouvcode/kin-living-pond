@@ -15707,3 +15707,48 @@ produce rings.
 
 It is the brightest object in the frame and it sits on the animal, so a before/after pair presented with it in place
 would be rejected on sight and would cost the credibility of the six numbers beside it.
+
+## The (217,267) artifact is a NaN in the scene render, and the post pass is only the messenger
+
+Dec 15. Six hide-tests had eliminated balls, specks, blossoms, eyes, body and (as the cause of the core) fins,
+and Main's centre/spacing discriminator was written to separate water quad, ripple meshes and the scale texture.
+Both plans were aimed at geometry. The artifact is not geometry.
+
+**1. FT_NOPOST removes it completely.** Post ColorRect hidden, nothing else changed. In the 35x35 box at
+(222,263): min L 0.039 -> 0.785, pixels below L 0.10 12 -> 0, centre pixel (0.043,0.043,0.039) -> (1,1,1).
+So the post pass generates the visible defect. It does not generate the cause.
+
+**2. The post pass is sampling a NaN.** A NaN-flag build (compile-checked, control frame still c22b0bb0)
+reports, at the artifact's 4x4 core (x 221-224, y 262-265): the sampled screen colour is NaN, while the swell
+terms, the distortion d and the UV suv are all clean and suv is inside [0,1]. A NaN cannot enter a clean sample
+of a clean coordinate: the screen texture already contains it.
+
+**3. The scene holds 686 NaN pixels in 12+ components.** Most of them spell the caption text - the band at
+y about 229 spanning x 142 to 241 is the glyph edges of "Here they come", not a fin. The artifact's core is a
+separate component. The concentric SQUARE rings are mip levels of the screen texture around a NaN sample, which
+is why they are square and why no hide-test could remove them.
+
+**4. FT_NOWATER does not touch it.** Centre unchanged at 0.043, dark pixels 12 -> 9. The water quad is out.
+
+**5. The matidx pass says the fish material owns the core.** Body, fin and the core all read the same material
+index (1.51 as written to the PNG); the water corner reads 0.00. The fish mesh rasterises the core normally
+under a different shader, so the geometry is present and it is proc.gdshader that NaNs there.
+
+RETRACTION 1 - TWO OF THE SIX ELIMINATIONS WERE VACUOUS. Mode 0 has balls = 0 in the mode table, and specks are
+gated to mode 1 or the dark scene, so FT_NOBALL and FT_NOSPECK could not have changed a pixel of the frame they
+were run on. The candidates are still out, but by construction, not by test. FT_HIDEBODY has the same problem in
+this box: the mask dump shows no body pixel anywhere in x 212-232, y 271-273, so the box never contained a body.
+A HOOK THAT HIDES SOMETHING MUST BE PROVEN TO HIDE SOMETHING THAT IS PRESENT - run it once where its target is
+visible and confirm it changes pixels, or its silence reads as an elimination.
+
+RETRACTION 2 - A DEAD POST PASS ALSO HAS NO ARTIFACT. Three builds gave an artifact-free frame and I read it as
+shader-codegen sensitivity. They were post-shader COMPILE FAILURES: a return statement is illegal in a Godot
+canvas fragment function, the post material fell back to nothing, and a frame with no post pass has no post-pass
+artifact. The frame hash is the test and the compile failure lives in the RUNTIME log, not the export log.
+
+NEXT: the NaN term in proc.gdshader at (222,263). Main's three candidates (normalize of a zero vector, pow with a
+negative exponent at x = 0, division by a dot product crossing zero at the silhouette) are the right three, and
+none of them appears in the fin branch between lines 380 and 680, which holds only pow(1-clamp(dot(NORMAL,VIEW))^2
+and exp() of a non-negative. The vertex displacement for the fin is also clean on inspection. So the term is
+outside the range searched so far and the search has to move to the body branch and to the shared code above the
+body/fin split.
