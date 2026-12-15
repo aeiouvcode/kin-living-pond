@@ -13355,3 +13355,27 @@ number whose object is unidentified.
 STATUS: skin chroma unit FAILED and reverted. proc.gdshader and body.gdshader are back to the
 shipped a3b138d state; the frame returns to c22b0bb0. Nothing about the shipped fish changed
 in this unit.
+
+## The pupil's edge, attempted by steepest gradient: instrument failed on the reference (df9831c+)
+
+Ran the steepest-gradient edge as promised, because the 239-vs-284 question cannot be settled
+by the collar argument: the count is INVARIANT to the collar change at every threshold from
+0.06 to 0.25 (drift zero), so the collar was never the contaminant, but the count is strongly
+threshold-dependent - 195 px at L<0.08, 239 at 0.10, 256 at 0.12, 269 at 0.16, 285 at 0.25.
+Every one of those is a choice of threshold, not a measurement of an edge.
+
+OURS: radial profile about the darkest-quartile centroid gives the steepest rise at r = 10.0
+to 10.5 px (0.331 -> 0.479, slope 0.162). That puts the pupil's geometric edge near r 10.2,
+area about 327 px - which is NEITHER 239 NOR 285, and larger than both.
+
+REFERENCE: the same instrument returned r = 1.5 px with a slope of 0.082, which is degenerate.
+It centred on the darkest pixel in an 80x80 window, and on this frame that landed on a dark
+edge rather than on the pupil, so the profile was taken about the wrong point. The instrument
+works on our magenta-masked eye and does not work on the reference, which has no mask.
+
+CONSEQUENCE: THE PUPIL AREA IS UNMEASURED, and the proportion claim (ours 2.23 or 1.87
+against the reference's 1.85) is NOT established either way. Recording it as TBD rather than
+picking 239 or 284: 239 is the L<0.10 count, 284/285 is the L<0.25 count, and the gradient
+says the geometric edge sits above both. A number chosen to settle an argument is not a
+measurement. The reference needs a mask or a hand-placed centre before the proportion can be
+stated at all.
