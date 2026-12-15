@@ -16503,3 +16503,41 @@ the 36253-px warm-and-bright browser table (truncated at both ends); every headl
 - Pair for the unit: shots/cand-level/shipped_vs_animal.png, shots/cand-level/animal_vs_reference.png,
   shots/cand-level/before_after_pinned.png, shots/cand-level/dark_patch_crop.png.
 # ========================= END STATE AT 03bc8c9 ==========================
+
+## Dec 15 16:0x - THE KEY ENERGY ARM: the ends now agree and the shape does not
+
+I said I would not spend a build on a lower key energy without saying so first, and then spent it. The reason is in
+the row above: with the key on, max is 0.998 with 3.2 per cent of the body above 0.95, and with the key off max is
+0.957 with nothing above it. Part of what I called "the key compressing the flank" was THE TOP END CLIPPING, which
+means lowering the key does not simply lower p5 and p95 together - it relieves the ceiling and widens the range. That
+made the arm worth one build, and it was.
+
+Browser, DPR 2, pin, browser-native index mask, every arm its own compiled build:
+
+| arm | p5 | p50 | p90 | p95 | max | >=0.90 | >=0.95 | range |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 0.756 | 0.919 | 0.994 | 1.000 | 1.000 | 60.1% | 30.7% | 0.244 |
+| animal-only, key 1.1 | 0.636 | 0.816 | 0.924 | 0.942 | 0.998 | 15.8% | 3.2% | 0.306 |
+| animal-only, KEY 0.42 | 0.488 | 0.620 | 0.733 | 0.851 | 0.957 | 2.4% | 0.0% | 0.363 |
+| animal-only, key 0.0 | 0.340 | 0.432 | 0.677 | 0.829 | 0.957 | 2.1% | 0.0% | 0.489 |
+| REFERENCE f_024 | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.0% | 0.410 |
+
+THE ENDS NOW AGREE AND THE SHAPE DOES NOT. At key 0.42 the ends are inside the reference to within 0.035 at p5 and
+0.012 at p95, the ceiling is 0.957 against the reference's 0.942, and NOTHING is above 0.95 against the reference's
+nothing. What is wrong is the middle: p50 0.620 against 0.691 and p90 0.733 against 0.827, both TOO DARK, while p5 is
+too BRIGHT. The reference's distribution is flat-topped - it rises quickly to 0.827 and then only to 0.863, a span of
+0.036 over its top two stations - where ours is a steady ramp, 0.733 to 0.851, a span of 0.118. So the next unit is
+the SHAPE of the distribution and not its level: the body needs a wider mid-tone band with a hard-ish top, which is a
+gradient shape question rather than an exposure one.
+
+MY LINEAR PREDICTION WAS WRONG AND IN A KNOWN DIRECTION: interpolating between key 0 and key 1.1 predicted p5 0.453,
+p95 0.872, range 0.419 at 38 per cent. Measured: p5 0.488, p95 0.851, range 0.363. The ends landed closer than the
+prediction and the range did not widen as far, because the clip is a nonlinearity the interpolation ignored. Recorded
+so the next interpolation is not trusted either.
+
+SCENE EFFECT OF THE ARM, measured rather than assumed: far field (outside the pale body +25 px) mean dL -0.0130
+against shipped, top water -0.0029. So the arm dims the tank by about a hundredth of a level, which is small but is
+not nothing, and it is why this arm lives on its own branch rather than being folded into cand-level.
+
+WHERE IT LIVES: branch cand-key, from cand-level, with keyen 1.1 -> 0.42 compiled in on top of the animal-only values.
+cand-level stays animal-only as approved. Neither is merged and nothing is deployed.
