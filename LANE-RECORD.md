@@ -17338,3 +17338,28 @@ was put to main for a decision rather than run.
 RULE ADDED: A CLAMPED PATH READS AS A NULL. The subtraction moved the centre 0.010 where its slope said 0.095, and the
 tell was the uniform 0.012 loss everywhere including the limb. When a lever's response is a tenth of its measured
 slope, suspect a clamp before concluding the lever is weak.
+
+### Dec 16 00:2x - PREDICTION WRITTEN BEFORE THE BUILD: THE FOG CONTROL ON THE BEST CONFIG
+
+Main's control, run before the water unit proper: is the centre held by the medium between the fish and the camera?
+Single-line ablation, `uNoFog = 1.0` in proc.gdshader (line 615, the only fog in the fish's chain), on the best
+configuration (x1.3 emission at ambient 0.45). Nothing else changes.
+
+WHAT THE CODE SAYS THE FOG IS: `fogf = 1 - exp(-max(vD - 2.0, 0)*0.5)` then `col = mix(col, uWaterCol, fogf*0.22)`,
+with uWaterCol at luminance 0.71. It is DEPTH based, so it is a function of view distance, and the fish is a small
+object at one depth - the whole body sits within a few tenths of a unit of vD. THEREFORE THE STRUCTURAL PREDICTION IS
+A UNIFORM SHIFT, NOT A TILT: every band moves by the same amount and the edge-centre gap does not change.
+
+PREDICTION, BAND BY BAND (from x1.3 amb0.45, 0.724 0.735 0.718 0.698 0.678 0.670 0.643 0.599):
+  every band -0.010 to -0.020, i.e. about 0.71 0.72 0.70 0.68 0.66 0.65 0.62 0.58
+  edge-centre STAYS +0.125, share STAYS 26.9 per cent.
+
+FAILURE SIGNATURES, NAMED BEFORE THE RUN:
+- ALL BANDS MOVE THE SAME, within 0.005 of each other: the medium is a LEVEL, not a shape. It explains why every
+  fish-side knob was dead at the centre and it CANNOT close the edge-centre gap. The water unit then has one job,
+  the level, and the crossing has to come from the water's own local variation.
+- CENTRE MOVES MORE THAN THE LIMB by more than 0.01: the fog is not acting as a uniform depth mix, which would mean
+  something is modulating it per-band and the model above is wrong. Investigate before using the number.
+- NOTHING MOVES (under 0.005): vD is under 2.0 and fogf is exactly zero - there is no medium over the fish at all,
+  and the fish is closer to the camera than 2 units. That is also a complete answer, and it would rule the medium out
+  entirely rather than partially.
