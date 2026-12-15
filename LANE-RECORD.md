@@ -16337,3 +16337,52 @@ alone barely moves it (p5 0.618, range 0.311), so ambient is not the flat term e
 RULE, not a note on one row: A TONE-BASED MASK TRUNCATES THE DISTRIBUTION IT IS SUPPOSED TO MEASURE. Warm-and-bright
 cannot contain a blue shadow side, and an index mask cannot tell a translucent body from what is behind it. Choose
 the mask from geometry or identity, and prove the mask can contain both ends before quoting any percentile.
+
+## Dec 15 15:5x - THE CONTRADICTION RESOLVED: HEADLESS IS NOT REPRODUCIBLE RUN TO RUN, THE BROWSER IS, AND THAT WITHDRAWS THE HEADLESS A/B
+
+THE TEST: the same build rendered twice, and the same build captured twice in the browser, at the pin.
+
+- HEADLESS, wPIN3 rendered twice with identical arguments (seed 7, mode 0, warp 903, shots 3): 51.0 per cent of the
+  frame differs by more than 0.02, and on the pale body mask 63.0 per cent of pixels differ by more than 0.02 with a
+  mean |dL| of 0.072. The body's p5 reads 0.673 in one run and 0.719 in the other, and p95 1.000 against 0.996. The
+  two frames are not the same frame.
+- BROWSER, wCAND captured twice: 0.0 per cent of the frame differs by more than 0.02, mean dL -0.00000, top water
+  identical to five decimals. The PNG bytes differ (compression) and the PIXELS do not.
+
+WHAT THAT SETTLES, both ways Main asked for.
+1. It is not the pair. The browser before-and-after frames are the pair they look like, and the browser is
+   deterministic, so the browser difference is real.
+2. It is the rasterisers, and the headless one is the broken instrument. Its run-to-run spread on the same build is
+   LARGER THAN THE BEFORE/AFTER DIFFERENCES I REPORTED: p5 moves 0.046 between two runs of one build, against a
+   before/after p5 move of 0.000 in the row I sent (0.673 against 0.673). That row was noise, and the six-axes
+   comparison above it is withdrawn as an A/B instrument. The reference column is unaffected (it is a video frame).
+   The axes must be re-taken in the browser or not at all.
+3. THE "56.9 PER CENT OF THE FRAME MOVED, TOP WATER +0.061" ATTRIBUTION IS WITHDRAWN. It was run-to-run noise in the
+   headless renderer, not the key light.
+
+THE KEY LIGHT, re-measured on the instrument that is reproducible. Browser, shipped against candidate, with a
+browser-native index mask (a build with uThickDbg 2, captured in Chrome at the pin, pale fish index 1, 302311 px
+after a 4 px erosion at DPR 2):
+- 79.7 per cent of the changed pixels are inside or within 25 px of the pale body.
+- Outside that region the mean change is +0.0009 in luminance with a mean |dL| of 0.0048, and 7.4 per cent of far
+  pixels move by more than 0.02. The top water moves by +0.0025.
+So keyp does reach the scene - it is a scene DirectionalLight3D by construction - and its visible effect away from the
+animal is REAL BUT SMALL, about a 0.005 mean level, not the 0.061 the headless frame claimed. The candidate is
+nearly an animal change in the browser, with a small measured scene component, and the split into an animal-only
+build is still worth doing because that component should not ride along unexplained.
+
+THE BROWSER TABLE, RE-TAKEN ON A MASK THAT CAN HOLD BOTH ENDS (browser index mask, 302311 px, same mask both rows):
+| frame | p5 | p50 | p90 | p95 | max | >=0.90 | >=0.95 |
+|---|---|---|---|---|---|---|---|
+| shipped, browser, pinned | 0.756 | 0.919 | 0.994 | 1.000 | 1.000 | 60.1% | 30.7% |
+| candidate, browser, pinned | 0.714 | 0.861 | 0.968 | 0.992 | 1.000 | 32.7% | 14.6% |
+| REFERENCE f_024 | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.0% |
+
+This SUPERSEDES the warm-and-bright table (shipped p5 0.816 / candidate 0.680). The proper mask shows the candidate
+further from the reference than that table suggested: p5 0.714 against 0.453 is 0.261 out, and p95 0.992 against
+0.863 is 0.129 out. The earlier mask was truncating the bright end as well as the shadow end, which is the same
+family of error as the two before it.
+
+RULE (extends the mask rule): AN INSTRUMENT MUST BE RUN TWICE ON THE SAME SUBJECT BEFORE IT IS USED TO COMPARE TWO
+SUBJECTS. Two runs of one build must agree; if they do not, the instrument's own spread is the first number to
+report and no before/after from it is worth quoting.
