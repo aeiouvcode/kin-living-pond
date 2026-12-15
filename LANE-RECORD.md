@@ -13261,3 +13261,41 @@ count that moves when its surroundings change is the same family as every other 
 REMAINING, MEASURED: contrast over the pupil is 0.416 against 0.467, the ring's area is 532 against 564, and the visible eye is 771 against 869.
 THE CROP NOW SHOWS WHAT THE DESCRIPTION ASKED FOR: a dark pupil inside a pale ring, set in the head, with no proud sphere. The ring is NEUTRAL where
 the reference's is a warm cream, which is the next colour question and the first one that can be asked honestly.
+
+## Ring boundary: the premise checked before the edge was touched (a3b138d, no code change)
+
+Main's item two said the reference meets the skin through a thin dark line and a soft
+transition, and that our hard circle makes the ring read as a separate object. Measured the
+radial luminance profile from the pupil centre outward, averaged over angle, quarter-pixel
+bins, both frames, at the authored centres (reference 355,375; ours 343,335).
+
+REFERENCE, r = 8 to 18 px: 0.009 at 8.50, 0.083 at 9.50, 0.194 at 10.50, 0.431 at 12.00,
+0.519 at 13.00, 0.568 at 13.50, 0.547 at 15.00, 0.601 at 17.75.
+
+It rises monotonically out of the pupil, saturates at 0.55-0.60 by 1.4 pupil radii, and
+stays. NO dip, NO dark line, and the saturated value is BELOW the surrounding skin (0.649).
+The reference's ring has no rim: it fades into the skin from underneath, always darker than
+the skin. The premise of a dark separator does not hold.
+
+OURS: 0.145 at 8.00, 0.433 at 12.00, 0.473 at 15.00, 0.497 at 17.25, 0.561 at 17.75.
+Steepest single-pixel step +0.046 at the silhouette, against the reference's +0.029 spread
+over 12.0-13.0. And ours is still climbing at 17.5 where the reference finished at 13.5.
+
+CAUSE, in one line: the ring is too wide for the pupil, not too hard at its edge.
+Reference pupil 305 px, ring 564 px -> ring is 1.85x the pupil. Ours pupil 239, ring 532 ->
+2.23x. Our pupil is within 0.4 px of the reference's equivalent radius (9.5 vs 9.9) and our
+ring matches in absolute area (532 vs 564), but the smaller pupil leaves the surplus ring
+with nowhere to go but further out, which is what produces the step.
+
+The fix is therefore either a larger pupil or terminating the ring earlier in angle
+(reference says 1.4 pupil radii, not 1.9). Not a softer edge, not a dark line. Held for
+Main's pick: a bigger pupil changes the eye's whole read, earlier termination may make the
+eye look small against the 869 px reference. Recommendation on the record is earlier
+termination, because the pupil is already a matched number.
+
+CAVEAT: ours is clipped by the skin harder than the reference's, so the radial average mixes
+skin into the outer bins at some angles. The 0.497-to-0.561 step at the silhouette is real;
+the outer absolute values carry that mixing, and the proportion line is the cleaner evidence.
+
+RETRACTION to carry: the earlier reading that our ring's outer boundary differs from the
+reference by a DARK LINE is withdrawn. The reference has no dark line there.
