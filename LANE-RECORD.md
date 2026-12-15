@@ -15190,3 +15190,41 @@ reference's p10 is sound: both are the same percentile of a similar object. Conc
 therefore lit only by ambient, is not sound, because the bottom of a gradient on a curved form still receives grazing
 light from every light in the scene. That is why the key moved it. This holds for every percentile statistic in the lane
 and for any statistic that names a physical region after a distributional cut.
+
+## Dec 15 12:1x - THE LIFT BREAKS THE END THAT WAS RIGHT, exactly as Main predicted
+
+Main's arithmetic, stated before the render: a lift of 0.31 moves the median +0.159 and p5 by +0.078, taking p5 from
+0.449 to 0.527 against the reference's 0.453 - breaking the one end that was already correct, by more than the median
+gain is worth. Measured on the render that had already run:
+
+  lift 0.00   p5 0.449  p50 0.539  range 0.317  IQR 0.179  mean 0.569
+  lift 0.31   p5 0.499  p50 0.593  range 0.292  IQR 0.162  mean 0.613
+  REFERENCE   p5 0.453  p50 0.698  range 0.422  IQR 0.222  mean 0.677
+
+p5 rose 0.050 and the median rose 0.054. **The bottom moved as far as the middle, so the lift is an intensity in
+disguise and cannot reshape the distribution.** Main's predicted +0.078 was close; the mechanism was exactly right.
+Also: the range NARROWED, 0.317 -> 0.292, because the lit end is nearer the clamp and a uniform lift buys less there.
+
+Two independent measurements now agree the lift is a flattener: it masked the hue split (0.4 at lift 0 against 5.4 at
+key 1.60) and it compresses the range. **It is a term that makes things more equal, and every target in this lane needs
+something to become less equal.**
+
+### The shape, in Main's own normalisation
+
+  median as a fraction of its own range from p5:  ours 0.284, reference 0.581
+
+Our mass is bottom-heavy, the reference's is middle-heavy. That is a distribution of light across a form, not a level,
+and it cannot be fixed by any term that scales the whole curve.
+
+### The key's size and softness: what the engine actually offers
+
+Checked rather than assumed. DirectionalLight3D in Godot 4.3 exposes `light_angular_distance` and `shadow_blur`, and
+both affect the SHADOW MAP's softness. Neither changes the diffuse terminator on a smooth body, which is set by N·L and
+stays sharp whatever the source's angular size, because the Compatibility renderer has no area lights. So the parameter
+Main named exists and does not do the thing it needs to do.
+
+**What does move mass from the bottom to the middle without touching intensity is the key's DIRECTION.** The key is at
+rotation (-50, -30, 0). If its azimuth does not face the camera-facing flank, most of the visible body sits near the
+terminator, which is exactly a bottom-heavy distribution: a large dark area, a small bright one. Rotating the key toward
+the visible flank would move the median up the curve with the darkest occluded end unchanged - the same
+shape-not-level property, from a rotation instead of a softness.
