@@ -16386,3 +16386,29 @@ family of error as the two before it.
 RULE (extends the mask rule): AN INSTRUMENT MUST BE RUN TWICE ON THE SAME SUBJECT BEFORE IT IS USED TO COMPARE TWO
 SUBJECTS. Two runs of one build must agree; if they do not, the instrument's own spread is the first number to
 report and no before/after from it is worth quoting.
+
+## Dec 15 15:5x - THE ANIMAL-ONLY BUILD BEATS THE CANDIDATE ON EVERY PERCENTILE: the key relight was hurting
+
+Browser, DPR 2, pinned, the same browser-native index mask for all three rows (302311 px):
+
+| build | p5 | p50 | p90 | p95 | max | >=0.90 | >=0.95 |
+|---|---|---|---|---|---|---|---|
+| shipped | 0.756 | 0.919 | 0.994 | 1.000 | 1.000 | 60.1% | 30.7% |
+| candidate, three values PLUS keyp -11 | 0.714 | 0.861 | 0.968 | 0.992 | 1.000 | 32.7% | 14.6% |
+| ANIMAL-ONLY, three values, keyp untouched at -50 | 0.636 | 0.816 | 0.924 | 0.942 | 0.998 | 15.8% | 3.2% |
+| REFERENCE f_024 | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.0% |
+
+THE SPLIT SETTLES IT: removing the key light change improves every percentile. p5 0.714 -> 0.636 against the
+reference's 0.453, p95 0.992 -> 0.942 against 0.863, and the fraction above 0.95 falls from 14.6 to 3.2 per cent. So
+keyp -11 was BRIGHTENING the pale body, not dimming it, and the four-value candidate I sent was worse than three of
+its own four values. The animal-only build is the candidate now; keyp goes back to -50.
+
+Remaining gap on the animal-only build: p5 0.183 above the reference and p95 0.079 above, with 3.2 per cent still
+above 0.95 against the reference's 0.0. That is the floor to chase, and it is now the only open measurement.
+
+Far field, animal-only against shipped: mean dL -0.0039 (the four-value candidate was +0.0009). The tank dims very
+slightly even with the key untouched, which is the pale fish's own contribution to the frame; it is small and it is
+recorded rather than explained away.
+
+The before/after pair and the reference pair for this build are shots/cand-level/shipped_vs_animal.png and
+shots/cand-level/animal_vs_reference.png.
