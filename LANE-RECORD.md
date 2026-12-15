@@ -15309,3 +15309,52 @@ the key's CAST SHADOW or the body's own OCCLUSION, and the test that separates t
 
 If killing the shadow changes nothing there, the contrast is self-occlusion on the form and the remaining gap is a
 GEOMETRY unit: the reference's tonal range would be a property of its animal's shape rather than of its light.
+
+## Dec 15 12:4x - CLOSURE OF THE SHADOW PROGRAMME, AS A MEASURED RESULT
+
+### The last branch, closed by test rather than by exhaustion
+
+FT_NOSHADOW at pitch -5 returned a **byte-identical frame**, sha c520eadb, the same as the shadow-on render. The reason
+is in the tree: `shadow_enabled` appears nowhere in main.gd except the FT_NOSHADOW line that sets it false, and
+DirectionalLight3D defaults to shadows OFF. **There is no cast shadow in this scene at all, and there never was.** The
+hook was a no-op and the identical hash is the proof.
+
+So the dark side of the fish is N-L shading plus the form's own self-occlusion. No cast shadow exists to contribute the
+reference's dark tail.
+
+### The enumeration, complete
+
+  ALBEDO CHROMA   closes chroma exactly (0.1749, and 0.1803 with a neutral fill, against 0.1804) and makes the swing
+                  slightly WORSE - the lit side darkens more than the shadow side.
+  FILL COLOUR     raises shadow chroma to within 0.0001 of the reference and does not collapse the hue split.
+  FILL LEVEL      moves the shadow 0.030 for a 44 per cent cut. Weak.
+  PALE LIFT       moves p5 as far as p50 and NARROWS the range. An intensity in disguise and a flattener.
+  BACKLIGHT       the only term that reaches the reference's swing, and it does so by widening the hue split to 43.7
+                  degrees. Swing and split are in direct conflict through it.
+  KEY INTENSITY   moves p5 and p50 together. Lit L needs 1.50, swing needs 1.97; no value gives both.
+  KEY DIRECTION   reaches the reference's midfrac (0.576 against 0.579) and spends the range. A one-parameter family
+                  cannot reach a point off its own curve.
+  TONE CURVE      no monotone family with fewer than four parameters fits; the largest residual is at p5 and the residual
+                  changes sign four times.
+  CAST SHADOW     does not exist in this scene.
+
+### The conclusion
+
+**This build's fish has a narrower tonal range than the reference photograph's because it is a different form.** The
+reference is a different animal at a different angle with a different silhouette, and a percentile distribution encodes
+the shape of the object that produced it. Our range is 0.274 to 0.334 depending on the key's angle; the reference's is
+0.422. Matching it would need the BODY'S GEOMETRY changed - a modelling unit, and the owner's call, not a lighting one.
+
+### Which means the percentile curve is not a defect metric for this build
+
+It stops being a target and becomes a documented difference. Chasing it further would be chasing a different animal's
+silhouette with lights, and every lever that could do it has now been measured.
+
+### What is actually left, and it is small
+
+  HUE       346.9 against the reference's 14.6, twenty-eight degrees, shape-independent. Fixed exactly by an
+            output-space rotation, which is agreed and not yet built.
+  CHROMA    CLOSED at PC 0.25, within a ten-thousandth.
+  SPLIT     0.4 at G 0.75 against the reference's 0.1. Effectively closed.
+  LIT L     0.894 against 0.888 at lift 0.60. Closed.
+  RANGE     the known limitation above.
