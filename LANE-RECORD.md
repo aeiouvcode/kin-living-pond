@@ -16177,3 +16177,74 @@ already flat and bright, and dimming the specular was wrong because the specular
 INSTRUMENT LIMIT FOUND: the browser cannot read environment variables, so every FT_ hook is headless-only. The
 browser after-frame came back byte-identical to the before for exactly that reason and is not evidence about the
 fix. ANY BROWSER A/B NEEDS THE VALUES COMPILED IN, not set through the environment.
+
+## Dec 15 15:4x - THE FOUR VALUES COMPILED IN: a real move toward the reference, and the axes row it replaces was measured on a mask that could not see the shadow
+
+CHANGE: uPaleLift 0.60 -> 0.00, uPearlChroma 0.10 -> 0.32, uHueRot 0.0 -> 28.0, keyp -50.0 -> -11.0, compiled
+into main.gd because the browser cannot read environment variables (the trap recorded at the end of the previous
+section). Build 0, export clean, runtime log free of SHADER ERROR. It lives on branch cand-level, NOT on deep2.
+
+### THE BROWSER FRAME AT THE PIN, percentiles of the pale fish, one mask for both rows
+
+The mask is the shipped frame's fish region (36253 px) applied to both frames, because a per-frame warm-and-bright
+rule is not a fixed region: in the candidate frame its largest component merged with a bright region left of the
+fish (34872 px at mean 0.968/0.892/0.865). Both rows are therefore measured inside the shipped frame's mask.
+
+| frame | p5 | p50 | p90 | p95 | max | >= 0.90 |
+|---|---|---|---|---|---|---|
+| shipped, browser, DPR 2, pinned | 0.816 | 0.912 | 0.968 | 0.981 | 0.998 | 57.0% |
+| candidate, browser, DPR 2, pinned | 0.680 | 0.836 | 0.929 | 0.945 | 0.984 | 18.2% |
+| REFERENCE f_024, own seeded mask 31279 px | 0.453 | 0.698 | 0.833 | 0.875 | 0.948 | 2.4% |
+
+Every percentile moved toward the reference and the clipped fraction fell by two thirds. THE ENDS DO NOT AGREE:
+p5 is 0.227 above the reference and p95 is 0.070 above. By Main's rule the level is called right when the ends
+agree, so the level is not right.
+
+WHAT THE ENDS SAY: the candidate's body has almost no dark end of its own. Inside the index mask p1 is 0.062 and
+p2 0.079, and both come from one compact patch 44x80 px centred (274,456) - the head and gill area. The body
+proper starts at 0.67. The reference's body runs 0.45 to 0.95 as a gradient. So the remaining defect is that the
+pale fish is uniformly bright with one dark patch, not that it has a bright spot, and the fix is a wider gradient
+rather than a dimmer body: dimming lowers p95 and p5 together and cannot close a 0.227 gap at the bottom while the
+top is only 0.070 out.
+
+### THE SIX AXES, on a mask that can contain a shadow
+
+The previous row used a 5437-px mask on a warm-and-bright rule. A warm-and-bright rule CANNOT CONTAIN A BLUE
+SHADOW SIDE, so the shadow-hue and range columns of that row measured a truncated distribution. Reproduced as a
+mask effect rather than a build effect: truncating the candidate body to warm > 0.05 and L > 0.62 gives shadow hue
+21.5, lit 20.9, split 0.6 against the recorded 19.5 / 18.5 / 1.0. The chroma columns are not reproduced by any
+truncation tried (recorded 0.1736 / 0.1994; truncation gives 0.20 / 0.08-0.10), so the recorded row's exact mask is
+still unidentified and ITS CHROMA COLUMNS ARE UNREPRODUCIBLE and should not be quoted.
+
+Re-derived mask: the build's own fish index at the pin (FT_THICK=2), pale fish index 1, 80253 raw px, 73582 after
+a 2 px erosion, the same mask for all three rows. Headless, mode 0, seed 7, t=15.100.
+
+| build | shadow hue | shadow chroma | lit hue | lit chroma | split | skew | range | clip |
+|---|---|---|---|---|---|---|---|---|
+| REFERENCE f_024 (seeded mask, eroded 2) | 14.9 | 0.1840 | 14.9 | 0.2124 | 0.0 | -0.250 | 0.410 | 0.0% |
+| shipped material at the pin | 230.8 | 0.1295 | 61.6 | 0.0046 | 169.2 | -3.167 | 0.327 | 9.9% |
+| candidate | 8.3 | 0.0748 | 29.8 | 0.0398 | 21.5 | -3.407 | 0.306 | 2.3% |
+
+The shadow went from blue (230.8) to warm (8.3), 6.6 degrees from the reference against 216 before: the axis the
+reference actually has is now on the correct side of the wheel. Split 169.2 -> 21.5 against 0.0. Clipped 9.9 ->
+2.3 against 0.0. RANGE WENT THE WRONG WAY, 0.327 -> 0.306 against 0.410, which is the same finding as the p5 gap
+read a second way.
+
+TRAP: the skew column is a patch detector on this frame, not a shape statistic. Both of our builds read about
+-3.2 because of the dark patch above; the reference's -0.25 has no such patch. Do not read that column until the
+patch is explained.
+
+TRAP (frame level): the top background is byte-identical between the two browser frames (mean 0.724/0.740/0.882 in
+both), so the pin holds. But a band beside the fish (x10-200, y830-1060) and the lower frame moved: in the band
+L 0.883 -> 0.851 and R-B -0.021 -> +0.022; below, L 0.853 -> 0.824. That is a real change outside the body and it
+is NOT ATTRIBUTED. A dimmer animal lighting the tank floor less is consistent with it and is a hypothesis, labelled
+as one.
+
+### VERDICT AND WHERE IT LIVES
+
+PARTIAL. Hue, split and clipping are corrected toward the reference; the level and the tonal range are not. The
+open unit is unchanged - the pale fish's level - and it is now specific: the body needs a dark end near 0.45 while
+keeping its lit end near 0.87.
+
+Branch cand-level carries the four values. deep2 HEAD still carries the shipped material, the shipped frame is
+c22b0bb0 verified at 0146a71, and nothing here is deployed. Deploying stays gated on the owner's word.
