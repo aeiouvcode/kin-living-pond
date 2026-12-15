@@ -195,7 +195,11 @@ func _ready():
 	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.8
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = ambt; e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else amben
 	env.environment = e; add_child(env)
-	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
+	# FT_KEY (Dec 15 11:5x). The key had no override. The shadow is made of ambient + backlight + emission and the key adds
+	# only on the lit side, so the key is the one knob that should move lit L and the swing while leaving the shadow and the
+	# shadow/lit hue split where they are. 1.1 is the shipped value and must be byte-identical.
+	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 1.1
+	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = keyen; add_child(l)
 	# SHADOW PROBE (Dec 14 05:0x). A thin fin sheet beside the body casts a straight soft-edged band of roughly constant width, which
 	# is exactly what the unexplained line across the body looks like, so the shadow can be removed on its own.
 	if OS.get_environment("FT_NOSHADOW") != "": l.shadow_enabled = false

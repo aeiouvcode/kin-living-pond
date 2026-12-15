@@ -15077,3 +15077,53 @@ shadow luminance WITHOUT giving it the backlight's hue.
 
 0.0108 -> 0.0106 in shadow L. The backlight is set per-branch with uDark, so it is near-pale-only but not exactly, and
 the small move is expected for the same reason the fill moved it.
+
+## Dec 15 11:5x - THE KEY ARM: the key reaches the shadow, and no key value gives both lit L and the swing
+
+FT_KEY added (1.1 shipped, byte-identical verified). Run at backlight 1.0, lift 0.00, PC 0.25, G 0.75 - the
+configuration where four of the five numbers were already near the reference.
+
+  key    shadow hue chroma  L      lit hue chroma  L      split  swing
+  1.10     346.9  0.1663  0.471    346.5  0.1932  0.802    0.4   0.331
+  1.35     349.5  0.1809  0.496    347.6  0.2076  0.866    1.9   0.370
+  1.60     351.4  0.1944  0.520    346.0  0.1839  0.906    5.4   0.386
+  REF       14.6  0.1804  0.458     14.5  0.1908  0.888    0.1   0.430
+
+  SLOPE shadow L      +0.098 per unit key
+  SLOPE lit L         +0.208
+  SLOPE swing         +0.110
+  SLOPE shadow chroma +0.056
+
+### The prediction split cleanly in two
+
+RIGHT: lit L rises 0.802 -> 0.866 -> 0.906 toward 0.888, and the swing rises 0.331 -> 0.370 -> 0.386 toward 0.430.
+
+WRONG, and it is Main's stated finding condition: **the shadow moves too.** Shadow L 0.471 -> 0.496 -> 0.520, shadow
+chroma 0.1663 -> 0.1809 -> 0.1944, and the split 0.4 -> 1.9 -> 5.4. The key reaches the shadow, so the shadow is not
+purely ambient plus backlight.
+
+The reason is in the statistic rather than the scene: p10 is the LEAST-LIT decile of a curved body, not an UNLIT set.
+On a 3D form some of those pixels still face the key at a grazing angle, so raising the key raises them. **A p10 on a
+curved surface is not a shadow; it is the bottom of a gradient.** That is why the key cannot be separated from the
+shadow by this knob, exactly as Main said it would mean.
+
+### And the key cannot reach the swing without overshooting lit
+
+  to reach lit L 0.888 needs key 1.50 (from the slope fit)
+  to reach swing 0.430 needs key 1.97
+  at key 1.97 lit L would be 0.802 + 0.208*(1.97-1.10) = 0.983, far past the reference's 0.888 and into the clamp
+
+So there is NO key value that gives both. The best single value is around **1.45**, where lit L is about 0.887 (exact)
+and the swing is about 0.387 - 0.043 short - with shadow L about 0.505 (0.047 high) and chroma about 0.186 (0.006 high).
+
+### What that leaves
+
+At key 1.45 four of the five numbers are at or near the reference and the swing is 90 per cent of the way. The residual
+0.043 of swing requires the shadow to come DOWN while the lit stays, and the two terms that move the shadow without
+moving lit much are the ambient (weak: 0.030 per 0.35 of energy) and the backlight (strong: shadow 0.471 -> 0.327 when
+killed, lit only 0.802 -> 0.784). **So the backlight IS the right shadow-side knob after all, and Main's instruction to
+leave it alone until the key was measured is what makes that statement a measurement rather than a guess.**
+
+  backlight 0.5 with key raised: shadow falls hard, lit falls slightly, so the swing gains on both counts at once.
+  That pair is the next sweep, and it is a pair rather than a single arm because the two knobs move the same two numbers
+  in opposite directions.
