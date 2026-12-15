@@ -100,6 +100,10 @@ uniform float uFishIdx = 0.0;
 // the pale fish ONLY and independent of every light, which is why the moor's shadow sits at 0.024-0.050 and the pale
 // fish's at 0.66. 0.60 is the shipped value and FT_PALE=0.60 must be byte-identical to it.
 uniform float uPaleLift = 0.60;
+// THE PEARL'S CHROMA, made a parameter (Dec 15 11:2x). The pale tint was (1.0, 0.90, 0.90), a chroma of 0.10, and the
+// rendered shadow chroma at lift 0 is 0.1020 against the reference's 0.1804. The empirical transfer is near 1:1, so the
+// tint needs about 0.177. 0.10 is the shipped value and FT_PC=0.10 must be byte-identical to it.
+uniform float uPearlChroma = 0.10;
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -305,7 +309,7 @@ void fragment(){
 		// sign is the other way: the reference's pale body sits about 0.20 ABOVE its water (f017: body 0.89,
 		// water 0.688) and ours sits at it (-0.010). So the dim was chasing a mis-measured difference and made
 		// the pale fish a ghost. Removed.
-		pearl *= mix(vec3(1.0), vec3(1.0, 0.90, 0.90), 1.0 - uDark);
+		pearl *= mix(vec3(1.0), vec3(1.0, 1.0 - uPearlChroma, 1.0 - uPearlChroma), 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));

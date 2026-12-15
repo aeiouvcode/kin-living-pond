@@ -14867,3 +14867,48 @@ moves it by 0.008. There is a FLOOR at lift 0.
 Neither end is right and no value is: the reference's 0.430 swing is outside this term's entire range. A lift near
 0.15-0.25 balances the two, and the swing still needs the ambient/key ratio to supply the rest. **Nothing is
 deployed.** 0.60 remains the shipped value.
+
+## Dec 15 11:2x - THE PEARL CHROMA ARM: two of the four numbers land, and the transfer is not 1:1
+
+uPearlChroma parameterised. The pale tint was the literal `vec3(1.0, 0.90, 0.90)` in proc.gdshader, a chroma of 0.10,
+applied as `pearl *= mix(vec3(1.0), tint, 1.0 - uDark)` so it reaches the pale fish only. FT_PC=0.10 renders
+byte-identical to c22b0bb0, verified.
+
+Prediction stated before the render: the empirical transfer looked near 1:1, so chroma 0.1020 against a reference of
+0.1804 needed a tint chroma of about 0.177. **That prediction was wrong about the transfer and right about the
+direction.** The measured transfer is 0.56 per unit of tint chroma on the shadow side and 0.76 on the lit side.
+
+  PC        shadow hue  chroma   L      lit hue  chroma   L      swing
+  0.100       336.2    0.0909  0.662    327.6   0.0832  0.953   0.291   shipped
+  0.177       343.3    0.1331  0.641    339.5   0.1419  0.923   0.282
+  0.250       347.3    0.1749  0.622    344.4   0.1969  0.894   0.272
+  REFERENCE    14.6    0.1804  0.458     14.5   0.1908  0.888   0.430
+
+  MOOR CONTROL, unchanged to four decimals at every PC: shadow L 0.0108 chroma 0.0205, lit L 0.1969 chroma 0.1694.
+
+### What landed at PC 0.25
+
+  CHROMA      shadow 0.1749 against 0.1804 = 97 per cent; lit 0.1969 against 0.1908 = 103 per cent. CLOSED.
+  LIT L       0.894 against 0.888, within 0.006. CLOSED.
+  HUE         347.3 / 344.4 against 14.6 / 14.5 - 27 to 30 degrees short, and the direction is right: every increase
+              of tint chroma walked the hue toward red (336.2 -> 343.3 -> 347.3). The albedo does part of the hue work
+              because the tint is red-dominant while the ambient is blue.
+  SHADOW L    0.622 against 0.458, still 0.164 high.
+  SWING       0.272 against 0.430, and WORSE than shipped (0.291). Shadow L fell 0.040 while lit L fell 0.059, so the
+              gap narrowed rather than widened.
+
+### The honest reading
+
+Two of four numbers are closed by one albedo change and the other two are now the only ones left. The swing getting
+slightly worse is the interesting part: the more chromatic albedo darkens the lit side more than the shadow side, which
+is the opposite of what tonal range needs. So the swing cannot be bought from the albedo and must come from the light
+ratio, which is where Main already pointed.
+
+**Nothing is deployed. FT_PC defaults to 0.10, the shipped albedo, and the shipped frame is byte-identical.**
+
+### Next, in Main's order
+
+  1. Re-run the pale-lift sweep at PC 0.25. The emission is proportional to col, so a more chromatic col changes the
+     emission's magnitude and the old sweep's numbers no longer apply. This is why the albedo went first.
+  2. The key alone, ambient held at 0.8, with lit L reported beside swing. The ambient is the weak lever on swing
+     (+0.011 for a 44 per cent cut), so the key is the only candidate left.
