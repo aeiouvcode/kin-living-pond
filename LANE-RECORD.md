@@ -16592,3 +16592,17 @@ Superseded, do not quote: the 5437-px warm-and-bright axes row; the 36253-px bro
 - Pairs in shots/cand-level/: shipped_vs_animal.png, animal_vs_reference.png, key042_vs_reference.png,
   before_after_pinned.png, dark_patch_crop.png.
 # ========================= END STATE AT 718c8f0 ==========================
+
+## Dec 15 16:0x - THE AIM OF THE SHAPE ARM IS THE GRADIENT, AND THE KEY IS HELD WHILE IT RUNS
+
+Stated as the aim rather than as a side effect: the reference's pale fish runs from a DARKER OLIVE-GREY BACK to a PALE
+CREAM BELLY, and that gradient is what the flat-top in the distribution is made of - a wide band of mid-tones under a
+hard top, which is 0.827 to 0.863 across its top two stations where ours ramps 0.733 to 0.851. So the shape arm is
+aimed at producing that gradient, and the two things Main named as missing from the frames - the dark back and the
+scale texture - are what the same work has to deliver. The eye is separate and is still open.
+
+THE KEY IS HELD AT 0.42 FOR THE SHAPE ARM. Moving it at the same time would make the two effects inseparable, which
+is how the four-value candidate went wrong in the first place.
+
+RULE, from the failed interpolation: the top-end clip is a nonlinearity, so any interpolation across the key range is
+invalid wherever the ceiling is engaged. Do not trust one there; build the arm and measure it.
