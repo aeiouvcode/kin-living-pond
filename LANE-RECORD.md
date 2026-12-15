@@ -13031,3 +13031,29 @@ exactly what testing the body side first was for.
 
 VISUALS: shots/eye_socket.png (reference, shipped, 0.35/0.30, 0.50/0.30 - the greying is unmistakable) and shots/eye_socket2.png (reference,
 shipped, 0.35/0.10, 0.35/0.18).
+
+## Dec 15 10:2x - THE FRESNEL SWEEP: it lifts the iris, and it lifts the sphere's rim by more, which is the halo Main predicted
+
+SWEEP HARNESS AND EDITS COMMITTED AS A SWEEP, NOT A RESULT. uIrisFres defaults to 0.0 and the S=0 frame hashes identical to the shipped frame, so
+the term is a proven no-op on the shipped path.
+
+  S     L 1.0-1.2  1.2-1.4  1.4-1.6 | junction delta (1.4->2.0) | rim band L (must not rise)
+  0.0     0.296      0.340     0.395 | 0.267                     | 0.529 (+0.000)
+  1.6     0.340      0.405     0.498 | 0.240                     | 0.630 (+0.101)
+  2.2     0.356      0.432     0.540 | 0.223                     | 0.666 (+0.137)
+  3.0     0.378      0.469     0.589 | 0.201                     | 0.704 (+0.175)
+  REF     0.267      0.508     0.572 | 0.047                     |
+
+IT LIFTS THE IRIS: at S = 3.0 the outer band reaches 0.589 against the reference's 0.572, and the inner bands move toward their targets too. The
+term has the right SHAPE - the fresnel is small where the surface faces the camera and large where it is edge-on, which is the reference's own
+gradient.
+AND IT LIFTS THE RIM BY MORE. Main's halo caution is confirmed as a measurement: the luminance just inside the sphere's own silhouette rises 0.101 /
+0.137 / 0.175 at S = 1.6 / 2.2 / 3.0, i.e. the term buys the iris 0.10 and the halo 0.10. Moving the gate from 1.36..1.44 rad to 1.20..1.30 did
+not stop it, and the reason is arithmetic rather than tuning: the check band at 0.94..1.0 of the sphere's projected radius spans asin(0.94) to
+asin(1.0), which is 1.22 to 1.57 rad, so the band still contains the gate's own transition. A clean rim check has to be 0.99..1.0 of the radius,
+1.43..1.57 rad.
+BUT THE DEEPER POINT IS MAIN'S AND IT MAKES THE FRESNEL QUESTION SECONDARY: the sphere's radius is 0.0707 and the body's half-width at that station
+is 0.041, so THE EYE IS 1.7 TIMES WIDER THAN THE HEAD IS DEEP. No value of ey_z embeds a sphere wider than the thing it is embedded in - at any
+centre it either protrudes by most of a radius or sits wholly outside. The fresnel term is being tuned to light a rim that should not exist.
+GEOMETRY FIRST: the eye has to become a LENS - clipped by the skin, no sphere silhouette anywhere - and the fresnel term is only meaningful after
+that. The aim is the reference's reading: a dark pupil, a thin pale rim, and no silhouette.

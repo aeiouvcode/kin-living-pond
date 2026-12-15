@@ -7,6 +7,9 @@ uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
 uniform float uRimW = 0.35;   // the rim-glow weight, so each term in EMISSION can be removed on the shipped path and measured
 uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
+uniform float uIrisFres = 0.0;   // THE IRIS'S FRESNEL RIM, 0 = shipped. The iris's outer band is edge-on where diffuse falls away, which is why
+                                  // neither the albedo (clipped at k=1.2) nor emission as it stands (7 per cent) can lift it. Gated by ANGLE to the iris
+                                  // so it cannot brighten the sclera at the sphere's silhouette and put a halo where the sphere meets the head.
 uniform float uIrisLum = 1.0;
 uniform float uIrisDesat = 0.0;   // HOW MUCH OF THE IRIS'S SATURATION IS REMOVED, 0 = shipped. Added for the three-point sweep (Dec 15 08:1x)
 uniform float uEyeVal = 0.0; uniform float uEyeCut = 1.05; uniform float uEyeRough = 0.05; uniform float uEyeSpec = 0.6; uniform float uEyeSpecP = 1.0; uniform float uEyeArc = 1.5; uniform float uEyeArcC = 0.0;   // the eye's value structure: a bright sclera ring against a near-black head
@@ -231,7 +234,18 @@ void fragment(){
 	// to the tank rather than to the material.
 	float blob2 = 1.0 - step(0.5, uEyeVal);
 	vec3 catchCol = mix(vec3(1.0), vec3(0.62, 0.72, 0.90), step(0.5, uEyeVal));
-	EMISSION = (vec3(1.0,0.8,0.55)*fr*uRimW + catchCol*(c1*tw + c2*blob2)*mix(uEyeEmit, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
+	// THE IRIS RIM (Dec 15 10:1x). ang maps to pupil radii as sin(ang)/sin(0.61), so the band the reference lights at 0.572 - 1.4 to 1.6 pupil
+	// radii - sits at ang 0.93 to 1.16, where N.V is 0.54 to 0.40. A squared fresnel there gives 0.21 to 0.36, while at the inner band's ang 0.61 it
+	// gives 0.03: THE TERM IS ALREADY THE SHAPE THE REFERENCE HAS, bright at the outer iris and nearly absent next to the pupil.
+	// The mask cuts it off at 1.36..1.44 rad so nothing lands on the sclera, which is Main's caution made mechanical.
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	// THE GATE HAD TO MOVE, AND THE RIM CHECK IS WHAT CAUGHT IT (Dec 15 10:2x). At 1.36..1.44 the rim band - the luminance just inside the
+	// sphere's own silhouette - ROSE by 0.051 / 0.083 / 0.114 at S = 0.8 / 1.2 / 1.6, which is Main's halo, measured. The cause is geometry: the
+	// silhouette sits at asin(0.97) = 1.33 rad, INSIDE the old gate, where the fresnel is already 0.58. The measured iris ends at 1.16 rad - that is
+	// 1.6 pupil radii - so a gate at 1.20..1.30 keeps every band the reference actually has and excludes the silhouette entirely.
+	float irisMask = 1.0 - smoothstep(1.20, 1.30, ang);
+	vec3 irisRim = vec3(0.85, 0.72, 0.58) * fres * uIrisFres * irisMask;
+	EMISSION = irisRim + (vec3(1.0,0.8,0.55)*fr*uRimW + catchCol*(c1*tw + c2*blob2)*mix(uEyeEmit, uEyeSpec, step(0.5, uEyeVal)) + emit_tint*0.12*emit_face) * (1.0 - lid*step(0.001, blink)*0.7);
 	// THE INTERIOR RENDERS PALE (Dec 13 15:0x). The albedo under the face is already 0.035, but at ROUGHNESS 0.05 with
 	// SPECULAR 1.0 the eye is a mirror, and a mirror pointed at a bright tank reflects the tank - which is why the matched
 	// crop showed a pale interior where the reference has a dark dome with one small sheen. uEyeRough lets that be tested
