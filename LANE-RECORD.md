@@ -16673,3 +16673,36 @@ the reference carries 0.1 per cent. That is the frame, not the pale body, and it
 PRESENTATION RULE FROM MAIN, now applied: a before/after whose change is invisible at full-frame scale is not
 evidence. shots/cand-level/gradient_crop_2x.png is the same body crop in both frames at 2x, which is the form this
 unit's pairs take from now on.
+
+## Dec 15 16:2x - THE MID-BAND IS BODY EMISSION, AND THE CRUSHED SHADOWS ARE THE MOOR
+
+WHICH TERM SETS THE MID-BAND, asked by removing one term. The body carries an additive, view-independent water-colour
+emission (proc.gdshader:626). Switched off with uBodyEmis = 0, everything drops and the distribution narrows:
+
+| build | p5 | p50 | p90 | p95 | max | >=0.90 | range | sd |
+|---|---|---|---|---|---|---|---|---|
+| cand-grad, emission on | 0.439 | 0.619 | 0.733 | 0.851 | 0.957 | 2.4% | 0.412 | 0.111 |
+| cand-grad, body emission OFF | 0.332 | 0.385 | 0.443 | 0.674 | 0.847 | 0.0% | 0.342 | 0.085 |
+| REFERENCE | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.410 | 0.134 |
+
+So the emission supplies 0.234 of the body's p50 and 0.290 of its p90, against 0.177 at p95. IT IS THE LARGEST SINGLE
+TERM IN THE BODY and it is view-independent by construction, which is why a gamma on the albedo could not move the
+mid-band: the albedo multiplies a key that is dim at 0.42, and the additive term is what most of the flank is made of.
+The mid-band is therefore a RATIO between a uniform term and a directional one, not a curve, and the arm that lifts the
+mid has to trade one for the other rather than remap either.
+
+WHAT A FLAT-TOP NEEDS, stated as the next hypothesis rather than as a plan: the reference has a large area uniformly at
+0.83 and a small bright cap above it; ours has a small cap at 0.85 and most of the flank at 0.62-0.73. A wider
+uniformly-lit area is a shape-and-normal question (how much of the flank faces the key at a similar angle), not a
+colour one. Emission raised and the key raised with it is the trade to test first, because both ends currently agree.
+
+THE CRUSHED SHADOWS ARE THE MOOR, measured by where the dark pixels sit. Our candidate frame carries 113846 px below
+0.05 luma (7.5 per cent of the frame); 83.2 per cent of them are inside the moor's own body index and 16.8 per cent
+are in neither body (a region x101-798 y439-1144, the flowers and the shadowed background between the animals). NONE
+are in the pale body. The reference carries 469 px below 0.05 (0.07 per cent) and 0.08 per cent below 0.10. So the
+75-fold difference is the moor's shadow side being essentially black where the reference's never is, and the unit
+belongs to the moor, not to the water and not to the pale fish.
+
+CAVEAT FROM MAIN, recorded: the frame-wide p90 moving from 0.802 to 0.955 across reference frames is a weaker witness
+than it looks, because the frame is 63.6 per cent water and that number is partly the water. The fins-in-the-same-frame
+comparison is what establishes that the shoulder belongs to the animal; the cross-frame movement supports it.
