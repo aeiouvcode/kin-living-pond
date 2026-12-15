@@ -15777,3 +15777,36 @@ aberration offsets and the distortion - rather than anything in the scene's shad
 
 Instruments: control frame c22b0bb0 from the same build, so the hook patch is inert with the hook off. Runtime
 log clean, no SHADER ERROR, checked before either frame was read.
+
+## CAUSE FOUND: the artifact is the SCREEN TEXTURE'S MIP SELECTION, not a NaN and not a scene object
+
+Dec 15. Three dumps from inside the post pass at the core pixel (222,263), caption hidden so no NaN is in play:
+
+  texture(scr, uv)                = (1.000, 1.000, 1.000)   the screen texture is WHITE there
+  texture(scr, suv)               = (0.043, 0.043, 0.039)   the shipped sample is near-black
+  textureLod(scr, suv, 0.0)       = (1.000, 0.977, 0.984)   same coordinate, forced LOD 0, WHITE again
+
+Same texture, same coordinate, one LOD argument apart. suv itself is clean and barely moved: raw 0.5294/0.2863
+against uv 0.5388/0.2874, a shift of about four pixels in a white field. So nothing is NaN, nothing is out of
+range, and the scene is innocent. THE AUTOMATIC MIP LEVEL, chosen from the coordinate's screen-space derivative,
+is what returns the dark value - and that is also what draws the rings, one ring per mip step, and the disc, the
+coarser levels over a wider footprint. Every earlier reading of this as a NaN was a reading of a BLACK SAMPLE
+that the NaN flag could not see, because a failed texture fetch returns 0, not NaN. A NaN TEST IS NOT A
+BLACK-PIXEL TEST and I used it as one for two rounds.
+
+**THE FIX REMOVES IT COMPLETELY.** Sampling the three channels with textureLod(...,0.0): box min 0.956, centre
+(1,1,1), zero dark pixels, and no isolated dark spot anywhere in the frame - the count of isolated dark
+components 2 px or larger goes to 0.
+
+**AND IT IS NOT A FREE FIX.** The same render differs from the shipped frame in 23,975 pixels by more than 0.02
+(max 0.961, at the core itself where black became white), spread across the whole frame x 36-377, y 0-897. The
+automatic LOD was adding a small blur across the frame, and forcing LOD 0 takes it away. That blur is part of
+what the shipped frame looks like and the shipped frame was tuned against the reference, so the fix has to be
+judged on the reference comparison, not on the artifact alone. The physically honest reading is that a
+distortion of three pixels should never be allowed to select a coarse mip, so the blur was an artefact of the
+sampling rather than a designed softness - but "it was never intended" is not the same as "removing it is free",
+and only the reference can settle it.
+
+Instruments: every frame in this entry came from a build whose runtime log was checked for SHADER ERROR first,
+and the control frame from the same build is byte-identical to the shipped c22b0bb0, so the hook and debug
+patches are inert when their switches are off.
