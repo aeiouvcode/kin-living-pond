@@ -1378,7 +1378,12 @@ func _make_model_fish(kind: String) -> Fish:
 	# 0.0815 to 0.0980 between those two stations, so holding z at 0.09 would sink the iris 0.008 into the flank. The standoff is kept
 	# at the 0.0085 it has now. PREDICTION, before the render: the eye moves toward the tail by 0.051 of body length, the cheek between
 	# the eye and the cover falls from 0.207 to 0.128, and the iris stays seated with its current standoff.
-	var ey_z := 0.107
+	# THE LENS SEAT (Dec 15 11:2x). The sphere's radius is 0.0707 and no seat could embed a ball that wide in a head this shallow, so the eye is
+	# flattened to a lens at uEyeFlat 0.30 and its centre brought to 0.095. Measured: the sphere's silhouette is gone, the crop reads as an almond
+	# clipped by the skin rather than a ball on it, and the luminance profile moves 0.172 / 0.202 / 0.258 -> 0.452 / 0.527 / 0.655 against the
+	# reference's 0.267 / 0.508 / 0.572 - the flattening lifts luminance because the surface faces the camera instead of standing edge-on, which is
+	# the third lever identified earlier and the only one of the three that needed no new term.
+	var ey_z := 0.095
 	var ez := OS.get_environment("FT_EYEZ")
 	if ez != "": ey_z = float(ez)
 	var ey_y := 0.045

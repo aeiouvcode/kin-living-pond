@@ -11,7 +11,7 @@ uniform float uIrisDebug = 0.0;   // 1 paints the whole eye sphere MAGENTA so it
                                  // check needs the sphere's true projected radius, and computing it from the pupil radius assumes a perspective the
                                  // protruding sphere does not have - at 0.99..1.0 of the COMPUTED radius the rim band was still reading 0.139 above
                                  // baseline, which is not a halo but a band that had slipped inside the iris.
-uniform float uEyeFlat = 1.0;   // THE EYE'S DEPTH SCALE, 1 = the sphere. The sphere's radius is 0.0707 against a body half-width of 0.041 at the
+uniform float uEyeFlat = 0.30;   // THE EYE'S DEPTH SCALE, now 0.30 - the lens. 1.0 restores the sphere. The sphere's radius is 0.0707 against a body half-width of 0.041 at the
                                // eye's station, so it is 1.7 times wider than the head is deep and NO ey_z can embed it - at any centre it protrudes by
                                // most of a radius. Flattening z turns it into a lens clipped by the skin, which is the reference's reading, and it
                                // leaves the angular pattern alone because vL is taken from the sphere BEFORE the flattening.

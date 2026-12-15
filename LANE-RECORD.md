@@ -13112,3 +13112,23 @@ THE CROP SHOWS IT PLAINLY: a dark grey ball, right in hue and far too dark, stil
 SO THE HUE IS SETTLED AND THE TWO REMAINING PROBLEMS ARE LUMINANCE AND GEOMETRY, which is the order Main confirmed: the lens first, because a
 luminance lift from the fresnel term raises the rim by half as much while the sphere's silhouette exists, and only then the luminance on geometry
 that no longer reads as a proud circle.
+
+## Dec 15 11:2x - THE LENS SHIPS AS THE DEFAULT: the proud ball is gone, and the flattening lifts luminance for free
+
+uEyeFlat now defaults to 0.30 and the eye's centre to z = 0.095. The default frame HASHES IDENTICAL to the env-driven lens frame, so the shipped
+path is exactly what was measured. uEyeFlat = 1.0 restores the sphere.
+  neutral sphere   L 0.172 / 0.202 / 0.258   dark px 368
+  neutral lens     L 0.452 / 0.527 / 0.655   dark px 212
+  reference        L 0.267 / 0.508 / 0.572
+THE CROP IS THE POINT: the sphere's silhouette is gone. The eye reads as an almond clipped by the skin instead of a ball sitting on it, which is the
+reference's reading and the thing Main identified from the images as the defect no shading term could fix.
+AND THE FLATTENING LIFTS LUMINANCE WITHOUT ANY NEW TERM, which is the third of the three levers identified after the albedo and emission were
+exhausted: a surface that faces the camera collects more diffuse light than one standing edge-on. 0.172 -> 0.452 at the inner band is a 0.28 lift
+from geometry alone, against the 0.404 ceiling the albedo sweep hit.
+WHAT REMAINS: the inner band is now TOO BRIGHT, 0.452 against the reference's 0.267, because the collar's neutral stop is too light for its job;
+the outer bands bracket the reference at 0.527 and 0.655 against 0.508 and 0.572. The pupil also sits at the head's edge where the reference's is
+inset. And the pale ring the reference shows at 0.575 is still not present as a ring.
+
+THE GUARD NOW REPORTS eyePupilW, eyePupilH and eyePupilShare as NOT MEASURABLE, which is the amber gate failing on a neutral iris. That is the
+expected consequence of the hue change, not a regression: the gate is the instrument being retired, and the detector rebuild with the size prior is
+already queued.
