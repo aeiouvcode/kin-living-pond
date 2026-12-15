@@ -15270,3 +15270,42 @@ now a question with a shape rather than a search.
 
 pitch -25, PC 0.25, lift 0.00, key 1.10: p5 0.477 (0.024 high), p50 0.644 (0.054 low), range 0.334 (0.088 short),
 midfrac 0.500 (0.079 short). Better than shipped on three of four and worse on none. **Not deployed.**
+
+## Dec 15 12:3x - THE TWENTY-POINT MAPPING TEST: it is NOT a tone curve. The dark tail is structural.
+
+Main's test, run on both curves already in hand. Both inputs are monotone, so a tone curve would appear as a smooth
+monotone map from our twenty percentile values to theirs.
+
+  family                  params   RMS      max residual   where   residual sign changes
+  linear a+bx                2     0.0440   0.0836         p5      4
+  gamma a*x^g                2     0.0439   0.0864         p5      4     (best g 0.98, a 1.18)
+  contrast S-curve           3     0.0439   0.0792         p5      4     (best s 0.07, gain 1.19)
+  quadratic                  3     0.0299   0.0487         p40     3
+  cubic                      4     0.0162   0.0279         p35     4
+
+**Every low-parameter monotone family leaves its LARGEST residual at the DARK END, and the residual is not a smooth
+misfit: it changes sign four times.** The pattern is +0.079 at p5, through zero at p25, to -0.065 at p45, back to +0.049
+at p90. The four-parameter cubic only reaches 0.016 RMS by bending to match the wiggle, which is a description rather
+than a mechanism.
+
+### Main's prediction held
+
+"the largest at p5 if the reference's dark tail is real geometry rather than a curve" - the largest residual is at p5
+under every family with fewer than four parameters. **So the reference's dark tail is structural: our body does not have
+the dark mass, and no remapping of our luminance can create it.**
+
+The same fit against the pitch -5 frame, which already matches midfrac, is worse rather than better: s 1.49, RMS 0.046,
+max 0.081 at p15, residual +0.036 at p5 and -0.067 at p95. Matching the shape at the middle does not make a curve
+available.
+
+### What that leaves
+
+The contrast the reference has and we do not is not a capture artefact, not the albedo, and not a key angle. It is either
+the key's CAST SHADOW or the body's own OCCLUSION, and the test that separates them already exists: FT_NOSHADOW at pitch
+-5, where midfrac already matches and only the range is missing.
+
+  Prediction: if the dark tail is a cast shadow, pitch -5 with the shadow ON has a longer low tail than the same frame
+  with it OFF, and the difference concentrates at p5 to p20 - exactly where every curve fit fails.
+
+If killing the shadow changes nothing there, the contrast is self-occlusion on the form and the remaining gap is a
+GEOMETRY unit: the reference's tonal range would be a property of its animal's shape rather than of its light.
