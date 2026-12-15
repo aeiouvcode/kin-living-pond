@@ -14192,3 +14192,41 @@ that intercept is an interpolation between two measurements.
 ALSO AT THE TOP OF THE UNIT: HLS saturation is degenerate near L 1.0 - the shipped albedo (1.0, 0.94,
 0.88) reports HLS sat 1.0 - so every HLS figure in this lane is comparable only at similar lightness.
 Chroma as max-minus-min is the measure from here; earlier HLS numbers are indicative only.
+
+## THE SPECULAR IS NOT CARRYING THE ALBEDO. The flat blue ambient was swamping it. And the terms INTERACT.
+
+Main read FT_NOSPEC's slope of -0.0091 as the lighting model being inverted - a "specular" carrying the
+diffuse's job. I ran the test that distinguishes that from the alternative, because a specular whose
+effect vanishes when the surface goes fully diffuse is more likely being swamped by a flat light than
+doing the diffuse's job. Two more renders: specular AND ambient both off, at both albedo levels.
+
+  config              chroma @0.12   chroma @0.306   SLOPE      INTERCEPT
+  shipped             0.0602         0.0908          +0.1644    0.0405
+  NOSPEC only         0.0371         0.0354          -0.0091    0.0381
+  NOSPEC + NOAMB      0.0332         0.0425          +0.0502    0.0272
+
+REMOVING AMBIENT RESTORES THE SLOPE, from -0.0091 to +0.0502. So the specular is NOT what carries the
+albedo's chroma to the screen; it was carrying it until the surface went fully diffuse, at which point
+the flat blue ambient (0.5/0.52/0.6 at energy 0.8) dominated and flattened it. The "inverted lighting
+model" reading is REFUTED, and the specular is behaving like a specular.
+
+AND THE TERMS INTERACT, WHICH BREAKS PER-TERM ATTRIBUTION OF THE FLOOR:
+  ambient off alone    intercept 0.0405 -> 0.0432   (+0.0027)
+  specular off alone   intercept 0.0405 -> 0.0381   (-0.0024)
+  both off             intercept 0.0405 -> 0.0272   (-0.0133)
+
+The two individual effects sum to +0.0003; together they deliver -0.0133. They are not separable
+additively - the interaction is larger than either effect and of the opposite sign. SO THE FLOOR CANNOT BE
+DECOMPOSED TERM BY TERM, and "which term carries the 0.0405" as I posed it is the wrong question: the
+floor is a property of the light rig as a whole, not of one named term in it.
+
+What that leaves as the useful statement: with specular and ambient both removed the intercept falls to
+0.0272, so those two together account for 0.0133 of the 0.0405 floor and something else supplies the
+remaining 0.0272. Remaining suspects are the emis/sheen accumulation and the WATER the fish is seen
+through - and the water is the one nobody has tested, which matters because a photograph of a fish in
+water and a render of a fish in water both pass their light through a medium, and the reference's own
+chroma may be partly a medium effect too.
+
+METHOD NOTE: a two-level fit per configuration is valid and is what produced this. A per-term
+decomposition is NOT valid when the terms interact, and the interaction here is larger than either effect,
+so any additive attribution would have been wrong by more than the effects being attributed.
