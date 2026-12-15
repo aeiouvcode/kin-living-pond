@@ -13961,3 +13961,46 @@ DOWN FROM -0.792, SO MORE THAN HALF THE VARIANCE THE OLD NUMBER CLAIMED WAS AN A
 CONTAMINATED SPANS. r squared falls from 0.63 to 0.20. The sign survives - thinner is still brighter -
 so translucency is not refuted, but the evidence for it is much weaker than the number this unit was
 authorised on, and the arm cannot be justified at r squared 0.20 without another source of support.
+
+## THE BODY'S CHANNEL ORDER IS WRONG, NOT JUST ITS MAGNITUDE. G IS THE DEFICIENT CHANNEL.
+
+Transmission arm PARKED per Main: evidence insufficient, not refuted. Revival requires a mask that
+includes the head, r below about -0.7 on it, and an arc symmetric at both ends rather than tail-driven.
+Not to be run on r squared 0.20.
+
+Redirected to the firm ground: warmth, value first. Measuring that properly produced a sharper result
+than the R-B deficit did. Body and its own water, whole-region means:
+
+  REFERENCE  body  0.802 / 0.632 / 0.584   hue  13.2  sat 0.354  L 0.693   (31279 px)
+             water 0.621 / 0.686 / 0.833   hue 221.7  sat 0.388  L 0.727   (60720 px)
+             CONTRAST  dL -0.034   dSat -0.034   dHue 151.5 deg   d(R-B) +0.429
+
+  OURS       body  0.594 / 0.534 / 0.582   hue 311.5  sat 0.069  L 0.564   (11259 px)
+             water 0.718 / 0.716 / 0.826   hue 241.0  sat 0.238  L 0.771   (60240 px)
+             CONTRAST  dL -0.207   dSat -0.169   dHue  70.5 deg   d(R-B) +0.119
+
+TWO FINDINGS.
+
+1. THE REFERENCE SEPARATES BY HUE AT THE SAME LUMINANCE; WE SEPARATE BY LUMINANCE AT LOW HUE
+CONTRAST. Reference dL is -0.034 and dHue is 151.5 degrees. Ours is dL -0.207 and dHue 70.5. So the
+reference's fish reads as a fish because it is WARM AGAINST BLUE at nearly the same brightness, and
+ours reads because it is DARK AGAINST LIGHT while being only 70 degrees off its water. This is why the
+warmth deficit is not a colour-matching nicety: it is the mechanism the reference uses to be seen.
+
+2. THE CHANNEL ORDER IS WRONG, WHICH IS A DIFFERENT DEFECT FROM A MAGNITUDE DEFICIT.
+   REFERENCE body: R 0.802 > G 0.632 > B 0.584   (R > G > B, hue 13.2, peach)
+   OURS      body: R 0.594 > B 0.582 > G 0.534   (R > B > G, hue 311.5, MAGENTA)
+Ours has G as the LOWEST channel where the reference has it in the middle. That is exactly what makes a
+pale fish read lavender-pink rather than peach, and hue 311.5 is magenta in degrees - the description
+Main gave from the crop before any of this was measured. A warmth increase that scales R and B together
+would not fix it; G has to rise relative to B. The earlier "R-B deficit of 0.16" was a symptom of this
+and understated it, because R-B can be large while the hue is still wrong - ours has R-B +0.119 and is
+still magenta.
+
+This also reconciles the two skin readings that looked inconsistent: near the eye our skin measured
+0.680/0.612/0.605 (hue 5.6, warm-ish) while the whole-body mean is hue 311.5. The head is warm and the
+body is magenta, so the body's magenta cast is a gradient away from the head, not a uniform tint.
+
+NEXT, and it is now specific: raise G on the body relative to B, hold luminance, and re-measure both
+hue and the body-water separation. The target is the reference's channel ORDER and its dHue of 151.5
+degrees, not merely a larger R-B.
