@@ -15358,3 +15358,47 @@ silhouette with lights, and every lever that could do it has now been measured.
   SPLIT     0.4 at G 0.75 against the reference's 0.1. Effectively closed.
   LIT L     0.894 against 0.888 at lift 0.60. Closed.
   RANGE     the known limitation above.
+
+## Dec 15 12:5x - THE HUE ROTATION: the first implementation broke chroma, the second trades hue for split
+
+### Attempt 1, the hue matrix: it tripled the chroma
+
+The standard luminance-preserving hue matrix applied to ALBEDO and EMISSION took shadow chroma from 0.1663 to **0.5051**.
+Cause: the matrix maps values above 1 out of range, and the emission carries the pale lift, so the pipeline clamped the
+overshoot into a saturated mess. Recorded because it is another shader edit today that compiled and failed silently in
+the frame rather than at build.
+
+### Attempt 2, an HSV rotation: S and V preserved exactly
+
+  rotation   shadow hue  chroma   L      lit hue  chroma   L      SPLIT
+  0            346.9    0.1663  0.471    346.5   0.1932  0.802    0.4
+  20           358.2    0.1505  0.476      6.6   0.1774  0.810    8.4
+  28             3.9    0.1471  0.478     15.1   0.1775  0.810   11.2
+  REFERENCE     14.6    0.1804  0.458     14.5   0.1908  0.888    0.1
+
+**The LIT hue lands almost exactly: 15.1 against the reference's 14.5 at a 28 degree rotation.** But the shadow only
+reaches 3.9, so the split opens from 0.4 to 11.2, and the shadow chroma falls 12 per cent.
+
+### Which is what Main said an input rotation would do
+
+ALBEDO and EMISSION are the surface's INPUTS to the lighting, and the ambient is still blue, so the two ends are rotated
+by different amounts after the lights multiply in. **The split moved under the rotation, which by the test agreed before
+the render means the lighting is not neutral and this is not an output rotation.** A neutral fill was tried alongside it
+in the earlier matrix run and did not fix it either (split 4.1).
+
+### The honest position on the hue
+
+There is no true output rotation available inside a spatial shader, because a spatial fragment has no outColor: it writes
+ALBEDO and EMISSION and the pipeline composes them afterwards. The only place a true output rotation exists is downstream
+of the tonemap, which is the post pass - and the post pass has no mask, so a rotation there moves the water and the sky
+too, which fails the water acceptance outright.
+
+So the hue needs one of two things, and both are decisions rather than measurements:
+
+  1. A MASKED POST PASS: build a fish mask for the post stage and rotate only there. That is a new instrument to build
+     and validate, and this lane has spent the night learning what an unvalidated mask costs.
+  2. ACCEPT THE SPLIT: 28 degrees lands the lit hue within 0.6 degrees of the reference and opens the split to 11.2.
+     Whether that is better than a fish 28 degrees too magenta with a split of 0.4 is a JUDGEMENT about the picture, not
+     a number, and it belongs to the owner.
+
+**Nothing is deployed. FT_HROT defaults to 0 and the shipped frame is byte-identical.**

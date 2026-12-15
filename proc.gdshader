@@ -1,4 +1,18 @@
 shader_type spatial;
+vec3 rgb2hsv_local(vec3 c) {
+	vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	float e = 1.0e-10;
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+}
+vec3 hsv2rgb_local(vec3 c) {
+	vec4 K = vec4(1.0, 2.0/3.0, 1.0/3.0, 3.0);
+	vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+	return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+
 render_mode cull_disabled, depth_prepass_alpha;
 uniform float uDark = 0.0;
 // THE JUNCTION AROUND THE EYE (Dec 15 09:5x). Measured: across 1.4 to 2.0 pupil radii the reference's skin changes by 0.047 and ours by 0.267,
@@ -114,6 +128,13 @@ uniform float uPearlG = -1.0;
 // hue runs 4 to 7 degrees ahead of the shadow's. It is the named candidate for the hue split after the fill was falsified.
 // 1.0 is the shipped value and must be byte-identical.
 uniform float uBackK = 1.0;
+// THE OUTPUT HUE ROTATION (Dec 15 12:5x). A spatial fragment has no outColor - ALBEDO and EMISSION are INPUTS to the
+// lighting pipeline, which composes them afterwards - so a true output rotation is not available from here. It is
+// available as an INPUT rotation only when the lighting is neutral: with a white key and a NEUTRAL fill, ALBEDO*light +
+// EMISSION is a linear map with no colour cast, and rotating both inputs rotates the composed result exactly. That is
+// why this arm runs at FT_AMBW=1 as well as at the shipped blue fill, and why the split is the test: if the split moves
+// under the rotation, the lighting is not neutral and the rotation is not an output rotation.
+uniform float uHueRot = 0.0;   // degrees, positive rotates toward orange
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -698,6 +719,15 @@ void fragment(){
 		// credited to the OTHER fish. The index is an identity, not a colour, so it is emitted opaque. alpha is declared
 		// at line 180 in this same scope, so this needs no new variable - the earlier attempt that declared one broke the
 		// shader outright and painted nothing.
+		// APPLIED LAST, and skipped for every dump so an instrument frame is never rotated.
+		// AN HSV ROTATION, NOT A HUE MATRIX (Dec 15 12:5x). The standard luminance-preserving hue matrix was tried first
+		// and it TRIPLED the chroma, 0.1663 -> 0.5051, because it maps values above 1 (the emission carries the pale lift)
+		// out of range and the pipeline clamps them into a saturated mess. Rotating in HSV preserves S and V exactly, so
+		// the hue moves and nothing else does.
+		if (uHueRot != 0.0 && uThickDbg < 0.5) {
+			vec3 hb = rgb2hsv_local(ALBEDO); hb.x = fract(hb.x + uHueRot / 360.0); ALBEDO = hsv2rgb_local(hb);
+			vec3 he = rgb2hsv_local(EMISSION); he.x = fract(he.x + uHueRot / 360.0); EMISSION = hsv2rgb_local(he);
+		}
 		ALPHA = (uThickDbg > 1.5) ? 1.0 : alpha;
 	}
 }
