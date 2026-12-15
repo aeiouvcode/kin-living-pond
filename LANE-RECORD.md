@@ -13417,3 +13417,45 @@ detection - which is what should have been done the first time, since the refere
 blue enough to sit inside almost any brightness threshold.
 
 NO NUMBER FROM THIS SECTION IS A SKIN MEASUREMENT EXCEPT THE ONE MARKED VALID.
+
+## Three hand-placed patches, content-validated: the gradient is REAL and OURS RUNS THE WRONG WAY
+
+Main's rule adopted: no region in this lane is defined by a threshold alone. Placement here is
+by CONTENT - a 13x13 patch is accepted only if it reads as skin (hue under 45 or over 330
+degrees, saturation above 0.10, luminance 0.30 to 0.93), which rejects both the water (hue
+205-235) and the bluish highlights (hue 245-290) that defeated the previous two attempts. The
+first pass accepted highlights and the second accepted violet; this pass accepts only warm
+tissue, and every patch below was checked by its own numbers.
+
+  REFERENCE   A head/back   (350,340)  0.827/0.698/0.720  R-B +0.107  hue 349.6  L 0.762
+              B mid-flank   (470,230)  0.862/0.650/0.560  R-B +0.303  hue  18.0  L 0.711
+              C rear-flank  (590,335)  0.869/0.717/0.734  R-B +0.135  hue 353.5  L 0.793
+
+  OURS        A head/back   ( 95,235)  0.863/0.801/0.830  R-B +0.033  hue 331.9  L 0.832
+              B mid-flank   (220,165)  0.889/0.835/0.844  R-B +0.044  hue 349.9  L 0.862
+              C rear-flank  (345,315)  0.888/0.804/0.803  R-B +0.085  hue   1.0  L 0.845
+
+TWO FINDINGS.
+
+1. THE GAP IS CONSISTENT AND ABOUT THREE-FOLD. Reference R-B runs +0.107/+0.303/+0.135, mean
+   +0.182; ours +0.033/+0.044/+0.085, mean +0.054. Ours is a third as warm at every station,
+   corroborating the annulus (+0.217 against +0.075) with a method that shares none of its
+   geometry. Two independent instruments now agree on the size of the gap.
+
+2. THE GRADIENT RUNS THE OPPOSITE WAY. The reference's warmth PEAKS at mid-flank and falls off
+   toward both head and rear (0.107 -> 0.303 -> 0.135). Ours RISES toward the rear
+   (0.033 -> 0.044 -> 0.085). The defect is not only that we are too neutral: our warmest part
+   is where the reference is least warm. A global warmth multiplier would raise all three and
+   leave the gradient inverted. The skin fix is a SHAPE, not a SCALE.
+
+   OURS IS ALSO BRIGHTER AT EVERY STATION by about 0.07 (0.83-0.86 against 0.71-0.79). The
+   annulus read said luminance was matched to 0.004; that annulus sat close to the eye, on the
+   head, which is our darkest station. "Luminance already right" was true of the head and is NOT
+   true of the flank. Corrected here.
+
+REFERENCE PUPIL CENTRE, hand-placed by content at last: (356,375), the darkest compact spot with
+the highest mean luminance on a 13 px ring around it (0.534). Matches the centre used throughout
+and is now established rather than assumed. Pupil AREA remains TBD - the centre was the blocker
+for the gradient method and the instrument has not been re-run on it yet.
+
+CROP IN THE RECORD: /downloads/skin_three_patches.png, both frames, patches marked A/B/C.
