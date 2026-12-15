@@ -16622,3 +16622,30 @@ origin/cand-level (160 files) and origin/cand-key (163, main.gd carrying keyen 0
 ALSO FROM MAIN: cut a bundle only when the TREE changes - a shader, a branch, a value that affects what renders - not
 when only the record moves. A record-only commit's hash goes in the message and rides the next tree-change bundle.
 The relay's holding is for recovering work, not for archiving the record.
+
+## Dec 15 16:1x - THE SHAPE ARM: THE RANGE NOW MATCHES THE REFERENCE EXACTLY AND THE MIDDLE STILL SAGS
+
+ONE change, key held at 0.42 as instructed. The body already carried a back-to-belly mix (proc.gdshader:307-312) but
+it is a HUE shift of about 0.05 in luminance, which is why the flank reads as a flat mass with a gradient painted on.
+The new term is luminance: `pearl *= (1.0 + uDorsK * (0.08*belly - 0.45*back))`, 0.55x at the dorsal side and 1.08x
+at the belly, using the same `back` and `belly` the shader already computed. uDorsK defaults to 1.0; at 0 the
+multiplier is exactly 1.0, so the term is inert by construction rather than by a frame test that was not run.
+
+Browser, DPR 2, pin, browser-native index mask:
+
+| build | p5 | p50 | p90 | p95 | max | >=0.90 | >=0.95 | range | sd |
+|---|---|---|---|---|---|---|---|---|---|
+| animal-only, key 0.42 (base) | 0.488 | 0.620 | 0.733 | 0.851 | 0.957 | 2.4% | 0.0% | 0.363 | 0.096 |
+| + uDorsK gradient | 0.439 | 0.619 | 0.733 | 0.851 | 0.957 | 2.4% | 0.0% | 0.412 | 0.111 |
+| REFERENCE f_024 | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.0% | 0.410 | 0.134 |
+
+THE RANGE IS NOW 0.412 AGAINST THE REFERENCE'S 0.410, and p5 moved from 0.035 high to 0.014 low. p50, p90 and p95 did
+not move at all, which is what a dorso-ventral term should do: it darkens the back and leaves the lit flank alone.
+
+WHAT IS LEFT IS A SAG IN THE MIDDLE, and it is now the only thing left in the distribution: p50 is 0.072 low and p90
+0.094 low while p5 is 0.014 low and p95 0.012 low. The reference's body carries a wide bright shoulder - a lot of
+pixels at 0.83 - where ours carries a small bright cap above a mid-dark body. That is a tone curve on the body, not a
+light and not a gradient, and it is the next arm.
+
+sd is 0.111 against the reference's 0.134, so the body is still less spread than the reference even with the range
+matched: the reference's spread comes from having a large population at a high level, ours from a long dark tail.
