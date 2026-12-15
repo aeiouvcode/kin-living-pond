@@ -14230,3 +14230,43 @@ chroma may be partly a medium effect too.
 METHOD NOTE: a two-level fit per configuration is valid and is what produced this. A per-term
 decomposition is NOT valid when the terms interact, and the interaction here is larger than either effect,
 so any additive attribution would have been wrong by more than the effects being attributed.
+
+## The reference's water is strongly blue, so the target IS material. And the post layer is not the floor.
+
+Main's first item: measure the reference's water where there is no fish, because if part of its 0.2180
+chroma were the medium rather than the pigment, the target would not be a material target at all.
+
+  region        RGB                 chroma   hue     HLS sat   L
+  upper-left    0.430/0.630/0.853   0.4236   211.7   0.591     0.642
+  upper-right   0.574/0.688/0.888   0.3134   218.2   0.583     0.731
+  lower-left    0.430/0.627/0.852   0.4219   212.0   0.587     0.641
+  lower-right   0.426/0.620/0.851   0.4248   212.6   0.588     0.639
+  top strip     0.596/0.693/0.871   0.2757   218.9   0.518     0.734
+
+  reference BODY  0.802/0.632/0.584   chroma 0.2180   hue 13.2
+
+THE WATER IS STRONGLY TINTED AND IT IS BLUE - chroma 0.28 to 0.42, hue 212 to 219 - while the fish is warm
+at hue 13.2. A blue medium cannot supply warm chroma; it can only pull the fish toward blue. So the
+reference's 0.2180 IS PIGMENT and the target is a material target after all. The medium hypothesis is
+answered, not deferred.
+
+It also gives a useful picture of how the reference works: THE WATER IS MORE CHROMATIC THAN THE FISH. Chroma
+0.28-0.42 in the water against 0.218 in the body, separated almost entirely by hue - blue field, warm
+animal. Ours has a nearly neutral fish in a blue field, which is the same defect stated as a comparison
+between two surfaces rather than as a single number.
+
+AND THE POST LAYER IS NOT THE FLOOR. Two albedo levels with FT_NOPOST:
+
+  shipped      slope +0.1644   intercept 0.0405
+  FT_NOPOST=1  slope +0.1695   intercept 0.0407
+
+The intercept moves by 0.0002 and the slope by 0.005 - both noise. So nothing in the post-processing
+supplies the 0.0405 floor, and the underwater grade's earlier byte-identical result is now confirmed from
+the other side.
+
+WHAT IS LEFT OF THE FLOOR: 0.0405, with ambient and specular jointly accounting for 0.0133 of it and post
+accounting for none. Per Main's instruction the remaining hunt is NOT a term-by-term decomposition, because
+the terms interact and three small numbers would sum to nothing meaningful. The next move is a RIG REFIT:
+set the ambient to a defensible strength and colour, re-fit the whole configuration's slope and intercept,
+and read what the rig delivers - then the emis and sheen are fitted against a stable baseline rather than
+against one that is about to move.
