@@ -1244,8 +1244,9 @@ func _set_mode(i: int):
 		sm.set_shader_parameter("uCol", Vector3(0.96, 0.96, 1.0) if white else Vector3(0.08, 0.08, 0.12)); sm.set_shader_parameter("uWhite", 1.0 if white else 0.0)
 		sm.render_priority = 2 if z > 0.02 * UU else -1
 		mi.material_override = sm; add_child(mi)
+		if OS.get_environment("FT_NOBALL") != "": mi.visible = false   # hide-candidate hook for the (217,267) artifact
 		balls.append({"n": mi, "x": rng.randf_range(-lim, lim), "y": rng.randf_range(-hh * 0.7, hh * 0.7), "z": z, "vx": 0.0, "vy": 0.0, "r": rr})
-	for s in specks: s["n"].visible = (m["dark"] > 0.5 or mode == 1)
+	for s in specks: s["n"].visible = (m["dark"] > 0.5 or mode == 1) and OS.get_environment("FT_NOSPECK") == ""
 	for k in dots.size(): dots[k].self_modulate = Color(1, 1, 1, 1.0 if k == mode else 0.45) if (m["dark"] > 0.5 or mode == 1) else Color(0.35, 0.35, 0.6, 1.0 if k == mode else 0.45)
 	caps = m["caps"]; cap_i = 0
 	if m["dark"] > 0.5:

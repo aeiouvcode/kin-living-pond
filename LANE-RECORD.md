@@ -15674,3 +15674,36 @@ limitation into a finding.
 
 So the fish can be the reference's COLOUR and the reference's SKEW, and it cannot be the reference's TONAL RANGE without
 being a different shape. That is the honest end of the lighting programme, and it is the thing to tell the owner.
+
+## Dec 15 14:0x - THE ARTIFACT: six hide-tests, and the black core survives all of them
+
+Frame (217,267), about 18 px, on the pale fish's fin fan. A white radial burst with concentric square rings and a solid
+black square at the centre. Settled by RENDER, one candidate hidden per render, never by a code read:
+
+  hook              changed px in a 35x35 box around the artifact    darkest pixel in the box
+  FT_NOBALL          0 of 1225                                       0.039
+  FT_NOSPECK         0 of 1225                                       0.039
+  FT_NOBLOSSOM       0 of 1225                                       0.039
+  FT_NOEYES          0 of 1225                                       0.039
+  FT_HIDEBODY        0 of 1225                                       0.039
+  FT_HIDEFINS     1152 of 1225                                       0.039
+
+**So the burst sits on the FIN - hiding the fins changes 1152 of the 1225 pixels - but the BLACK CORE SURVIVES EVERY
+SINGLE HIDE TEST.** With the fins hidden the surrounding pixels change from fin to background while the dark core stays
+at 0.039, so the black square is not the fin, not the body, not the eyes, not a ball, not a speck and not a blossom.
+
+### What that means
+
+It is a separate object or a shader singularity that none of the six hooks reaches. The candidates left are the water
+quad (FT_NOWATER exists and was not run), the ripple meshes, and a UV singularity in proc.gdshader sampling uScaleTex
+where the coordinate degenerates - a radial texture sampled at a pole produces exactly concentric rings around a fixed
+point, and a black texel at that point would produce exactly this.
+
+**Five of six tested and the answer is not among them.** Recording that as the state rather than guessing: the next
+render is FT_NOWATER, and if that is not it, the scale texture's sampling is the only remaining candidate that can
+produce rings.
+
+### Not shipped, and it must not be
+
+It is the brightest object in the frame and it sits on the animal, so a before/after pair presented with it in place
+would be rejected on sight and would cost the credibility of the six numbers beside it.
