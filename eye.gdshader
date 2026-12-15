@@ -171,7 +171,23 @@ void fragment(){
 	// 0.377 against 0.687, darker by 0.310, a ratio of 0.55: TOO DARK, not too dim in absolute terms.
 	// The collar stop goes 0.550 -> 0.700 to close the 0.054 gap measured inside the mask, at the 0.37 slope the two collar points give.
 	// PREDICTION before the render: ring luminance inside the mask 0.434 -> about 0.49, ring-minus-skin -0.310 -> about -0.17.
-	vec3 iris = mix(vec3(0.700, 0.640, 0.640), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
+	// THE RING IS WARM CREAM, NOT A GREY WASHER (Dec 15 12:3x). The reference's own ring saturates 0.059 at 1.2-1.4 pupil radii and 0.127 at
+	// 1.4-1.6, so the warmth lives at the OUTER edge and the ring gets warmer outward, not uniformly. Our collar stop was neutral at
+	// 0.700/0.640/0.640 and read as a grey washer. It becomes 0.730/0.640/0.545 - same luminance to within 0.01, with the blue pulled down - and the
+	// pale stop 0.640/0.570/0.570 becomes 0.680/0.585/0.520 so the outer edge carries the warmth the reference puts there.
+	// PREDICTION before the render: ring saturation 0.052 -> about 0.11, ring luminance 0.489 -> within 0.02 of where it is.
+	// THE RING IS WARM CREAM, NOT A GREY WASHER (Dec 15 12:3x). The reference's own ring saturates 0.059 at 1.2-1.4 pupil radii and 0.127 at
+	// 1.4-1.6, so the warmth lives at the OUTER edge and the ring gets warmer outward, not uniformly. Our collar stop was neutral at
+	// 0.700/0.640/0.640 and read as a grey washer. It becomes 0.730/0.640/0.545 - same luminance to within 0.01, with the blue pulled down - and the
+	// pale stop 0.640/0.570/0.570 becomes 0.680/0.585/0.520 so the outer edge carries the warmth the reference puts there.
+	// PREDICTION before the render: ring saturation 0.052 -> about 0.11, ring luminance 0.489 -> within 0.02 of where it is.
+	// MEASURED: saturation 0.054 -> 0.124, luminance 0.489 -> 0.492. Both predictions met.
+	// ATTEMPTED AND REVERTED in the same unit: running the mix the other way (0.600/0.550/0.505 inward to 0.760/0.660/0.550 outward) to reproduce the
+	// reference's rising saturation-by-band profile made BOTH numbers worse - saturation fell to 0.048-0.069 and luminance to 0.268-0.431 across the bands,
+	// which is the opposite of the direction the albedo moved. An albedo change that large moving luminance the wrong way means the rim is not governed by
+	// albedo there at all: the sphere's own N.L falloff is what sets the outer ring's value, so the profile cannot be fixed in this mix. Recorded as a miss;
+	// the ramp belongs to the ring-boundary unit where the falloff itself is in scope.
+	vec3 iris = mix(vec3(0.730, 0.640, 0.545), vec3(0.680, 0.585, 0.520), smoothstep(0.95, 1.45, ang));
 	// THE LUMINANCE SWEEP (Dec 15 09:1x). Two material attempts landed between 0.25 and 0.44 rendered while the reference spans 0.267 to 0.572,
 	// and the albedo changes that produced them also moved the ramp's shape, so no slope could be read from them. This lever moves brightness
 	// ONLY, holding the ramp and the hue fixed, so the question "does the albedo control rendered luminance, and how far" gets an answer before
