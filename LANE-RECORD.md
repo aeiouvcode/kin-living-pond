@@ -14113,3 +14113,39 @@ candidate to STAY rather than only as evidence.
 
 PROBE REVERTED. proc.gdshader is back to the shipped constants; the only live change from this whole
 unit remains the ring warmth at a3b138d.
+
+## THE ADDITIVE FLOOR IS MOSTLY SPECULAR: 39 per cent of our chroma is reflected light, not pigment
+
+Located the 0.0405 additive floor by measuring body chroma under each probe at the SHIPPED albedo. The
+albedo's own contribution to rendered chroma is about 0.1645 * 0.12 = 0.0197, so anything above that is
+floor.
+
+  render             RGB                  chroma   vs shipped   floor it leaves
+  shipped            0.594/0.534/0.582    0.0602   +0.0000      0.0405
+  FT_NOAMB=1         0.551/0.487/0.517    0.0633   +0.0030      0.0435
+  FT_NOSPEC=1        0.673/0.639/0.676    0.0371   -0.0232      0.0173
+  FT_HL=2            0.603/0.511/0.555    0.0914   +0.0312      0.0717
+  FT_SCALESOFT=1     0.594/0.534/0.582    0.0602   +0.0000      0.0405
+  FT_WGRADE=0        0.594/0.534/0.582    0.0602   +0.0000      0.0405
+
+THE SPECULAR CARRIES 0.0232 OF OUR 0.0602 CHROMA - 39 PER CENT OF EVERYTHING WE HAVE - AND 57 PER CENT OF
+THE ADDITIVE FLOOR. Removing it drops chroma to 0.0371 and leaves a floor of only 0.0173.
+
+Ambient removal RAISES chroma slightly (+0.0030), so the blue ambient is mildly desaturating by brightening
+rather than by adding chroma - a second, smaller problem of a different kind.
+
+WHAT THIS MEANS, AND IT IS THE MOST USEFUL STATEMENT OF THE UNIT: OUR FISH'S CHROMA IS LARGELY REFLECTED
+BLUE LIGHT RATHER THAN PIGMENT. Thirty-nine per cent of it comes from a specular reflection of a blue tank.
+That is why it reads as a pale object with a sheen rather than as a pigmented animal, why raising the
+albedo's chroma barely moved the total, and why the hue came out at 311 degrees - magenta is what a warm
+albedo plus a strong blue reflection averages to. The reference's chroma is pigment; ours is mostly
+reflection.
+
+SO THE FIX HAS AN ORDER THAT IS NOW MEASURED RATHER THAN GUESSED: bring the specular's contribution down
+first, because it is both the largest single chroma source and the wrong hue, and only then raise the
+albedo - against a transfer constant that will be closer to linear once the reflective term is smaller.
+Doing the albedo first, which is what I proposed and nearly ran, would have fought a reflection for chroma
+and lost.
+
+FT_HL=2 remains the single best existing lever at +0.0312 (+52 per cent), works in the right direction, and
+is a candidate to stay rather than only evidence.
