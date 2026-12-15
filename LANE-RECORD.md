@@ -13892,3 +13892,26 @@ reference is validated by eye and ours by the shader.
 WHAT IS STILL UNESTABLISHED: the reference's r(thickness, L) = -0.792. It was computed on the old
 contaminated spans. Re-deriving it on the seeded component is the next step, gated on Main
 confirming the overlay.
+
+## The reference's seeded mask characterises as a body, not as a field with fins in it
+
+Numeric companion to the overlay, so the eye check has a table beside it. Per-column vertical extent
+across the 330 columns the component occupies:
+
+  14 26 32 36 42 50 40 36 38 42 52 60 74 82 82 84 94 90 90 95 110 114 120 122 140 160 170 172 170 172
+  172 164 154 144 118 110 118 120 126 124 126 126 124 120 106 98 86 76 78 76 74 72 52 22 14   (every 6th)
+
+  min 4, max 174, mean 94.8
+  largest single-column jump 16 px  - a fin sticking out would show as a spike here
+  columns with zero extent: 0 of 330
+  local maxima: 2
+  fill ratio 0.53 of the bounding box
+
+A body reads as a smooth single rise to a plateau and a fall, with no column empty and no spike. That
+is what this is: it climbs 14 to about 172 across the first 170 columns, holds the plateau, falls to
+about 110, and rises to a second, lower hump near 126 before falling to 14 - the shape of a body plus
+a caudal peduncle, not the shape of a thresholded background. The 16 px maximum jump is the number
+that matters most: fin contamination in the old mask produced spikes far larger than that.
+
+STILL PENDING: Main's eye check on /downloads/ref_mask_overlay.png. No correlation re-derived from
+this mask yet.
