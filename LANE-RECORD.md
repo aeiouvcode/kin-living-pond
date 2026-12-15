@@ -16066,3 +16066,56 @@ WHAT SURVIVES FROM THE EARLIER ENTRIES, and what does not:
 
 THE LESSON, and it is the same one as the gate: A DEFECT FOUND IN THE MEASURING INSTRUMENT IS NOT A DEFECT IN THE
 SUBJECT. The artifact was real, reproducible, and entirely inside the rasteriser we were using to look at the fish.
+
+# ============================ STATE AT 4e605b8 ============================
+# This section is the single statement of where the build stands. It is in the tree so it can be checked
+# against git. Anything in it that is not in git is marked NOT IN THE TREE. Verified 15:27, re-verified 15:28.
+
+## The tree
+- Branch deep2, HEAD 4e605b8, working tree clean.
+- A fresh build of HEAD renders the shipped frame BYTE-IDENTICALLY: sha256 c22b0bb0, at seed 7, mode 0,
+  t=15.100, 412x915. Verified from a clean export at 4e605b8, runtime log free of SHADER ERROR.
+- Everything committed since 53592a1 is DOCUMENTATION IN THIS FILE. No shader, scene or script has changed
+  since 53592a1, so the frame is unchanged and the animal in the tree is exactly the animal that shipped.
+
+## NOT IN THE TREE - exists only in /tmp working copies, and /tmp is not durable
+- THE LOD-0 FIX: textureLod(...,0.0) at the post pass's three sample sites. post.gdshader at HEAD still uses
+  plain texture(). Nothing to revert. The open question is whether to APPLY it, and it is a LOOK CHANGE, not a
+  repair, because in the browser it removes nothing and slightly sharpens.
+- EVERY HOOK AND PROBE from the artifact hunt: FT_NOLABEL, the uPD NaN/flag/mip/suv/raw/ladder dumps, the pose
+  pins (clock freeze, debug.flag, the output pin). None of them are in the tree. Do not look for them there.
+- All rendered evidence lives under /tmp (MSK, IDX2, ref, CTL, FK, PIN3, BPIN3 and the rest). If a frame is
+  needed again, re-render it; do not assume a /tmp path survives.
+
+## What is open
+ONE UNIT: the hotspot at the body-fin junction, re-measured IN THE BROWSER and labelled as a browser number.
+Every hotspot figure in this file is HEADLESS. Then the owner's pair as one before/after with the six numbers.
+NOTHING ELSE ON THE BUILD IS OPEN. Applying the LOD-0 fix needs the owner's word.
+
+## The numbers, with the harness each was measured under
+- SIX AXES, headless, mode 0, seed 7, t=15.100, PALE body mask 5437 px, FIXED frame + four knobs
+  (PC 0.32, HROT 28, PALE 0.00, KEYP -11):
+    shadow hue 19.5, lit hue 18.5, split 1.0, shadow chroma 0.1736, lit chroma 0.1994,
+    skew -0.200, range 0.292, clipped 1.8 per cent
+- REFERENCE, /tmp/ref/f_024.png, seeded mask 31279 px:
+    shadow hue 14.6, lit hue 14.4, split 0.2, shadow chroma 0.1804, lit chroma 0.1915,
+    skew -0.292, range 0.422, sd 0.134
+- SHIPPED HEADLESS (with the headless-only mip blend): hue 336.2 / 327.6, split 8.7,
+    chroma 0.0909 / 0.0832, skew +0.247, range 0.276, clip 7.2 per cent
+- HOTSPOT, HEADLESS ONLY, whole pale fish 19261 px: p90 0.916, p99 0.966, max 1.000,
+    577 px above 0.95 (3.00 per cent), largest blob 289 px at (183,278). REFERENCE: nothing above 0.95 at
+    0.95, 0.98 or 0.995; ceiling 0.948. THE BROWSER FIGURE DOES NOT EXIST YET.
+- GATE, PINNED POSE, same mask both renderers: headless p90 0.973 p99 0.990, largest bright blob 767;
+    browser p90 0.976 p99 0.995, largest 786. 49.4 per cent of fish pixels differ by more than 0.02, so the
+    agreement licenses the AXES and not pixel-level claims.
+- MIP LADDER, the finding that closed the artifact: headless levels 1/2/3 mean 0.001/0.001/0.002 (all zero);
+    browser 0.045/0.047/0.055 with max 0.96. The zero chain is a software-rasteriser behaviour.
+
+## Harness, for anything re-measured
+- Headless: export with Godot 4.3 --headless --export-release Web, then xvfb-run with --rendering-driver
+  opengl3 --fixed-fps 60 --resolution 412x915, env FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3.
+  ALWAYS grep the runtime output for "SHADER ERROR" before reading a frame.
+- Browser: serve the export on a local port, then google-chrome --headless=new --no-sandbox
+  --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --window-size=412,915
+  --screenshot=OUT.png --virtual-time-budget=240000 URL. About 30 s a capture.
+# ========================= END STATE AT 4e605b8 ==========================
