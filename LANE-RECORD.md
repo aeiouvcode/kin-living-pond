@@ -13766,3 +13766,44 @@ carried to the fragment as a varying, not a screen-space measure.
 So the arm's next step is a READ of the depth profile and the existing varyings (vA, vUV, vD) to
 find which one already carries it, and if none does, add one. No transmission term until a proxy
 passes the correlation gate.
+
+## Third candidate: the geometry itself. Right sign, best of three, still FAILS the near-perfect gate
+
+vA carries u. proc.gdshader:112 sets vA = COLOR.g, and procfish.gd:143 writes COLOR(0.0, u, 0.0, 1.0),
+so the longitudinal parameter is already in the shader. The depth profile rprof(u) is a FRACTION OF
+FULL DEPTH rising from 0 at the snout toward 1.0, so large = THICK. Sign convention stated before
+the read: a valid proxy must POSITIVELY correlate with the span, and ANTI-correlate with luminance.
+
+Third candidate added to the dump's B channel: |vLoc.z|, the surface point's own local z. The body
+is a section swept along x, so that IS the half-depth at that station - thickness read from the
+mesh rather than from a formula replica (proc.gdshader:593 warns about exactly that drift), with no
+pixel units and no camera dependence.
+
+  dot(N,V)   scale-free    r = +0.073   range 0.614-0.967
+  fwidth     pixel-unit    r = -0.226   range 0.361-0.732
+  |vLoc.z|   geometry      r = +0.497   range 0.170-0.508
+
+  per station (span, |vLoc.z|*4): (31,.45) (43,.31) (53,.22) (27,.20) (34,.31) (66,.29)
+                                  (14,.44) (33,.17) (121,.47) (116,.51) (49,.40) (33,.32)
+
+THE GEOMETRY CANDIDATE IS THE BEST OF THREE AND HAS THE RIGHT SIGN, BUT +0.497 IS NOT NEAR-PERFECT
+AND THE GATE DOES NOT PASS. It is five times the facing term and it is the only candidate that is
+both scale-free and free of a formula replica, so it is the one to keep - but keeping it is not the
+same as passing it.
+
+WHY IT IS LOOSE, AND IT IS NOT ONLY THE PROXY. The two thick stations, 121 and 116 px, do carry the
+highest values at 0.47 and 0.51 - the relationship is present at the top end. It breaks at the thin
+end: 31 px carries 0.45 and 14 px carries 0.44, as high as the thick stations. A 14 px column with
+near-maximum local depth means THE SPAN IS NOT MEASURING BODY DEPTH THERE. The likely cause is the
+one already named in this lane: a column's vertical run of fish-hue pixels can include FIN, which
+adds span without adding body depth. So the ground truth is contaminated as well as the proxy.
+
+CONSEQUENCE FOR THE ARM: the gate cannot be settled until the SPAN is cleaned of fin contribution,
+because a proxy cannot be validated against a measurement that is not measuring the same object.
+That is the fifth appearance of the lane's standing error, and this time it is in the instrument
+that was supposed to be the referee. The next step is to restrict the span to body only - by
+requiring the run to be contiguous with the body's centre line, or by masking the fin ids out
+(vFid is available and the body is vFid < 0.5) - and then re-run the three-way correlation.
+
+No transmission term until that passes. The shipped path is untouched; the dump activates only
+under FT_THICK.

@@ -652,7 +652,15 @@ void fragment(){
 		if (uThickDbg > 0.5) {
 			float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 			float pxs = clamp(length(fwidth(vWP)) * 40.0, 0.0, 1.0);
-			ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, 0.0); ROUGHNESS = 1.0; SPECULAR = 0.0;
+			// B: THE GEOMETRY ITSELF (Dec 15 13:5x). The body is a section swept along x, so the surface point's own
+			// local z IS its half-depth at that station. That is thickness read from the mesh rather than from a
+			// formula or from screen space: no replica to drift (proc.gdshader:593 warns about exactly that), no
+			// pixel units, no dependence on the camera. Scaled by 4 only to fill the 0..1 dump range.
+			// SIGN CONVENTION, stated before the read: large = THICK for all three. rprof is a FRACTION OF FULL
+			// DEPTH rising from 0 at the snout to 1.0, so large rprof = thick. The span is also large = thick. So a
+			// VALID proxy must POSITIVELY correlate with the span, and must ANTI-correlate with luminance.
+			float geo = clamp(abs(vLoc.z) * 4.0, 0.0, 1.0);
+			ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, geo); ROUGHNESS = 1.0; SPECULAR = 0.0;
 		}
 		ALPHA = alpha;
 	}
