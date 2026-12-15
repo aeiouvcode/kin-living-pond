@@ -14477,3 +14477,97 @@ main.gd:1491 through _make_fish and assigns the body material at the `elif first
 but setting uThickDbg on bm changed nothing, so that branch is not in the render path for this fish. Same
 class as body.gdshader against proc.gdshader earlier in this unit. Read the branch that assigns
 material_override for the procedural model and set the uniform there.
+
+## Dec 15 10:2x - THE INDEX STATION WORKS, AND IT OVERTURNS THE SPREAD NUMBER THE LANE HAS BEEN GRADING
+
+### The instrument
+
+Fourth cause of the dead dump, and it is the same class as `body.gdshader` vs `proc.gdshader` earlier in this
+lane: **a uniform set on a material that is not painting the object.** `_make_model_fish` (main.gd:1274) is the
+render path the procedural fish actually goes through, reached from main.gd:1494 by
+`if model_mesh != null: return _make_model_fish(kind)`. The `sm` built there is the material that paints the body.
+`uFishIdx` and `uThickDbg` set on the `elif first:` branch's body material in `_make_fish` changed nothing, which
+is what a byte-identical frame means. Fix: `_make_model_fish` now takes `fish_idx` and sets both uniforms on its own
+`sm` (main.gd:1276), and the call site passes the index (main.gd:1494).
+
+**This is the SECOND time in one lane that a uniform went onto the wrong material and produced a byte-identical
+frame. A repeat means the first fix was local rather than systematic.** The systematic rule, now stated once:
+before setting a uniform, name the function that builds the material that reaches the render, and prove it by a
+frame that CHANGES. The byte-identical guard is what makes that proof cheap.
+
+### The dump, by identity
+
+  index   pixels   centroid      mean RGB of the shipped frame   animal
+  1        9888    (261, 316)    0.892 / 0.819 / 0.838           pale pearl, upper, the fish with the eye
+  0       11655    (165, 632)    0.050 / 0.056 / 0.089           black moor, lower
+  none    94.3% of the frame     -                               every other material: water, fins, eye, flowers, rocks
+
+Selection is `(G<0.02) & (B<0.02) & (R>0.004)` and `idx = round(R*8)-1`. No luminance cut, no connected
+components, no clustering, no hue window. Each index maps to exactly one animal and the two are different animals.
+
+Bounding boxes: PALE x 137-386, y 245-388, so **250 px wide = 60.7 per cent of the 412 px frame width**.
+MOOR x 44-291, y 561-707, 248 px wide = 60.2 per cent. Both fish are about the same width on screen.
+
+**The moor is the LARGER fish in pixels (11655 vs 9888), which contradicts every earlier count in this lane.** The
+appearance masks were dropping the moor's dark body wholesale; the 7511 / 3748 figures were the pale fish plus a
+fraction of the moor. Every per-fish number before this entry was measured on a mask that was wrong about which
+pixels belonged to which animal.
+
+### The station validates on the reference
+
+Same definition on both sides - mean of pixels at L<=p10 against mean of pixels at L>=p90 inside the mask:
+
+  reference f_024 (established seeded body mask, 31279 px)
+    shadow p10  0.469/0.580/0.743  chroma 0.1804  hue  14.6  L 0.458
+    lit    p90  0.851/0.811/0.904  chroma 0.1915  hue  14.4  L 0.887
+    SPREAD 0.2   ratio 0.94   L swing 0.429
+
+That reproduces the lane's standing reference figures exactly (14.6 / 14.4 / 0.2), so the definition is sound and
+the new numbers on our side are comparable to it.
+
+### The overturn: our lit decile is CLIPPED WHITE
+
+  PALE pearl, shipped, measured on the 9888 identity pixels
+    shadow p10  0.724/0.628/0.663  chroma 0.0965  hue 338.0  L 0.676
+    lit    p90  1.000/0.999/0.995  chroma 0.0045  hue  48.6  L 0.997
+    SPREAD 70.6   ratio 21.59   L swing 0.321
+
+The hue 48.6 at the lit end is the hue of WHITE. It carries no information, and it is what made the spread read
+70.6. **The 7.9 this lane has been grading against was an artifact of the appearance mask**: that mask selected
+`chroma > 0.04`, and a clipped white pixel has chroma 0.004, so the mask silently excluded the brightest 14 per
+cent of the fish and then reported the hue of what was left. The mask was not measuring the fish, it was measuring
+the fish minus its highlight, and the highlight is the part that differs most from the reference.
+
+  clipped fraction of the pale body (L > 0.98)      ours 13.9%      reference 0.00%
+  peak luminance of the pale body                    ours 1.000      reference 0.948
+  luminance p10 / p50 / p90                          ours 0.682 / 0.849 / 0.993
+                                                     reference 0.458 / 0.698 / 0.833
+
+So the pale pearl is over-lit by 0.15 in the median, has LESS tonal range than the reference (0.32 against 0.429),
+and puts that narrower range higher until it clips. The reference never reaches white anywhere on its fish.
+
+**The ambient does not cause the clip.** On the same 9888 pixels: FT_AMBW 0 / 1 / 2.5 give p50 0.849 / 0.852 /
+0.857 and 13.9 / 14.1 / 14.2 per cent clipped. The clip is in the fish's own shading, not in the fill.
+
+### What this does to the two-step order
+
+Main's step 1 is "make the split zero by matching the fill's hue to the KEY's hue". **It cannot be executed at the
+lit end as the station now measures it, because a clipped pixel has no hue to match.** The lit decile must stop
+clipping before any hue can be compared there. That is a luminance question, not a hue question, and it comes
+first for a mechanical reason rather than a preference.
+
+What the warm fill does achieve, measured by identity: shadow hue moves 338.0 -> 354.9 -> 12.4 at ambw 0 / 1 / 2.5,
+against the reference's 14.6, and the spread narrows 70.6 -> 62.2 -> 46.4. So the fill is already carrying the
+shadow side most of the way and it is not the remaining problem.
+
+### Not built yet
+
+Main's requirement as revised: a table of every material in the frame with its pixel count and fish/non-fish
+status, accounting for 100 per cent of the frame, with the count of pixels whose material is NOT in the table
+required to be zero. The index dump covers only the body material; the 94.3 per cent above is the complement, not
+a per-material table. That table does not exist yet and no per-fish number should be quoted as final until it does.
+
+### Withdrawn by this entry
+
+The spread figure 7.9 (and 10.8, and 11.4) as a measurement of the fish. They are measurements of the fish minus
+its clipped highlight. Also withdrawn: the pale/moor pixel counts 7511 / 3748.

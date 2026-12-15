@@ -1271,12 +1271,17 @@ func _load_model():
 	model_mesh_pale = ProcFish.build(0.60)
 	model_shader = load("res://proc.gdshader")
 
-func _make_model_fish(kind: String) -> Fish:
+func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
 	var pivot := Node3D.new(); pivot.rotation.y = PI; pivot.scale = Vector3.ONE * 3.8; f.node.add_child(pivot)
 	var mi := MeshInstance3D.new(); mi.mesh = (model_mesh_pale if kind == "pearl" else model_mesh); mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
+	# THE FISH INDEX AND THE DUMP GATE, SET WHERE THE FISH IS ACTUALLY PAINTED (Dec 15 16:4x). _make_fish
+	# returns _make_model_fish for the procedural path, and THIS sm is the material that reaches the render -
+	# setting the uniforms on the body material in _make_fish changed nothing, which is how this was found.
+	sm.set_shader_parameter("uFishIdx", float(fish_idx))
+	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
 	# difference between our fan and the reference's surface, and shade 1 removes them at a rim cost of 0.03 px, inside
 	# noise. The gradient does not ship with it: it buys body density at a tip softness of 0.15 px that the reference does
@@ -1491,7 +1496,7 @@ func _make_model_fish(kind: String) -> Fish:
 	return f
 
 func _make_fish(kind: String, fish_idx: int = 0) -> Fish:
-	if model_mesh != null: return _make_model_fish(kind)
+	if model_mesh != null: return _make_model_fish(kind, fish_idx)
 	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
 	var K: Dictionary = KINDS[kind]
 	var fin_i := 0; var first := true
