@@ -16067,12 +16067,14 @@ WHAT SURVIVES FROM THE EARLIER ENTRIES, and what does not:
 THE LESSON, and it is the same one as the gate: A DEFECT FOUND IN THE MEASURING INSTRUMENT IS NOT A DEFECT IN THE
 SUBJECT. The artifact was real, reproducible, and entirely inside the rasteriser we were using to look at the fish.
 
-# ============================ STATE AT 4e605b8 ============================
+# ============================ STATE AT b06735a ============================
 # This section is the single statement of where the build stands. It is in the tree so it can be checked
-# against git. Anything in it that is not in git is marked NOT IN THE TREE. Verified 15:27, re-verified 15:28.
+# against git. Anything in it that is not in git is marked NOT IN THE TREE. Written at 4e605b8, verified 15:27
+# and 15:28; anchor moved to b06735a at 15:32 when the browser hotspot number was added. The tree and the frame
+# are unchanged between the two - b06735a adds documentation only.
 
 ## The tree
-- Branch deep2, HEAD 4e605b8, working tree clean.
+- Branch deep2, HEAD b06735a, working tree clean.
 - A fresh build of HEAD renders the shipped frame BYTE-IDENTICALLY: sha256 c22b0bb0, at seed 7, mode 0,
   t=15.100, 412x915. Verified from a clean export at 4e605b8, runtime log free of SHADER ERROR.
 - Everything committed since 53592a1 is DOCUMENTATION IN THIS FILE. No shader, scene or script has changed
@@ -16088,8 +16090,10 @@ SUBJECT. The artifact was real, reproducible, and entirely inside the rasteriser
   needed again, re-render it; do not assume a /tmp path survives.
 
 ## What is open
-ONE UNIT: the hotspot at the body-fin junction, re-measured IN THE BROWSER and labelled as a browser number.
-Every hotspot figure in this file is HEADLESS. Then the owner's pair as one before/after with the six numbers.
+ONE UNIT: the hotspot at the body-fin junction. IT HAS NOW BEEN MEASURED IN THE BROWSER and it is WORSE there
+than the harness said - 13.03 per cent of the pale fish above 0.95 in Chrome against 3.00 per cent headless and
+nothing at all in the reference. So the next step is the FIX (dim and widen to about 0.95), re-measured in the
+browser, then the owner's pair as one before/after with the six numbers.
 NOTHING ELSE ON THE BUILD IS OPEN. Applying the LOD-0 fix needs the owner's word.
 
 ## The numbers, with the harness each was measured under
@@ -16102,9 +16106,13 @@ NOTHING ELSE ON THE BUILD IS OPEN. Applying the LOD-0 fix needs the owner's word
     skew -0.292, range 0.422, sd 0.134
 - SHIPPED HEADLESS (with the headless-only mip blend): hue 336.2 / 327.6, split 8.7,
     chroma 0.0909 / 0.0832, skew +0.247, range 0.276, clip 7.2 per cent
-- HOTSPOT, HEADLESS ONLY, whole pale fish 19261 px: p90 0.916, p99 0.966, max 1.000,
-    577 px above 0.95 (3.00 per cent), largest blob 289 px at (183,278). REFERENCE: nothing above 0.95 at
-    0.95, 0.98 or 0.995; ceiling 0.948. THE BROWSER FIGURE DOES NOT EXIST YET.
+- HOTSPOT, BROWSER, 824x1830 (412x915 CSS at DPR 2), pale fish 45235 px: p90 0.957, p99 0.984, max 1.000,
+    5894 px above 0.95 (13.03 per cent), largest blob 2999 px.
+- HOTSPOT, HARNESS, 412x915, pale fish 19261 px: p90 0.916, p99 0.966, max 1.000,
+    577 px above 0.95 (3.00 per cent), largest blob 289 px at (183,278).
+- REFERENCE: p90 0.833, p99 0.910, ceiling 0.948, nothing above 0.95 at 0.95, 0.98 or 0.995.
+- The two hotspot poses are NOT matched, so the area fractions are comparable and the poses are not. The browser
+    figure is the one that describes the owner's frame.
 - GATE, PINNED POSE, same mask both renderers: headless p90 0.973 p99 0.990, largest bright blob 767;
     browser p90 0.976 p99 0.995, largest 786. 49.4 per cent of fish pixels differ by more than 0.02, so the
     agreement licenses the AXES and not pixel-level claims.
@@ -16118,7 +16126,7 @@ NOTHING ELSE ON THE BUILD IS OPEN. Applying the LOD-0 fix needs the owner's word
 - Browser: serve the export on a local port, then google-chrome --headless=new --no-sandbox
   --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --window-size=412,915
   --screenshot=OUT.png --virtual-time-budget=240000 URL. About 30 s a capture.
-# ========================= END STATE AT 4e605b8 ==========================
+# ========================= END STATE AT b06735a ==========================
 
 ## THE HOTSPOT, TAKEN IN THE BROWSER: it is real there, and LARGER than the harness said
 
