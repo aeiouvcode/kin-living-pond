@@ -147,6 +147,13 @@ var ft_fs: float = 0.0
 var ft_sep: float = 0.0
 var ft_dir: String = ""
 var ft_shots: Array = []
+# PER-MATERIAL INDEX DUMP (Dec 15 10:3x). FT_MATIDX is a comma list parallel to FT_SHOTS: 1 indexes every mesh and
+# hides the 2D overlays, 2 hides every mesh and leaves the overlays. Two captures at the same timestamp then account
+# for the frame between them. Inert unless FT_MATIDX is set.
+var ft_matidx: Array = []
+var matidx_shader: Shader
+var matidx_prev: Array = []
+var matidx_hidden: Array = []
 var ft_fr: int = 0
 var solo_dbg := false
 var solo_printed := false
@@ -290,6 +297,9 @@ func _ready():
 	ft_fs = float(OS.get_environment("FT_FS"))
 	ft_sep = float(OS.get_environment("FT_SEP"))
 	ft_dir = OS.get_environment("FT_SHOT")
+	if OS.get_environment("FT_MATIDX") != "":
+		matidx_shader = load("res://matidx.gdshader")
+		for q2 in OS.get_environment("FT_MATIDX").split(","): ft_matidx.append(int(q2))
 	for q in OS.get_environment("FT_SHOTS").split(","):
 		if q != "": ft_shots.append(float(q))
 	if ft_fs > 0.0:
@@ -1662,6 +1672,60 @@ func _poke(f: Fish, w: Vector3):
 			o.pending = o.pos.distance_to(f.pos) * 0.5 + rng.randf_range(0.05, 0.45); o.pend_from = f.pos
 	if mode == 1 or mode == 0: say(["Too touchy...", "Hey!", "Rude."][rng.randi() % 3], 1.5)
 
+func _matidx_key(m: MeshInstance3D) -> String:
+	var mat = m.material_override
+	if mat == null and m.mesh != null and m.mesh.get_surface_count() > 0:
+		mat = m.mesh.surface_get_material(0)
+	if mat == null: return "none"
+	if mat is ShaderMaterial and mat.shader != null:
+		var rp: String = mat.shader.resource_path
+		return rp.get_file() if rp != "" else "shader(embedded)"
+	return mat.get_class()
+
+
+func _matidx_apply(mode: int) -> void:
+	for rec in matidx_prev: rec[0].material_override = rec[1]
+	matidx_prev.clear()
+	for n in matidx_hidden: n.visible = true
+	matidx_hidden.clear()
+	var meshes: Array = []
+	var canv: Array = []
+	var stack: Array = [self]
+	while stack.size() > 0:
+		var nd = stack.pop_back()
+		if nd is MeshInstance3D: meshes.append(nd)
+		elif nd is CanvasItem: canv.append(nd)
+		for ch in nd.get_children(): stack.append(ch)
+	if mode == 2:
+		for m in meshes:
+			matidx_hidden.append(m); m.visible = false
+		for c in canv: print("MATIDX CANVAS %s visible=%s" % [str(c.get_path()), str(c.visible)])
+		print("MATIDX mode 2: overlays only, %d meshes hidden" % meshes.size())
+		return
+	for c in canv:
+		matidx_hidden.append(c); c.visible = false
+	var keys: Array = []
+	for m in meshes:
+		var k := _matidx_key(m)
+		if not keys.has(k): keys.append(k)
+	keys.sort()
+	var idx_of := {}
+	for i in keys.size(): idx_of[keys[i]] = i + 1
+	for m in meshes:
+		var k := _matidx_key(m)
+		var prev = m.material_override
+		var sm := ShaderMaterial.new(); sm.shader = matidx_shader
+		sm.set_shader_parameter("uIdx", float(idx_of[k]))
+		matidx_prev.append([m, prev])
+		m.material_override = sm
+	for k in keys:
+		var n_nodes := 0
+		for m in meshes:
+			if _matidx_key(m) == k: n_nodes += 1
+		print("MATIDX %2d %-22s %d nodes" % [idx_of[k], k, n_nodes])
+	print("MATIDX mode 1: %d materials over %d meshes, %d canvas items hidden" % [keys.size(), meshes.size(), canv.size()])
+
+
 func _process(dt: float):
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
 		_dumped = true
@@ -1725,6 +1789,8 @@ func _process(dt: float):
 		if n.position.y > 1.4: n.position.y = -1.4
 	water_mat.set_shader_parameter("uTilt", tilt)
 	ft_fr += 1
+	if ft_matidx.size() > 0 and ft_shots.size() > 0 and ft_fr == int(ft_shots[0]) - 1:
+		_matidx_apply(ft_matidx.pop_front())
 	if ft_shots.size() > 0 and ft_fr >= int(ft_shots[0]):
 		ft_shots.pop_front()
 		if ft_dir != "":

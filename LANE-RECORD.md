@@ -14651,3 +14651,65 @@ should be treated as final until that table exists.
 SPREAD 70.6 on the pale pearl (it is the fin's white; the body is 6.7). "The body clips to white" (it does not;
 0.7 per cent above 0.98). The four-fish-... no, the two-fish reading stands: index 0 and index 1 are two different
 animals, and the moor is the larger of the two by pixel count.
+
+## Dec 15 10:2x-10:5x - the material table attempt, and why the mask hole is not a second pass
+
+### The fill did NOT change the shadow, so it is not the cause
+
+Main asked whether the warm fill also changed the fill's INTENSITY. It did, but by almost nothing, and the code says so:
+
+  ambient colour   shipped (0.5, 0.52, 0.6)  ->  neutral (0.54, 0.54, 0.54)
+  luminance        0.5231                        0.5400        = +3.2 per cent at FT_AMBW=1
+  at FT_AMBW=2.5   0.5274 (the lerp extrapolates past 1)        = +0.8 per cent
+  ambient_light_energy  0.8, unchanged by the blend
+
+And the measured shadow on the body barely moved: L 0.676 at AMBW 0, 0.685 at 1, 0.686 at 2.5. **A +0.01 move
+cannot produce the 0.204 gap to the reference's 0.458.** So the lifted shadow is structural - ambient energy 0.8
+against a key of 1.1 - and not a side effect of the warm blend. The code's own comment claims the neutral blend is
+"at the same luminance"; it is 3.2 per cent brighter, so the comment is wrong and is noted as such.
+
+### The mask hole is NOT a second material pass
+
+Read the construction rather than the pixels: `_make_model_fish` (main.gd:1274) builds ONE MeshInstance3D per fish
+with ONE proc.gdshader material. The existing comment at main.gd:1336 already records the dump result that settles
+it: "every fish mesh is one proc.gdshader surface plus two eye.gdshader meshes, and nothing carries fin.gdshader."
+There is no second body pass to find.
+
+**The hole is in the dump's ENCODING.** proc.gdshader's index branch (line 668-673) sets EMISSION and then falls
+through to `ALPHA = alpha` at line 675, so the index was alpha-BLENDED against a dark background wherever the body is
+translucent. R is the index's only carrier, so R scaled with alpha, the decode round()ed to the wrong index, and the
+thin bright band across the body came back unassigned or silently credited to the other fish. **The identity station
+was reading an identity that alpha could rewrite.** That is a real defect in the instrument and it is why the band
+had to be resolved before anything else was measured through the mask.
+
+### The fix failed and I stopped at it
+
+Setting `aout = 1.0` in the index branch and `ALPHA = aout` after it broke the shader: the re-run came back 100 per
+cent unassigned with 19 px of index -1, which is a material that paints nothing. `aout` was declared inside a scope
+that does not reach line 675. **Withdrawn and reverted; proc.gdshader is back at HEAD and the shipped frame is
+verified byte-identical at c22b0bb0 with the new hook in the tree and inert.** Per this lane's own rule: four causes
+of a dead instrument was already the record, a fifth attempt is not worth the shipped frame.
+
+### The per-material instrument: built, and it does not yet produce a usable table
+
+`matidx.gdshader` + `_matidx_apply` (main.gd) index every MeshInstance3D by MATERIAL (grouped by the shader's
+resource name, not by node), dump R = i/64, and hide the 2D overlays. Three defects found in its first run, all
+recorded rather than papered over:
+
+  1 THE BACKGROUND READS AS INDEX 1. The world background is (0.02, 0.03, 0.05) and 0.02*64 rounds to 1, so every
+    unpainted pixel is counted as StandardMaterial3D. Index 0 must be distinguishable by a margin, not by a round.
+  2 MODE 2 NEVER FIRED. It is applied at ft_fr == ft_shots[0]-1, but ft_fr has already passed that after the first
+    capture, so the second frame was a second mode-1 dump and not an overlay-only frame.
+  3 TRANSPARENT MESHES PAINT OPAQUE. ALPHA is forced to 1, so a blossom quad reports its geometry's area, not the
+    area it covers, and it occludes what is behind it. Every transparent material's number is an upper bound.
+
+The first run's table (78.42 per cent indexed, 21.58 per cent residual, water.gdshader 0 px, eye.gdshader 21.15 per
+cent) is NOT a material table and is not quoted as one. eye.gdshader covering a fifth of the frame is not credible,
+which is itself the proof that the instrument is not yet trustworthy.
+
+### The moor is the larger animal, and that is the proof that identity beats appearance
+
+  pale pearl   9888 px     black moor   11655 px
+Every appearance mask in this lane used 7511 and 3748. The appearance masks were dropping the moor's dark body,
+because they selected on luminance and chroma and the moor has neither. The identity dump counts both animals
+completely and shows the dark one is the larger. Recorded as the number that settles the argument.
