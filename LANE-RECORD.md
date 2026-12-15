@@ -17036,3 +17036,59 @@ timeout, measured on the retry), WATER HIDDEN (timed out, unmeasured). Every one
 fresh-port and throwaway-profile discipline, and each completed frame changed in the way its patch requires, so the
 numbers stand as build effects - but the record should not claim they were taken under clean conditions. From here the
 sweep (`pkill -9 -f chrome`, /tmp sweep) runs before every shoot and is part of the instrument.
+
+### Dec 15 18:0x - THE GATE NEVER RUNS ITS KNOWN-ANSWER TESTS, AND ONE OF THEM IS RED
+
+THE GATE IS `sh tools/check.sh` AND IT RUNS TWO CHECKS: the shipped-frame md5 tripwire and tools/bands.py's field
+bands. It invokes NO known-answer test. check.sh and bands.py never reference any test_*.py; the only mentions of them
+are in fingerprint.py's comments saying the field "was tested before use" by that file. So every "gate green" line
+tonight excluded four standalone tests.
+
+THE FOUR, RUN STANDALONE ON THE CLEAN TREE (d6a7079, no patches):
+  test_catchlight.py    exit 0  PASS  3 of 3 (S1 4x2, S2 contiguous-with-iris NONE, S3 negative control NONE)
+  test_iris_colour.py   exit 0  PASS  3 of 3, "A and B differ by nothing"
+  test_petal_width.py   exit 0  PASS  all OK including both groove synthetics and the wide-groove case
+  test_eye_geo.py       exit 1  RED   4 of 6
+
+THE RED ONE: A, B, C, D pass; E "pupil on a FLAT amber-free iris - must detect" and F "E plus a pupil-sized dark spot"
+both return NOT FOUND where r 8.0 aspect 1.60 is required. The field cannot see a flat iris, and the reference presents
+exactly that case.
+
+BLAST RADIUS, checked rather than assumed: eye_geo feeds eye_eccentricity() and iris_transition_width(), both of which
+return None when the fit is not 'fit'. It does NOT feed the gated fields - eyeRad, eyePupil, eyeIris and the pupil box
+all come from the blob/pupil-box path in measure(). NO GATED NUMBER IS WRONG. What is affected: two diagnostics that
+have been quoted return nothing on the reference's own case, and their None has been reading as "not applicable" when
+it means "the field cannot see this input". THE API FIX (approved): make the two states distinguishable at the return
+type, so a caller can tell "no iris transition here" from "could not find the iris".
+
+THE THREE FIELDS bands.py PRINTS AND DOES NOT GATE, by name: irisOuter NOT GATED (covered by the passing
+test_iris_colour.py), catchlight NOT GATED (covered by the passing test_catchlight.py), bodyRange NOT GATED because it
+comes back CLIPPED as a lower bound - it has no pass/fail to give until its box contains the whole body.
+COUNT: 4 named standalone tests, 3 pass, 1 red; 3 named ungated fields, 2 covered by a passing test, 1 with no
+pass/fail at all. APPROVED: put the four test_*.py into check.sh ahead of the render, fix eye_geo's E and F, leave
+bodyRange ungated until its box is fixed.
+
+### Dec 15 18:0x - THE CAPTURE INSTRUMENT BROKE, AND IT IS NOT THE ARM
+
+The control failed: wBL, the backlight build that captured in 55 s at 17:18, rebuilt from the same source with its
+marker still 3 hits in the pck and the server gated at curl=200, timed out at 70 s with the same command and flags.
+A build that photographed an hour ago cannot be photographed now, so the ALPHA=1.0 "compositor has no presentable
+frame" hypothesis is DEAD - the instrument broke, not the arm.
+
+MECHANISM FOUND: chrome now opens a FIRST-RUN TERMS-OF-SERVICE PAGE on a fresh profile. An X grab of the kiosk window
+showed that page instead of the game. But adding --no-first-run --no-default-browser-check does NOT fix --screenshot:
+the same control still times out at 70 s with those flags. So the ToS page is one real cause and not the only one.
+
+THE X+SCROT ROUTE RENDERS BUT CANNOT BE USED: Xvfb 824x1830 + chrome kiosk at DPR 2 + scrot at 65 s and 69 s gives a
+frame with the right statistics (mean 0.551, p50 0.691 against the pinned base's 0.551 / 0.670) and two shots 4 s apart
+are BYTE-IDENTICAL, so the frame is settled. But the same control build through X+scrot gives a completely different
+profile from its own headless capture:
+  wBL 17:18 headless   0.574 0.565 0.559 0.562 0.576 0.585 0.592 0.605   edge-centre -0.031
+  wBL now X+scrot      0.444 0.460 0.494 0.492 0.517 0.504 0.388 0.224   edge-centre +0.220
+Two captures of the SAME BUILD disagreeing by 0.38 at the centre is not a rendering difference, it is a different pose:
+the game free-runs in real time under X, so wall-clock 65 s lands on a different animation phase than the pinned frame.
+RULE: A CAPTURE ROUTE THAT CANNOT PIN THE POSE IS NOT A CAPTURE ROUTE, IT IS A RANDOM SAMPLE FROM AN ANIMATION.
+
+NEXT RUN, BEFORE ANY CAPTURE WORK: get --screenshot working again (the 17:18 command plus a flag is still the cheapest
+route), or prove pose pinning under X before trusting a scrot frame. Both arms (ALPHA ONE, WATER HIDDEN) are built and
+guarded and remain unphotographed, with their predictions already written.
