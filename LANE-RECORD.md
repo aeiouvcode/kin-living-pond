@@ -13238,3 +13238,26 @@ RECORDED FOR LATER, FROM MAIN'S READING OF THE FRAME, none of them claimed as fi
     its segments where a dark edge hides them. The eye's segment budget has to be part of the ring's luminance pass or the fix will expose it.
   3 THE PUPIL IS FLAT BLACK WITH A HARD EDGE AND ONE DOT; the reference has a soft gradient into the ring and a broader sheen. That is why the
     reference reads as wet and ours as painted.
+
+## Dec 15 12:2x - THE RING'S LUMINANCE IS ON TARGET: 0.489 against the reference's 0.488
+
+Main asked whether the reference's ring is brighter than its skin, because a band that must out-brighten its surroundings is a different kind of
+change from one that must be nudged. Measured through one code path:
+  REFERENCE  ring 0.488, skin 0.649  -> the ring is DARKER than the skin by 0.161, a ratio of 0.75. IT DOES NOT HAVE TO OUT-BRIGHTEN ANYTHING.
+  OURS       ring 0.377, skin 0.687  -> darker by 0.310, a ratio of 0.55, so ours was TOO DARK rather than too dim in absolute terms.
+That refuted the hypothesis and gave the target its proper form: a RATIO to the skin, not a level.
+
+The collar stop went 0.550 -> 0.700 to close the gap, and the segment budget went 24 -> 48 in the same commit as Main specified, because a bright
+thin band at the silhouette exposes faceting that a dark edge hides.
+  build          eye px  pupil px  ring px  ratio  ring L  contrast
+  before           762      284      478    0.37   0.303    +0.288
+  collar 0.550     771      260      511    0.34   0.434    +0.379
+  collar 0.700     771      239      532    0.31   0.489    +0.416
+  REFERENCE        869      305      564    0.35   0.488    +0.467
+RING LUMINANCE IS MET: 0.489 against 0.488, and the prediction was 0.49.
+THE RATIO'S DRIFT FROM 0.34 TO 0.31 IS AN INSTRUMENT EFFECT, NOT A PUPIL CHANGE: the pupil is counted as pixels below L 0.10, and as the collar beside
+it brightens the soft edge of the pupil falls above that threshold, so fewer pixels qualify. The pupil did not move. Recording it because a threshold
+count that moves when its surroundings change is the same family as every other contaminated field in this lane.
+REMAINING, MEASURED: contrast over the pupil is 0.416 against 0.467, the ring's area is 532 against 564, and the visible eye is 771 against 869.
+THE CROP NOW SHOWS WHAT THE DESCRIPTION ASKED FOR: a dark pupil inside a pale ring, set in the head, with no proud sphere. The ring is NEUTRAL where
+the reference's is a warm cream, which is the next colour question and the first one that can be asked honestly.

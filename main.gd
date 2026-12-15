@@ -1456,7 +1456,7 @@ func _make_model_fish(kind: String) -> Fish:
 		# 1.36 rad and only then ramps - so eye_geo's falloff fit gets worse, rms 0.203 -> 0.220, because a flat disc has no dome to fit.
 		var eye_k := float(OS.get_environment("FT_EYE"))
 		if eye_k <= 0.0: eye_k = 2.28
-		var sp := SphereMesh.new(); sp.radius = 0.031 * eye_k; sp.height = 0.062 * eye_k; sp.radial_segments = 24; sp.rings = 12
+		var sp := SphereMesh.new(); sp.radius = 0.031 * eye_k; sp.height = 0.062 * eye_k; sp.radial_segments = 48; sp.rings = 24   # 24 was visibly faceted on a 33 px disc, and a bright thin ring EXPOSES faceting where a dark edge hid it
 		# THE EYES HAVE BEEN AT THE FISH'S ORIGIN, NOT ON ITS HEAD. ei.position was Vector3.ZERO and uCenter only drives the
 		# shader's iris direction, so both spheres sat inside the body at the pivot and nothing placed them at the head. That
 		# is why radius and z offset did nothing to what the camera sees. FT_EYEPOS puts them where uCenter says they are.

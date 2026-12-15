@@ -161,7 +161,17 @@ void fragment(){
 	// pale ring 0.575, skin 0.653, so the collar is roughly HALF the pale ring and a fifth of nothing. The pale stop is untouched, because the outer
 	// bands already bracket the reference at 0.527 and 0.655 against 0.508 and 0.572.
 	// PREDICTION before the render: inner band 0.452 -> about 0.27, the two outer bands within 0.02 of where they are.
-	vec3 iris = mix(vec3(0.195, 0.188, 0.200), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
+	// THE RING'S LUMINANCE IS THE LAST MEASURED DIFFERENCE IN THE EYE (Dec 15 12:1x). Measured INSIDE the magenta mask, the ring's band reads 0.303
+	// against the reference's 0.488, with contrast over the pupil 0.288 against 0.467. Its AREA is close - 478 px against 564 - so the ring is not
+	// missing or narrow, it is DARK. The collar stop is what fills the band, so it rises from 0.195 to 0.550.
+	// PREDICTION before the render: ring luminance 0.303 -> about 0.42, contrast 0.288 -> about 0.40, ring area and pupil area unchanged.
+	// THE RING IS DARKER THAN THE SKIN, AND BY HOW MUCH IS THE TARGET (Dec 15 12:2x). Main asked whether the reference's ring is brighter than
+	// its skin, because a band that must out-brighten its surroundings is a different kind of change. Measured through one code path: the reference's
+	// ring is 0.488 against its skin's 0.649, so it is DARKER BY 0.161 - a ratio of 0.75 - and it does NOT have to out-brighten anything. Ours is
+	// 0.377 against 0.687, darker by 0.310, a ratio of 0.55: TOO DARK, not too dim in absolute terms.
+	// The collar stop goes 0.550 -> 0.700 to close the 0.054 gap measured inside the mask, at the 0.37 slope the two collar points give.
+	// PREDICTION before the render: ring luminance inside the mask 0.434 -> about 0.49, ring-minus-skin -0.310 -> about -0.17.
+	vec3 iris = mix(vec3(0.700, 0.640, 0.640), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
 	// THE LUMINANCE SWEEP (Dec 15 09:1x). Two material attempts landed between 0.25 and 0.44 rendered while the reference spans 0.267 to 0.572,
 	// and the albedo changes that produced them also moved the ramp's shape, so no slope could be read from them. This lever moves brightness
 	// ONLY, holding the ramp and the hue fixed, so the question "does the albedo control rendered luminance, and how far" gets an answer before
