@@ -17180,3 +17180,43 @@ lever), the body's own shading sign, or the water behind being darker. The refer
 needs 0.46, at 0.6 it needs 0.35. THE 0.209 HAS TO COME FROM THE TRANSPARENCY.
 NEXT BUILD, prediction first: raise the body's opacity at the limb so coverage goes 0.18 -> about 0.45; the composite's
 limb should rise about 0.11 with the centre barely moving, taking edge-centre from -0.036 to about +0.075.
+
+### Dec 15 18:3x - RESOLUTION: THE FISH IS TRANSLUCENT, THE WATER IS OPAQUE BEHIND IT, AND THE MATERIAL NEEDS ONLY +0.06
+
+This section SUPERSEDES both corrections of 18:2x. The sequence was: the identity (17de18b) attributed the 0.18/0.57
+factor to the body; a three-point ALPHA control appeared to show the fish opaque and the water in front; black water
+shows that reading was wrong. The alpha-one null was a COINCIDENCE OF VALUES, not a dead write.
+
+THE FOUR MEASUREMENTS THAT DECIDE IT (same mask, eight normalised bands, all pinned through CDP):
+  BASE (water coloured)  0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   -0.036  mean 0.618
+  WATER BLACK (bg 0.0)   0.429 0.495 0.506 0.520 0.544 0.566 0.625 0.637   -0.208  mean 0.540
+  WATER ABSENT           0.401 0.455 0.469 0.492 0.528 0.559 0.613 0.628   -0.227  mean 0.518
+  POST PASS OFF          0.608 0.602 0.603 0.605 0.618 0.629 0.637 0.640   -0.032  mean 0.618
+Black water is nearly the same as no water (0.02 apart), so the quad's PRESENCE is not the veil; its COLOUR is, and
+the colour's contribution is position-dependent: 0.183 at the limb, 0.011 at the centre. The post pass is ruled out
+(mean identical to 0.000, limb moves 0.004).
+
+THE BLEND SOLVED, with the water's own flat colour 0.675:
+  water visible (1-a)  0.271 at the limb   0.016 at the centre
+  fish coverage a      0.729 at the limb   0.984 at the centre
+  fish's OWN colour    0.588 at the limb   0.647 at the centre   (a swing of only 0.059)
+
+ALPHA-ONE RETIRED PROPERLY: forcing ALPHA to 1.0 makes the composite equal the fish's own colour, 0.588 at the limb
+and 0.647 at the centre. Measured under ALPHA 1.0: 0.604 and 0.638 - within 0.016 in both bands. IT WORKED. It read as
+a null only because the fish's own limb colour happens to sit 0.024 from the composite. A true null would have moved
+the limb to 0.40. RULE: A SMALL DELTA IS NOT PROOF OF A DEAD WRITE UNTIL THE ARM'S OWN PREDICTED VALUE IS COMPUTED
+AND COMPARED; two numbers being close is not the same as one number being unmoved.
+
+THE PICTURE, final: the water is an opaque quad BEHIND the fish, flat at 0.675; the fish is translucent, alpha 0.73 at
+the limb to 0.98 at the centre; at the limb 27 per cent of the pixel is bright water, at the centre 1.6 per cent; the
+fish's own colour is nearly flat (0.588 to 0.647).
+
+THE FIX, QUANTIFIED: the reference needs composite limb 0.821 against a centre of 0.648. At the limb the water already
+supplies 0.271 x 0.675 = 0.183, so the fish must supply 0.638 and supplies 0.588 - it needs +0.050. At the centre the
+fish must supply 0.637 and supplies 0.647 - it needs -0.010. THE MATERIAL NEEDS A LIMB-BRIGHT SWING OF ABOUT 0.06, not
+0.19 and not 1.15, because the water already does most of the work at the limb.
+AND THE TWO GOALS CONFLICT: the ghosted edge IS the fish's 0.73 alpha at the limb, and closing it removes the water's
+0.183 contribution. So shape the fish's limb first, then decide about opacity.
+NEXT BUILD: a limb-bright term of about +0.06 in the fish's own colour, weighted toward the limb, prediction composite
+edge-centre from -0.036 to about +0.17, with the failure signature named - if the limb brightens but the centre moves
+too, the weight is reaching the whole body.
