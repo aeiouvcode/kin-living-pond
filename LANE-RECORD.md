@@ -15876,3 +15876,37 @@ correct sampling. But the four settled knobs (pitch -11, rot 28, PC 0.32, lift 0
 was partly black-blended, so their values are not automatically the right ones for the fixed frame. The six
 numbers have to be re-derived on the fixed frame and the knobs re-checked against them, which is a re-run of the
 programme's last stage, not a re-tune of one value.
+
+## THE LAST STAGE RE-RUN ON THE FIXED FRAME: better on hue, chroma and split, slightly worse on skew, and the square is gone
+
+Dec 15. Mips forced off at the post pass's sample site (the screen texture's levels above 0 are zero), four settled
+knobs applied (pitch -11, rot 28, PC 0.32, lift 0.00), one render, all numbers under one instrument:
+
+  frame                shH    liH   split    shC      liC      SKEW    range  clip%
+  shipped (bug)       336.2  327.6   8.7   0.0909   0.0832   +0.247  0.276   7.2
+  FIXED + 4 knobs      19.5   18.5   1.0   0.1736   0.1994   -0.200  0.292   1.8
+  REFERENCE            14.6   14.4   0.2   0.1804   0.1915   -0.292  0.422    -
+
+Against the buggy frame carrying the SAME four knobs (recorded: hue 20.5 / 18.2, chroma 0.1657 / 0.2060,
+split 2.2, skew -0.242), the fixed frame is closer on hue (19.5 against 20.5, reference 14.6), closer on shadow
+chroma (0.1736 against 0.1657, reference 0.1804), closer on lit chroma (0.1994 against 0.2060, reference 0.1915),
+and much closer on split (1.0 against 2.2, reference 0.2). It is slightly FURTHER on skew (-0.200 against -0.242,
+reference -0.292) - the one axis the fix costs.
+
+**THE ARTIFACT IS GONE.** Box around (222,263): min L 0.896, centre (0.976, 0.910, 0.898), zero pixels below
+0.10, and the count of isolated dark components 2 px or larger anywhere in the frame is ZERO.
+
+VISUAL, owed and taken: the frame reads warm peach with a clean fan, no black square, no rings. What sits where
+the square was is a bright specular hotspot on the body-fin junction - it was always there, it is what the square
+was drawn on top of. It is the brightest thing in the frame and it deserves a look against the reference before
+the pair is shown to anyone; it is smooth and plausible as a wet highlight, but "plausible" is not the standard
+this lane runs on.
+
+THE RECORDED SHIPPED ROW IS SUPERSEDED AND COULD NOT BE RECONCILED. Recorded: p5 0.447 p50 0.611 p95 0.764
+range 0.3170 sd 0.1058 skew +0.511. Measured on c22b0bb0 with the PALE mask: p5 0.665 p50 0.764 p95 0.941
+range 0.276 sd 0.092 skew +0.247. I tested seven mask variants (PALE, magenta without the index, both fish,
+magenta all, all pale-index pixels, the moor, the moor's body) and NONE reproduces the recorded row, so the
+recorded row was not produced from this frame by this class of mask - it came from a different frame or a
+different instrument, and which one is not recoverable from the record. THE REFERENCE SIDE IS FINE: the same
+instrument reproduces the recorded reference row to the digit (range 0.422, sd 0.134, skew -0.292, bands 14.6 /
+14.4 / 0.2 / 0.1804 / 0.1915), so every REFERENCE figure stands and only the shipped row is replaced.
