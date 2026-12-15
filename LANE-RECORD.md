@@ -13379,3 +13379,41 @@ picking 239 or 284: 239 is the L<0.10 count, 284/285 is the L<0.25 count, and th
 says the geometric edge sits above both. A number chosen to settle an argument is not a
 measurement. The reference needs a mask or a hand-placed centre before the proportion can be
 stated at all.
+
+## Stipple hypothesis refuted for uScaleSoft; the three-patch instrument FAILED (eb22a94+)
+
+Main saw a visible stipple across our flank and asked whether a noise/dither blend at any
+meaningful weight would pull the body to a neutral average. Grepped proc.gdshader: there is no
+noise or dither term in it. The nearest candidate is uScaleSoft, which does two things -
+warps the scale texture lookup by a fine sinusoid (proc.gdshader:208, up to 0.9 and 0.7 texel
+at 7.3 and 5.1 cycles) and mixes the albedo 55 per cent toward its own greyscale (:246).
+
+REFUTED as the cause on this fish: an FT_SCALESOFT override ALREADY existed in main.gd, and
+forcing it to 1.0 CHANGED the frame (sha c22b0bb0 -> fb265b70). A value that changes the
+render when forced was not already at that value, so this fish's uScaleSoft is 0.0, not 1.0 -
+the "pearl" branch that sets it to 1.0 is not the branch this fish takes (main.gd:1329 keys on
+kind, and pearl2 takes the pearl mesh while keeping its own kind string). The stipple Main sees
+is therefore NOT the scale-soften term. Cause still unidentified.
+
+THE THREE-PATCH MEASUREMENT MAIN ASKED FOR WAS NOT OBTAINED. The instrument placed patches by
+auto-detecting a body mask (luminance > 0.42 and B-R < 0.10) and taking fractions of its
+bounding box. On both frames the mask swallowed most of the frame - ours x 0-411, y 0-875 is
+the entire screen - and the resulting patches are not the fish:
+
+  REFERENCE back        (442,270)  0.479 / 0.652 / 0.847  R-B -0.367  hue 211.8   <- WATER
+  REFERENCE mid-flank   (536,354)  0.752 / 0.598 / 0.569  R-B +0.183  hue   9.6   <- valid
+  REFERENCE rear-flank  (630,300)  0.494 / 0.657 / 0.873  R-B -0.379  hue 214.1   <- WATER
+  OURS      all three   hue 234.6 / 310.6 / 358.8                            <- not fish
+
+ONLY ONE PATCH IS VALID, the reference's mid-flank: 0.752 / 0.598 / 0.569, R-B +0.183, hue
+9.6 deg, L 0.661. It agrees with the earlier annulus read (+0.217, hue 15.4) in direction and
+magnitude, which is a small independent confirmation of the skin target, but it is one patch
+and Main asked for three.
+
+Recorded as a FAILED INSTRUMENT, not a result. The threshold-defined mask is the same error as
+the annulus: a region defined by a threshold around a landmark is not the object. The next
+attempt needs hand-placed patch coordinates confirmed against a labelled crop, not automatic
+detection - which is what should have been done the first time, since the reference's water is
+blue enough to sit inside almost any brightness threshold.
+
+NO NUMBER FROM THIS SECTION IS A SKIN MEASUREMENT EXCEPT THE ONE MARKED VALID.
