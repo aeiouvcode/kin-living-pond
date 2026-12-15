@@ -16823,3 +16823,37 @@ Consequence for the limb unit: if the body is opaque, a translucent-limb brighte
 (how the limb is lit and how much of the bright background it covers), not from transmission through tissue. The
 reference's limb may still be transmission - its body may be genuinely translucent - in which case the term we need is
 ALPHA at the limb rather than emission, which is a different arm and the one to try next.
+
+## Dec 15 16:4x - THE BANDED PROFILE: THE LIMB TERM WAS NEVER NULL, THE METRIC WAS BLIND, AND A THICKNESS TERM HITS THE SHARE
+
+Main's diagnosis was right and it is now measured. The mask is eroded 4 px, so the "edge" of the old profile is four
+pixels inside the limb, and the term moves exactly the pixels the erosion removed. Bands measured from the UNERODED
+silhouette, device px at DPR 2, blossoms hidden in every build, all three guards passed on each:
+
+| build | 0-2 | 2-4 | 4-8 | 8-16 | 16-32 | 32-64 | 64-200 | edge-centre | >=0.80 |
+|---|---|---|---|---|---|---|---|---|---|
+| BEFORE, cand-key | 0.608 | 0.614 | 0.615 | 0.610 | 0.603 | 0.605 | 0.628 | -0.020 | 0.0% |
+| limb K0.55 P2.0 | 0.623 | 0.624 | 0.620 | 0.611 | 0.603 | 0.606 | 0.631 | -0.008 | 0.0% |
+| limb K4.0 P1.2 | 0.648 | 0.653 | 0.656 | 0.655 | 0.650 | 0.636 | 0.658 | -0.011 | 0.0% |
+| limb K4.0 P2.0 | 0.639 | 0.642 | 0.644 | 0.637 | 0.621 | 0.617 | 0.643 | -0.004 | 2.9% |
+| THICKNESS uThinK 1.5 | 0.686 | 0.693 | 0.698 | 0.699 | 0.697 | 0.697 | 0.691 | -0.005 | 21.9% |
+| REFERENCE f_024 | 0.749 | 0.728 | 0.714 | 0.710 | 0.667 | 0.605 | - | +0.144 | 20.0% |
+
+1. THE FIRST LIMB ARM WAS NOT NULL. At K0.55 P2.0 the deltas by band are +0.015, +0.009, +0.005, +0.001, -0.001,
++0.001, +0.002 - a clean, correctly located limb effect that dies by 8-16 px. The old metric could not see it because
+it started 4 px inside. A metric that averages a limb term over a region that excludes the limb reports null.
+2. P1.2 spreads the term over the whole body (uniform +0.04) and loses the localisation; P2.0 keeps it but at K4.0 it
+still only reaches +0.031 at the edge against the reference's +0.144.
+3. THE THICKNESS TERM HITS THE SHARE AND MISSES THE GRADIENT: `1 - clamp(|vLoc.z|*4,0,1)` as an emission at uThinK 1.5
+puts 21.9 per cent of the body at or above 0.80 against the reference's 20.0 - the first arm to reach that gate - but
+it lifts the body uniformly (0.686 to 0.699 across every band, edge-centre -0.005) because vLoc.z is the half-depth at
+a station ALONG the body, so it varies along its length and not across the visible width. It is the wrong axis for a
+silhouette gradient.
+
+WHAT THAT LEAVES: the share gate is reachable with a geometry term; the gradient needs a term that varies across the
+VISIBLE width - the view angle (which is too steep, P2.0 reaching only a third of the target) or screen-space distance
+to the silhouette (which the shader does not currently use). The next arm is the view-angle term with the amplitude
+that actually reaches +0.144, and if it flattens the centre on the way it is the wrong shape and the screen-space
+distance is the one.
+
+RULE: an edge term judged on an eroded mask is judged on a region that excludes its own subject.
