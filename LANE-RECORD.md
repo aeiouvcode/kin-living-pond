@@ -14581,3 +14581,73 @@ a per-material table. That table does not exist yet and no per-fish number shoul
 
 The spread figure 7.9 (and 10.8, and 11.4) as a measurement of the fish. They are measurements of the fish minus
 its clipped highlight. Also withdrawn: the pale/moor pixel counts 7511 / 3748.
+
+## Dec 15 10:2x CORRECTION - the 70.6 was the FINS, not the body. The body's real spread is 6.7.
+
+Two errors in the entry above, both caught by looking at the frame instead of only at the numbers, and both worth
+recording because they are the same error twice: a mask that pools two materials and then reports one statistic.
+
+### Error 1: index 1 is the body AND part of the fin, not one animal
+
+25 components. The two largest are different materials:
+
+  comp 18   5372 px  x 245-359  y 302-394   the pink BODY, the eye at 343,335 sits in it
+  comp 7    3579 px  x 165-275  y 237-318   FIN, translucent, near-white
+  23 others  937 px                          fin fragments
+  moor     11456 of 11655 px in ONE component - a single solid animal
+
+### Error 2: the "clipped white body" is the fin
+
+  component     L p10   p50    p90    fraction above L 0.98    mean chroma
+  body (18)     0.672  0.760  0.861   0.7%                     0.1008
+  fin (7)       0.841  0.938  1.000  22.7%                     0.0469
+  fin rests     -      -      -      56.1%                     0.0378
+
+The BODY does not clip. The fin does, and the pooled statistic put the fin's white into the body's lit decile.
+**The claim "the pale pearl's body clips to white" is withdrawn before it was ever reported.**
+
+### The station on the body alone, against the reference
+
+  OURS body (5372 px)  shadow hue 336.3 chroma 0.0909 L 0.662 | lit hue 343.0 chroma 0.0812 L 0.905
+                       SPREAD 6.7   ratio 1.12   L swing 0.243
+  REFERENCE (31304 px) shadow hue  14.6 chroma 0.1804 L 0.458 | lit hue  14.5 chroma 0.1908 L 0.888
+                       SPREAD 0.0   ratio 0.95   L swing 0.430
+
+So the four numbers on the comparable fish, and the 70.6 and the 7.9 both disappear:
+
+  1 HUE        ours 336.3 / 343.0, reference 14.6 / 14.5 - 38 degrees apart, and the direction matters: ours is
+               magenta-pink, the reference is orange. Not a small offset, a different colour family.
+  2 CHROMA     ours 0.0909 / 0.0812, reference 0.1804 / 0.1908 - **ours is 0.46 of the reference, less than half.**
+               This is the largest single body discrepancy by ratio and no previous entry in this lane names it,
+               because the appearance masks were selecting ON chroma and so could not measure it.
+  3 SPREAD     ours 6.7, reference 0.0. Small, and it is not the problem.
+  4 L SWING    ours 0.243, reference 0.430 - **ours has 57 per cent of the reference's tonal range.** The body is
+               flatter than the reference's.
+
+### The fin is pure white and the reference's is not
+
+  fin lit decile     ours 1.000/1.000/1.000  chroma 0.0000  hue undefined
+  reference peak L   0.970, with 0.08 per cent of the fish above 0.95 and 0.00 per cent above 0.98
+
+A translucent fin at pure white against lavender water reads as a light leak, not a fin. The reference holds colour
+in its fins all the way to its peak.
+
+### Unresolved: part of the body is painted by something the index does not own
+
+The mask overlay (`/downloads/pale_mask_overlay.png`) shows a band across the body's brightest area that the index
+does NOT cover, while the rest of the body is covered. That is consistent with Main's hypothesis that the body is
+painted by more than one pass and the index went onto only one of them. Not yet established, and it matters because
+it means the index mask is the material's coverage rather than the body's.
+
+### The per-material table does not exist yet
+
+Main's revised requirement - every material in the frame with its pixel count and fish/non-fish status, summing to
+100 per cent, with zero pixels whose material is not in the table - is NOT built. The index dump covers only the
+body material; the 94.3 per cent it leaves unassigned is a complement, not a table. No per-fish number above
+should be treated as final until that table exists.
+
+### Withdrawn by this entry
+
+SPREAD 70.6 on the pale pearl (it is the fin's white; the body is 6.7). "The body clips to white" (it does not;
+0.7 per cent above 0.98). The four-fish-... no, the two-fish reading stands: index 0 and index 1 are two different
+animals, and the moor is the larger of the two by pixel count.
