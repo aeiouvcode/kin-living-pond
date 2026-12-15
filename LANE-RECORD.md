@@ -16248,3 +16248,57 @@ keeping its lit end near 0.87.
 
 Branch cand-level carries the four values. deep2 HEAD still carries the shipped material, the shipped frame is
 c22b0bb0 verified at 0146a71, and nothing here is deployed. Deploying stays gated on the owner's word.
+
+# ============================ STATE AT 70de6f1 ============================
+This block is the state at commit 70de6f1. Everything above it in this file is history. The wake prompt finds this
+section by `grep -n "STATE AT" LANE-RECORD.md | tail -1`, so a stale anchor is a failing check, not a paragraph that
+has aged: if HEAD does not match the commit named here, or the shipped frame does not match the sha named here,
+STOP and re-derive before measuring anything.
+
+## The tree
+- deep2 HEAD is 70de6f1 plus this block. Its MATERIAL is the shipped material: the shipped frame is c22b0bb0, verified
+  at 0146a71 from a clean export, runtime log free of SHADER ERROR. Nothing since 53592a1 has changed anything but
+  LANE-RECORD.md and shots/.
+- Branch cand-level carries the four candidate values (uPaleLift 0.00, uPearlChroma 0.32, uHueRot 28.0, keyp -11.0)
+  compiled into main.gd. NOT merged, NOT deployed. Deploying anything stays gated on the owner's word.
+- The LOD-0 fix, the pose pins and every FT_ hook live only in /tmp working copies and are NOT in the tree. Applying
+  the LOD-0 fix is a look change and needs the owner's word.
+
+## What is open
+ONE UNIT: the pale fish's level. It is no longer "a hotspot": the specular was tested and is not the term, and the
+four candidate values moved hue, split and clipping a long way without closing the level. The unit is now specific
+and it is a RANGE, not a brightness: the body needs a dark end near 0.45 while keeping its lit end near 0.87. Today
+its body proper runs 0.67 to 0.98 with one dark patch at the head, and the patch is also what makes the skew column
+unreadable. Until that is fixed, the acceptance test (reference and our frame side by side, nobody able to name one
+thing that makes ours the fake) cannot pass on the pale fish.
+
+## The numbers, with the harness each was measured under
+- BROWSER, DPR 2, pinned pose, one mask for both rows (the shipped frame's fish region, 36253 px):
+    shipped   p5 0.816 p50 0.912 p90 0.968 p95 0.981 max 0.998, 57.0 per cent >= 0.90
+    candidate p5 0.680 p50 0.836 p90 0.929 p95 0.945 max 0.984, 18.2 per cent >= 0.90
+    REFERENCE p5 0.453 p50 0.698 p90 0.833 p95 0.875 max 0.948, 2.4 per cent >= 0.90
+- SIX AXES, headless, index-dump mask at the pin (pale fish index 1, 80253 raw px, 73582 eroded 2 px), same mask
+  for all rows:
+    REFERENCE  shadow hue 14.9 chroma 0.1840, lit 14.9 chroma 0.2124, split 0.0, skew -0.250, range 0.410, clip 0.0%
+    shipped    shadow hue 230.8 chroma 0.1295, lit 61.6 chroma 0.0046, split 169.2, skew -3.167, range 0.327, clip 9.9%
+    candidate  shadow hue 8.3 chroma 0.0748, lit 29.8 chroma 0.0398, split 21.5, skew -3.407, range 0.306, clip 2.3%
+- SUPERSEDED AND NOT TO BE QUOTED: the earlier six-axes row (shadow 19.5 / lit 18.5 / split 1.0 / chroma
+  0.1736 / 0.1994 / skew -0.200 / range 0.292 / clip 1.8 per cent). Its 5437-px warm-and-bright mask cannot contain a
+  blue shadow side; its hue and split columns are reproducible as a truncation artefact and its chroma columns are
+  reproducible by nothing tried.
+- The dark patch that breaks the skew column: 44x80 px centred (274,456) at 412x915, present in both builds.
+
+## Harness, for anything re-measured
+- Headless: export with Godot 4.3 --headless --export-release Web, then xvfb-run with --rendering-driver
+  opengl3 --fixed-fps 60 --resolution 412x915, env FT_SEED=7 FT_MODE=0 FT_WARP=903 FT_SHOTS=3. ALWAYS grep the
+  runtime output for "SHADER ERROR" before reading a frame. The body index dump is FT_THICK=2.
+- Browser: serve the export on a local port, then google-chrome --headless=new --no-sandbox
+  --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --window-size=412,915
+  --force-device-scale-factor=2 --screenshot=OUT.png --virtual-time-budget=120000 URL. About 30-50 s a capture.
+- THE BROWSER CANNOT READ ENVIRONMENT VARIABLES. Every FT_ hook is headless-only and a byte-identical browser frame
+  is evidence of nothing rather than evidence of no change. Any browser A/B needs the values compiled in.
+- A pose difference can change a feature's bright-pixel count fivefold, so any area comparison needs the pose
+  pinned first. The pin must freeze the OUTPUT of the integration, not just t.
+- The before/after pair for this unit is shots/cand-level/before_after_pinned.png, and the reference beside our
+  candidate is shots/cand-level/candidate_vs_reference.png.
+# ========================= END STATE AT 70de6f1 ==========================
