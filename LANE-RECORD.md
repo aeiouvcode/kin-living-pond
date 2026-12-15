@@ -13132,3 +13132,22 @@ inset. And the pale ring the reference shows at 0.575 is still not present as a 
 THE GUARD NOW REPORTS eyePupilW, eyePupilH and eyePupilShare as NOT MEASURABLE, which is the amber gate failing on a neutral iris. That is the
 expected consequence of the hue change, not a regression: the gate is the instrument being retired, and the detector rebuild with the size prior is
 already queued.
+
+## Dec 15 11:3x - THE FLOOR UNDER THE EYE: 0.353, and the reference's collar is 0.314, which is below it
+
+The collar stop dropped from 0.330 to 0.195, the ratio 0.267/0.452 applied to it, with the prediction that the inner band would go 0.452 -> about 0.27.
+  lens          L/sat 0.452/0.059 | 0.527/0.086 | 0.655/0.083
+  lens + collar L/sat 0.411/0.065 | 0.495/0.092 | 0.637/0.086
+  target              0.267/0.037 | 0.508/0.071 | 0.572/0.123
+PARTIAL, and the miss is the finding. The inner band moved 0.452 -> 0.411 when the albedo's luminance fell by 0.135. THAT IS A SLOPE OF 0.30 AND AN
+INTERCEPT OF 0.353, so the eye has a RENDERED FLOOR OF ABOUT 0.353 THAT NO ALBEDO REACHES BELOW. Two points give the line; both are measured at the
+authored position.
+AND THE REFERENCE'S COLLAR IS 0.314 - BELOW OUR FLOOR. So the collar cannot be matched by colour at all, however dark the albedo goes. The floor
+has to come down first, and it is the same additive term that exhausted the albedo sweep and that emission turned out to be only 7 per cent of. The
+candidates, in order: the eye's SPECULAR and RIM (the shader sets ROUGHNESS = uEyeRough and SPECULAR = uEyeSpecP, and RIM is set for the body but
+not explicitly for the eye), and the scene AMBIENT.
+THIS IS THE THIRD IMPOSSIBILITY ON THE SAME MATERIAL IN ONE NIGHT and all three name the same thing from different directions: an additive term
+sets the floor, and the albedo is not the lever that moves it.
+KEPT RATHER THAN REVERTED, and the reason is stated rather than assumed: the change moved the right way on all three bands, the crop is slightly
+better, and the miss is in the MAGNITUDE not the SIGN. It is recorded as a PARTIAL with a 0.14 shortfall against a 0.18 predicted move, not as a
+pass.

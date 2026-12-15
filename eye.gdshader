@@ -156,7 +156,12 @@ void fragment(){
 	// so they are set from the sampled targets rather than guessed.
 	// PREDICTION before the render: saturation 0.303 / 0.360 / 0.398 -> about 0.04 / 0.06 / 0.12, iris amber fraction 41.5 per cent -> about
 	// 3 per cent, luminance within 0.04 of where it is now.
-	vec3 iris = mix(vec3(0.330, 0.318, 0.336), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
+	// THE COLLAR IS DARKER THAN THE RING BY A MEASURED AMOUNT (Dec 15 11:3x). The lens lifted the inner band to 0.452 against the reference's 0.267,
+	// so the collar stop drops from 0.330 to 0.195 - the ratio 0.267/0.452 applied to it. The reference's own sequence is pupil 0.008, collar 0.314,
+	// pale ring 0.575, skin 0.653, so the collar is roughly HALF the pale ring and a fifth of nothing. The pale stop is untouched, because the outer
+	// bands already bracket the reference at 0.527 and 0.655 against 0.508 and 0.572.
+	// PREDICTION before the render: inner band 0.452 -> about 0.27, the two outer bands within 0.02 of where they are.
+	vec3 iris = mix(vec3(0.195, 0.188, 0.200), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
 	// THE LUMINANCE SWEEP (Dec 15 09:1x). Two material attempts landed between 0.25 and 0.44 rendered while the reference spans 0.267 to 0.572,
 	// and the albedo changes that produced them also moved the ramp's shape, so no slope could be read from them. This lever moves brightness
 	// ONLY, holding the ramp and the hue fixed, so the question "does the albedo control rendered luminance, and how far" gets an answer before
