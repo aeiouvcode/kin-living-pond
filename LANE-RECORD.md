@@ -14004,3 +14004,39 @@ body is magenta, so the body's magenta cast is a gradient away from the head, no
 NEXT, and it is now specific: raise G on the body relative to B, hold luminance, and re-measure both
 hue and the body-water separation. The target is the reference's channel ORDER and its dHue of 151.5
 degrees, not merely a larger R-B.
+
+## Three hypotheses tested and rejected; the primary defect is a CHROMA DEFICIT, and hue is noise at that level
+
+Main proposed that BACKLIGHT's dark end, vec3(0.03,0.02,0.05) - blue-dominant - was putting blue on the
+body wherever uDark is high. IT DOES NOT APPLY: uDark is the FISH-KIND switch (0 pale/pearl, 1
+dark/moor), not a per-pixel brightness term. For the pale fish uDark is 0, so
+BACKLIGHT = mix(warm, dark, 0) = vec3(0.25,0.14,0.10), which is WARM (R > G > B). The dark end is never
+reached on this fish. The hypothesis was well-reasoned from the constant and wrong about the variable.
+
+My own candidate was post.gdshader:61, the underwater grade
+col*vec3(0.9,0.94,1.0)+vec3(0.0,0.02,0.05) at 75 per cent, which does cut R by ten and G by six and
+adds twice as much blue as green. Probed with a new uWaterGrade / FT_WGRADE uniform: FT_WGRADE=0 and
+FT_WGRADE=1 returned BYTE-IDENTICAL FRAMES, both c22b0bb0, the shipped frame. By this lane's own rule a
+byte-identical frame means the term is not in the render path for this mode - it sits inside a branch
+the scene does not take. REJECTED as the G-remover, and the probe stays in the file as a guard.
+
+AND THEN THE MASK ITSELF LOOKED WRONG, so I checked it: a goldfish's body should be the LARGER region and
+the WARMER one, and the debug split gives 11259 px "body" against 41164 px "fin", which is backwards.
+
+  magenta region (fin < 0.5)  11259 px  RGB 0.594/0.534/0.582  hue 311.5  SAT 0.069  L 0.564
+  green region (else)         41164 px  RGB 0.624/0.584/0.589  hue 351.6  SAT 0.051  L 0.604
+
+THE ANSWER IS THAT BOTH REGIONS ARE NEAR-NEUTRAL. Saturation 0.069 and 0.051 against the reference's
+body at 0.354. So the channel-order reading was measuring hue on a surface that has almost no chroma to
+order, and at saturation 0.05 the hue angle is close to noise - which is why the two regions read 311.5
+and 351.6 degrees and why earlier readings on the same fish gave 3.1, 16.4, 19.1, 336.3 and 340.5.
+
+THE PRIMARY DEFECT IS THEREFORE A CHROMA DEFICIT OF ROUGHLY FIVE TO SEVEN TIMES, not a hue rotation.
+Our fish is washed out across its whole surface; the reference's is a saturated warm peach. Hue ordering
+and R-minus-B are both SECONDARY readings that become unstable below saturation about 0.1, which is where
+we have been measuring them all night. Every hue number in this lane below sat 0.12 should be read as
+indicative only.
+
+CONSEQUENCE: the target is saturation, with hue as a secondary check once saturation is above about 0.20
+and the angle is meaningful. That also explains why the albedo edits moved R-minus-B by only 0.014 - a
+channel-magnitude change cannot create chroma that a later term is removing uniformly.

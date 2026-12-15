@@ -1,7 +1,7 @@
 shader_type canvas_item;
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
 uniform vec4 uR[8];
-uniform float uNet = 1.0; uniform float uAsp = 0.56; uniform float uT; uniform float uBowl; uniform vec3 uBg; uniform float uCA = 0.003; uniform vec2 uTilt; uniform float uSurf = 2.0; uniform float uGlass = 0.0;
+uniform float uNet = 1.0; uniform float uWaterGrade = 1.0; uniform float uAsp = 0.56; uniform float uT; uniform float uBowl; uniform vec3 uBg; uniform float uCA = 0.003; uniform vec2 uTilt; uniform float uSurf = 2.0; uniform float uGlass = 0.0;
 void swell(vec2 p, out vec2 grad, out vec3 hess) {
 	grad = vec2(0.0); hess = vec3(0.0);
 	for (int i = 0; i < 9; i++) {
@@ -52,7 +52,13 @@ void fragment(){
 			float wy = (p.y/R);
 			float wsurf = -0.28 + sin(p.x*18.+uT*1.4)*0.006 + uTilt.x*p.x/R*0.15;
 			float inw = smoothstep(wsurf-0.004, wsurf+0.004, wy);
-			col = mix(col, col*vec3(0.9,0.94,1.0)+vec3(0.0,0.02,0.05), inw*0.75);
+			// THE UNDERWATER GRADE IS A CHANNEL-ORDER MACHINE (Dec 15 14:5x). At full strength it multiplies by
+			// (0.90, 0.94, 1.00) - cutting RED by ten per cent and GREEN by six while leaving BLUE untouched - and
+			// then ADDS (0.0, 0.02, 0.05), which is twice as much blue as green. Every one of those three moves
+			// pushes B up relative to G, and the body measures R > B > G where the reference measures R > G > B.
+			// This is the term that removes green between the albedo and the pixel, and it applies to the whole
+			// scene rather than to the fish, so it acts on a warm albedo from outside. uWaterGrade 1.0 = shipped.
+			col = mix(col, col*vec3(0.9,0.94,1.0)+vec3(0.0,0.02,0.05), inw*0.75*uWaterGrade);
 			col += smoothstep(0.012,0.0,abs(wy-wsurf))*0.35*(1.0-k*0.3);
 			col += vec3(0.9,0.95,1.0)*smoothstep(0.85,1.0,k)*0.18;
 			col *= 1.0-0.05*k;

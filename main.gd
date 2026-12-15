@@ -777,6 +777,7 @@ func _set_mode(i: int):
 	water_mat.set_shader_parameter("uTop", Vector3(m["top"].r, m["top"].g, m["top"].b)); water_mat.set_shader_parameter("uBot", Vector3(m["bot"].r, m["bot"].g, m["bot"].b))
 	water_mat.set_shader_parameter("uRays", m["rays"]); water_mat.set_shader_parameter("uSurf", m["surf"]); water_mat.set_shader_parameter("uDark", m["dark"])
 	post_mat.set_shader_parameter("uBg", Vector3(m["top"].r, m["top"].g, m["top"].b))
+	post_mat.set_shader_parameter("uWaterGrade", float(OS.get_environment("FT_WGRADE")) if OS.get_environment("FT_WGRADE") != "" else 1.0)
 	bowl_r = 0.46 * UU
 	post_mat.set_shader_parameter("uBowl", (bowl_r / (2.0 * hh)) if m.get("bowl", false) else 0.0)
 	post_mat.set_shader_parameter("uNet", 0.25 if float(m["dark"]) > 0.5 else 1.0); post_mat.set_shader_parameter("uGlass", m.get("glass", 0.0)); post_mat.set_shader_parameter("uSurf", m["surf"])
