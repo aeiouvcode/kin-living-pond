@@ -13459,3 +13459,56 @@ and is now established rather than assumed. Pupil AREA remains TBD - the centre 
 for the gradient method and the instrument has not been re-run on it yet.
 
 CROP IN THE RECORD: /downloads/skin_three_patches.png, both frames, patches marked A/B/C.
+
+## CORRECTION: the mid-flank peak was the REFLECTION. The reference is uniformly warm, not peaked.
+
+Main checked the crop and found two of six markers off the animal. Both were real:
+
+  REFERENCE B at (470,230) sat ABOVE the dorsal outline, in the band where the fish's mirrored
+  image appears. My own scan had reported the fish-hue extent as y 240-474, so B at y=230 was
+  outside it by ten pixels and I placed it anyway because it was the candidate nearest my target
+  x. A REFLECTION OF SKIN PASSES EVERY COLOUR TEST A PATCH CAN MAKE - hue, saturation and
+  luminance all agree with skin; only geometry separates them. The "+0.303 mid-flank peak" was
+  the mirror.
+
+  OURS C at (345,315) sat on the head, twenty pixels above the eye centre (343,335), not the rear
+  flank.
+
+RE-PLACED GEOMETRICALLY, by longest vertical run: in each column the fish body is the LONGEST
+run of fish-hue pixels, and the patch goes at that run's vertical midpoint. The reflection is a
+SEPARATE SHORTER run above the dorsal edge in the same column, so it is rejected by construction
+rather than by colour. Patches are inside the outline by the outline.
+
+  REFERENCE   x=360 (360,348)  0.867/0.658/0.597  R-B +0.270  hue 13.6  L 0.732
+              x=420 (420,353)  0.737/0.556/0.469  R-B +0.268  hue 19.7  L 0.603
+              x=480 (480,357)  0.648/0.472/0.367  R-B +0.281  hue 22.4  L 0.507
+              x=540 (540,340)  0.772/0.596/0.543  R-B +0.229  hue 13.8  L 0.657
+              x=600 (600,369)  0.919/0.733/0.751  R-B +0.168  hue 354.2 L 0.826
+              MEAN R-B +0.243
+
+  OURS        x= 80 ( 80,355)  0.914/0.826/0.821  R-B +0.093  hue  3.1  L 0.867
+              x=140 (140,243)  0.986/0.894/0.859  R-B +0.127  hue 16.4  L 0.923
+              x=200 (200,210)  0.923/0.873/0.849  R-B +0.073  hue 19.1  L 0.886
+              x=260 (260,330)  0.865/0.765/0.805  R-B +0.060  hue 336.3 L 0.815
+              x=320 (320,343)  0.826/0.737/0.766  R-B +0.061  hue 340.5 L 0.782
+              MEAN R-B +0.083
+
+WITHDRAWN: the mid-flank peak, the inverted gradient, and "the skin fix is a shape, not a
+scale". The reference's warmth is roughly UNIFORM at +0.17 to +0.28 (spread 0.113 around mean
++0.243); ours is +0.06 to +0.13. It is a uniform deficit of about 0.16 in R-minus-B, so a GLOBAL
+warmth change is the right fix for warmth.
+
+WHERE THE SHAPE ACTUALLY IS: LUMINANCE, NOT WARMTH. Reference L swings 0.507 to 0.826 (0.32,
+darkest at mid-body); ours swings 0.782 to 0.923 (0.14) and is brighter at every station. The
+value fix needs a gradient; the warmth fix does not.
+
+STIPPLE RESOLUTION PAIR: same flank region at 412 and 824, high-passed (blur sigma 3 px
+removed), median grain frequency 0.087 cycles/px at BOTH - ratio 1.00, which by Main's rubric is
+per-pixel dither rather than world-locked texture. Caveats: high-pass rms differs (0.0159 vs
+0.0107, less grain energy at 2x, which pure dither would not do), and my first attempt measured
+the low-frequency gradient because the described high-pass was never applied. Ratio is honest;
+mechanism not fully nailed.
+
+NAMED HAZARD, standing: the reference contains a mirrored copy of the fish with different
+optics. No colour test excludes it. Exclusion is geometric - longest-run midpoint inside the
+body outline - and the method is written down so it can be checked rather than trusted.
