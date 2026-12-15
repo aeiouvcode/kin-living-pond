@@ -15402,3 +15402,47 @@ So the hue needs one of two things, and both are decisions rather than measureme
      a number, and it belongs to the owner.
 
 **Nothing is deployed. FT_HROT defaults to 0 and the shipped frame is byte-identical.**
+
+## Dec 15 13:0x - ROTATING EVERY COLOUR INPUT: both hues land near the reference, the split shrinks from 11.2 to 3.9, chroma pays 18 per cent
+
+Main's correction to my method was right and it is the largest single improvement of the session. Rotating only ALBEDO and
+EMISSION left the ambient and the backlight at their original hues, so the rotation composed differently at each end.
+Rotating EVERY colour factor - the pale tint, all three BACKLIGHT colours, and the ambient in main.gd - gives:
+
+  rot  0   shadow hue 346.9 chroma 0.1663 L 0.471 | lit hue 346.5 chroma 0.1932 L 0.802 | SPLIT 0.4
+  rot 28   shadow hue  19.3 chroma 0.1363 L 0.493 | lit hue  15.4 chroma 0.1573 L 0.827 | SPLIT 3.9
+  REF      shadow hue  14.6 chroma 0.1804 L 0.458 | lit hue  14.5 chroma 0.1908 L 0.888 | SPLIT 0.1
+
+### Both hues land, and that is the thing this lane has been chasing all night
+
+  shadow 19.3 against 14.6 (4.7 degrees)
+  lit    15.4 against 14.5 (0.9 degrees)
+
+Compare the surface-only rotation, which left the shadow at 3.9 while the lit side reached 15.1. **Rotating all the
+factors brought the shadow across by 15 degrees that the surface rotation could not move.** The fish is orange at both
+ends rather than orange on one and magenta on the other.
+
+### The prediction, scored
+
+  split within 1.0 of 0.4        PREDICTED, measured 3.9. WRONG, though 11.2 -> 3.9 is a large improvement.
+  both hues +28                  shadow moved 32.4, lit moved 28.9. CLOSE.
+  chroma within 2 per cent       measured -18.0 and -18.6 per cent. WRONG.
+  lit L near 0.810               0.827. CLOSE.
+
+The split still moving means the pipeline between the factors is not linear enough for the method to be exact - the
+tonemap is the obvious candidate, and it sits downstream of all of them. So a masked post pass is now REQUIRED rather
+than merely available if an exact rotation is wanted.
+
+But the chroma cost is recoverable and it is the cheapest thing on the board: the chroma transfer is measured (0.56 on
+the shadow side, 0.76 on the lit side, per unit of tint chroma), so restoring 0.1363 to 0.1749 needs about +0.069 of
+tint chroma, PC 0.25 -> 0.32 at the rotated tint. That is one render and it is a known quantity rather than a search.
+
+### Four shader-edit failures in this unit, all recorded
+
+  the hue matrix tripled chroma (values above 1 clamped)
+  mat3 with nine scalars does not compile - it takes three vec3 COLUMNS
+  rot_hue was declared before rgb2hsv_local, which GLSL cannot see
+  a GDScript typo, amt for ambt, which only showed as a parse error at run time
+
+**Every one of these compiled into the BUILD without complaint and failed only in the FRAME.** The build log is not a
+test; the frame hash is. That is the same lesson as the byte-identical rule, from the other side.

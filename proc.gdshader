@@ -1,4 +1,10 @@
 shader_type spatial;
+// ROTATE EVERY COLOUR INPUT, NOT THE OUTPUT (Dec 15 13:0x). A spatial fragment has no outColor, so the only way to
+// rotate the composed result is to rotate all of its factors: the tint and the backlight here, and the ambient colour in
+// main.gd. Every term is then a product of rotated factors, so the composed output is the rotation of the original and
+// the shadow/lit split is preserved rather than dragged. Applied BEFORE the pale lift, so nothing in the rotation ever
+// sees a value above 1 and the clamp that broke the hue-matrix attempt never engages.
+
 vec3 rgb2hsv_local(vec3 c) {
 	vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0);
 	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -11,6 +17,9 @@ vec3 hsv2rgb_local(vec3 c) {
 	vec4 K = vec4(1.0, 2.0/3.0, 1.0/3.0, 3.0);
 	vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
 	return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+vec3 rot_hue(vec3 c, float deg) {
+	vec3 h = rgb2hsv_local(c); h.x = fract(h.x + deg / 360.0); return hsv2rgb_local(h);
 }
 
 render_mode cull_disabled, depth_prepass_alpha;
@@ -342,7 +351,7 @@ void fragment(){
 		// the pale fish a ghost. Removed.
 		float pmin = 1.0 - uPearlChroma;
 		float pgrn = (uPearlG < 0.0) ? pmin : uPearlG;
-		pearl *= mix(vec3(1.0), vec3(1.0, pgrn, pmin), 1.0 - uDark);
+		pearl *= mix(vec3(1.0), rot_hue(vec3(1.0, pgrn, pmin), uHueRot), 1.0 - uDark);
 		col = mix(pearl, moor, uDark);
 		// operculum line
 		float side = smoothstep(0.35, 0.8, abs(cos(vUV.y*6.2831853)));
@@ -364,8 +373,8 @@ void fragment(){
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
 		if (uRimT >= 0.0) RIM_TINT = uRimT;
 		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);
-		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark) * uBackK;
-		if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark) * uBackK;   // uBackK must be applied HERE too: uHl defaults to 3.0, so the line above overwrote it and the first sweep came back byte-identical
+		BACKLIGHT = rot_hue(mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark), uHueRot) * uBackK;
+		if (uHl > 0.5) BACKLIGHT = rot_hue(mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark), uHueRot) * uBackK;   // uBackK must be applied HERE too: uHl defaults to 3.0, so the line above overwrote it and the first sweep came back byte-identical
 	} else {
 		// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x). A constant interval is what makes a fin read as a
 		// manufactured comb: fifteen spokes of identical thickness at identical spacing. Two changes. The phase
@@ -586,7 +595,7 @@ void fragment(){
 		// the gaps, 1.483, the wrong sign. Removed rather than reduced: a smaller wrong sign is still a wrong sign, and the
 		// measurement would then be about whether the residual is small enough instead of whether the order is right.
 		ROUGHNESS = 0.7; SPECULAR = 0.2;
-		BACKLIGHT = mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark);
+		BACKLIGHT = rot_hue(mix(vec3(0.5,0.26,0.16), vec3(0.045,0.035,0.085), uDark), uHueRot);
 		if (uDbg > 4.5 && uDbg < 5.5) { alpha = 0.0; }   // FIN HIDE: expose the water behind the fin
 		if (uHideFins > 0.5) { alpha = 0.0; }          // BODY ALONE: the whole fin sheet drops out of the real material
 	}
@@ -719,15 +728,6 @@ void fragment(){
 		// credited to the OTHER fish. The index is an identity, not a colour, so it is emitted opaque. alpha is declared
 		// at line 180 in this same scope, so this needs no new variable - the earlier attempt that declared one broke the
 		// shader outright and painted nothing.
-		// APPLIED LAST, and skipped for every dump so an instrument frame is never rotated.
-		// AN HSV ROTATION, NOT A HUE MATRIX (Dec 15 12:5x). The standard luminance-preserving hue matrix was tried first
-		// and it TRIPLED the chroma, 0.1663 -> 0.5051, because it maps values above 1 (the emission carries the pale lift)
-		// out of range and the pipeline clamps them into a saturated mess. Rotating in HSV preserves S and V exactly, so
-		// the hue moves and nothing else does.
-		if (uHueRot != 0.0 && uThickDbg < 0.5) {
-			vec3 hb = rgb2hsv_local(ALBEDO); hb.x = fract(hb.x + uHueRot / 360.0); ALBEDO = hsv2rgb_local(hb);
-			vec3 he = rgb2hsv_local(EMISSION); he.x = fract(he.x + uHueRot / 360.0); EMISSION = hsv2rgb_local(he);
-		}
 		ALPHA = (uThickDbg > 1.5) ? 1.0 : alpha;
 	}
 }

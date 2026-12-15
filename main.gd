@@ -193,6 +193,11 @@ func _ready():
 	# FT_AMB (Dec 15 10:5x). The ambient LEVEL had no override; only its colour did, which is why the lifted shadow
 	# could be diagnosed but not tested. 0.8 is the shipped value and FT_AMB=0.8 must be byte-identical to it.
 	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.8
+	# THE AMBIENT IS ROTATED WITH THE TINT (Dec 15 13:0x). Rotating only the surface left the fill and the key at their
+	# original hues, so the rotation composed differently at each end and the split opened 0.4 -> 11.2. Every colour factor
+	# takes the same rotation here and in proc.gdshader, so the composed output is the rotation of the original.
+	var hrot := float(OS.get_environment("FT_HROT")) if OS.get_environment("FT_HROT") != "" else 0.0
+	if hrot != 0.0: ambt = Color.from_hsv(fmod(ambt.h + hrot / 360.0, 1.0), ambt.s, ambt.v)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = ambt; e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else amben
 	env.environment = e; add_child(env)
 	# FT_KEY (Dec 15 11:5x). The key had no override. The shadow is made of ambient + backlight + emission and the key adds
