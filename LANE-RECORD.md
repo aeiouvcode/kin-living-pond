@@ -15752,3 +15752,28 @@ none of them appears in the fin branch between lines 380 and 680, which holds on
 and exp() of a non-negative. The vertex displacement for the fin is also clean on inspection. So the term is
 outside the range searched so far and the search has to move to the body branch and to the shared code above the
 body/fin split.
+
+## FT_NOLABEL: the caption is a separate, invisible defect - it is NOT the black square
+
+Dec 15. Hook hides the caption Label. Positive control FIRST, per Main: the hook changes exactly 1718 pixels,
+ALL of them inside x 136-276, y 220-241 - the glyph box - and not one pixel anywhere else in the frame. So the
+hook hides the caption and only the caption. It is the first hook tonight proven to do what its name says.
+
+**THE ARTIFACT IS BYTE-IDENTICAL WITHOUT THE CAPTION.** Centre pixel 0.039 in both frames, the same 8-pixel
+dark component at (221.5, 262.5), the same box mean 0.888. The control-versus-hook difference image touches
+nothing outside the glyph box. The caption is not the cause of the black square, and the mip-poisoning chain
+does not apply to it.
+
+**THE CAPTION IS STILL A REAL DEFECT, AND IT IS INVISIBLE.** It is the ONLY NaN source in the frame: the NaN
+flag counts 686 pixels with the caption up and 0 with it hidden. It does not show because the Label is drawn on
+a CanvasLayer above the post pass and overwrites the poisoned texels. So it is a latent defect of the caption
+pipeline, not a visible one on this build - worth its own unit for exactly the reason Main gave, but it is not
+the thing in the corner of the fin.
+
+**WHAT THE CORE IS NOT, NOW ESTABLISHED.** With the caption gone the core is a REAL near-black sample, not a
+NaN: 588 near-black samples remain in the frame and 139 samples land outside [0,1]. So the post pass is sampling
+a genuinely dark texel at the core, and the lead is now its own coordinate arithmetic - suv, the chromatic
+aberration offsets and the distortion - rather than anything in the scene's shading.
+
+Instruments: control frame c22b0bb0 from the same build, so the hook patch is inert with the hook off. Runtime
+log clean, no SHADER ERROR, checked before either frame was read.
