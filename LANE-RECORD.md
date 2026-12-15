@@ -17258,3 +17258,32 @@ TWO RULES ADDED TONIGHT, both from being wrong first:
 - A PATH'S SLOPE AND ITS LEVEL ARE DIFFERENT NUMBERS. The emission transmits 0.34/unit and carries 0.02 at the centre;
   "the path is strong" and "the path can darken the centre" are true of different quantities, and only the second
   decides whether a target is reachable.
+
+### Dec 16 00:0x - BUILD (1): THE LIMB LANDS ON THE REFERENCE TO 0.007, AND THE REST IS LEVEL
+
+  BASE            0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   -0.036   share>=0.80  0.0%
+  LIMB EMIS x2.0  0.783 0.786 0.774 0.755 0.726 0.715 0.699 0.655   +0.128   39.2%
+  LIMB EMIS x1.3  0.732 0.752 0.742 0.727 0.717 0.713 0.696 0.649   +0.083   28.5%
+  REFERENCE       0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   20.0%
+`emis += 1.3 * fnL`, marker LIMB13_MARKER, 1 hit in the built pck, zero SHADER ERROR. THE FIRST BAND IS WITHIN 0.007 OF
+THE REFERENCE and the share gate is 28.5 per cent against 20.0. The slope prediction (limb to about 0.723) was met to
+0.009, so the 0.0855-per-unit response holds at 1.3 as well as 2.0 and the tone map is not compressing yet.
+
+WHAT REMAINS IS THE LEVEL: bands 0.25 inward are 0.05 to 0.10 too bright (centre 0.649 against 0.552), and the falloff
+is too flat because fnL is limb-localised, so bands 1 to 7 barely move. The reference falls steadily across the whole
+width; ours saturates at the limb and stays high.
+
+TWO INDEPENDENT UNITS FROM HERE, both now measurable:
+1. LEVEL, about 0.10 down across the frame (water/ambient). Applied as a whole-frame shift this arm becomes limb 0.632
+   and centre 0.549 - the centre lands on 0.552 and the limb falls 0.093 short. So the level and the coefficient must
+   be solved together but measured separately, LEVEL FIRST, because the 0.0855/unit slope was measured at the current
+   level and a darker frame has less headroom.
+2. FALLOFF SHAPE: the reference's gradient spans the whole width, so the weight wants a power curve over the full N.V
+   range rather than a clamp localised at the limb - (nvv/0.194)^0.15 runs 1.00 at the limb to 0.77 at the centre, a
+   1.3:1 gradient across the whole body. NOT before the level, because it lifts the centre as well as the limb and the
+   centre is already the too-bright end.
+
+INSTRUMENT NOTE: a capture failed with "budget expired: False after 63.8 s" where every other capture expired in 19 to
+26 s. That is a loaded box, not a bad arm. The CDP script's budget wait was raised from 60 s to 140 s and the retry
+succeeded in 22.0 s. RECORD IT AS AN INSTRUMENT CONDITION: a failed capture is not a failed arm, and the fix is a longer
+wait rather than a change to the build.
