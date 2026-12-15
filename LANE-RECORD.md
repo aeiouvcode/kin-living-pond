@@ -14912,3 +14912,64 @@ ratio, which is where Main already pointed.
      emission's magnitude and the old sweep's numbers no longer apply. This is why the albedo went first.
   2. The key alone, ambient held at 0.8, with lit L reported beside swing. The ambient is the weak lever on swing
      (+0.011 for a 44 per cent cut), so the key is the only candidate left.
+
+## Dec 15 11:3x - THE HUE RATIO: Main's diagnosis was right and the two knobs are coupled anyway
+
+The tint was (1.0, 1-c, 1-c), so G EQUALS B: a pure red hue with no orange in it. That is why raising chroma walked the
+hue 336.2 -> 343.3 -> 347.3 and stopped, converging on red from the magenta side. Hue is the G:B ratio at fixed chroma;
+chroma is 1.0 - min. uPearlG added; uPearlG < 0 means "equal to the minimum", i.e. the shipped tint, and the default
+render is byte-identical to the PC 0.25 frame.
+
+  G (min fixed at 0.75)   shadow hue  chroma   L      lit hue  chroma   L      swing
+  0.75                       347.3    0.1749  0.622    344.4   0.1969  0.894   0.272
+  0.82                         0.5    0.1363  0.640      1.6   0.1478  0.919   0.279
+  0.90                        19.8    0.1359  0.640     27.1   0.1511  0.919   0.279
+  REFERENCE                   14.6    0.1804  0.458     14.5   0.1908  0.888   0.430
+
+  MOOR CONTROL unchanged: shadow L 0.0108 chroma 0.0205, lit L 0.1969 chroma 0.1694 at both ends.
+
+### The rotation works
+
+347.3 -> 0.5 -> 19.8. It crosses red at G 0.82 and the reference's 14.6 sits between 0.82 and 0.90, at about **G 0.878**
+by linear interpolation. Stated before the sweep: the response would be non-linear for the same reason the chroma
+transfer was 0.56 and 0.76 rather than 1.0. It came back near linear - 19.3 degrees over 0.08 of G, about 240 degrees
+per unit - which is the opposite of the prediction and is recorded as a second wrong prediction in this unit.
+
+### But the two knobs are NOT independent, because the ambient is blue
+
+Raising G from 0.75 to 0.82 costs **22 per cent of the chroma**, 0.1749 -> 0.1363, at a tint chroma held fixed at 0.25.
+So "hue and chroma are separable" is true of the TINT and false of the RENDER: the blue ambient adds a large B term, so
+lifting G moves the result to a hue where the tint's own R-B has less purchase on the final max-minus-min. The chroma
+closed at PC 0.25 must therefore be re-raised at the new G.
+
+  to restore 0.1749 from 0.1363 needs +0.0386; at the measured 0.56 per unit of tint chroma that is +0.069, so
+  PC ~0.32 at G 0.878. That is a prediction, not a measurement.
+
+### And the shadow/lit hue split comes back
+
+  G 0.75   shadow 347.3  lit 344.4   split 2.9 degrees
+  G 0.90   shadow  19.8  lit  27.1   split 7.3 degrees
+  REFERENCE shadow 14.6  lit  14.5   split 0.1 degree
+
+The split grows with G. That is the one-illuminant requirement reappearing: the blue ambient and the key disagree more
+as the surface moves away from magenta. At the reference's hue the split will be around 6 degrees against 0.1, so **the
+hue ratio alone cannot deliver the reference's single illuminant**; the ambient's colour is the other half, which is
+Main's original "move the pair with the KEY" step, now with a number on what it has to fix.
+
+### The lift sweep at PC 0.25, read as HEADROOM rather than as cost
+
+  lift 0.60  shadow L 0.622  lit L 0.894  swing 0.272  chroma 0.1749
+  lift 0.30  shadow L 0.518  lit L 0.826  swing 0.309  chroma 0.1683
+  lift 0.10  shadow L 0.478  lit L 0.804  swing 0.326  chroma 0.1665
+  lift 0.00  shadow L 0.471  lit L 0.802  swing 0.331  chroma 0.1663
+  REFERENCE  shadow L 0.458  lit L 0.888  swing 0.430  chroma 0.1804
+
+At lift 0.00 the shadow is 0.013 from the reference and the lit is 0.086 LOW, which is headroom the key can spend. At
+lift 0.60 the shadow is 0.164 high and the lit has only 0.006 of headroom, so the key would overshoot immediately.
+**Lowering the lift is what frees the key, and Main's coupling argument is confirmed by measurement.** Note the shadow
+chroma slope reversed sign with the new albedo: +0.015 per unit lift, where the old albedo gave -0.019.
+
+### Next
+
+  1. PC ~0.32 at G ~0.878. One render, expected to land hue near 14.6 and restore chroma near 0.1749.
+  2. Then the key at ambient 0.8 with the lift at 0.00, reading lit L as headroom against swing.
