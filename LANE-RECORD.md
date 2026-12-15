@@ -13555,3 +13555,40 @@ TWO RESULTS.
    normals are the remaining candidates, and that is the next read, not the next edit.
 
 STATUS: read plus one probe render, no change to any shipped default. Ambient 0.8 stays.
+
+## The body is TRANSLUCENT, not shaded: thickness vs luminance separates a material model from a lighting one
+
+Main's correction, and it is right: a fish dark where it is thickest and bright where it is
+thinnest is not a shading gradient, it is a translucent body - light passes through, the thin
+ends glow, the thick middle absorbs. My two candidates (light direction, normals) were the wrong
+family. The test costs no render, because the longest-run placement already measures the body's
+thickness at every station.
+
+CORRELATION between body span length (thickness) and luminance, eleven stations per frame:
+
+  REFERENCE   thickness 14-172 px, L 0.49-0.82,  r = -0.792
+  OURS        thickness 23- 89 px, L 0.70-0.94,  r = +0.222
+
+THE SIGN IS OPPOSITE. The reference is strongly negative - thinner is brighter, which is
+translucency and cannot be produced by any ambient or directional term, since both are
+thickness-blind. Ours is weakly POSITIVE, which is what an opaque diffuse surface does: the thick
+middle faces the light and reads brighter.
+
+  REFERENCE  (x, thickness, L): (350,28,.75) (378,73,.69) (406,91,.60) (434,116,.56) (462,172,.52)
+             (490,169,.49) (518,113,.59) (546,129,.67) (574,101,.78) (602,75,.82) (630,14,.79)
+  OURS       (x, thickness, L): ( 70,52,.83) ( 98,89,.89) (126,85,.91) (154,44,.90) (182,60,.91)
+             (210,23,.89) (238,27,.94) (266,70,.87) (294,70,.87) (322,52,.74) (350,33,.70)
+
+CONSEQUENCE: the second term is a TRANSMISSION or subsurface term on the body material,
+thickness-dependent. Not a light rotation, not a normal map. The ambient finding stands but is
+demoted: ambient explains the DEPTH of the swing (0.068 of 0.097), while translucency explains its
+SHAPE and the shape is the larger error - our correlation has the wrong sign entirely.
+
+RECORD CORRECTION: the earlier attached crop (skin_spans.png) showed the FIVE-station run while
+the message reported the ELEVEN-station numbers. A figure one run behind its claim. The eleven-
+column crop with thickness and L printed at every station is now skin_spans11.png, and it is the
+one that belongs with these numbers.
+
+Also carried from Main, not yet acted on: ambient at 0.73 of the key is a bad fill light, so
+lowering it alone sends the shadow side toward black - the value fix is ambient down PLUS a fill
+term, and they must be sized in separate commits.
