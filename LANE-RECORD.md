@@ -16541,3 +16541,54 @@ not nothing, and it is why this arm lives on its own branch rather than being fo
 
 WHERE IT LIVES: branch cand-key, from cand-level, with keyen 1.1 -> 0.42 compiled in on top of the animal-only values.
 cand-level stays animal-only as approved. Neither is merged and nothing is deployed.
+
+# ============================ STATE AT 718c8f0 ============================
+This block describes the state at 718c8f0, an ancestor of HEAD. Everything above is measurement detail. Found by
+`grep -n "STATE AT" LANE-RECORD.md | tail -1`. VERIFY BEFORE MEASURING: (a) 718c8f0 is an ancestor of HEAD;
+(b) `git log --oneline 718c8f0..HEAD -- main.gd '*.gdshader' project.godot` on the current branch prints nothing;
+(c) the shipped frame from HEAD is still c22b0bb0. If any fails, STOP and re-derive.
+
+## The tree
+- deep2 HEAD: shipped material plus record only. Shipped frame c22b0bb0, verified at 0146a71.
+- cand-level bfd9541: ANIMAL-ONLY (uPaleLift 0.00, uPearlChroma 0.32, uHueRot 28.0). keyp UNTOUCHED at -50.
+- cand-key 8ea369e: cand-level plus keyen 1.1 -> 0.42. THIS IS THE BEST ROW SO FAR and the one to build on.
+- REJECTED: keyp -11 (brightened the flank). keyen 0.0 (too dark, p50 0.432 against 0.691).
+- LOD-0 fix: in no branch, needs the owner's word.
+- /tmp working copies only, never in the tree: /tmp/wPIN3 (pose-pinned base), /tmp/wANIM (animal-only),
+  /tmp/wK38 (animal + key 0.42), /tmp/wIDXB (index dump), /tmp/wNOL and /tmp/wNOA (probe arms).
+
+## What is open, in order
+1. THE SHAPE OF THE DISTRIBUTION, not its level. At key 0.42 the ends agree (p5 +0.035, p95 -0.012, nothing above
+   0.95 against the reference's nothing) and the middle is too dark (p50 -0.071, p90 -0.094). The reference is
+   flat-topped - 0.827 to 0.863 across its top two stations, a span of 0.036 - where ours ramps 0.733 to 0.851, a
+   span of 0.118. The body needs a wider mid-tone band with a harder top.
+2. THE SKEW COLUMN IS STILL INVALID. The dark patch inside the pale mask is the moor through the translucent body.
+   Fix geometrically: FT_HIDEFISH2 silhouette, dilate, subtract, recompute.
+3. THE EYE: reference is a hard black disc with a pale ring; ours is soft and merges into the dark behind the head.
+4. SCALE TEXTURE: reference flank reads as scales; ours is smooth with a gradient on it.
+Deploy stays gated on the owner's word.
+
+## The numbers, browser only
+Pale body, browser-native index mask 302311 px at the pin, DPR 2 (p5, p50, p90, p95, max, >=0.90, >=0.95, range):
+    shipped              0.756 0.919 0.994 1.000 1.000 60.1% 30.7% 0.244
+    animal-only key 1.1  0.636 0.816 0.924 0.942 0.998 15.8%  3.2% 0.306
+    ANIMAL+KEY 0.42      0.488 0.620 0.733 0.851 0.957  2.4%  0.0% 0.363
+    key 0.0              0.340 0.432 0.677 0.829 0.957  2.1%  0.0% 0.489
+    ambient 0.0          0.546 0.752 0.864 0.881 0.958  2.8%  0.0% 0.334
+    REFERENCE            0.453 0.691 0.827 0.863 0.942  1.8%  0.0% 0.410
+Far field for cand-key against shipped: mean dL -0.0130, top water -0.0029.
+Superseded, do not quote: the 5437-px warm-and-bright axes row; the 36253-px browser table; every headless A/B.
+
+## Harness and rules
+- BROWSER IS THE ONLY INSTRUMENT: Chrome headless, 412x915 CSS, DPR 2, --enable-unsafe-swiftshader
+  --use-gl=angle --use-angle=swiftshader, --virtual-time-budget=120000, served from the export's out/. Two captures
+  of one build are pixel-identical; PNG bytes differ and pixels do not.
+- HEADLESS IS NOT REPRODUCIBLE: two runs of one build differ on 51 per cent of the frame, body p5 0.673 vs 0.719.
+  Headless is only for the export and the index dump (FT_THICK=2).
+- THE BROWSER CANNOT READ ENV VARS: every arm is compiled into its own build, exported, captured. One build per arm.
+- Run every instrument twice on the same subject before comparing two subjects. A tone-based mask truncates the
+  distribution it measures; choose the mask from geometry or identity and prove it contains both ends. Bytes are not
+  pixels.
+- Pairs in shots/cand-level/: shipped_vs_animal.png, animal_vs_reference.png, key042_vs_reference.png,
+  before_after_pinned.png, dark_patch_crop.png.
+# ========================= END STATE AT 718c8f0 ==========================
