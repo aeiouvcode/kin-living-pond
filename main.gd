@@ -1297,6 +1297,7 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.60)
 	sm.set_shader_parameter("uPearlChroma", float(OS.get_environment("FT_PC")) if OS.get_environment("FT_PC") != "" else 0.10)
 	sm.set_shader_parameter("uPearlG", float(OS.get_environment("FT_PG")) if OS.get_environment("FT_PG") != "" else -1.0)
+	sm.set_shader_parameter("uBackK", float(OS.get_environment("FT_BACK")) if OS.get_environment("FT_BACK") != "" else 1.0)
 	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
 	# difference between our fan and the reference's surface, and shade 1 removes them at a rim cost of 0.03 px, inside

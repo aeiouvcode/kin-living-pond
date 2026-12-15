@@ -109,6 +109,11 @@ uniform float uPearlChroma = 0.10;
 // against the reference's 14.6. Hue is the G:B ratio at fixed chroma; chroma is 1.0 - min. uPearlG < 0 means "equal to
 // the minimum", which is the shipped tint, so the default is byte-identical.
 uniform float uPearlG = -1.0;
+// THE BACKLIGHT'S STRENGTH, made a parameter (Dec 15 11:5x). BACKLIGHT is mix(vec3(0.25,0.14,0.10), ...) - a hue of
+// about 16 degrees, which is the reference's lit hue almost exactly - and it lands on the lit side and rim, where the lit
+// hue runs 4 to 7 degrees ahead of the shadow's. It is the named candidate for the hue split after the fill was falsified.
+// 1.0 is the shipped value and must be byte-identical.
+uniform float uBackK = 1.0;
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -338,8 +343,8 @@ void fragment(){
 		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
 		if (uRimT >= 0.0) RIM_TINT = uRimT;
 		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);
-		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark);
-		if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark);
+		BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark) * uBackK;
+		if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark) * uBackK;   // uBackK must be applied HERE too: uHl defaults to 3.0, so the line above overwrote it and the first sweep came back byte-identical
 	} else {
 		// RAYS WITH A BROKEN PERIOD AND A BRANCH (Dec 13 07:1x). A constant interval is what makes a fin read as a
 		// manufactured comb: fifteen spokes of identical thickness at identical spacing. Two changes. The phase

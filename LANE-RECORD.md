@@ -15020,3 +15020,60 @@ for a lit-side hue offset than the fill ever was, and it is testable once an ove
 Moved very slightly with the fill, 0.0108 -> 0.0106 in shadow L. Expected and worth stating: the ambient is a GLOBAL
 light, so the moor is invariant to the pale-only terms (lift, tint) but not to the fill. **The moor is a valid control
 for the albedo and the emission and NOT for the ambient.** Using it as one would have been a false negative.
+
+## Dec 15 11:5x - THE BACKLIGHT: my own hook was dead, then the term turned out to light the SHADOW, not the lit side
+
+### First, the hook was dead and the byte-identical guard caught it in my own edit
+
+uBackK was multiplied into BACKLIGHT at the first assignment, and the very next line
+
+  if (uHl > 0.5) BACKLIGHT = mix(vec3(0.25,0.14,0.10), vec3(0.045,0.038,0.030), uDark);
+
+overwrites it, and uHl defaults to 3.0, so the overwrite ALWAYS runs. Two renders at FT_BACK=0 and 1 came back with the
+same sha256, 6536d606, which is the identical-hash rule doing its job on an edit of mine rather than on the shader's
+history. **A parameter can be dead because the line AFTER it overwrites it, not only because the material is wrong.**
+That is a new variant of the wrong-material class and it cost one render pair to find.
+
+### Then the sweep, at lift 0.00 as directed
+
+  backlight   shadow hue  chroma   L      lit hue  chroma   L      SPLIT   swing
+  1.0           346.9    0.1663  0.471    346.5   0.1932  0.802    0.4    0.331
+  0.5           336.7    0.1258  0.407    345.7   0.1865  0.793    8.9    0.386
+  0.0           301.0    0.0668  0.327    344.6   0.1797  0.784   43.7    0.457
+  REFERENCE      14.6    0.1804  0.458     14.5   0.1908  0.888    0.1    0.430
+
+### The split at lift 0.00 with the RED tint is 0.4 degrees, essentially the reference's 0.1
+
+This overturns a number I reported one unit ago. I said lift 0.00 gives a split of 11.4 to 11.5; that was measured at
+G 0.878, the ORANGE tint. At G 0.75, the pure-red tint, lift 0.00 gives **0.4 degrees**. So the split is not created by
+the lift, it is created by the orange ratio - and the tint at G 0.75 already satisfies the one-illuminant requirement
+almost exactly. The split is a property of the ALBEDO's hue ratio, not of the lighting at all.
+
+### And killing the backlight makes the split 100 times worse
+
+0.4 -> 8.9 -> 43.7 as the backlight falls to zero, and the shadow's hue walks 346.9 -> 336.7 -> 301.0, toward the blue
+ambient. **The backlight is a WARM light reaching the SHADOW side.** At lift 0 the emission is gone and the shadow has
+no other warm light, so the backlight is what keeps the shadow's hue near the lit side's. Removing it leaves the shadow
+lit by the blue fill alone and the split explodes.
+
+Main's stated prediction was that killing the backlight would lower the LIT L and collapse the split. Lit L did fall,
+0.802 -> 0.784, a small drop. **Shadow L fell four times further, 0.471 -> 0.327.** The backlight's luminance lands
+mostly on the shadow, which is the opposite of what its name and its position in the body branch suggest. The name was
+misleading in the same way the veil arm's was.
+
+### The swing, and the trade-off that is now the real problem
+
+  backlight 1.0  swing 0.331     reference 0.430
+  backlight 0.5  swing 0.386
+  backlight 0.0  swing 0.457     - PASSES the reference, from the wrong side
+
+Removing the backlight is the only term found so far that gets the swing to the reference's 0.430, and it does it by
+darkening the shadow below the reference (0.327 against 0.458) while making the hue split 43.7 degrees. **So the swing
+and the split are in direct conflict through this term**, and the reference satisfies both at once: swing 0.430 AND
+split 0.1. A single scene cannot do that with a warm backlight that also lights the shadow; something has to give the
+shadow luminance WITHOUT giving it the backlight's hue.
+
+### Moor control
+
+0.0108 -> 0.0106 in shadow L. The backlight is set per-branch with uDark, so it is near-pale-only but not exactly, and
+the small move is expected for the same reason the fill moved it.
