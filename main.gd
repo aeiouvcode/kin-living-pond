@@ -1405,6 +1405,8 @@ func _make_model_fish(kind: String) -> Fish:
 			if sr != "": f.body_mat.set_shader_parameter("uSocketR", float(sr))
 		em.set_shader_parameter("uEyeVal", 1.0 if OS.get_environment("FT_EYEVAL") != "" else 0.0)
 		var ec := OS.get_environment("FT_EYECUT")
+		var efl := OS.get_environment("FT_EYEFLAT")
+		if efl != "": em.set_shader_parameter("uEyeFlat", float(efl))
 		var ifr := OS.get_environment("FT_IRISFRES")
 		if ifr != "": em.set_shader_parameter("uIrisFres", float(ifr))
 		var ilum := OS.get_environment("FT_IRISLUM")

@@ -7,6 +7,10 @@ uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
 uniform float uRimW = 0.35;   // the rim-glow weight, so each term in EMISSION can be removed on the shipped path and measured
 uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
+uniform float uEyeFlat = 1.0;   // THE EYE'S DEPTH SCALE, 1 = the sphere. The sphere's radius is 0.0707 against a body half-width of 0.041 at the
+                               // eye's station, so it is 1.7 times wider than the head is deep and NO ey_z can embed it - at any centre it protrudes by
+                               // most of a radius. Flattening z turns it into a lens clipped by the skin, which is the reference's reading, and it
+                               // leaves the angular pattern alone because vL is taken from the sphere BEFORE the flattening.
 uniform float uIrisFres = 0.0;   // THE IRIS'S FRESNEL RIM, 0 = shipped. The iris's outer band is edge-on where diffuse falls away, which is why
                                   // neither the albedo (clipped at k=1.2) nor emission as it stands (7 per cent) can lift it. Gated by ANGLE to the iris
                                   // so it cannot brighten the sclera at the sphere's silhouette and put a halo where the sphere meets the head.
@@ -30,7 +34,7 @@ void vertex(){
 	float t = clamp((s+0.48)/0.96, 0.0, 1.0);
 	float head = 1.0 - smoothstep(0.05, 0.3, t);
 	float br = 0.5 + 0.5*sin(uT*5.0);
-	float zo = uCenter.z + VERTEX.z * 1.0;
+	float zo = uCenter.z + VERTEX.z * uEyeFlat;
 	zo *= 1.0 + head*br*0.05*(1.0+uLimp);
 	VERTEX = vec3(s - zo*sa, V.y*(1.0 + head*br*0.035*(1.0+uLimp)), f0 + zo*ca);
 }
