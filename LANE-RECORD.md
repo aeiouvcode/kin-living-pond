@@ -16033,3 +16033,36 @@ difference, and once the pose is pinned the two renderers agree to 2.5 per cent.
 good instinct and it was wrong here, and the corrected statement is: a pose difference can change a feature's
 bright-pixel count by five times on a fish with sharp fin edges, so any such comparison needs the pose pinned
 before it means anything.
+
+## THE BROKEN MIP CHAIN IS HEADLESS-ONLY: the browser's mips are populated, so the black square never existed for the owner
+
+Dec 15. The root question, asked directly instead of through a pose: dump the screen texture's levels 1, 2 and 3 as
+RGB and read them in both renderers. Same build, same shader, no pose involved.
+
+  headless   lod1 mean 0.001  lod2 0.001  lod3 0.002      every level above 0 is ZERO
+  BROWSER    lod1 mean 0.045  lod2 0.047  lod3 0.055      max 0.96 at all three - REAL averaged content
+
+**THE ZERO MIP CHAIN IS A SOFTWARE-RASTERISER BEHAVIOUR AND NOT A PROPERTY OF THE BUILD.** In Chrome the mip levels
+carry the frame's own average, so an automatic LOD above 0 returns a legitimate blurred sample there. It cannot
+return black, and therefore:
+
+  the black square, the grey disc and the square rings NEVER APPEARED IN THE FRAME THE OWNER SEES.
+  the LOD-0 fix is a CORRECTNESS NOTE, not a defect repair, for the deliverable.
+  the darkening that made the shipped headless frame's tone "partly luck" was a blend toward black in headless only.
+  In the browser the same sampling is a legitimate mip average.
+
+WHAT SURVIVES FROM THE EARLIER ENTRIES, and what does not:
+
+  SURVIVES  the artifact's mechanism - LOD above 0 selects a level, and in headless that level is black. Proven by
+            three samples at three LODs at one coordinate, and by the levels being zero everywhere.
+  SURVIVES  the gate: headless and the browser agree on the DISTRIBUTIONS to 0.003-0.005 on p90 and p99, so the
+            six axes measured headless are still evidence about the browser frame - the black blend touches only
+            the pixels whose LOD spikes, about six per cent of the frame, and does not move the percentiles.
+  SURVIVES  the caption glyph NaN as a separate latent defect, untouched by any of this.
+  DOES NOT SURVIVE  "the shipped frame's tone was partly produced by a broken mip chain" as a statement about the
+            OWNER'S frame. It was true of every headless frame we measured and false of the browser's.
+  DOES NOT SURVIVE  the LOD-0 fix as something the build needs for him. It removes an artifact he never had and
+            sharpens the frame slightly.
+
+THE LESSON, and it is the same one as the gate: A DEFECT FOUND IN THE MEASURING INSTRUMENT IS NOT A DEFECT IN THE
+SUBJECT. The artifact was real, reproducible, and entirely inside the rasteriser we were using to look at the fish.
