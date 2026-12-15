@@ -176,7 +176,14 @@ func _ready():
 	var fbg: String = OS.get_environment("FT_BG")
 	if fbg == "black": e.background_color = Color(0.0, 0.0, 0.0)
 	elif fbg == "white": e.background_color = Color(1.0, 1.0, 1.0)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.5, 0.52, 0.6); e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
+	# THE FILL'S HUE MUST EQUAL THE KEY'S HUE (Dec 15 16:0x). Measured on the shadow/lit station, the
+	# reference's shadow and lit side share a hue to within 0.2 degrees - one illuminant at two intensities.
+	# Ours spans 98.9 degrees because the ambient is blue (0.5/0.52/0.6) while the key is white, so the
+	# shadow is lit by a different colour from the lit side. FT_AMBW blends the ambient from the shipped blue
+	# (0) to neutral at the same luminance (1). FT_AMBW=0 must be byte-identical to the shipped frame.
+	var ambw := float(OS.get_environment("FT_AMBW")) if OS.get_environment("FT_AMBW") != "" else 0.0
+	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 1.0))
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = ambt; e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
 	# SHADOW PROBE (Dec 14 05:0x). A thin fin sheet beside the body casts a straight soft-edged band of roughly constant width, which

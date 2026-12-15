@@ -14345,3 +14345,58 @@ STATE AT THE END OF THIS RUN: 561 commits, tree clean, every probe reverted, rin
 live change from the entire unit. No refit has been run - it is a change to the light rig that deserves a
 clean run with the two-level fit and a crop check, and starting it at the run limit would have meant
 reporting a number that could not be verified against the picture.
+
+## THE FRAME HAS TWO FISH AND THE BODY MASK INCLUDED BOTH. The hue-spread finding, and the "albedo cannot reach it" conclusion, are both WITHDRAWN.
+
+Ran the ambient refit. It failed its prediction, and the failure led to the real problem.
+
+PREDICTIONS STATED BEFORE THE RENDER: fish hue spread 98.9 -> 40 to 70 deg; shadow ratio 0.37 -> 0.40 to
+0.60; water hue within 5 deg of 229-233; water chroma unchanged.
+
+  BASELINE (FT_AMBW=0, BYTE-IDENTICAL to the shipped frame c22b0bb0 - the guard passes)
+    fish shadow hue 232.5 | lit hue 331.4 | spread 98.9 | ratio 0.37 | water hue 230.6 | water chroma 0.186
+  REFIT (FT_AMBW=1, ambient neutral at the key's hue)
+    fish shadow hue 232.3 | lit hue 344.8 | spread 112.5 | ratio 0.35 | water hue 230.6 | water chroma 0.186
+
+FAIL on the fish pair - spread got WORSE, 98.9 to 112.5. PASS on the water pair, both unchanged, which was
+predicted because the water's colour comes from water.gdshader's own uTop/uBot constants rather than the
+ambient. And the shadow side did not move AT ALL: 232.5 to 232.3, L unchanged at 0.025.
+
+WHY IT DID NOT MOVE, AND IT IS NOT A LIGHTING RESULT. Our body's luminance distribution is BIMODAL:
+
+  OURS shipped  p1 0.002  p5 0.015  p10 0.031  p25 0.097  p50 0.713  p75 0.852  p90 0.894
+                25.8 per cent of the "body" below L 0.10
+  REFERENCE     p1 0.421  p5 0.453  p10 0.472  p25 0.567  p50 0.698  p75 0.789  p90 0.833
+                ZERO per cent below 0.42
+
+The dark cluster is 2904 px at centroid (218,606), bbox x 166-274 y 582-628. The bright cluster is 7511 px
+at centroid (294,333), bbox x 234-359 y 271-394. THEY ARE SPATIALLY SEPARATE, and this scene carries TWO
+FISH - the mode's fish list is [0, 1]. The dark one is the BLACK MOOR:
+
+  PALE (upper)  7511 px  RGB 0.862/0.767/0.807  chroma 0.0955  hue 334.6  L 0.814  p10 0.676
+  MOOR (lower)  3748 px  RGB 0.056/0.066/0.132  chroma 0.0759  hue 231.7  L 0.094  p10 0.008
+
+SO THE "SHADOW" WAS THE BLACK MOOR'S BODY AND THE "LIT SIDE" WAS THE PALE PEARL'S. THE 98.9 DEGREE HUE
+SPREAD IS THE DIFFERENCE BETWEEN TWO ANIMALS, NOT BETWEEN ONE ANIMAL'S SHADOW AND ITS LIT SIDE. THE
+HUE-SPREAD FINDING IS WITHDRAWN IN FULL, and with it the mechanism I claimed for the magenta.
+
+AND THE SAME MASK INVALIDATES THE "ALBEDO CANNOT REACH IT" CONCLUSION, because the transfer slope was
+diluted by a fish the probe did not change. On the PALE FISH ALONE:
+
+  shipped albedo 0.120 -> pale chroma 0.0955
+  probe   albedo 0.306 -> pale chroma 0.1414
+  SLOPE 0.2465, INTERCEPT 0.0659        (against 0.1644 / 0.0405 measured on the two-fish average)
+
+Required albedo chroma for the reference's 0.2180 is (0.2180 - 0.0659)/0.2465 = 0.617 - WITHIN [0, 1].
+The two-fish average said 1.080 and I concluded the target was unreachable by the albedo. That conclusion
+is WITHDRAWN: the albedo can reach it, and the earlier figure was an artefact of averaging two fish with
+different albedos, only one of which the probe changed.
+
+CORRECTION TO THE STATION ITSELF: the shadow/lit station as built is invalid on this scene. It must be
+built per fish, and the pale fish alone has p10 0.676, p50 0.821, p90 0.906 - a tight bright distribution
+with NO crushed blacks, quite unlike the two-fish mix. Whether it has a shadow side at all is now the
+question, because a swing of 0.23 across the body is much narrower than the reference's 0.53.
+
+FT_AMBW STAYS as a hook and its guard is proven: FT_AMBW=0 is byte-identical to shipped. The neutral
+ambient moved the pale fish's lit hue from 331.4 to 344.8, toward warm, which is the right direction - but
+it is one data point on a station that needs rebuilding before it can judge anything.
