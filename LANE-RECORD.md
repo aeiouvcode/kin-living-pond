@@ -13614,3 +13614,37 @@ actually sets the fish's size on screen is main.gd:2314 (f.node.global_transform
 and the mode table's "fs" value (0.202 for mode 0), not the FT_FS environment variable.
 
 NO TRANSMISSION-TERM WORK SHOULD START until the size match is real, per Main's gate.
+
+## Frame dimensions and normalised thickness: THE RANGES OVERLAP, so there is no size confound to remove
+
+Main asked for the frame dimensions before authorising any composition change, on the reasoning
+that 172 px against 121 px is meaningless if the frames are different widths.
+
+FRAME DIMENSIONS, measured:
+  reference frames  /tmp/ref/f_*.png    960 x 720   (landscape; NOT the 1280x960 assumed)
+  our render        canonical frame     412 x 915   (phone portrait)
+
+THICKNESS AS A FRACTION OF FRAME WIDTH, every station:
+  REFERENCE   14-172 px = 0.015-0.179 of frame width   r(thick,L) -0.792   r(norm,L) -0.792
+  OURS        14-121 px = 0.034-0.294 of frame width   r(thick,L) +0.282   r(norm,L) +0.282
+
+  reference stations inside our range: 9 of 11
+  our stations inside the reference's range: 10 of 12
+
+  reference per station (frac, L): (0.029,.75) (0.076,.69) (0.095,.60) (0.121,.56) (0.179,.52)
+                                  (0.176,.49) (0.118,.59) (0.134,.67) (0.105,.78) (0.078,.82) (0.015,.79)
+  ours      per station (frac, L): (0.075,.85) (0.104,.89) (0.129,.94) (0.066,.92) (0.083,.91)
+                                  (0.160,.93) (0.034,.85) (0.080,.81) (0.294,.89) (0.282,.91) (0.119,.73) (0.080,.70)
+
+ANSWER: THE RANGES OVERLAP PROPERLY. Nine of eleven reference stations sit inside our range and
+ten of twelve of ours sit inside theirs. So there is NO size confound to remove, NO composition
+change is needed, and the mode table stays untouched. The transmission arm may proceed on the
+SIGN, with the overlap stated as a caveat.
+
+Main's arithmetic was directionally right and the exact numbers are smaller: our fish at its
+thickest is 0.294 of the frame against the reference's 0.179, about 1.6x relatively, not 2.2x.
+And our fish is relatively LARGER than the reference's, so the change contemplated would indeed
+have made it smaller - which is the opposite of what the raw pixel counts suggested. Both frames
+of raw pixels pointed the wrong way for the same reason: they are different widths.
+
+r is unchanged by the normalisation, as expected for a scale-free statistic: -0.792 and +0.282.
