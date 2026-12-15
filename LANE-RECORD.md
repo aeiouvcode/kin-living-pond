@@ -14745,3 +14745,35 @@ COMPLEMENT of the mask and a station run on it is meaningless. The first attempt
 The ambient arm frame exists at FT_AMB=0.45 (`/tmp/ARM`) and its dump at `/tmp/ARMIDX`, and the FT_AMB hook is in
 the tree (0.8 is the shipped value, verified byte-identical). **The arm has NOT been measured on a valid body mask.**
 No ambient delta is claimed.
+
+## Dec 15 11:0x - CORRECTION: THE MOOR IS NOT THE LARGER ANIMAL. The lesson built on it is withdrawn.
+
+The entry above says "the moor is the larger animal, and that is the proof that identity beats appearance". **That is
+wrong and it is retracted here rather than edited away, because the shape of the mistake is the useful part.**
+
+  instrument                          pale      moor      which is larger
+  appearance masks                    7511      3748      PALE, by 2.0 to 1
+  alpha-corrupted identity dump       9888     11655      moor, by 1.18 to 1     <-- the wrong one
+  repaired identity dump (opaque)    35639     21333      PALE, by 1.67 to 1
+
+The pale fish is the larger animal and it always was. The appearance masks got the ORDERING right. They were imprecise
+by roughly a factor of five on both animals, and they were biased in the same direction on both, so the comparison
+between them survived a bias that destroyed both absolute values. The instrument that got the ordering WRONG was the
+identity dump, the more precise one, because its encoding was broken.
+
+### The lesson is not "appearance lies and identity tells the truth"
+
+**PRECISION IS NOT CORRECTNESS.** A crude measure biased the same way everywhere still gets the ordering right. A
+high-precision measure that is wrong about its own encoding produces a confident wrong answer that looks like a fact,
+carries four decimal places, and is trusted precisely because it is precise. The identity station was the better
+instrument and it was the one that lied.
+
+Two rules follow, and they are the ones to keep:
+
+  1. AN INSTRUMENT'S PRECISION SAYS NOTHING ABOUT ITS ENCODING. The dump was verified to map pixels to indices, and it
+    did; it was never verified that the index it wrote was the index that arrived. Alpha sat between them.
+  2. WHEN TWO MEASURES DISAGREE, THE MORE PRECISE ONE IS NOT AUTOMATICALLY RIGHT, and a disagreement about an ORDERING
+    is the cheapest possible test of which is lying. Both instruments are cheap; run both.
+
+Without the alpha repair this lane would have spent the following week measuring the WRONG ANIMAL's chroma, hue and
+tonal range, and every number would have been precise, reproducible and about the wrong fish.
