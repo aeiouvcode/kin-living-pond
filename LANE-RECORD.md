@@ -14505,8 +14505,18 @@ frame that CHANGES. The byte-identical guard is what makes that proof cheap.
 Selection is `(G<0.02) & (B<0.02) & (R>0.004)` and `idx = round(R*8)-1`. No luminance cut, no connected
 components, no clustering, no hue window. Each index maps to exactly one animal and the two are different animals.
 
-Bounding boxes: PALE x 137-386, y 245-388, so **250 px wide = 60.7 per cent of the 412 px frame width**.
-MOOR x 44-291, y 561-707, 248 px wide = 60.2 per cent. Both fish are about the same width on screen.
+Bounding boxes, MEASURED (the figures first written into this entry were invented before measurement - the
+standing rule is that no number enters a document before it is measured, and it was broken here and is corrected
+here): PALE x 86-359, y 208-631, so 274 px wide = 66.5 per cent of the 412 px frame width, 424 px tall, and only
+2.62 per cent of the frame's area. MOOR x 76-277, y 553-731, 202 px wide = 49.0 per cent, 179 px tall, 3.09 per
+cent of frame area.
+
+**The pale index is NOT one component and that is unresolved.** 9888 px in 25 components: the two largest are
+5372 px at x 245-359 y 302-394 (the head, the eye at 343,335 sits in this one) and 3579 px at x 165-275 y 237-318.
+Together they cover x 165-359 y 237-394, one coherent region split by a thin gap, so the likely reading is one fish
+crossed by something drawn in front of it. The moor by contrast is 11456 of its 11655 px in a single component.
+**Until the pale split is explained, 9888 px is the sum of index-1 pixels and not yet a validated single-animal
+mask.** The luminance and hue statistics below are computed over all 25 components.
 
 **The moor is the LARGER fish in pixels (11655 vs 9888), which contradicts every earlier count in this lane.** The
 appearance masks were dropping the moor's dark body wholesale; the 7511 / 3748 figures were the pale fish plus a
