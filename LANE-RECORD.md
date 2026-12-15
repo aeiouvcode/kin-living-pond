@@ -15910,3 +15910,37 @@ recorded row was not produced from this frame by this class of mask - it came fr
 different instrument, and which one is not recoverable from the record. THE REFERENCE SIDE IS FINE: the same
 instrument reproduces the recorded reference row to the digit (range 0.422, sd 0.134, skew -0.292, bands 14.6 /
 14.4 / 0.2 / 0.1804 / 0.1915), so every REFERENCE figure stands and only the shipped row is replaced.
+
+## THE MIP CHAIN IS NOT ASKED FOR BY ANY SHADER, AND THE HOTSPOT IS OURS ALONE
+
+Dec 15. Two answers.
+
+**THE GREP.** Every shader in the project, for a mipmapped screen or sampler hint. There are exactly three mipmap
+hints and NONE of them is on a screen texture:
+
+  model.gdshader:3   tex_a   source_color, filter_linear_mipmap, repeat_enable
+  model.gdshader:4   tex_n   hint_normal, filter_linear_mipmap, repeat_enable
+  proc.gdshader:199  uScaleTex        repeat_enable, filter_linear_mipmap
+
+The only screen-texture uniform in the project is post.gdshader:2, hint_screen_texture, filter_linear,
+repeat_disable - no mipmap hint. So Main's hypothesis that another material is asking for the chain is FALSIFIED:
+nothing asks for a mipmapped screen sample, and the engine is providing the chain regardless of the hint. The
+site fix with its comment is therefore the correct answer and not merely a sufficient one.
+
+**THE HOTSPOT, measured the way the square was.** Whole pale fish mask (19261 px) against the reference's seeded
+mask (31279 px), luminance:
+
+  ours       p90 0.916  p99 0.966  max 1.000   >=0.95: 577 px (3.00% of the fish), largest blob 289 px at (183,278)
+  REFERENCE  p90 0.833  p99 0.910  max 0.948   >=0.95: NONE, at any threshold tried (0.95, 0.98, 0.995)
+
+So the reference has NOTHING above 0.95 anywhere on the fish and its peak is 0.948, while ours reaches 1.000 with
+577 pixels above 0.95 and a single 289-pixel blob. The hotspot is not a mis-sized version of a reference feature;
+there is no reference feature at that level at all. By Main's criterion - if the reference has nothing there, it
+comes out - the peak comes down. The right target is the reference's own ceiling: no pixel above about 0.95, which
+is a dimming and a widening rather than a deletion, since a body-fin junction does catch light.
+
+CAVEAT THAT MATTERS FOR EVERY NUMBER IN THIS FILE: the mip blend may be a software-rasteriser behaviour. If it is,
+the headless frames every figure here was measured on are darker than the frame a browser shows, and the browser
+frame is the truth. The one check available is the global level: headless shipped frame mean L 0.6969, the Web
+export in Chrome at a different animation time 0.699. Close enough to say the global level is not wildly off, and
+nowhere near enough to settle it. This should be settled before the pair is shown.
