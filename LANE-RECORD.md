@@ -15544,3 +15544,46 @@ the skew the wrong way is not a candidate.
 
 The two ends have to move in OPPOSITE directions, which is a gamma or an exposure plus a contrast curve and not a level.
 That is the next unit and it is the cheapest remaining lever.
+
+## Dec 15 13:3x - THE SKEW MOVES WITH KEY ELEVATION, ALREADY MEASURED: +0.51 at pitch -50, -0.46 at pitch -5
+
+Main's prediction was that key elevation would move the skew negative. It does, and the evidence was already in frames
+rendered an hour earlier - no new render needed.
+
+  frame                 p5      p50     p95     range    SKEW
+  pitch -50 (shipped)  0.449   0.539   0.766   0.317   +0.511
+  pitch -25            0.477   0.644   0.811   0.334   +0.087
+  pitch -5             0.547   0.705   0.821   0.274   -0.455
+  rot28 PC 0.32        0.490   0.576   0.796   0.306   +0.497
+  rot28 PC 0.32 nopost 0.498   0.586   0.795   0.297   +0.457
+  REFERENCE            0.453   0.698   0.875   0.422   -0.292
+
+### It crosses zero between -25 and -5, and it OVERSHOOTS
+
+-0.455 at pitch -5 is MORE negative than the reference's -0.292, so the reference's skew is reachable and bracketed. The
+key elevation is the skew knob and it is a strong one: 0.97 of skew across 45 degrees of pitch.
+
+### But it costs the range, the same trade as before with a different pair of numbers
+
+  pitch -50   skew +0.511  range 0.317
+  pitch -5    skew -0.455  range 0.274
+  REFERENCE   skew -0.292  range 0.422
+
+The skew improves as the range WORSENS. No single pitch gives both, exactly as no single pitch gave midfrac and range
+together. **But these are different knobs for different axes, and that is the first time tonight that has been true:**
+pitch moves the skew; a gamma or contrast expansion moves the range about the mean without touching the skew. Two
+parameters for two axes rather than one parameter asked to do both.
+
+### The plan that follows, with its prediction
+
+  pitch about -10 to -5 for the skew, then a contrast expansion to bring the range from 0.27 back toward 0.42.
+  Prediction: the skew stays negative through the contrast step, because a contrast curve moves the spread about the
+  mean and cannot turn a dark tail into a bright one.
+
+If the contrast step turns the skew positive again, the two are not separable and the reference's combination is not
+reachable from this form - the same conclusion as the lighting programme, arrived at from the other side.
+
+### And the hue survives all of it
+
+rot28 PC 0.32 gives skew +0.497 against the shipped frame's +0.511: the rotation and the chroma change moved the skew by
+0.014, so the colour work is independent of the structure work and the two can be tuned separately.
