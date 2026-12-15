@@ -16907,3 +16907,71 @@ tested at the place they actually reach the pixel, and both are either compresse
 another term: it is a DECOMPOSITION that finds what the pale body's luminance is actually made of, in the same way the
 emission was found for the floor - switch each contribution off one at a time and read the profile, so the term that
 carries it is named before anything is tuned. Until that is done, every limb arm is a guess about which path to use.
+
+## Dec 15 17:0x - THE DECOMPOSITION: THE MATERIAL'S OUTPUT IS A MINORITY OF THE PIXEL, AND THE LIMB SHAPE IS ALREADY IN IT
+
+THE REFRAME, and it changes what this whole section means: THE PALE BODY'S EMISSION ALREADY CARRIES THE LIMB SHAPE, IN
+THE RIGHT DIRECTION, AT 2.45 TO 1. The material is not missing the feature this lane has spent the afternoon trying to
+add. It is being hidden by the way the frame is composed. No colour term, no amplitude and no modulation can fix that,
+so every arm from here is about PRESENTATION, not about the material.
+
+Instrument for every row below: browser capture only (headless is not reproducible), pinned pose, blossoms hidden,
+412x915 CSS at DPR 2, profile read on the UNERODED pale-body identity mask in 8 normalised-depth bands limb -> centre.
+Every arm passed the three-part guard: patched line printed from the source the export reads, marker string found inside
+the BUILT index.pck, zero SHADER ERROR lines headless. Captures used a fresh port and a throwaway Chrome profile with
+its own disk cache. OPERATIONAL: stray headless chrome processes accumulate and make every capture time out (65 of them
+were running at 17:09); `pkill -9 -f chrome` before a capture is now part of the instrument.
+
+BASE (cand-key, blossoms hidden): 0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648, edge-centre -0.036, share >=0.80 0.0%.
+REFERENCE f_024: 0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552, edge-centre +0.173, share 20.0%.
+
+1. fn SPANS (computed, not assumed): 1-N.V runs 0.194 at the limb to 0.035 at the centre, so fn goes 1.00 -> 0.00.
+2. FOG IS A VEIL: uNoFog 1.0 lifts every band about 0.015 and leaves the shape (edge-centre -0.044). Ruled out.
+3. POSITIVE CONTROL, col *= 0.5 flat (no fn, no mix), marker PCONTROL_0P5_MARKER:
+   pixel 0.568 0.545 0.542 0.541 0.561 0.583 0.608 0.642; ratio after/before 0.927 0.902 0.902 0.897 0.913 0.934 0.961 0.990.
+   HALVING THE ALBEDO MOVED THE BODY BY 1 TO 10 PER CENT. The write reaches the pixel; it owns about a tenth of it.
+   The contrast stage at proc.gdshader:727 is a NO-OP at its defaults (uCont 1.0, uContP 0.62), so nothing restores it.
+4. EMISSION OFF, emis = vec3(0) before EMISSION = emis, marker EMISSION_OFF_MARKER:
+   0.605 0.590 0.591 0.594 0.608 0.618 0.628 0.632, edge-centre -0.028. Emission is 0.8 to 2.5 per cent of the pixel.
+   WITH ALBEDO AT 1 TO 15 PER CENT, THE MATERIAL'S OWN OUTPUT IS 3 TO 17 PER CENT OF THE PIXEL, highest at the limb and
+   lowest at the centre - the wrong way round for a lit limb.
+5. SPECULAR 0.0 (marker SPEC_ZERO_MARKER): 0.597 0.592 0.603 0.606 0.611 0.621 0.616 0.616, edge-centre -0.019,
+   deltas -0.015 -0.013 +0.002 +0.003 -0.004 -0.004 -0.018 -0.032. Ambient specular is not the missing share either.
+6. MATERIAL DUMP, one build, R = ALBEDO luminance, G = emis luminance, B = alpha, ALPHA forced 1.0 so the dump is
+   unblended (marker MATERIAL_DUMP_MARKER):
+     band   pixel  albedo   emis   alpha
+     0.000  0.612  0.749   0.262   0.668
+     0.125  0.605  0.772   0.204   0.677
+     0.250  0.601  0.774   0.186   0.693
+     0.375  0.603  0.782   0.162   0.708
+     0.500  0.615  0.793   0.147   0.732
+     0.625  0.624  0.798   0.126   0.743
+     0.750  0.633  0.834   0.104   0.748
+     0.875  0.648  0.847   0.107   0.716
+   Mask-wide: albedo mean 0.776 (p5 0.616, p95 0.910), emis mean 0.191 (p5 0.000, p95 0.667),
+   alpha mean 0.696 (p5 0.286, p50 0.714, p95 1.000).
+   (a) THE MASK IS ON THE BODY: albedo 0.75-0.85 throughout, and the ring 4-8 px outside the mask also returns dump
+       values (albedo 0.656, emis 0.356, alpha 0.683), so the fish's fragments extend past the mask. The mask sits
+       inside the body, not off it.
+   (b) THE BODY IS TRANSLUCENT: alpha 0.668 at the limb rising to 0.748 at the centre, mean 0.696, p5 0.286. The limb
+       is the MOST transparent part. Every earlier arm assumed an opaque body.
+   (c) THE EMISSION ALREADY HAS THE LIMB SHAPE: 0.262 at the limb down to 0.107 at the centre, 2.45:1, limb brighter -
+       the opposite sign to the pixel (-0.036) and the same sign as the reference (+0.173). The albedo runs the other
+       way (0.749 limb to 0.847 centre), agreeing with the pixel. So the material's emission is shaped right and the
+       frame is not showing it.
+
+THE OPEN CONTRADICTION, stated with its number: emission reads 0.19-0.26 in linear luminance on these fragments, yet
+zeroing it moved the pixel by 0.007-0.016, so d(pixel)/d(emis) is about 0.027 where alpha-only attenuation would give
+0.696. The gap is a factor of 26, and alpha accounts for 1.4 of it. Alpha forced to 1.0 is built (marker
+ALPHA_ONE_MARKER) and its capture has not yet succeeded, but it can close at most a fourteenth of the gap.
+
+NEXT, in order: (i) capture the ALPHA ONE arm; (ii) BACKLIGHT = 0 - proc.gdshader:634 sets BACKLIGHT to
+mix(vec3(0.5,0.26,0.16), ...), a large additive term that neither ALBEDO nor EMISSION nor SPECULAR controls and is the
+last unenumerated output of this material; (iii) render the body alone with every other node hidden, which discriminates
+"alpha" from "something drawn over it" without touching a shader; (iv) if all come back flat, dump the same quantity at
+three points - where it is dumped now, immediately after the EMISSION assignment, and just before ALBEDO/ALPHA are
+written - and the point where the value dies is the defect.
+
+WITHDRAWN: emis *= mix(0.852, 1.185, fn). With E at 1-2 per cent it moves the limb by 0.003. Also withdrawn: the
+P 0.15 limb arithmetic, until a path is shown to reach the pixel.
+deep2 HEAD 8b1f1f5, record-only commit, no bundle (no tree change), nothing deployed.
