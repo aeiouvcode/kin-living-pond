@@ -16606,3 +16606,19 @@ is how the four-value candidate went wrong in the first place.
 
 RULE, from the failed interpolation: the top-end clip is a nonlinearity, so any interpolation across the key range is
 invalid wherever the ceiling is engaged. Do not trust one there; build the arm and measure it.
+
+## Dec 15 16:1x - FLEET RULE TEN: A BUNDLE IS A BACKUP ONLY ONCE A PLAIN CLONE PRODUCES FILES
+
+The relay plain-cloned every bundle in durable holding with no -b flag. Six landed on a branch with files; ours did
+not. `git bundle create <file> deep2 cand-level cand-key` records the three branch refs and NO HEAD, so
+`git bundle verify` says "records a complete history" while a plain `git clone` succeeds with an EMPTY WORKTREE - 0
+files, HEAD pointing at a branch that does not exist. Verification passing is not the test. A hollow bundle verifies.
+
+CORRECT CUT: `git bundle create <file> --all`, which records HEAD as a symref to the default branch. Verified the only
+way that counts: plain `git clone` into a fresh directory, no -b and no --branch, then `git ls-files | wc -l` non-zero
+AND HEAD landing on the branch you expect. For the 72c9347 cut that is 163 files, HEAD on deep2, with
+origin/cand-level (160 files) and origin/cand-key (163, main.gd carrying keyen 0.42) both present.
+
+ALSO FROM MAIN: cut a bundle only when the TREE changes - a shader, a branch, a value that affects what renders - not
+when only the record moves. A record-only commit's hash goes in the message and rides the next tree-change bundle.
+The relay's holding is for recovering work, not for archiving the record.
