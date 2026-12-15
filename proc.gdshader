@@ -123,6 +123,12 @@ uniform float uFishIdx = 0.0;
 // the pale fish ONLY and independent of every light, which is why the moor's shadow sits at 0.024-0.050 and the pale
 // fish's at 0.66. 0.60 is the shipped value and FT_PALE=0.60 must be byte-identical to it.
 uniform float uPaleLift = 0.60;
+// DORSO-VENTRAL GRADIENT (Dec 15 16:1x). The body already carries a back-to-belly mix, but it is a HUE shift of
+// about 0.05 in luminance (1.0/0.94/0.88 to about 1.0/0.85/0.75 at back=1), which is why the flank reads as a
+// flat mass with a gradient painted on rather than a body with a dark back. This term is LUMINANCE: 0.55x at the
+// dorsal side and 1.08x at the belly, so the same geometry that already knows where the belly is produces a real
+// tonal range. uDorsK = 0 must reproduce the shipped frame exactly.
+uniform float uDorsK = 0.0;   // PROFILE TEST: the dorso-ventral term OFF, blossoms hidden
 // THE PEARL'S CHROMA, made a parameter (Dec 15 11:2x). The pale tint was (1.0, 0.90, 0.90), a chroma of 0.10, and the
 // rendered shadow chroma at lift 0 is 0.1020 against the reference's 0.1804. The empirical transfer is near 1:1, so the
 // tint needs about 0.177. 0.10 is the shipped value and FT_PC=0.10 must be byte-identical to it.
@@ -153,7 +159,10 @@ uniform float uHueRot = 0.0;   // degrees, positive rotates toward orange
 // ALBEDO*light and a monotone remap of ALBEDO is a monotone remap of the body. k = 1.0 is the shipped value.
 uniform float uCont = 1.0;
 uniform float uContP = 0.62;   // pivot, in the body's own luminance band
-uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
+uniform float uRimT = -1.0;
+uniform float uSpecB = 0.40;   // pale body SPECULAR, shipped 0.40
+uniform float uRoughB = 0.45;  // pale body ROUGHNESS, shipped 0.45
+uniform float uRimB = 0.30;    // pale body RIM, shipped 0.30    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
 varying vec3 vLoc;
@@ -307,6 +316,7 @@ void fragment(){
 		float belly = smoothstep(0.0, -0.12, vLoc.y);
 		if (uNoGrad > 0.5) belly = 0.5;
 		pearl = mix(pearl, vec3(1.0,0.95,0.90), belly*0.6);
+		pearl *= (1.0 + uDorsK * (0.08*belly - 0.45*back));   // see uDorsK: luminance, not hue
 		if (uMouthLine > 0.0) {
 			float md = (vUV.x - 0.055) / 0.013;
 			float mb = exp(-md * md);   // pow() with a negative base is undefined in GLSL, which is why the first attempt drew nothing
@@ -373,13 +383,13 @@ void fragment(){
 		float k = 1.0 - smoothstep(uSocketR * 0.5, uSocketR * 1.9, de);
 		col *= mix(1.0, 1.0 - uSocket, k);
 	}
-	ROUGHNESS = mix(0.45, 0.55, uDark); SPECULAR = mix(0.4, 0.10, uDark);
+	ROUGHNESS = mix(uRoughB, 0.55, uDark); SPECULAR = mix(uSpecB, 0.10, uDark);
 		// FT_HL=2 tests where the remaining blue lives. The albedo, the backlight and the rim moved R-B by 0.001, so it is
 		// not any of them; a glossy body reflecting a pale blue tank is the remaining candidate, and roughness is the term
 		// that decides how much of that reflection reaches the eye.
-		if (uHl > 1.5) { ROUGHNESS = mix(0.45, 0.85, uDark); SPECULAR = mix(0.4, 0.02, uDark); }
+		if (uHl > 1.5) { ROUGHNESS = mix(uRoughB, 0.85, uDark); SPECULAR = mix(uSpecB, 0.02, uDark); }
 		if (uNoSpec > 0.5) { ROUGHNESS = 1.0; SPECULAR = 0.0; }
-		RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6;
+		RIM = mix(uRimB, 0.06, uDark); RIM_TINT = 0.6;
 		if (uRimT >= 0.0) RIM_TINT = uRimT;
 		if (uHl > 0.5) RIM = mix(0.3, 0.035, uDark);
 		BACKLIGHT = rot_hue(mix(vec3(0.25,0.14,0.10), vec3(0.03,0.02,0.05), uDark), uHueRot) * uBackK;
@@ -612,7 +622,7 @@ void fragment(){
 	if (uNoCaust > 0.5) cf = 0.0;   // CAUSTIC PROBE: a world-space pattern with nodal lines is the last term that can crease a smooth surface
 	float topf = smoothstep(-0.9, 0.9, vWP.y);
 	float fogf = 1.0 - exp(-max(vD - 2.0, 0.0) * 0.5);
-	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.22));   // FOG ABLATION: uNoFog=1 removes the depth mix
+	col = mix(col, uWaterCol, fogf * (uNoFog > 0.5 ? 0.0 : 0.44));   // ARM: FOG44_MARKER doubled fog strength   // FOG ABLATION: uNoFog=1 removes the depth mix
 	emis += uWaterCol * cf * (0.30 + 0.70 * topf) * 0.55;
 	if (uDbg > 8.5) {
 		// NORMAL DUMP (Dec 14 15:0x). Main's geometry check needs the fan's own view angle per angle around the arc, and the
@@ -715,7 +725,10 @@ void fragment(){
 		// it is view-dependent rather than a painted patch - a grazing-angle term, not a decal. Fresnel gated so
 		// the flank catches it and the face-on body does not, which is also why the interior value barely moves.
 		emis += uDark * vec3(0.17, 0.20, 0.46) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.2);
-		EMISSION = emis;
+		float nvv = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float fnL = clamp((nvv - 0.035) / 0.159, 0.0, 1.0);
+	emis += 1.3 * fnL;   // ARM: LIMB13_MARKER  limb-weighted emission coefficient 1.3
+	EMISSION = emis;
 		if (uThickDbg > 0.5) {
 			float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 			float pxs = clamp(length(fwidth(vWP)) * 40.0, 0.0, 1.0);

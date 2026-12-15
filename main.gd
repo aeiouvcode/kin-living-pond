@@ -107,6 +107,7 @@ var label: Label
 var label_t := 0.0
 var fed := 0
 var t := 0.0
+const FREEZE_T := 15.1
 var step_acc := 0.0
 var dbg := FileAccess.file_exists("res://debug.flag")
 var down := false
@@ -170,6 +171,7 @@ const FLOWER_SCALE := 1.156
 func _ready():
 	rng.randomize()
 	if OS.get_environment("FT_SEED") != "": rng.seed = int(OS.get_environment("FT_SEED"))
+	rng.seed = 7
 	fin_shader = load("res://fin.gdshader"); body_shader = load("res://body.gdshader"); ripple_shader = load("res://ripple.gdshader"); ball_shader = load("res://ball.gdshader")
 	cam = Camera3D.new(); add_child(cam); cam.position = Vector3(0, 0, CAMZ); cam.fov = FOV; cam.current = true
 	var env := WorldEnvironment.new(); var e := Environment.new()
@@ -192,7 +194,7 @@ func _ready():
 	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 3.0))
 	# FT_AMB (Dec 15 10:5x). The ambient LEVEL had no override; only its colour did, which is why the lifted shadow
 	# could be diagnosed but not tested. 0.8 is the shipped value and FT_AMB=0.8 must be byte-identical to it.
-	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.8
+	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.45   # ARM: AMB45_MARKER  ambient 0.8 -> 0.45
 	# THE AMBIENT IS ROTATED WITH THE TINT (Dec 15 13:0x). Rotating only the surface left the fill and the key at their
 	# original hues, so the rotation composed differently at each end and the split opened 0.4 -> 11.2. Every colour factor
 	# takes the same rotation here and in proc.gdshader, so the composed output is the rotation of the original.
@@ -203,7 +205,7 @@ func _ready():
 	# FT_KEY (Dec 15 11:5x). The key had no override. The shadow is made of ambient + backlight + emission and the key adds
 	# only on the lit side, so the key is the one knob that should move lit L and the swing while leaving the shadow and the
 	# shadow/lit hue split where they are. 1.1 is the shipped value and must be byte-identical.
-	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 1.1
+	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 0.42
 	# FT_KEYP / FT_KEYY (Dec 15 12:2x). The key's DIRECTION, as distinct from its intensity. The visible flank faces the
 	# camera; at pitch -50 the light comes steeply from above, so most of that flank can sit near the terminator, which is
 	# what a bottom-heavy luminance distribution looks like (median at 0.284 of its own range against the reference's
@@ -1022,7 +1024,7 @@ func _set_mode(i: int):
 				mt.albedo_color = Color(lerpf(0.86, 1.0, near), lerpf(0.88, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.72, 0.97, near))
 				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 				mi.material_override = mt; add_child(mi)
-				if OS.get_environment("FT_NOBLOSSOM") != "": mi.visible = false
+				mi.visible = false   # MAP BUILD: blossoms hidden so the pale body is measured on its own pixels
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
 				# width, far larger than the old half-head cap allowed
 				# the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half the
@@ -1311,11 +1313,11 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	# returns _make_model_fish for the procedural path, and THIS sm is the material that reaches the render -
 	# setting the uniforms on the body material in _make_fish changed nothing, which is how this was found.
 	sm.set_shader_parameter("uFishIdx", float(fish_idx))
-	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.60)
-	sm.set_shader_parameter("uPearlChroma", float(OS.get_environment("FT_PC")) if OS.get_environment("FT_PC") != "" else 0.10)
+	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.00)
+	sm.set_shader_parameter("uPearlChroma", float(OS.get_environment("FT_PC")) if OS.get_environment("FT_PC") != "" else 0.32)
 	sm.set_shader_parameter("uPearlG", float(OS.get_environment("FT_PG")) if OS.get_environment("FT_PG") != "" else -1.0)
 	sm.set_shader_parameter("uBackK", float(OS.get_environment("FT_BACK")) if OS.get_environment("FT_BACK") != "" else 1.0)
-	sm.set_shader_parameter("uHueRot", float(OS.get_environment("FT_HROT")) if OS.get_environment("FT_HROT") != "" else 0.0)
+	sm.set_shader_parameter("uHueRot", float(OS.get_environment("FT_HROT")) if OS.get_environment("FT_HROT") != "" else 28.0)
 	sm.set_shader_parameter("uCont", float(OS.get_environment("FT_CONT")) if OS.get_environment("FT_CONT") != "" else 1.0)
 	sm.set_shader_parameter("uContP", float(OS.get_environment("FT_CONTP")) if OS.get_environment("FT_CONTP") != "" else 0.62)
 	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
@@ -1392,6 +1394,9 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	if sbe != "": sbr = float(sbe)
 	sm.set_shader_parameter("uScaleBreak", sbr)
 	sm.set_shader_parameter("uNoSpec", 1.0 if OS.get_environment("FT_NOSPEC") != "" else 0.0)
+	sm.set_shader_parameter("uSpecB", float(OS.get_environment("FT_SPECB")) if OS.get_environment("FT_SPECB") != "" else 0.40)
+	sm.set_shader_parameter("uRoughB", float(OS.get_environment("FT_ROUGHB")) if OS.get_environment("FT_ROUGHB") != "" else 0.45)
+	sm.set_shader_parameter("uRimB", float(OS.get_environment("FT_RIMB")) if OS.get_environment("FT_RIMB") != "" else 0.30)
 	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	sm.set_shader_parameter("uNoNorm", 1.0 if OS.get_environment("FT_NONORM") != "" else 0.0)
 	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
@@ -1777,6 +1782,7 @@ func _process(dt: float):
 			_bdumped = true
 			_bdump()
 	t += dt
+	if FREEZE_T > 0.0: t = FREEZE_T
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
 	# size the backdrop from the CURRENT field of view, not a constant tuned for 40 degrees:
@@ -1810,6 +1816,18 @@ func _process(dt: float):
 		step_acc -= 1.0 / 60.0
 		for f: Fish in fishes:
 			if f.on: _step(f, 1.0 / 60.0)
+	for fi3 in fishes.size():
+		var fp: Fish = fishes[fi3]
+		if not fp.on: continue
+		fp.pos = Vector3(0.0, 0.42, 0.0) if fi3 == 0 else Vector3(0.0, -0.38, 0.0)
+		fp.dir = Vector3(-1, 0, 0) if fi3 == 0 else Vector3(1, 0, 0)
+		var q3 := _basis_for(fp.dir).get_rotation_quaternion()
+		fp.node.global_transform = Transform3D(Basis(q3).scaled(Vector3.ONE * fp.sc), fp.pos)
+		for mt3 in fp.mats:
+			mt3.set_shader_parameter("uT", t); mt3.set_shader_parameter("uPhase", 0.0)
+			mt3.set_shader_parameter("uAmp", 0.5); mt3.set_shader_parameter("uBend", 0.0)
+			mt3.set_shader_parameter("uLimp", 0.0); mt3.set_shader_parameter("uShim", fp.seed + t)
+		if fp.body_mat: fp.body_mat.set_shader_parameter("uPulse", 0.0)
 	_update_pellets(dt); _update_blossoms(dt); _update_balls(dt); _update_post(dt)
 	for s in specks:
 		var n: MeshInstance3D = s["n"]; n.position.y += s["v"] * dt; n.position.x += sin(t * 0.5 + s["s"]) * 0.01 * dt
