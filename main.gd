@@ -1286,7 +1286,12 @@ func _make_model_fish(kind: String) -> Fish:
 	sm.set_shader_parameter("uHl", float(OS.get_environment("FT_HL")) if OS.get_environment("FT_HL") != "" else 3.0)
 	sm.set_shader_parameter("uRimT", float(OS.get_environment("FT_RIMT")) if OS.get_environment("FT_RIMT") != "" else -1.0)
 	sm.set_shader_parameter("uScaleTex", load("res://scale.png"))
-	var dbg := 0.0
+	# FT_DBGV (Dec 15 14:0x). uDbg had no environment override, so the body/fin discriminator at
+	# proc.gdshader:579 - body magenta, fin green - could not be shot. It is needed now because the
+	# SPAN that was supposed to referee the thickness proxy is contaminated by fin: a column's run of
+	# fish-hue pixels can include fin, which adds span without adding body depth. 2 selects the
+	# body/fin discriminator.
+	var dbg := float(OS.get_environment("FT_DBGV")) if OS.get_environment("FT_DBGV") != "" else 0.0
 	if OS.get_environment("FT_UVDBG") != "": dbg = 1.0
 	if OS.get_environment("FT_BRANCH") != "": dbg = 2.0
 	if OS.get_environment("FT_ALPHADBG") != "": dbg = 4.0

@@ -13807,3 +13807,49 @@ requiring the run to be contiguous with the body's centre line, or by masking th
 
 No transmission term until that passes. The shipped path is untouched; the dump activates only
 under FT_THICK.
+
+## THE SPAN WAS NEVER MEASURING THE FISH. The fish-hue mask is background.
+
+Main's constraint was that any cleaning rule must work on a photograph as well as on our render, so
+before cleaning the spans I validated the mask itself against ground truth. The body/fin
+discriminator at proc.gdshader:579 - body magenta, fin green - was finally shot by wiring FT_DBGV
+(uDbg had no environment override), which gives a true body mask to check against.
+
+ALIGNMENT CHECK, same frame geometry, same seed:
+
+  debug frame, magenta BODY    11259 px  centroid (269,423)  bbox x 166-359  y 271-631
+  debug frame, green FIN       41164 px  centroid (160,415)  bbox x  50-336  y 156-758
+  shipped frame, fish-hue MASK 16979 px  centroid (197,313)  bbox x  30-409  y  66-872
+
+THE FISH-HUE MASK'S BBOX IS THE ENTIRE FRAME - x 30-409, y 66-872 - AND ITS CENTROID IS 130 PIXELS
+FROM THE BODY'S. It overlaps the true body by 3217 px, which is 28.6 per cent of the body and 18.9
+per cent of the mask. So roughly four fifths of what has been called "the fish" is not the fish: it
+is background and highlights passing a hue test.
+
+WHAT THIS INVALIDATES, AND IT IS NOT SMALL:
+- OUR spans at every station. The longest-run method was run on this mask, so the 12 spans from
+  14 to 121 px are runs through a region that is mostly background.
+- r(thickness, L) = +0.282 on our side, and with it the "wrong sign" finding.
+- The |vLoc.z| gate result of +0.497, because it was correlated against those spans.
+- The thickness-vs-luminance correlation of -0.792 ON THE REFERENCE, unless the reference's mask is
+  clean - and it was built by the same rule, so it must be checked before it is trusted.
+
+THE MORPHOLOGICAL OPENING ALSO FAILED AS A CLEANING RULE: at every radius from 2 to 6 the opened
+mask had an IoU with the true body of only 0.098 to 0.116, so it does not recover the body and
+cannot be applied to a photograph as a substitute. Recorded as a failed rule, not a result.
+
+WHY THIS MATTERS MORE THAN THE PROXY QUESTION: the reference's -0.792 is what authorised this whole
+unit. If the reference's spans are contaminated the same way, that number is a correlation between
+luminance and a background region, and the translucency evidence does not exist. Main flagged
+exactly this risk - that cleaning might collapse the correlation - and the mask check shows the
+contamination is severe enough to be capable of doing it.
+
+NEXT, AND NOTHING ELSE: establish a body mask that is valid on a photograph. The fish-hue test
+cannot be it. Candidates that work on both: a connected component anchored at the eye and grown
+through the silhouette's interior rather than by hue; or the silhouette against the water, since
+the fish is brighter than the water in both frames and the water is a smooth field. Whichever is
+chosen, it is validated against the magenta ground truth on our frame BEFORE it is applied to the
+reference, and then the reference's -0.792 is re-derived on it.
+
+NO TRANSMISSION TERM. The gate now fails for a more fundamental reason than before: the referee,
+the proxy and the reference's own evidence are all unvalidated.
