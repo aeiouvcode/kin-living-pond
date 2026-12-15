@@ -14777,3 +14777,38 @@ Two rules follow, and they are the ones to keep:
 
 Without the alpha repair this lane would have spent the following week measuring the WRONG ANIMAL's chroma, hue and
 tonal range, and every number would have been precise, reproducible and about the wrong fish.
+
+## Dec 15 11:0x - THE AMBIENT ARM: directionally confirmed, and far too weak to be the lever
+
+Body mask this time is validated rather than guessed: FT_DBGV's magenta body (the geometry's own body/fin
+discriminator) intersected with fish index 1 from the repaired opaque dump. 5437 px, x 234-359 y 272-394. A sensible
+body bbox containing no fan lobe. The eye is not a landmark here for the reason already recorded: the eye meshes carry
+eye.gdshader and are not in the body material's mask.
+
+Main's component guess was wrong and looking caught it: the largest component of index 1 is 17208 px at x 16-199
+y 206-412 and the overlay shows a fan lobe with holes where the stripes are, not a body. The body is comp 6 at 7740 px,
+and even that is split from the rest of the body by the fin crossing it. **The body is not one component of the dump
+and no component count would have found it; the material-level discriminator does.** Rendering the selection and
+looking at it before measuring is what made the difference.
+
+  FT_AMB 0.8 -> 0.45, same mask, same geometry, alpha condition satisfied (56 px of 376980 differ)
+    shadow L        0.662 -> 0.632   delta -0.030   needed -0.204 to reach 0.458    = 15 per cent
+    L swing         0.291 -> 0.302   delta +0.011   needed +0.139 to reach 0.430    =  8 per cent
+    shadow chroma   0.0909 -> 0.0954 delta +0.0044  needed +0.0895 to reach 0.1804  =  5 per cent
+    lit L           0.953 -> 0.934   delta -0.019
+
+**All four move in the predicted direction and none of them move far enough.** Halving the ambient energy buys a
+thirtieth of a luminance unit. Extrapolating linearly, closing 0.204 would need the ambient to go negative, which is
+not a reading of the scene but a proof that the ambient is not the dominant term holding the shadow up.
+
+### Which means the shadow is held up by something that is not a light
+
+proc.gdshader:649 adds `emis += (1.0 - uDark) * col * 0.60` - a flat 0.60 emission lift applied to the PALE fish only,
+independent of every light in the scene. An additive term proportional to the surface colour raises the shadow and the
+lit side together and compresses the ratio between them, which is the exact signature: shadow lifted, swing narrowed,
+chroma diluted, lit tenth barely able to move because it is already near the clamp. It is also why the moor's shadow
+sits at 0.024-0.050 while the pale fish's sits at 0.66 - the moor does not get the lift at all.
+
+That term has no environment override. **The next arm is the pale lift, not the ambient, and the prediction is stated
+before the render: lowering it must move the shadow L DOWN and the swing UP by MORE than the ambient arm did at the
+same fractional change, with the lit tenth falling too.** If it does not, the emission is not the lever either.
