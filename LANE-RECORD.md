@@ -16882,3 +16882,28 @@ the distribution may be compressing exactly this term.
 
 The thickness term, by contrast, has geo running 0.373 at the limb to 0.125 at the centre (a 3 to 1 ratio) and it
 lifted the whole body uniformly - because geo is the half-depth at a station ALONG the body, as recorded above.
+
+## Dec 15 16:5x - NEITHER PATH MOVES THE PROFILE: THE EMISSION IS SUBLINEAR AND TWO ALBEDO PLACEMENTS ARE DEAD
+
+1. THE EMISSION PATH IS COMPRESSED, measured by raising the amplitude at fixed shape. uLimbK 4.0 -> 12.0 is 3x the
+   amplitude and bought 1.38x at the limb and 1.40x at the centre (edge deltas +0.029 -> +0.040, centre +0.001 ->
+   +0.001). A 3x input giving 1.38x output is what a saturating tone curve does, so the additive path cannot reach the
+   reference's gradient by amplitude: at the shape that matches (P 2.0) it needs about 4.6x and the transform will eat
+   most of it.
+
+2. THE FIRST MULTIPLIER ARM WAS DEAD BY CONSTRUCTION AND THE REASON EXPLAINS TWO EARLIER FAILURES. For the pale fish
+   uDark = 0 and proc.gdshader:367 sets `pearl = mix(pearl, grad*detail, 1.0 - uDark)`, so anything applied to `pearl`
+   before that line is DISCARDED for the pale body. That is why the albedo gamma (pow on pearl) moved nothing and why
+   the first multiplier moved nothing: both were applied to a variable the pale fish overwrites two lines later.
+
+3. THE SECOND MULTIPLIER ARM WAS PLACED ON THE FINAL ALBEDO AND IS ALSO DEAD: `col *= mix(0.80, 1.20, fn)` inserted
+   after `col = mix(pearl, moor, uDark)` and before `ALBEDO = mix(col + ..., col*0.18, uDark)` changes the profile by
+   nothing measurable (0.612 0.607 0.602 0.600 0.615 0.632 0.638 0.648 against the base's 0.612 0.605 0.601 0.603
+   0.615 0.624 0.633 0.648; edge-centre -0.036 either way). A 0.80x albedo multiplier at the centre should drop 0.648
+   to about 0.58 and it did not.
+
+SO THE BODY'S PIXEL VALUE IS DOMINATED BY NEITHER THE ALBEDO NOR, USEFULLY, THE EMISSION. Both paths have now been
+tested at the place they actually reach the pixel, and both are either compressed or inert. The next step is NOT
+another term: it is a DECOMPOSITION that finds what the pale body's luminance is actually made of, in the same way the
+emission was found for the floor - switch each contribution off one at a time and read the profile, so the term that
+carries it is named before anything is tuned. Until that is done, every limb arm is a guess about which path to use.
