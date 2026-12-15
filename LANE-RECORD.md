@@ -17287,3 +17287,54 @@ INSTRUMENT NOTE: a capture failed with "budget expired: False after 63.8 s" wher
 26 s. That is a loaded box, not a bad arm. The CDP script's budget wait was raised from 60 s to 140 s and the retry
 succeeded in 22.0 s. RECORD IT AS AN INSTRUMENT CONDITION: a failed capture is not a failed arm, and the fix is a longer
 wait rather than a change to the build.
+
+### Dec 16 00:1x - THE LEVEL UNIT IS EXHAUSTED, AND THE CONFLICT IS REAL
+
+Four arms on top of build (1). All eight bands limb -> centre, uneroded pale-body mask, blossoms hidden, every arm
+captured through the browser CDP route (/tmp/cdp_shot.py, budget 90000).
+
+  REFERENCE          0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   share 20.0%
+  x1.3               0.732 0.752 0.742 0.727 0.717 0.713 0.696 0.649   +0.083   28.5%
+  x1.3 amb 0.45      0.724 0.735 0.718 0.698 0.678 0.670 0.643 0.599   +0.125   26.9%  mean 0.625
+  x1.4 amb 0.12      0.686 0.706 0.701 0.683 0.667 0.671 0.656 0.607   +0.079   24.3%  mean 0.630
+  x1.3 EMISSION OFF  0.603 0.594 0.594 0.594 0.604 0.610 0.611 0.620   -0.018    0.0%
+  emission part     -0.129 -0.159 -0.148 -0.133 -0.114 -0.102 -0.085 -0.029
+  TILT 1.3fnL-0.28(1-fnL)  0.720 0.740 0.728 0.711 0.700 0.696 0.682 0.639  +0.081  24.8%
+
+BEST SO FAR: x1.3 at ambient 0.45. Limb 0.724 against 0.725 (0.001), edge-centre +0.125 against +0.173, share 26.9
+against 20.0. The ambient buys 0.042 of falloff and costs 1.6 points of share.
+
+THE AMBIENT IS A CENTRE-WEIGHTED LEVEL KNOB AND IT SATURATES AT 0.45. Measured from the two arms: 0.143 composite per
+unit of ambient, centre-weighted (0.050 at the centre against 0.008 at the limb). The x1.4 amb0.12 control, a
+three-quarter cut, moved the centre 0.008 IN THE WRONG DIRECTION while the frame mean went UP (0.625 -> 0.630). The
+background moved 0.004 across the whole ambient range, which is what proves the ambient multiplies the fish and not
+the water. BELOW 0.45 THE KNOB DOES NOTHING. It is spent.
+
+THE ABLATION: the emission carries 0.129 at the limb falling to 0.029 at the centre - a tilt, not a shift, and the
+tilt is almost all of the term I added. With it off the body is FLAT (0.603 to 0.620, edge-centre -0.018). So the
+whole gradient in the best build comes from one additive term and the underlying body has no shape at all.
+
+THE TILT ARM FALSIFIED ITS PREDICTION BY 0.085 AND THAT IS THE USEFUL RESULT. Predicted centre 0.554 from a 0.28
+subtraction at the additive path's 0.34 per unit. Landed 0.639, a move of 0.010, so the SUBTRACTION'S transmission is
+0.036 per unit, a tenth of the additive path's, and the whole profile dropped about 0.012 uniformly, limb included.
+That is what a partially clamped subtraction looks like. Negative emission is not a lever: it dims everything a little
+and tilts nothing.
+
+THE CONFLICT, STATED: every knob that can move the centre has been measured and none can move it by the 0.047 the
+reference asks. emission additive 0.34/unit but only 0.029 of level at the centre, nothing to remove. emission
+subtraction 0.036/unit and it dims the limb too. albedo 0.10/unit with the x0.5 control measuring 1 per cent at the
+centre. ambient 0.143/unit to 0.45 then saturated. The centre's ~0.60 is a FLOOR made of the body's own lit colour and
+the reference's 0.552 is below it. AND the share moves the right way only when the profile does not: 28.5 -> 24.8 with
+the tilt while the profile's edge-centre stayed at +0.08. The share and the profile are not independent in this build,
+and the reference's rim is not one additive term.
+
+WHERE THE MISSING PIECE ACTUALLY IS (proposed, not run): the reference's body sits BELOW its water at the centre (0.552
+against a frame p50 of 0.593) and ABOVE it at the limb (0.725). Ours sits below the water at both ends. The difference
+is not a term inside the fish, it is that the reference's rim CROSSES the water's level and ours never does. The next
+unit is the water's own level and its local variation, not another fish term: a darker water behind an unchanged rim
+closes the edge-centre gap without touching the centre's floor. This reverses the direction of the last four arms and
+was put to main for a decision rather than run.
+
+RULE ADDED: A CLAMPED PATH READS AS A NULL. The subtraction moved the centre 0.010 where its slope said 0.095, and the
+tell was the uniform 0.012 loss everywhere including the limb. When a lever's response is a tenth of its measured
+slope, suspect a clamp before concluding the lever is weak.
