@@ -15848,3 +15848,31 @@ DIRECTION above is trustworthy. It does NOT reproduce the recorded shipped row (
 or a different mask and the two rows are not interchangeable. The shipped-versus-fix comparison is like for like
 under one instrument, which is what the decision needs; the absolute shipped numbers should be re-derived before
 any of them is quoted again.
+
+## THE ROOT CAUSE: the screen texture's mip levels above 0 are ZERO, and the shipped frame has been blending toward them
+
+Dec 15. Sampling the screen texture at explicit levels, encoded into RGB as (lod1, lod2, lod3), over the whole
+frame: mean 0.001, 0.001, 0.002, and exactly 0.00 at the core. EVERY LEVEL ABOVE 0 IS ZERO EVERYWHERE. The
+screen texture has mips and they are uninitialised, so any sample whose automatic LOD is above 0 blends toward
+black.
+
+That single fact closes every observation in this unit:
+
+  the black core         a pixel whose gradient pushes the LOD past 1 samples a black level outright
+  the grey disc          pixels whose LOD sits BETWEEN 0 and 1, blending the real colour with black
+  the square rings       the LOD steps between levels, one ring per step
+  the fix brightens      forcing LOD 0 removes a partial blend toward black, so the frame gets LIGHTER - which is
+                         exactly what the six numbers showed (body p5 0.665 to 0.675, fin p5 0.810 to 0.826)
+  the cost of the fix    the shipped frame's tone was partly produced by that darkening, so removing it moves the
+                         numbers away from the reference. The tuning was done against a frame with a broken mip
+                         chain in it.
+
+THE AMPLITUDE BOUND FAILED AND WHY: bounding the gradient by 1 + A pixels, with A read from |d|, changes only 517
+pixels and leaves the square. The bound was expressed in the wrong quantity - the amplitude of the warp, when the
+spike is in the GRADIENT of the coordinate, not in its size. A bound on an amplitude cannot bound a derivative.
+
+CONSEQUENCE FOR THE PROGRAMME, and it is the important one: forcing LOD 0 is not a cosmetic choice, it is the only
+correct sampling. But the four settled knobs (pitch -11, rot 28, PC 0.32, lift 0.00) were tuned on a frame that
+was partly black-blended, so their values are not automatically the right ones for the fixed frame. The six
+numbers have to be re-derived on the fixed frame and the knobs re-checked against them, which is a re-run of the
+programme's last stage, not a re-tune of one value.
