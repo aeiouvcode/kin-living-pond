@@ -16734,3 +16734,34 @@ not stop the page and does not change the frame's plausibility, so any browser a
 of the same pck with the runtime log grepped for "SHADER ERROR". Headless is not reproducible enough to MEASURE with,
 but it is exactly right for a compile check. Second rule: two arms that return identical statistics to three decimals
 are one arm, and the duplicate is the defect.
+
+## Dec 15 16:2x - THE FALSE-COLOUR MAP: OUR PALE BODY HAS NO BRIGHT REGION AT ALL, AND EVERY PERCENTILE ABOVE 0.65 WAS THE BLOSSOMS
+
+Main asked for the map before another term was guessed, and the map answers it. Same crop, same scale, luminance binned
+into seven bands (dark blue <0.45, blue 0.45-0.55, teal 0.55-0.65, green 0.65-0.75, yellow 0.75-0.83, orange
+0.83-0.90, red >0.90). Reference on the left, our cand-grad on the right, in shots/cand-level/falsemap_body_clean.png.
+
+THE FIRST MAP WAS CONTAMINATED AND THE CLEAN ONE IS THE FINDING. Our body mask comes from the fish index, which marks
+body surface - and the sakura blossoms float IN FRONT of that surface, so their pixels were counted as body. With the
+blossoms hidden (FT_NOBLOSSOM compiled in, a map-only build):
+
+| | body px | % at or above 0.80 | mean L by depth, edge -> centre |
+|---|---|---|---|
+| OURS, cand-grad | 302311 | 0.0% | 0.60 0.59 0.59 0.59 0.59 0.60 0.60 0.60 0.64 0.65 |
+| REFERENCE f_024 | 28437 | 20.0% | 0.71 0.71 0.69 0.67 0.65 0.64 0.62 0.58 0.56 0.55 |
+
+OUR BODY IS FLAT AT 0.59-0.65 FROM ITS EDGE TO ITS CENTRE AND HAS NOT ONE PIXEL AT OR ABOVE 0.80. The reference is the
+opposite shape: brightest at the silhouette edge (0.71), falling to 0.55 in the centre, with 20 per cent of its area
+above 0.80 concentrated in a dorsal ridge and along the belly. That is the limb structure of a translucent body - thin
+where it is edge-on and dense through the middle - and we have none of it.
+
+THE CONSEQUENCE FOR EVERY NUMBER ABOVE THIS SECTION: the percentiles that have driven this lane since the index mask
+was introduced were measuring the BLOSSOMS as much as the body. p90 0.733 was flowers. The body's own p90 is below
+0.65. So the mid-band "sag" was never a sag - it was a flat body compared against a structured one, with the flowers
+standing in for the bright band. Those rows stand as measured but their interpretation is superseded, and the unit is
+now: GIVE THE BODY THE LIMB STRUCTURE IT HAS NONE OF, edge-bright and centre-dense, and the reference's own profile is
+the target (0.71 at the edge to 0.55 at the centre, 20 per cent above 0.80).
+
+FOURTH MASK DEFECT OF THE SAME FAMILY: an identity mask cannot tell a body from what is BEHIND it (the moor) or from
+what is IN FRONT of it (the blossoms). Any mask built from a body index must be paired with a frame in which the
+occluders are hidden before its pixel values mean anything.
