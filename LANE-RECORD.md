@@ -17363,3 +17363,34 @@ FAILURE SIGNATURES, NAMED BEFORE THE RUN:
 - NOTHING MOVES (under 0.005): vD is under 2.0 and fogf is exactly zero - there is no medium over the fish at all,
   and the fish is closer to the camera than 2 units. That is also a complete answer, and it would rule the medium out
   entirely rather than partially.
+
+### Dec 16 00:3x - THE FOG CONTROL: THE MEDIUM IS NOT HOLDING THE CENTRE, IT IS ALREADY PULLING IT DOWN
+
+  x1.3 amb0.45   0.724 0.735 0.718 0.698 0.678 0.670 0.643 0.599   +0.125   share 26.9%  mean 0.625
+  FOG OFF        0.705 0.724 0.715 0.698 0.687 0.694 0.682 0.630   +0.075   share 24.6%  mean 0.630
+  DELTA          -0.019 -0.011 -0.002 -0.000 +0.010 +0.024 +0.039 +0.032
+  REFERENCE      0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   20.0%
+
+MY PREDICTION WAS WRONG IN THE SHAPE, NOT THE SIZE: I said uniform, 0.01 to 0.02 everywhere, gap unchanged.
+The fog is NOT uniform - its effect swings 0.051 from the limb to the centre - and it is signed the other way at the
+centre: REMOVING the fog makes the centre BRIGHTER (0.599 -> 0.630), so the fog has been DARKENING the centre by 0.032
+all along and LIGHTENING the limb by 0.019. The fog is a limb-up, centre-down lever already running at 0.22, and it is
+the second-largest contributor to the falloff after the emission term.
+
+WHY IT IS NOT UNIFORM, from the code: the fog mixes `col` toward uWaterCol (luminance 0.71) BEFORE the alpha blend, so
+its effect on the composite is scaled by the fish's own alpha, 0.73 at the limb against 0.98 at the centre. The centre
+is where the fish is nearly opaque, so the centre is where the fog's mix lands at full strength. A depth-based fog on a
+translucent object is CENTRE-WEIGHTED BY THE OBJECT'S OWN ALPHA, not by the geometry - which is the opposite of the
+intuition I wrote the prediction from.
+
+MAIN'S CONTROL ANSWERED, in its own terms: the centre falls when the fog is removed and rises when it is restored, so
+the medium is NOT sitting over the fish holding the floor. The floor is still the body's own lit colour. But the medium
+IS the first lever found that moves the centre DOWN without a clamp, and it moves the limb UP at the same time, which is
+exactly the tilt the profile has been missing. Per unit of fog strength: 0.145 at the centre, 0.086 at the limb.
+
+NEXT ARM, PREDICTED BEFORE THE BUILD: fog strength 0.22 -> 0.44, a straight doubling, everything else fixed. If the
+response is linear in strength the delta doubles:
+  0.705 0.713 0.716 0.698 0.668 0.646 0.604 0.567   edge-centre about +0.138   share about 29%
+Failure signatures: if the centre does not reach 0.58 the response has already saturated and 0.44 is not the answer;
+if the share climbs past 30 the fog is buying the profile out of the share, which is the conflict again in a new place;
+if the limb goes past 0.745 the fog is over-lifting the rim and the coefficient and the fog must be solved together.
