@@ -14149,3 +14149,46 @@ and lost.
 
 FT_HL=2 remains the single best existing lever at +0.0312 (+52 per cent), works in the right direction, and
 is a candidate to stay rather than only evidence.
+
+## CORRECTION: THE SPECULAR IS THE SLOPE, NOT THE FLOOR. The previous entry was a single-point error.
+
+Main's point about needing TWO albedo levels per configuration was right and it overturned the entry
+above. Rendered two more frames - the probe albedo crossed with FT_NOAMB and with FT_NOSPEC - so every
+configuration now has a fitted line rather than a single point.
+
+  config         chroma @alb 0.12  chroma @alb 0.306   SLOPE     INTERCEPT
+  shipped        0.0602           0.0908               0.1644    0.0405
+  FT_NOAMB=1     0.0633           0.0944               0.1673    0.0432
+  FT_NOSPEC=1    0.0371           0.0354              -0.0091    0.0381
+
+THE SPECULAR IS THE SLOPE. With it removed, changing the albedo's chroma from 0.12 to 0.306 changes the
+rendered chroma from 0.0371 to 0.0354 - NOT AT ALL, and slightly the wrong way. The albedo's chroma
+reaches the screen essentially entirely THROUGH the specular term. Its intercept barely moves (0.0381
+against 0.0405), so the specular is not the floor either.
+
+THE PREVIOUS ENTRY'S CLAIM - that the specular carries 57 per cent of the additive floor - IS WITHDRAWN.
+It was read from one frame per configuration, where a single point cannot separate a slope from an
+intercept. The specular's large effect on the shipped-albedo frame was a slope effect, not a floor
+effect, and I attributed it to the wrong parameter.
+
+AMBIENT IS NEITHER: removing it RAISES the intercept slightly (0.0432) and barely moves the slope
+(0.1673). Not the floor, not the slope.
+
+SO THE FLOOR OF 0.0405 IS STILL UNACCOUNTED FOR, and it is now the open question rather than a located
+term. Neither of the two largest lights accounts for it. Remaining suspects: the sheen and emissive terms
+on the body path, proc.gdshader's emis accumulation, which are additive and would add chroma only if
+tinted.
+
+WHAT SURVIVES AND IS NOW BETTER SUPPORTED: the albedo cannot reach the reference's chroma. Required albedo
+chroma is (0.2180 - 0.0405)/0.1644 = 1.080 at the shipped transfer, and because k FELL between the two
+levels the relation is CONCAVE, so that figure is a LOWER BOUND on an unreachable number. The conclusion is
+safe in the direction that matters.
+
+AND A CORRECTION TO MY OWN FRAMING: I called the relation AFFINE in the previous entry. Two points cannot
+test linearity - they can only reject the multiplicative model. What is established is NOT MULTIPLICATIVE,
+and the straight line is the simplest model that survives, not a verified one. Every figure derived from
+that intercept is an interpolation between two measurements.
+
+ALSO AT THE TOP OF THE UNIT: HLS saturation is degenerate near L 1.0 - the shipped albedo (1.0, 0.94,
+0.88) reports HLS sat 1.0 - so every HLS figure in this lane is comparable only at similar lightness.
+Chroma as max-minus-min is the measure from here; earlier HLS numbers are indicative only.
