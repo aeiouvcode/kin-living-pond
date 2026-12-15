@@ -14270,3 +14270,42 @@ the terms interact and three small numbers would sum to nothing meaningful. The 
 set the ambient to a defensible strength and colour, re-fit the whole configuration's slope and intercept,
 and read what the rig delivers - then the emis and sheen are fitted against a stable baseline rather than
 against one that is about to move.
+
+## THE SHADOW-SIDE STATION FOUND IT: THE REFERENCE'S HUE IS CONSTANT ACROSS SHADING, OURS SWINGS 99 DEGREES
+
+Built the station Main asked for before any refit, with the threshold stated in advance: shadow readable if
+its chroma is at least 40 per cent of the lit side's. Measured at the 10th and 90th percentile of the body's
+own luminance, which is defined by the body's spread and therefore works on a render and on a photograph
+alike.
+
+  OURS       shadow p10  0.009/0.013/0.041  chroma 0.0329  hue 232.5  L 0.025
+             lit    p90  0.980/0.890/0.933  chroma 0.0896  hue 331.4  L 0.935
+             ratio 0.37  (FAILS the 0.40 threshold)   HUE SPREAD 98.9 DEG
+
+  REFERENCE  shadow p10  0.548/0.411/0.368  chroma 0.1804  hue  14.6  L 0.458
+             lit    p90  0.983/0.837/0.791  chroma 0.1915  hue  14.4  L 0.887
+             ratio 0.94  (passes comfortably)         HUE SPREAD 0.2 DEG
+
+THE HUE SPREAD IS THE FINDING. THE REFERENCE'S SHADOW AND ITS LIT SIDE HAVE THE SAME HUE - 14.6 and 14.4
+degrees, a spread of 0.2. Its shading changes BRIGHTNESS and leaves HUE ALONE. Ours swings 98.9 degrees from
+a blue shadow at 232.5 to a magenta lit side at 331.4, because the shadow is lit by the blue ambient while the
+lit side is lit by the warm key.
+
+THAT IS THE MECHANISM OF THE MAGENTA, AND IT IS NOT A MATERIAL PROBLEM AT ALL. The body's mean hue of 311.5
+that this whole unit has been chasing is an AVERAGE OF TWO DIFFERENTLY-HUED ILLUMINANTS, not a wrong pigment.
+No albedo edit could have fixed it, which is exactly what the measurements kept saying and why every albedo
+change moved the number by 0.014.
+
+IT ALSO REFUTES THE CONCERN MAIN RAISED ABOUT A WARM FILL. A warm fill does not narrow the separation from
+the water - it is what makes the shadow side share the lit side's hue, which is the property the reference
+has and we do not. The water stays blue; the fish becomes consistently warm across its whole shading range.
+The separation is preserved because it was never a luminance separation.
+
+AND OUR WATER IS BLUE AND CHROMATIC TOO, so we are in Main's first world: the field is already right in kind
+and the animal is the neutral thing. Ours is chroma 0.17-0.21 at hue 229-233 against the reference's 0.28-0.42
+at hue 212-219 - the right hue, roughly half the chroma, and lighter (L 0.77 against 0.69).
+
+SO THE REFIT IS NOW PRECISELY AIMED: the ambient must become WARM rather than blue, at a strength that keeps
+the shadow above 40 per cent of the lit side's chroma. Success is not "the fish is more chromatic" - it is
+HUE SPREAD ACROSS THE SHADING RANGE FALLING FROM 98.9 TOWARD 0.2 DEGREES, with the shadow ratio above 0.40.
+Both numbers are pre-stated.
