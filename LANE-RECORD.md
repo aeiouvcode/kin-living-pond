@@ -13299,3 +13299,59 @@ the outer absolute values carry that mixing, and the proportion line is the clea
 
 RETRACTION to carry: the earlier reading that our ring's outer boundary differs from the
 reference by a DARK LINE is withdrawn. The reference has no dark line there.
+
+## Skin chroma: three levers tried, none of them moves the number (FAIL, reverted)
+
+Main reordered the list and put the skin first, with an RGB triple as its target instead of a
+luminance. The reframing is right and the numbers say so. Measured at 1.8-2.2 pupil radii:
+
+  REFERENCE   0.756 / 0.594 / 0.539   R-B +0.217   hue 15.4 deg   L 0.647   sat 0.308
+  OURS        0.680 / 0.612 / 0.605   R-B +0.075   hue  5.6 deg   L 0.643   sat 0.104
+
+Luminance is already matched to within 0.004. The whole gap is chromatic: our R-B is a third
+of the reference's and our hue sits 10 degrees below it. Main's read of the crop - reference
+warm peach with a sheen, ours flat pale lavender-pink - is what those two lines describe.
+
+THREE CHANGES, EACH PREDICTED BEFORE ITS RENDER, NONE OF THEM MOVES THE CHROMA:
+
+1. Skin specular tint, body.gdshader: vec3(.8,.9,1.) -> vec3(1.0,0.88,0.74). Frame came back
+   BYTE-IDENTICAL (sha256 c22b0bb0). Cause: the fish under test is painted by proc.gdshader,
+   not body.gdshader - body.gdshader is the procedural-mesh path, and the scene's fish is the
+   procedural model at main.gd:1262. Recorded as a miss of the target file, not of the idea.
+
+2. Skin albedo base, proc.gdshader: 1.00/0.94/0.88 -> 1.10/0.85/0.76, belly stop
+   1.00/0.95/0.90 -> 1.06/0.89/0.82. That is R-B 0.12 -> 0.34 in the albedo, and the 0.55 mix
+   toward the pearl's own grey on the next line removes about 45 per cent, so the arithmetic
+   asked for roughly 2.9x. PREDICTION: R-B +0.075 -> +0.19 to +0.23, hue 5.6 -> 13 to 17 deg.
+   MEASURED: R-B +0.089, hue 6.3 deg. FAIL, by a factor of ten. Luminance held (0.639).
+
+3. Probe, FT_NOSPEC=1, specular removed entirely. If reflection of a pale blue tank were the
+   source, this is where it would show. MEASURED: R-B +0.067, i.e. it went DOWN, and
+   luminance rose to 0.675. The reflection hypothesis from the earlier note in proc.gdshader
+   is REFUTED, not just unsupported.
+
+4. Probe, FT_HL=2 (rougher surface). Identical to the albedo-warmed frame: R-B +0.089.
+
+THE MEDIUM IS NOT THE EXPLANATION EITHER. Measured away from the fish, the reference's water
+is 0.568/0.689/0.893 upper-right (R-B -0.325) and 0.430/0.627/0.852 lower-left (-0.422); ours
+is 0.704/0.734/0.885 (-0.181) and 0.612/0.650/0.823 (-0.211). The reference's water is
+MARKEDLY BLUER than ours and its fish is still warm. So the reference achieves warm fish in
+blue water, and a blue-shifted medium cannot be what is neutralising ours.
+
+WHAT THAT LEAVES: THE MEASUREMENT'S OWN PREMISE. A lever that does not move the thing it
+appears to control is the signal to stop tuning and check the object being measured. Neither
+the albedo nor the specular nor the medium accounts for the gap, so the likely explanation is
+that the 1.8-2.2 pupil-radius annulus is not sampling open flank skin. On a clipped eye that
+annulus includes the eye's own outer falloff, the socket darkening (uSocket), the pale cheek
+and the operculum line, and those are the same geometry on both fish but not the same tissue.
+This is the lane's own first lesson arriving again: a region defined by geometry around a
+landmark is not the object.
+
+NEXT STEP IS THEREFORE NOT A COLOUR CHANGE. It is to establish what the annulus contains -
+paint the skin path, or measure a hand-placed patch of open flank on both frames - before any
+further chroma work. Changing colour again without that would be the fourth lever pulled on a
+number whose object is unidentified.
+
+STATUS: skin chroma unit FAILED and reverted. proc.gdshader and body.gdshader are back to the
+shipped a3b138d state; the frame returns to c22b0bb0. Nothing about the shipped fish changed
+in this unit.

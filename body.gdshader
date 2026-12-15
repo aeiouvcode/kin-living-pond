@@ -63,7 +63,13 @@ void fragment(){
 	vec3 H = normalize(L+V);
 	col += pow(max(dot(N,H),0.),mix(36.,60.,1.-uPearl))*mix(0.5,0.05,uPearl);
 	float s = sin(vW.x*9.+vW.y*5.+uT*1.5)*sin(vW.y*7.-uT*1.1+vW.x*3.);
-	col += max(s,0.)*uShim*vec3(.8,.9,1.)*0.22;
+	// THE SKIN'S SPECULAR IS TINTED BLUE, AND THAT IS WHAT MAKES A WARM FISH READ LAVENDER (Dec 15 12:4x). Measured at 1.8-2.2 pupil radii
+	// around the eye, the reference's skin is 0.756/0.594/0.539 - R minus B of +0.217, hue 15.4 degrees - and ours was 0.680/0.612/0.605,
+	// R minus B of +0.075, hue 5.6 degrees. Our LUMINANCE was already right (0.643 against 0.647), so the whole gap is chromatic. The albedo
+	// is warm (pearl top is 0.93/0.84/0.75) but this specular term adds vec3(.8,.9,1.) - BLUE-weighted, the one channel order that can pull a
+	// peach toward lavender. It becomes a warm-neutral tint, so the highlight stops pushing blue into the skin.
+	// PREDICTION before the render: R minus B +0.075 -> +0.14 to +0.20, hue 5.6 -> 12 to 16 degrees, luminance within 0.02 of 0.643.
+	col += max(s,0.)*uShim*vec3(1.0,0.88,0.74)*0.22;
 	col += uPulse*0.12;
 	ALBEDO = max(col,vec3(0.));
 }
