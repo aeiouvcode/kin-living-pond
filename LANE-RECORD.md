@@ -14440,3 +14440,40 @@ STATION CAVEAT CARRIED FORWARD: this is the per-fish station, but it still selec
 above y=500, moor below), which is appearance rather than identity. Main's requirement stands - select by the
 scene's fish index and nothing else, report the unassigned count, and state in one sentence what makes a pixel
 belong to fish i. That is the next instrument job, before the key change is judged.
+
+## PER-FISH INDEX STATION: BUILT, NOT YET WORKING. Four causes found, each by a different check.
+
+Main's requirement: a station must map a pixel to a FISH INDEX and nothing else - no luminance cut, no
+clustering, no hue window - because every selection-by-appearance in this lane has failed at least once.
+The plan is a uniform carried from the scene's own fish list into the shader and dumped. Four attempts:
+
+1. Added uFishIdx threaded through _make_fish, dumped at FT_THICK=2. THE FRAME CAME BACK BYTE-IDENTICAL to
+   the thickness dump (19f2a1d0). Cause: FT_THICK was passed to the shader as a BOOLEAN - "1.0 if set else
+   0.0" - so uThickDbg could never exceed 1.5 and the gate could not fire. Caught by the byte-identical rule.
+
+2. Fixed to pass the numeric value; the dump fired (a4d3c0a3). But the index extraction was wrong twice over:
+   the test `R > 0.004` swallowed the WATER (which keeps its own colour, R 0.644, rounding to index 5 -
+   224755 px, the largest "fish" in the frame), and index 0 wrote R=0 so it was indistinguishable from an
+   unwritten black pixel. Caught by the counts being impossible - nine indices in a three-fish scene.
+
+3. Fixed to write (i+1)/8 and to test G<0.02 and B<0.02 as the identity condition, since the dump writes
+   G=0 and B=0 and the scene does not. Result: 21562 px written, 355418 unassigned (94.3 per cent), and only
+   ONE index present, 21541 px at centroid (209,487) - not identifiable as a fish body.
+
+4. Diagnosed a fourth cause: uThickDbg was only ever set on the FIN material (main.gd:1353), never on the
+   body material. Set it on bm as well. THE FRAME CAME BACK BYTE-IDENTICAL again (207aa371), so bm is not
+   the material painting the fish body either.
+
+STOPPED THERE rather than a fourth blind attempt. The index instrument does not work yet and the station
+therefore REFUSES to report per-fish colour - which is the behaviour Main asked for, so the refusal is the
+correct output rather than a failure to report.
+
+ESTABLISHED AND USEFUL: the dump hook exists and is guarded; FT_THICK now passes its numeric value; the
+identity condition for a dumped pixel is G=0 and B=0, a real identity test rather than a threshold; and the
+shipped frame is verified byte-identical at c22b0bb0 with every hook inert.
+
+NEXT STEP: find which ShaderMaterial actually paints the pale fish's body. The scene builds the fish at
+main.gd:1491 through _make_fish and assigns the body material at the `elif first:` branch around line 1515 -
+but setting uThickDbg on bm changed nothing, so that branch is not in the render path for this fish. Same
+class as body.gdshader against proc.gdshader earlier in this unit. Read the branch that assigns
+material_override for the procedural model and set the uniform there.

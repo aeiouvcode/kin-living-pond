@@ -219,9 +219,11 @@ func _ready():
 	if model_mesh == null:
 		for k in ["moor", "pearl"]:
 			meshes[k] = _load_meshes("res://fish.json" if k == "pearl" else "res://fish_moor.json")
+	var fish_counter := 0
 	for k in ["moor", "pearl", "pearl2"]:
 		if OS.get_environment("FT_ONLYMOOR") != "" and k != "moor": continue
-		var f := _make_fish("pearl" if k == "pearl2" else k)
+		var f := _make_fish("pearl" if k == "pearl2" else k, fish_counter)
+		fish_counter += 1
 		f.dir = Vector3(1 if rng.randf() < 0.5 else -1, 0, 0.2).normalized(); f.phase = rng.randf() * 6.0; f.seed = rng.randf() * 100.0
 		f.quat = _basis_for(f.dir).get_rotation_quaternion()
 		if k == "pearl2" and OS.get_environment("FT_HIDEFISH2") != "":
@@ -1348,7 +1350,7 @@ func _make_model_fish(kind: String) -> Fish:
 	if sbe != "": sbr = float(sbe)
 	sm.set_shader_parameter("uScaleBreak", sbr)
 	sm.set_shader_parameter("uNoSpec", 1.0 if OS.get_environment("FT_NOSPEC") != "" else 0.0)
-	sm.set_shader_parameter("uThickDbg", 1.0 if OS.get_environment("FT_THICK") != "" else 0.0)
+	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	sm.set_shader_parameter("uNoNorm", 1.0 if OS.get_environment("FT_NONORM") != "" else 0.0)
 	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
 	sm.set_shader_parameter("uNoTex", 1.0 if OS.get_environment("FT_NOTEX") != "" else 0.0)
@@ -1488,7 +1490,7 @@ func _make_model_fish(kind: String) -> Fish:
 		ei.extra_cull_margin = 2.0; pivot.add_child(ei); f.mats.append(em); f.eyes.append(em); f.eye_nodes.append(ei)
 	return f
 
-func _make_fish(kind: String) -> Fish:
+func _make_fish(kind: String, fish_idx: int = 0) -> Fish:
 	if model_mesh != null: return _make_model_fish(kind)
 	var f := Fish.new(); f.kind = kind; f.node = Node3D.new(); add_child(f.node)
 	var K: Dictionary = KINDS[kind]
@@ -1511,6 +1513,11 @@ func _make_fish(kind: String) -> Fish:
 		elif first:
 			first = false
 			var bm := ShaderMaterial.new(); bm.shader = body_shader
+			# THE FISH INDEX, CARRIED FROM THE SCENE'S OWN LIST (Dec 15 16:3x). Not derived from appearance.
+			bm.set_shader_parameter("uFishIdx", float(fish_idx))
+			# uThickDbg was only ever set on the FIN material (main.gd:1353), so the body branch never saw it and
+			# the index dump could not fire on a body. Set here too; FT_THICK passes its numeric value.
+			bm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 			bm.set_shader_parameter("uTop", K["top"]); bm.set_shader_parameter("uBelly", K["belly"]); bm.set_shader_parameter("uRim", K["rim"])
 			bm.set_shader_parameter("uPearl", K["pearl"]); bm.set_shader_parameter("uShim", 0.2)
 			bm.set_shader_parameter("uMag", 1.0 if OS.get_environment("FT_MAGENTA") != "" else 0.0)

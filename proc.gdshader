@@ -91,6 +91,11 @@ uniform float uHl = 0.0;
 // quantity that will move with render resolution, included precisely so its scale dependence can be seen
 // rather than assumed. B is zero.
 uniform float uThickDbg = 0.0;
+// PER-FISH INDEX (Dec 15 16:3x). Main's requirement: a station must map a pixel to a FISH INDEX and
+// nothing else - no luminance cut, no clustering, no hue window. Every selection-by-appearance in this
+// lane has failed at least once, so the index is carried from the scene's own fish list into the shader
+// and dumped. uThickDbg > 1.5 emits the index instead of the thickness proxy.
+uniform float uFishIdx = 0.0;
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -660,7 +665,12 @@ void fragment(){
 			// DEPTH rising from 0 at the snout to 1.0, so large rprof = thick. The span is also large = thick. So a
 			// VALID proxy must POSITIVELY correlate with the span, and must ANTI-correlate with luminance.
 			float geo = clamp(abs(vLoc.z) * 4.0, 0.0, 1.0);
-			ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, geo); ROUGHNESS = 1.0; SPECULAR = 0.0;
+			if (uThickDbg > 1.5) {
+				// (uFishIdx + 1) so that index 0 is distinguishable from an unwritten pixel, which is black.
+				ALBEDO = vec3(0.0); EMISSION = vec3((uFishIdx + 1.0) / 8.0, 0.0, 0.0); ROUGHNESS = 1.0; SPECULAR = 0.0;
+			} else {
+				ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, geo); ROUGHNESS = 1.0; SPECULAR = 0.0;
+			}
 		}
 		ALPHA = alpha;
 	}
