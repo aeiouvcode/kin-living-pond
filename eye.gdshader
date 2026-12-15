@@ -147,7 +147,16 @@ void fragment(){
 	// SO THE TWO ACCEPTANCES CONFLICT: the colour bands want a darker iris, the amber extent wants a brighter one, because the amber gate is
 	// a brightness AND saturation threshold - an iris tuned to the reference's COLOUR stops qualifying as amber at its own edge. That is a
 	// question about the gate, not about the ramp, and it is the next unit. Reverted to the ramp that measures fullest.
-	vec3 iris = mix(vec3(0.832,0.492,0.236), vec3(0.62,0.34,0.16), smoothstep(1.36, 1.50, ang));
+	// THE IRIS IS NEUTRAL, AND THE CONSTANTS ARE THE REFERENCE'S OWN SAMPLES (Dec 15 11:1x). Sampled at the authored position, pupil radius 10.0:
+	// pupil core 0.008/0.004/0.012, just outside 0.086/0.086/0.106, ring 1.05-1.2 0.314/0.300/0.318, ring 1.2-1.4 0.575/0.510/0.512, ring
+	// 1.4-1.6 0.659/0.567/0.543, skin 1.8-2.2 0.757/0.616/0.533. NOTHING IN THE REFERENCE'S IRIS IS ORANGE - the warmest thing in that whole
+	// sequence is the SKIN. The old pair (0.832,0.492,0.236) and (0.62,0.34,0.16) was wrong in HUE, not in value, and this also means the first
+	// material attempt was right about hue and failed only on luminance.
+	// The two stops are the reference's dark collar and its pale ring in albedo terms; the render maps albedo through diffuse and a lighting term,
+	// so they are set from the sampled targets rather than guessed.
+	// PREDICTION before the render: saturation 0.303 / 0.360 / 0.398 -> about 0.04 / 0.06 / 0.12, iris amber fraction 41.5 per cent -> about
+	// 3 per cent, luminance within 0.04 of where it is now.
+	vec3 iris = mix(vec3(0.330, 0.318, 0.336), vec3(0.640, 0.570, 0.570), smoothstep(0.95, 1.45, ang));
 	// THE LUMINANCE SWEEP (Dec 15 09:1x). Two material attempts landed between 0.25 and 0.44 rendered while the reference spans 0.267 to 0.572,
 	// and the albedo changes that produced them also moved the ramp's shape, so no slope could be read from them. This lever moves brightness
 	// ONLY, holding the ramp and the hue fixed, so the question "does the albedo control rendered luminance, and how far" gets an answer before

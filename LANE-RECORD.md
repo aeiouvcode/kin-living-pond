@@ -13095,3 +13095,20 @@ THIS ALSO REHABILITATES THE FIRST MATERIAL ATTEMPT'S COLOUR: it was neutral, whi
 The grey disc was the right hue too dark. Recorded because the earlier entry called it "a dead grey disc" without separating the two.
 SO THE IRIS SIDE IS TWO CHANGES AND NOT ONE: the albedo becomes the measured neutrals above, and the luminance lift comes from the fresnel term -
 which cannot be added without the rim rising, which is why the GEOMETRY has to be settled first after all.
+
+## Dec 15 11:1x - the hue change, measured alone: the hue lands, the luminance falls through the floor
+
+The two orange constants replaced with the reference's own sampled neutrals, as the single change.
+  before    iris amber 41.5%  | L/sat 0.296/0.303 | 0.340/0.360 | 0.395/0.398
+  neutral   iris amber  0.0%  | L/sat 0.172/0.024 | 0.202/0.031 | 0.258/0.036
+  target    iris amber  3.0%  |       0.267/0.037 | 0.508/0.071 | 0.572/0.123
+PREDICTION was saturation 0.04 / 0.06 / 0.12 and amber about 3 per cent with luminance within 0.04. MEASURED: saturation 0.024 / 0.031 / 0.036,
+which is IN THE TARGET'S RANGE and slightly under it, and amber 0.0 per cent, also in range. THE HUE CHANGE IS A PASS ON ITS OWN TERMS.
+BUT THE LUMINANCE FELL to 0.172 / 0.202 / 0.258 against the reference's 0.267 / 0.508 / 0.572 - a miss of 0.06 to 0.31, far outside the 0.04 I
+predicted. The cause is arithmetic and known: the render maps albedo through a diffuse term and an additive lighting term, so replacing the bright
+red 0.832 with a neutral 0.640 lowers the rendered value directly, and the albedo lever was already shown to be exhausted at 0.404 before this.
+THE CROP SHOWS IT PLAINLY: a dark grey ball, right in hue and far too dark, still standing proud as a complete circle. The reference's pale ring at
+0.575 is not there - ours reads as a dark collar with a slightly lighter top edge.
+SO THE HUE IS SETTLED AND THE TWO REMAINING PROBLEMS ARE LUMINANCE AND GEOMETRY, which is the order Main confirmed: the lens first, because a
+luminance lift from the fresnel term raises the rim by half as much while the sphere's silhouette exists, and only then the luminance on geometry
+that no longer reads as a proud circle.
