@@ -13853,3 +13853,42 @@ reference, and then the reference's -0.792 is re-derived on it.
 
 NO TRANSMISSION TERM. The gate now fails for a more fundamental reason than before: the referee,
 the proxy and the reference's own evidence are all unvalidated.
+
+## Seeded component: works on the REFERENCE, fails on OURS - and the reason is informative
+
+Acceptance stated before measuring: IoU >= 0.90 against the magenta body on our frame, fin outcome
+reported separately.
+
+OURS: seeded at the magenta body centroid (269,423) in the fish-hue mask, the component grew to
+1 PIXEL. VERDICT FAIL. The diagnostic says why, and it is not a tuning problem:
+
+  shipped L at the body centroid (269,423) : 0.682
+  shipped L over the whole frame           : 0.703 mean, 0.698 median
+  shipped L inside the magenta body region : 0.557 mean, 0.713 median
+
+THE BODY SITS AT THE WATER'S OWN LUMINANCE - 0.682 against a 0.703 frame mean - and the seed pixel
+is not fish-hue at all. So no hue-or-luminance rule can recover our body, and the seeded component
+cannot even start there. The region is also bimodal (mean 0.557, median 0.713), so the magenta
+"body" contains a dark sub-region, most likely the eye.
+
+The raw fish-hue mask for comparison: IoU 0.129 with the body, swallowing 10370 fin pixels. So the
+earlier reading stands and is now measured two ways - the mask was background.
+
+THE REFERENCE: seeded at the hand-placed pupil centre (356,375), the component grows to 31279 px,
+bbox x 306-635, y 270-447, centroid (482,354) - 34 per cent of the frame's width and 25 per cent of
+its height. That is a plausible animal rather than a frame-spanning field, and it is a different
+outcome from ours because the reference's fish IS hue-separated from its water.
+
+REFERENCE MASK VALIDATED BY EYE ONLY, as Main required: overlay dumped to
+/downloads/ref_mask_overlay.png and sent with the report, so the mask can be checked against the
+animal rather than trusted. NO correlation is re-derived from it until Main has seen the overlay.
+
+CONSEQUENCE FOR OUR SIDE, which is the larger problem: our body cannot be masked by any photometric
+rule, so the exact body mask on our frame must come from the render itself - the uDbg/fin
+discriminator, which is ground truth and needs no validation. That is available and it is what the
+magenta mask already provides. What is NOT available is the same for the reference, which is why the
+reference is validated by eye and ours by the shader.
+
+WHAT IS STILL UNESTABLISHED: the reference's r(thickness, L) = -0.792. It was computed on the old
+contaminated spans. Re-deriving it on the seeded component is the next step, gated on Main
+confirming the overlay.
