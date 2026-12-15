@@ -13512,3 +13512,46 @@ mechanism not fully nailed.
 NAMED HAZARD, standing: the reference contains a mirrored copy of the fish with different
 optics. No colour test excludes it. Exclusion is geometric - longest-run midpoint inside the
 body outline - and the method is written down so it can be checked rather than trusted.
+
+## Step 1 of the value fix: the term is AMBIENT LIGHT, and it explains about two thirds of the missing swing
+
+Main's order was to name the term that should create the body's bright-dark-bright gradient
+before changing anything. The term is the environment's ambient light, main.gd:179:
+
+    e.ambient_light_energy = 0.8   (colour 0.5/0.52/0.6)
+    DirectionalLight3D energy 1.1, rotation (-50,-30,0)   main.gd:181
+
+AMBIENT-TO-KEY RATIO 0.73. Ambient floods the surface uniformly, so it is exactly the term that
+flattens a falloff, and a probe for it already existed (FT_NOAMB sets it to 0).
+
+ELEVEN VALID COLUMNS per frame, longest-run placement, L profile head-to-tail:
+
+  REFERENCE     0.75 0.69 0.60 0.56 0.52 0.49 0.59 0.67 0.78 0.82 0.79
+                L 0.488-0.823  swing 0.335 | R-B mean +0.247 (0.119 to 0.413)
+
+  OURS shipped  0.83 0.89 0.91 0.90 0.91 0.89 0.94 0.87 0.87 0.74 0.70
+                L 0.700-0.937  swing 0.238 | R-B mean +0.093 (0.040 to 0.157)
+
+  OURS FT_NOAMB 0.81 0.85 0.92 0.86 0.89 0.88 0.85 0.86 0.86 0.66 0.61
+                L 0.614-0.920  swing 0.306 | R-B mean +0.118 (0.069 to 0.158)
+
+TWO RESULTS.
+
+1. AMBIENT IS REAL AND IS ABOUT TWO THIRDS OF THE GAP. Removing it lifts the L swing from 0.238
+   to 0.306 against the reference's 0.335 - it recovers 0.068 of the 0.097 deficit. The term is
+   named and its size is measured, so the value fix has a target that is not an albedo.
+
+2. MAIN'S COUPLING PREDICTION IS CONFIRMED AND SIZED. Removing ambient - i.e. making the body
+   DARKER - raised R-B mean from +0.093 to +0.118. So 0.025 of the 0.161 warmth deficit is a
+   consequence of being too bright, not of the pigment. About 15 per cent of the warmth fix will
+   arrive for free when the value comes down, and the pigment edit should be sized against
+   +0.118, not +0.093. Main called this before it was measured.
+
+3. THE ARC SHAPE IS STILL WRONG, SO AMBIENT IS NOT THE WHOLE CAUSE. The reference's minimum sits
+   at the MIDDLE of the body (0.49 at station 6 of 11) and rises to both ends. Ours has its
+   minimum at the TAIL END (0.61-0.66 at stations 10-11) and is nearly flat everywhere forward of
+   that. Removing ambient deepens the tail but does not move the minimum to mid-body. So a second
+   term governs the shape and it is not ambient - the light direction (-50,-30,0) or the body
+   normals are the remaining candidates, and that is the next read, not the next edit.
+
+STATUS: read plus one probe render, no change to any shipped default. Ambient 0.8 stays.
