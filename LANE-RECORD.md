@@ -14077,3 +14077,39 @@ blue-leaning light contributions each costing a few per cent - which is why ever
 single digits and why the albedo edit moved R-minus-B by 0.014. THE CHROMA MUST BE CREATED IN THE ALBEDO,
 NOT UNCOVERED BY REMOVING SOMETHING, and the albedo's own saturation is the one variable never tested as
 a target.
+
+## k IS NOT CONSTANT: the washout is AFFINE, not multiplicative, and the albedo cannot reach the target alone
+
+Main asked for k, the pipeline's saturation transfer constant, so the albedo could be solved in one step
+instead of swept. Measured it with two renders. Chroma is taken as max-minus-min, because HLS saturation
+is degenerate for a bright albedo - (1.0, 0.94, 0.88) reports HLS sat 1.0 - so the HLS numbers in earlier
+entries are only comparable at similar lightness.
+
+  shipped             albedo chroma 0.1200 -> rendered 0.0602   k = 0.502
+  probe (2.55x)       albedo chroma 0.3060 -> rendered 0.0908   k = 0.297
+
+K IS NOT CONSTANT. It fell by 41 per cent when the albedo's chroma rose 2.55 times. A multiplicative
+washout would hold k fixed; a falling k means the pipeline compresses high chroma more than low chroma,
+which is the signature of an ADDITIVE colourless or blue-leaning term, not a mix toward grey.
+
+FITTED AS AFFINE, two points:  rendered = 0.1645 * albedo + 0.0405
+The intercept is the finding: at ZERO albedo chroma the pipeline still delivers 0.0405 of chroma, and it
+transmits only 16.4 per cent of anything the albedo contributes. The reference body's chroma is 0.2180,
+which would require an albedo chroma of 1.079 - larger than a colour in [0,1] can hold.
+
+SO THE ALBEDO ALONE CANNOT REACH THE REFERENCE'S CHROMA, and solving at the probe's k gives
+1.357/0.859/0.360, an albedo chroma of 0.997 that would be nearly saturated and is almost certainly an
+overcorrection because the affine fit says the true requirement is beyond the space entirely.
+
+WHAT THAT MEANS: the additive floor of 0.0405 has to come down before the albedo is worth raising. It is
+small in absolute terms but it is 67 per cent of what the shipped render currently delivers (0.0602), so
+most of our existing chroma is pipeline add rather than albedo. The next unit is to find that additive
+term - and the sweep already narrowed it: removing specular and removing ambient each LOWERED saturation,
+so they are both adding chroma, and the ambient colour at main.gd:179 is 0.5/0.52/0.6, which is blue.
+
+Also noted for the fix: FT_HL=2 gave +49.5 per cent saturation at held luminance (0.069 to 0.103, L 0.564
+to 0.557), which is most of the achievable gain from a single existing switch and should be examined as a
+candidate to STAY rather than only as evidence.
+
+PROBE REVERTED. proc.gdshader is back to the shipped constants; the only live change from this whole
+unit remains the ring warmth at a3b138d.
