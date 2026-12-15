@@ -13182,3 +13182,31 @@ THE WHOLE VISIBLE EYE - so the pupil is being clipped by the skin and the face b
 ring is buried. The lens at z = 0.095 is too deep, not too shallow.
 NEXT, and it is a geometry number rather than a material one: raise z until the visible eye area approaches the reference's, and re-measure INSIDE
 THE MASK.
+
+## Dec 15 11:5x - THE EYE'S THREE ACCEPTANCE NUMBERS, measured inside the mask: the depth was wrong, and the pupil is too big in ABSOLUTE terms
+
+Main's three numbers, all measured inside the magenta eye mask rather than in an annulus that contains mostly skin.
+
+  build        eye px   pupil px   ratio   pupil r   eye r   ring width   ring L   contrast
+  z 0.095        298      154      0.52     9.6      12.0      2.4 px      0.176     +0.153
+  z 0.125        762      284      0.37    13.6      16.4      2.8 px      0.303     +0.288
+  REFERENCE      869      305      0.35     9.2      16.6      7.4 px      0.488     +0.467
+
+1 VISIBLE EYE AREA: 762 px against the reference's 869, at 412x915 and 960x720. The two frames are at matched scale to within 6 per cent - the body
+areas agree at 0.94 - so this is 88 per cent of the reference's area, not 3x out. The earlier 298 was the buried lens.
+2 PUPIL AREA OVER EYE AREA: 0.37 against 0.35. NEARLY MET.
+3 THE RING AS A BAND: 2.8 px wide at luminance 0.303 against the reference's 7.4 px at 0.488, and the contrast over the pupil is 0.288 against 0.467.
+SO THE RING IS EXPOSED AND IT IS DARK AND NARROW. Main's prediction was right that the ring needed exposure rather than material - it exists - and
+the reason it is narrow is now a separate, precise number.
+
+AND THE PUPIL IS THE CAUSE, IN ABSOLUTE TERMS RATHER THAN AS A RATIO. Our eye radius is 16.4 px against the reference's 16.6 - THE EYE'S OUTER
+SIZE IS RIGHT TO 1 PER CENT. Our pupil radius is 13.6 against 9.2, WHICH IS 48 PER CENT TOO BIG. The ratio only looked acceptable because both
+numbers were inflated. So the pupil has to come down from 13.6 to about 9.2 px while the eye's outer radius stays at 16.4.
+IN THE SHADER THE PUPIL IS DRAWN WHERE ang < 0.58..0.64 rad, so sin(0.61) = 0.573 of the sphere radius. To bring 13.6 to 9.2 the angular radius
+scales by 0.68: sin(ang_new) = 0.68 * 0.573 = 0.390, so ang_new = 0.40 rad and the stop becomes smoothstep(0.36, 0.42). PREDICTION for the next
+render: pupil radius 13.6 -> about 9.2 px, ring width 2.8 -> about 7.2 px, ratio 0.37 -> about 0.35, eye area unchanged at 762.
+
+THE DEPTH SWEEP, which Main asked for as a curve rather than an endpoint:
+  z 0.095 -> 298 px | 0.107 -> 536 | 0.125 -> 762 | 0.145 -> 783
+STEEP between 0.095 and 0.125 and SATURATING after it: 0.02 of depth nearly triples the visible eye, and 0.02 more adds 21 px. So the eye's
+character is very sensitive to depth in that band and 0.125 is on the shoulder, which is where a parameter should sit.

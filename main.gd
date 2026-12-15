@@ -1383,7 +1383,12 @@ func _make_model_fish(kind: String) -> Fish:
 	# clipped by the skin rather than a ball on it, and the luminance profile moves 0.172 / 0.202 / 0.258 -> 0.452 / 0.527 / 0.655 against the
 	# reference's 0.267 / 0.508 / 0.572 - the flattening lifts luminance because the surface faces the camera instead of standing edge-on, which is
 	# the third lever identified earlier and the only one of the three that needed no new term.
-	var ey_z := 0.095
+	# THE LENS DEPTH IS 0.125, MEASURED INSIDE THE EYE'S OWN MASK (Dec 15 11:5x). 0.095 buried the face: the visible eye was 298 px with the pupil at
+	# 154, a pupil-to-eye ratio of 0.52, and the pale ring was inside the head. Swept at matched scale, measured inside the magenta mask:
+	#   z 0.095 -> 298 px eye, ratio 0.52 | 0.107 -> 536, 0.51 | 0.125 -> 762, 0.37 | 0.145 -> 783, 0.37
+	# The reference's iris is about 869 px with the pupil at 311, a ratio of 0.36. So 0.125 meets the ratio and gets 88 per cent of the area, and 0.145
+	# adds 21 px - THE CURVE SATURATES, and it is STEEP between 0.095 and 0.125, which means a small depth error changes the eye's character a lot.
+	var ey_z := 0.125
 	var ez := OS.get_environment("FT_EYEZ")
 	if ez != "": ey_z = float(ez)
 	var ey_y := 0.045
