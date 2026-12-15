@@ -16443,3 +16443,63 @@ recognises rather than things a percentile can say:
   region behind the head. It is the focal point of the fish and no table in this record measures it.
 - SCALE TEXTURE. The reference's flank reads as scales; ours reads as a smooth surface with a gradient on it.
 Neither is a level problem and neither is closed by the floor work.
+
+# ============================ STATE AT 03bc8c9 ============================
+This block describes the state at commit 03bc8c9, which is an ancestor of HEAD. Everything above it is measurement
+detail. The wake prompt finds this section with `grep -n "STATE AT" LANE-RECORD.md | tail -1`. VERIFY BEFORE
+MEASURING: (a) 03bc8c9 is an ancestor of HEAD, (b) no commit after 03bc8c9 touches main.gd, *.gdshader or
+project.godot - `git log --oneline 03bc8c9..HEAD -- main.gd '*.gdshader' project.godot` must print nothing - and
+(c) the shipped frame from HEAD is still c22b0bb0. If any of the three fails, STOP and re-derive before measuring.
+
+## The tree
+- deep2 HEAD carries the shipped material plus record only. Shipped frame c22b0bb0, verified at 0146a71.
+- Branch cand-level bfd9541 is THE CANDIDATE and it is ANIMAL-ONLY: uPaleLift 0.00, uPearlChroma 0.32,
+  uHueRot 28.0, all on the pale body material, with keyp UNTOUCHED at -50. Not merged, not deployed.
+- keyp -11 is REJECTED. It brightened the pale flank and made the four-value build worse than three of its own
+  four values. Do not re-add it.
+- The LOD-0 fix, the pose pins, the probe arms and the index-dump builds live only in /tmp working copies
+  (/tmp/wPIN3 pose-pinned base, /tmp/wANIM animal-only, /tmp/wIDXB index dump, /tmp/BRNOL, /tmp/wNOA). None are in
+  the tree. Applying the LOD-0 fix needs the owner's word.
+
+## What is open, in order
+1. THE FLOOR IS THE KEY LIGHT and it compresses rather than lifts: turning it off drops body p5 by 0.296 and p95 by
+   only 0.113, which is what compresses the range from 0.489 to 0.306. The next arm makes the key's contribution
+   VARY ACROSS THE FLANK - direction first, then a falloff that does not wrap into the shadow side. A lower key
+   energy alone will not do it and should not be spent on.
+2. THE SKEW COLUMN IS STILL INVALID. The dark patch inside the pale mask is the moor seen through the translucent
+   body. Fix geometrically: dump the moor's silhouette with FT_HIDEFISH2, dilate, subtract from the pale mask,
+   recompute. Do not quote skew until then.
+3. THE EYE: the reference's is a hard black disc with a pale ring, ours is soft and merges into the dark behind the
+   head. No table measures it.
+4. SCALE TEXTURE: the reference's flank reads as scales, ours as a smooth surface with a gradient on it.
+5. LOD-0 fix: applied nowhere, needs the owner's word.
+Deploy stays gated on the owner's word.
+
+## The numbers, browser only (headless is not reproducible - see below)
+Pale body, browser-native index mask 302311 px at the pin, DPR 2:
+    shipped     p5 0.756 p50 0.919 p90 0.994 p95 1.000 max 1.000, 60.1% >=0.90, 30.7% >=0.95
+    CANDIDATE   p5 0.636 p50 0.816 p90 0.924 p95 0.942 max 0.998, 15.8% >=0.90,  3.2% >=0.95
+    key off     p5 0.340 p50 0.432 p90 0.677 p95 0.829 max 0.957,  2.1% >=0.90,  0.0% >=0.95
+    ambient off p5 0.546 p50 0.752 p90 0.864 p95 0.881 max 0.958,  2.8% >=0.90,  0.0% >=0.95
+    REFERENCE   p5 0.453 p50 0.691 p90 0.827 p95 0.863 max 0.942,  1.8% >=0.90,  0.0% >=0.95
+Gap on the candidate: p5 0.183 high, p95 0.079 high.
+Superseded and not to be quoted: the 5437-px warm-and-bright axes row (its mask cannot contain a blue shadow side);
+the 36253-px warm-and-bright browser table (truncated at both ends); every headless before/after.
+
+## Harness
+- BROWSER IS THE INSTRUMENT. Chrome headless at 412x915 CSS with --force-device-scale-factor=2,
+  --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader, --virtual-time-budget=120000, served from the
+  export's out/ on a local port. Two captures of one build are pixel-identical; the PNG bytes differ and the pixels
+  do not.
+- HEADLESS IS NOT REPRODUCIBLE: two runs of one build differ on 51 per cent of the frame, body p5 0.673 against
+  0.719. Any headless before/after is noise. Headless is only for the index dump (FT_THICK=2) and the export.
+- THE BROWSER CANNOT READ ENVIRONMENT VARIABLES. Every arm is compiled into its own build's main.gd, exported, and
+  captured. That is the only way to A/B in the browser.
+- The pose pin freezes position, orientation and every fin uniform after the step. Without it a feature's bright-pixel
+  count can move fivefold.
+- RULES, all learned the hard way: an instrument must be run twice on the same subject before it is used to compare
+  two subjects; a tone-based mask truncates the distribution it measures, so choose the mask from geometry or
+  identity and prove it contains both ends; bytes are not pixels.
+- Pair for the unit: shots/cand-level/shipped_vs_animal.png, shots/cand-level/animal_vs_reference.png,
+  shots/cand-level/before_after_pinned.png, shots/cand-level/dark_patch_crop.png.
+# ========================= END STATE AT 03bc8c9 ==========================
