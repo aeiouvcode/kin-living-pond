@@ -16706,3 +16706,31 @@ belongs to the moor, not to the water and not to the pale fish.
 CAVEAT FROM MAIN, recorded: the frame-wide p90 moving from 0.802 to 0.955 across reference frames is a weaker witness
 than it looks, because the frame is 63.6 per cent water and that number is partly the water. The fins-in-the-same-frame
 comparison is what establishes that the shoulder belongs to the animal; the cross-frame movement supports it.
+
+## Dec 15 16:2x - RETRACTION: THE EMISSION ARM WAS A BROKEN SHADER, AND THE VALID ARM SAYS THE OPPOSITE
+
+THE "MID-BAND IS BODY EMISSION" RESULT IS VOID. Both arms that produced it - emission OFF (p50 0.385) and the trade
+arm (identical numbers) - used a shader in which `uBodyEmis`/`uEmisK` were USED BUT NEVER DECLARED, because I inserted
+the declaration by replacing an anchor line that does not exist in that build. An undeclared uniform is a compile
+error, Godot falls back, and the fallback material renders a dark flat body that reads exactly like "emission removed".
+The two arms returning the same five statistics to three decimals was the tell, and it is the tell I should have caught
+before reporting: two different changes cannot produce identical numbers.
+
+THE VALID ARM, declaration verified present and used twice before the build: emission x1.35 with the key held at 0.42
+moves almost nothing.
+
+| build | p5 | p50 | p90 | p95 | max | >=0.90 | range | sd |
+|---|---|---|---|---|---|---|---|---|
+| cand-grad, emission 1.0 | 0.439 | 0.619 | 0.733 | 0.851 | 0.957 | 2.4% | 0.412 | 0.111 |
+| cand-grad, emission x1.35 | 0.439 | 0.620 | 0.741 | 0.851 | 0.957 | 2.4% | 0.412 | 0.111 |
+| REFERENCE | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.410 | 0.134 |
+
+A 35 per cent raise in that term moves p90 by 0.008 and nothing else, so it is NOT the mid-band lever either. The
+mid-band is still unexplained, and the honest position is that both candidate terms - the albedo curve and this
+emission - have been tested and neither moves p50 or p90.
+
+RULE (the instrument gap that let this through): THE BROWSER SILENTLY RENDERS A BROKEN SHADER. A failed compile does
+not stop the page and does not change the frame's plausibility, so any browser arm must be preceded by ONE headless run
+of the same pck with the runtime log grepped for "SHADER ERROR". Headless is not reproducible enough to MEASURE with,
+but it is exactly right for a compile check. Second rule: two arms that return identical statistics to three decimals
+are one arm, and the duplicate is the defect.
