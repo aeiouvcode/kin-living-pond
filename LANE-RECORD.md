@@ -16119,3 +16119,28 @@ NOTHING ELSE ON THE BUILD IS OPEN. Applying the LOD-0 fix needs the owner's word
   --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --window-size=412,915
   --screenshot=OUT.png --virtual-time-budget=240000 URL. About 30 s a capture.
 # ========================= END STATE AT 4e605b8 ==========================
+
+## THE HOTSPOT, TAKEN IN THE BROWSER: it is real there, and LARGER than the harness said
+
+Dec 15. Chrome at 412x915 CSS px, --force-device-scale-factor=2, capture 824x1830 device px, swiftshader
+(--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader), same warm-and-bright pale-fish mask rule
+applied to each frame separately so the two are not dependent on a shared pose.
+
+  BROWSER   824x1830  fish 45235 px  p90 0.957  p99 0.984  max 1.000  >=0.95: 5894 px (13.03%)  largest blob 2999
+  HARNESS   412x915   fish 19261 px  p90 0.916  p99 0.966  max 1.000  >=0.95:  577 px ( 3.00%)  largest blob  289
+  REFERENCE           fish 31279 px  p90 0.833  p99 0.910  max 0.948  >=0.95: NONE at 0.95, 0.98 or 0.995
+
+**THE DISAGREEMENT IS THE FINDING, AND IT POINTS THE OTHER WAY FROM THE BLACK SQUARE.** The square was a
+headless-only artifact that never reached the owner. The hotspot is the opposite: it is present in the browser and
+it is FOUR TIMES LARGER there than the harness number suggested - 13.03 per cent of the pale fish above 0.95
+against 3.00 per cent, with the largest contiguous bright blob at 2999 px against 289. The reference has nothing
+above 0.95 anywhere on the fish.
+
+So the harness number understated it. Every hotspot figure in this file before today was headless, and the browser
+is worse. The visual agrees: in the browser capture the pale fish's body and the body-fin junction are washed to
+near-white over a large area.
+
+CAVEAT, stated because the two poses differ: the browser frame is at its own accumulated pose and the harness
+frame at another, so how much of the fish faces the key light is not the same in both. The area FRACTIONS are
+comparable across the DPR difference; the poses are not matched. What that cannot explain is the direction and the
+size - a fourfold difference in the fraction above 0.95 with the reference at zero.
