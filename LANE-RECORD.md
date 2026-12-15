@@ -14713,3 +14713,35 @@ which is itself the proof that the instrument is not yet trustworthy.
 Every appearance mask in this lane used 7511 and 3748. The appearance masks were dropping the moor's dark body,
 because they selected on luminance and chroma and the moor has neither. The identity dump counts both animals
 completely and shows the dark one is the larger. Recorded as the number that settles the argument.
+
+## Dec 15 10:5x - THE ALPHA REPAIR LANDS. The index is now opaque, and the counts change completely.
+
+One line, no new variable: `ALPHA = (uThickDbg > 1.5) ? 1.0 : alpha;` at proc.gdshader:675. `alpha` is declared at
+line 180 in the same scope, so the earlier attempt's `aout` was never needed - the declaration move was the whole fix,
+exactly as Main said. Shipped frame verified byte-identical at c22b0bb0.
+
+  before (alpha-blended dump)   unassigned 94.3%   idx 0 moor 11655   idx 1 pale  9888
+  after  (opaque dump)          unassigned 84.9%   idx 0 moor 21333   idx 1 pale 35639
+
+**Both animals grow, and the pale fish nearly quadruples, because its whole translucent fan now carries the index
+instead of being blended away.** Every earlier per-fish count in this lane is superseded, including the 9888 and the
+11655 reported an hour ago. The 7511/3748 of the appearance era and the 9888/11655 of the broken dump are both wrong.
+
+### Alpha is material-fixed, which is what makes a delta valid through the biased mask
+
+Main's condition for running an arm through an untrusted mask was that the alpha distribution be unchanged between
+base and arm. Checked directly: the index masks of the base and arm dumps differ by **56 px out of 376980, 0.015 per
+cent.** Alpha is computed from material uniforms (uAFade, uAlphaMod, uDark, ray2) and not from luminance, so lowering
+the ambient cannot move it. The delta is therefore sound even though no absolute value is quotable.
+
+### NOT DONE, and it is the next run's first step
+
+The body/fin separation inside idx 1. The opaque dump splits the pale fish into 15 components (largest 17208, 7740,
+5529, 5135) and the EYE IS NOT A LANDMARK INSIDE THE MASK - the eye meshes carry eye.gdshader, so the pixel at
+343,335 is not in the body material's mask at all. A component selection seeded at the eye therefore returns the
+COMPLEMENT of the mask and a station run on it is meaningless. The first attempt did exactly that and its numbers
+(swing 0.576) are discarded without being quoted.
+
+The ambient arm frame exists at FT_AMB=0.45 (`/tmp/ARM`) and its dump at `/tmp/ARMIDX`, and the FT_AMB hook is in
+the tree (0.8 is the shipped value, verified byte-identical). **The arm has NOT been measured on a valid body mask.**
+No ambient delta is claimed.

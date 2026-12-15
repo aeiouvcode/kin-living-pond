@@ -672,6 +672,12 @@ void fragment(){
 				ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, geo); ROUGHNESS = 1.0; SPECULAR = 0.0;
 			}
 		}
-		ALPHA = alpha;
+		// THE DUMP MUST NOT BE BLENDED (Dec 15 10:4x). This line ran unconditionally after the index branch, so wherever
+		// the body is translucent the index's R was multiplied by alpha against a dark background: R dropped, the decode
+		// round()ed to the wrong index, and a band across the body's thin bright area came back unassigned or silently
+		// credited to the OTHER fish. The index is an identity, not a colour, so it is emitted opaque. alpha is declared
+		// at line 180 in this same scope, so this needs no new variable - the earlier attempt that declared one broke the
+		// shader outright and painted nothing.
+		ALPHA = (uThickDbg > 1.5) ? 1.0 : alpha;
 	}
 }
