@@ -144,6 +144,15 @@ uniform float uBackK = 1.0;
 // why this arm runs at FT_AMBW=1 as well as at the shipped blue fill, and why the split is the test: if the split moves
 // under the rotation, the lighting is not neutral and the rotation is not an output rotation.
 uniform float uHueRot = 0.0;   // degrees, positive rotates toward orange
+// THE CONTRAST STRETCH (Dec 15 13:4x). CHARACTERISED BEFORE USE, because the orthogonality claim depends on it:
+//   ALBEDO' = clamp(pivot + k*(ALBEDO - pivot), 0, 1)
+// It is STRICTLY MONOTONE in the interior and it CLIPS at both ends. So it is a monotone stretch only for pixels that
+// do not reach 0 or 1; a clipped pixel is a non-monotone remap of that pixel's neighbourhood, and the skew of a clipped
+// distribution need not deepen. The clip fraction is therefore part of the measurement, not an assumption.
+// It is applied to ALBEDO only, which is exact for the body when the pale lift is 0: with no emission the surface is
+// ALBEDO*light and a monotone remap of ALBEDO is a monotone remap of the body. k = 1.0 is the shipped value.
+uniform float uCont = 1.0;
+uniform float uContP = 0.62;   // pivot, in the body's own luminance band
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -691,6 +700,9 @@ void fragment(){
 			NORMAL = normalize(NORMAL + vec3(0.0, 0.0, 0.05*ridge*fade));
 		}
 		ALBEDO = mix(col + vec3(1.0,0.7,0.5)*uPulse*0.05, col*0.18, uDark);
+		if (uCont != 1.0) {
+			ALBEDO = clamp(vec3(uContP) + uCont * (ALBEDO - vec3(uContP)), 0.0, 1.0);
+		}
 		// PALE FISH LIFT (Dec 12 16:00). Albedo cannot do this: scaling pearl by 1.30 rendered BIT-IDENTICAL to
 		// 1.0 because the palette's bright end is already at the clamp, so the body's level is capped by albedo.
 		// Emission adds directly (the pipeline measured 1:1) and, being proportional to col, keeps the body's own

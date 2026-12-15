@@ -15587,3 +15587,51 @@ reachable from this form - the same conclusion as the lighting programme, arrive
 
 rot28 PC 0.32 gives skew +0.497 against the shipped frame's +0.511: the rotation and the chroma change moved the skew by
 0.014, so the colour work is independent of the structure work and the two can be tuned separately.
+
+## Dec 15 13:4x - THE CONTRAST STRETCH: Main's skew prediction CONFIRMED, and the orthogonality condition FAILED on clipping
+
+Pitch -11 (from the interpolation between -25 and -5), rot 28, PC 0.32, lift 0, contrast k about a pivot of 0.62:
+
+  k       p5      p50     p95     range    sd      SKEW     clip fraction
+  1.00   0.564   0.722   0.852   0.288   0.085   -0.242      1.0%
+  1.54   0.585   0.793   0.905   0.320   0.094   -0.724     25.9%
+  REF    0.453   0.698   0.875   0.422   0.134   -0.292        -
+
+### Two predictions, both confirmed
+
+  PITCH -11 gives skew -0.242 against the reference's -0.292. Main's interpolation predicted -0.292 at -11; measured
+  -0.242, a 0.05 miss. The pitch-to-skew slope held.
+
+  THE STRETCH DEEPENS THE SKEW, as Main sharpened it to: -0.242 -> -0.724, MORE negative than the reference rather than
+  merely holding. The weak version of my prediction would have passed for the wrong reason; Main's version is the one the
+  data supports.
+
+### But the orthogonality claim FAILED, on the exact condition Main attached to it
+
+Main: "it stops being sound if the curve clips". **THE CLIP FRACTION IS 25.9 PER CENT.** A quarter of the body's pixels
+reach the clamp, so this is not a monotone stretch of the distribution - it is a stretch with a hard ceiling, and the
+skew deepened because the bright tail got crushed flat, not because the dark tail lengthened.
+
+And the range barely moved: 0.288 -> 0.320 against a target of 0.422. **The stretch bought skew through clipping and
+almost no range**, which is the opposite of what it was for. The skew is now further from the reference than the pitch
+change alone achieved on the range.
+
+### Why, and it is the same wall as every level arm tonight
+
+  p5 0.564 against the reference's 0.453
+  p50 0.722 against the reference's 0.698
+  p95 0.852 against the reference's 0.875
+
+**The whole body sits ABOVE the reference except at the very top.** There is no headroom above p95 to stretch into, so a
+contrast expansion pushes the middle up into the ceiling instead of pulling the bottom down. The body needs to come DOWN
+by about 0.11 before any stretch can widen it, and then the stretch would have room.
+
+That is not a new discovery - it is the shadow L 0.478 against 0.458 and lit L 0.803 against 0.888 from before, seen
+through the distribution. The level has to be fixed before the contrast, not after.
+
+### The order that follows
+
+  1. Lower the body's level until p5 and p50 sit at the reference's 0.453 and 0.698, at pitch -11 so the skew is already
+     -0.242.
+  2. THEN stretch, and expect a small clip fraction because the body will finally have room above it.
+  3. Report the clip fraction with every contrast arm from now on. A stretch that clips is not a stretch.
