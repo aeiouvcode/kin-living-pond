@@ -14812,3 +14812,58 @@ sits at 0.024-0.050 while the pale fish's sits at 0.66 - the moor does not get t
 That term has no environment override. **The next arm is the pale lift, not the ambient, and the prediction is stated
 before the render: lowering it must move the shadow L DOWN and the swing UP by MORE than the ambient arm did at the
 same fractional change, with the lit tenth falling too.** If it does not, the emission is not the lever either.
+
+## Dec 15 11:1x - THE PALE LIFT SWEEP: it IS the dominant term, and it still cannot close the gap
+
+uPaleLift made a parameter (0.60 shipped, FT_PALE=0.60 renders byte-identical to c22b0bb0, verified). Four renders at
+0.60 / 0.30 / 0.10 / 0.00 on the validated masks: pale body = FT_DBGV magenta AND index 1 (5437 px), moor body =
+magenta AND index 0 (3438 px).
+
+### The moor control: it does not move at all
+
+  lift      0.60     0.30     0.10     0.00
+  shadowL   0.0108   0.0108   0.0108   0.0108
+  litL      0.1969   0.1969   0.1969   0.1969
+  swing     0.1860   0.1860   0.1860   0.1860
+  shChroma  0.0205   0.0205   0.0205   0.0205
+
+Identical to four decimals across the whole sweep. The emission is pale-only, nothing upstream of it moves, and the
+term is not a passenger on some other mechanism. **This is the control that makes the pale fish's movement
+attributable, and it is free.**
+
+### The pale fish: strong, then flat
+
+  lift      shadowL   litL    swing   shChroma  litChroma   shHue  litHue
+  0.60       0.662    0.953   0.291    0.0909    0.0832     336.2  327.6
+  0.30       0.551    0.880   0.329    0.0987    0.0889     338.1  331.4
+  0.10       0.509    0.858   0.348    0.1011    0.0874     338.2  330.8
+  0.00       0.501    0.855   0.353    0.1020    0.0872     338.3  330.7
+
+  SLOPE shadow L        +0.274 per unit lift   (the ambient arm was about +0.086 per unit of energy: 3.2x stronger)
+  SLOPE lit L           +0.168
+  SLOPE swing           -0.106
+  SLOPE shadow chroma   -0.019
+
+**The response is strongly non-linear and flattens below 0.30**: 0.60->0.30 moves shadow L by 0.111, and 0.10->0.00
+moves it by 0.008. There is a FLOOR at lift 0.
+
+### What the sweep proves, and what it rules out
+
+  shadow L    reaches 0.501 at lift 0, against the reference's 0.458 - the term is worth 0.161 of the 0.204 gap, so
+              it is 79 per cent of the cause and the last 0.043 is NOT emission. Extrapolation needs lift -0.11.
+  swing       reaches 0.353 at lift 0 against 0.430. Extrapolation needs lift -0.69. **The reference's tonal range
+              CANNOT be reached by this term at any value, positive or negative.** The remaining 0.077 must come
+              from the light ratio, which is what the ambient arm began and did not finish.
+  lit L       0.880 at lift 0.30 against the reference's 0.888 - near exact. At lift 0 it is 0.855, 0.033 low.
+  chroma      0.1020 at lift 0 against 0.1804. Extrapolation needs lift -4.16, which is not a value. **Chroma is NOT
+              an emission problem.** Removing the emission raises it only 12 per cent, and Main's warning was right:
+              a pure scale of col barely moves it. The chroma gap is the ALBEDO and nothing in this arm touches it.
+
+### The trade-off, stated plainly
+
+  lift 0.30   shadow 0.551 (+0.093)   lit 0.880 (-0.008)   swing 0.329 (-0.101)
+  lift 0.00   shadow 0.501 (+0.043)   lit 0.855 (-0.033)   swing 0.353 (-0.077)
+
+Neither end is right and no value is: the reference's 0.430 swing is outside this term's entire range. A lift near
+0.15-0.25 balances the two, and the swing still needs the ambient/key ratio to supply the rest. **Nothing is
+deployed.** 0.60 remains the shipped value.

@@ -96,6 +96,10 @@ uniform float uThickDbg = 0.0;
 // lane has failed at least once, so the index is carried from the scene's own fish list into the shader
 // and dumped. uThickDbg > 1.5 emits the index instead of the thickness proxy.
 uniform float uFishIdx = 0.0;
+// THE PALE LIFT, made a parameter (Dec 15 11:1x). It was a hard-coded 0.60 at line 649 - a flat additive term applied to
+// the pale fish ONLY and independent of every light, which is why the moor's shadow sits at 0.024-0.050 and the pale
+// fish's at 0.66. 0.60 is the shipped value and FT_PALE=0.60 must be byte-identical to it.
+uniform float uPaleLift = 0.60;
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -646,7 +650,7 @@ void fragment(){
 		// Emission adds directly (the pipeline measured 1:1) and, being proportional to col, keeps the body's own
 		// shading pattern instead of flattening it. Target from the same-frame instrument: the reference's pale
 		// body sits 0.197 to 0.203 above its water; ours sat 0.053 below after the old dim was removed.
-		emis += (1.0 - uDark) * col * 0.60;
+		emis += (1.0 - uDark) * col * uPaleLift;
 		// MOOR IRIDESCENCE (Dec 12 16:15). The reference's moor is blue-dominant over 78 per cent of its body
 		// (B-R above 0.02, reaching +0.447 on the flank patch, sheen hue 241 deg, sat 0.34) against ours at 14
 		// per cent and a maximum of +0.075. Its sheen centroid moves across frames (u 0.49/0.58/0.34/0.32), so

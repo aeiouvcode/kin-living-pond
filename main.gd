@@ -1294,6 +1294,7 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	# returns _make_model_fish for the procedural path, and THIS sm is the material that reaches the render -
 	# setting the uniforms on the body material in _make_fish changed nothing, which is how this was found.
 	sm.set_shader_parameter("uFishIdx", float(fish_idx))
+	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.60)
 	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
 	# difference between our fan and the reference's surface, and shade 1 removes them at a rim cost of 0.03 px, inside
