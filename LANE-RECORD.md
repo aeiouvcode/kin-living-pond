@@ -15446,3 +15446,34 @@ tint chroma, PC 0.25 -> 0.32 at the rotated tint. That is one render and it is a
 
 **Every one of these compiled into the BUILD without complaint and failed only in the FRAME.** The build log is not a
 test; the frame hash is. That is the same lesson as the byte-identical rule, from the other side.
+
+## Dec 15 13:1x - CHROMA TOP-UP AT THE ROTATED TINT: the best position this lane has reached, and the first rotated frame looked at
+
+  configuration          shadow hue chroma  L      lit hue chroma  L      SPLIT
+  shipped (rot 0, PC .25)   346.9  0.1663 0.471    346.5  0.1932 0.802    0.4
+  rot 28, PC 0.25            19.3  0.1363 0.493     15.4  0.1573 0.827    3.9
+  rot 28, PC 0.32            20.5  0.1657 0.478     18.2  0.2060 0.803    2.2
+  REFERENCE                  14.6  0.1804 0.458     14.5  0.1908 0.888    0.1
+
+  hue       shadow 5.9 degrees off, lit 3.7 degrees off - the closest either end has been
+  chroma    shadow 92 per cent of the reference, lit 108 per cent
+  split     2.2 against 0.1
+  lit L     0.803 against 0.888 - the known form limitation, unchanged
+
+**And the frame was looked at, which had not been done for any rotated render.** The body reads warm peach rather than
+pink, the fins have picked up the same warmth, and the eye still reads correctly. It is visibly closer to a goldfish
+than the shipped frame and it is visibly not the reference's saturated orange yet - the chroma is 92 per cent and the
+tonal range is still the form's.
+
+### What this is and is not
+
+It is the best measured position in this lane: hue within six degrees on both ends, chroma within eight to twelve per
+cent, split 2.2. It is NOT deployed and it should not be deployed as four separate knobs - PC 0.32, rot 28, lift 0.00
+and the key all interact, and the owner should see ONE before/after pair with the four numbers beside it, not a menu.
+
+### The full set of changes that would ship together
+
+  uPearlChroma 0.10 -> 0.32      chroma, closed by measurement
+  uHueRot      0    -> 28        hue, both ends rotated together
+  uPaleLift    0.60 -> 0.00      frees the key headroom; costs some range
+  everything else at its shipped value
