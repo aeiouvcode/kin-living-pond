@@ -16412,3 +16412,34 @@ recorded rather than explained away.
 
 The before/after pair and the reference pair for this build are shots/cand-level/shipped_vs_animal.png and
 shots/cand-level/animal_vs_reference.png.
+
+## Dec 15 15:5x - THE FLOOR, DECOMPOSED IN THE BROWSER: it is the KEY LIGHT, and it compresses rather than lifts
+
+Every arm compiled into its own build and captured in Chrome at the pin, DPR 2, the same browser-native index mask
+(302311 px) for every row. Nothing here is headless: the headless renderer is not reproducible run to run.
+
+| arm | p5 | p50 | p90 | p95 | max | >=0.90 | >=0.95 | range |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 0.756 | 0.919 | 0.994 | 1.000 | 1.000 | 60.1% | 30.7% | 0.244 |
+| animal-only (the candidate) | 0.636 | 0.816 | 0.924 | 0.942 | 0.998 | 15.8% | 3.2% | 0.306 |
+| animal-only, key light off | 0.340 | 0.432 | 0.677 | 0.829 | 0.957 | 2.1% | 0.0% | 0.489 |
+| animal-only, ambient off | 0.546 | 0.752 | 0.864 | 0.881 | 0.958 | 2.8% | 0.0% | 0.334 |
+| REFERENCE f_024 | 0.453 | 0.691 | 0.827 | 0.863 | 0.942 | 1.8% | 0.0% | 0.410 |
+
+THE KEY LIGHT IS THE FLATTENING TERM, AND THE WAY IT FLATTENS IS SPECIFIC: turning it off drops p5 by 0.296 and p95
+by only 0.113, so the key adds almost three times as much light at the shadow end as at the lit end. That is what
+compresses the range from 0.489 to 0.306. It is not a uniform lift that could be scaled down; it fills the dark side.
+Ambient is a small term by comparison (p5 -0.090, p95 -0.061, range 0.306 -> 0.334 when removed) and is not the
+floor. Emission and the pearl term were not separately armed this run.
+
+WHAT THAT MEANS FOR THE FIX: a lower key energy would lower p5 and p95 together and leave the compression, and a
+re-aimed key was already tried (keyp -11) and made the body BRIGHTER on the visible flank. The arm to try is one that
+makes the key's contribution vary across the flank - direction first, then a falloff that does not wrap into the
+shadow side - measured on this table, and only against the reference's p5 0.453 and p95 0.863.
+
+TWO UNITS NAMED AND NOT YET WORKED, recorded now so they are not discovered at the end. Both are things a person
+recognises rather than things a percentile can say:
+- THE EYE. The reference's is a hard black disc with a pale ring around it; ours is soft and merges into the dark
+  region behind the head. It is the focal point of the fish and no table in this record measures it.
+- SCALE TEXTURE. The reference's flank reads as scales; ours reads as a smooth surface with a gradient on it.
+Neither is a level problem and neither is closed by the floor work.
