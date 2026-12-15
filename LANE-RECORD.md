@@ -16152,3 +16152,28 @@ CAVEAT, stated because the two poses differ: the browser frame is at its own acc
 frame at another, so how much of the fish faces the key light is not the same in both. The area FRACTIONS are
 comparable across the DPR difference; the poses are not matched. What that cannot explain is the direction and the
 size - a fourfold difference in the fraction above 0.95 with the reference at zero.
+
+## THE HOTSPOT IS NOT A HOTSPOT: it is the pale fish's LEVEL, and the specular is not the cause
+
+Dec 15. Pinned pose in BOTH renderers (the output pin: position, orientation and every fin uniform overridden after
+the step), browser at 412x915 CSS DPR 2, so the before and after are the same frame.
+
+  HEADLESS pinned   before 18.60 per cent above 0.95 (largest blob 767)  ->  after 17.70 per cent (largest 767)
+  BROWSER  pinned   before 16.75 per cent above 0.95 (largest blob 2426) ->  after IDENTICAL, see below
+
+The after was SPECULAR 0.40 to 0.24, ROUGHNESS 0.45 to 0.36, RIM 0.30 to 0.18 on the pale body - dimming the peak
+and tightening the falloff as instructed. IT BARELY MOVED: 0.9 of a percentage point in headless, and the largest
+contiguous blob did not change at all. So the specular and the rim are not what is making the fish bright.
+
+**WHAT IT ACTUALLY IS.** On the browser frame at the pinned pose: 57.0 per cent of the pale fish is above 0.90,
+16.8 per cent above 0.95, 5.6 per cent above 0.98, and the bright area is spread over 64 blobs spanning nearly the
+whole fish rather than concentrated anywhere. The reference's p90 is 0.833. So this is a LEVEL: the whole pale
+fish is too bright, not a highlight sitting on it. That also explains why the six axes showed p5 0.665 against the
+reference's 0.453 and p95 0.941 against 0.875 - brighter at BOTH ends, which is a level shift and not a spot.
+
+It also means Main's warning was right for a second reason: widening would have been wrong because the body is
+already flat and bright, and dimming the specular was wrong because the specular is not the term.
+
+INSTRUMENT LIMIT FOUND: the browser cannot read environment variables, so every FT_ hook is headless-only. The
+browser after-frame came back byte-identical to the before for exactly that reason and is not evidence about the
+fix. ANY BROWSER A/B NEEDS THE VALUES COMPILED IN, not set through the environment.
