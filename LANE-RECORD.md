@@ -16649,3 +16649,27 @@ light and not a gradient, and it is the next arm.
 
 sd is 0.111 against the reference's 0.134, so the body is still less spread than the reference even with the range
 matched: the reference's spread comes from having a large population at a high level, ours from a long dark tail.
+
+## Dec 15 16:1x - WHAT THE MID-BAND CURVE IS, AND A GAMMA ON THE ALBEDO DOES NOT MOVE IT
+
+IS THE REFERENCE'S BROAD BAND THE BODY OR THE CAMERA? THE BODY, and the test is inside one frame. The reference's
+pale body tops out at 0.942 (p90 0.827, p95 0.863, p99 0.908) while the FINS IN THE SAME FRAME run p50 0.838, p90
+0.896, p99 0.930, max 0.978. A transfer curve would bend both at the same place; instead the sensor has headroom
+above the body's brightest point, so the 0.83 band is a property of the animal. Two more checks agree: the frame's
+histogram is dominated by the water (63.6 per cent of pixels in one bin, 0.55-0.60) rather than by a highlight
+shoulder, and the body's own top moves with the pose across frames (frame-wide p90 0.802 to 0.955 over f_010 to
+f_044), which a fixed curve could not do. So a body-shader term is the right instrument and we are not chasing a camera.
+
+THE GAMMA ARM FAILED, AND THE WAY IT FAILED IS THE USEFUL PART. `pearl = pow(pearl, 0.78)` on top of the gradient
+moved p5 the WRONG WAY (0.439 -> 0.465) and left p50, p90 and p95 EXACTLY where they were (0.619 / 0.733 / 0.851);
+range fell 0.412 -> 0.386 and sd 0.111 -> 0.105. So the mid-band is not set by the albedo curve. It is set by the
+LIGHTING distribution across the flank - how much of the body sits near the key's peak - which is a question about the
+body's normals and the light's falloff, not about its colour. The next arm has to change that, and a colour curve is
+ruled out as the instrument for this unit.
+
+ALSO RECORDED, not chased: our candidate's frame carries 7.5 per cent of its pixels in the darkest bin (0-0.05) where
+the reference carries 0.1 per cent. That is the frame, not the pale body, and it is a separate observation.
+
+PRESENTATION RULE FROM MAIN, now applied: a before/after whose change is invisible at full-frame scale is not
+evidence. shots/cand-level/gradient_crop_2x.png is the same body crop in both frames at 2x, which is the form this
+unit's pairs take from now on.
