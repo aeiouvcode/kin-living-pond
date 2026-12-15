@@ -13592,3 +13592,25 @@ one that belongs with these numbers.
 Also carried from Main, not yet acted on: ambient at 0.73 of the key is a bad fill light, so
 lowering it alone sends the shadow side toward black - the value fix is ambient down PLUS a fill
 term, and they must be sized in separate commits.
+
+## Matched-size test ATTEMPTED AND NOT ACHIEVED: FT_FS is not the body-size lever
+
+Main's order was to match the on-screen body size before spending an arm on a transmission term,
+because our maximum thickness (89-121 px depending on column spacing) is about half the
+reference's 172 px, and a correlation is only comparable across overlapping ranges.
+
+Tried FT_FS=0.39, about 1.9x the shipped scale, expecting the body's max thickness near 172.
+MEASURED: max thickness 114 px against the shipped 121 px at the same column spacing. THE FISH
+DID NOT GROW. FT_FS therefore does not control the on-screen body size, or it is clamped, and the
+size-match step is NOT DONE.
+
+  REFERENCE      n=11  max thick 172  L mean 0.660  R-B mean +0.247  r(thick,L) -0.792
+  ours shipped   n=12  max thick 121  L mean 0.860  R-B mean +0.078  r(thick,L) +0.282
+  ours FT_FS .39 n=10  max thick 114  L mean 0.852  R-B mean +0.089  r(thick,L) +0.374
+
+This is the same family as body.gdshader against proc.gdshader and the duplicate FT_SCALESOFT
+override: a parameter that does not control the thing it appears to control. The lever that
+actually sets the fish's size on screen is main.gd:2314 (f.node.global_transform, scaled by f.sc)
+and the mode table's "fs" value (0.202 for mode 0), not the FT_FS environment variable.
+
+NO TRANSMISSION-TERM WORK SHOULD START until the size match is real, per Main's gate.
