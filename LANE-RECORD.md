@@ -16975,3 +16975,31 @@ written - and the point where the value dies is the defect.
 WITHDRAWN: emis *= mix(0.852, 1.185, fn). With E at 1-2 per cent it moves the limb by 0.003. Also withdrawn: the
 P 0.15 limb arithmetic, until a path is shown to reach the pixel.
 deep2 HEAD 8b1f1f5, record-only commit, no bundle (no tree change), nothing deployed.
+
+### Dec 15 17:18 - BACKLIGHT IS A FLAT PEDESTAL, AND 78 PER CENT OF THE PIXEL IS STILL UNATTRIBUTED
+
+BACKLIGHT = 0 (all three assignments: proc.gdshader:395, :396 fin path and the uHl override, :617 the pale body;
+marker BACKLIGHT_ZERO_MARKER, 3 hits in the built pck, zero SHADER ERROR headless):
+  BEFORE        0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   edge-centre -0.036
+  BACKLIGHT 0   0.574 0.565 0.559 0.562 0.576 0.585 0.592 0.605   edge-centre -0.031
+  delta        -0.039 -0.040 -0.042 -0.041 -0.039 -0.039 -0.041 -0.043
+A UNIFORM 0.040 PEDESTAL, gradient untouched. Predicted before the build, and it is what came back: a constant term
+shifts the level and preserves the sign.
+
+THE LEDGER AFTER FIVE ABLATIONS: albedo 1-15%, emission 1-2.5%, specular ~3%, backlight ~7%. About 22% named, about
+78% unnamed, and every output this material writes has now been ablated at least once. The remaining share is not a
+term inside proc.gdshader; it is another surface at these pixels or the composition.
+
+LEAD, testable without a shader: the body is translucent at alpha 0.70 and the WATER VOLUME is a large transparent
+object that contains the camera, so it can sort in front of the fish and blend over it. A body at 0.70 under a water
+layer at about 0.85 leaves the body ~10% visible - the ledger - and it also explains why the dump frame was clean
+(ALPHA forced to 1.0 moves the material into the opaque queue, so the dump was drawn without the blend).
+
+NEXT: render with the water volume and plants hidden, everything else unchanged, and re-measure. If the profile takes
+the emission's limb-bright sign, the defect is DRAW ORDER and the fix is presentation (sorting, render priority, the
+body's alpha), not a colour term. The N-V limb-dark candidate stays live but explains the sign, not the magnitude: a
+limb-dark term worth a fifth of the pixel must be multiplied by something that is itself ~80% of the pixel.
+
+OPERATIONAL: capture timeouts were the box, not the build - 106 stray headless chrome processes and /tmp at 18 GB
+across 4218 entries; after `pkill -9 -f chrome` and a sweep of superseded build dirs the same capture that failed three
+times at 108 s completed in 55 s. Both belong in the instrument beside the three-part guard.
