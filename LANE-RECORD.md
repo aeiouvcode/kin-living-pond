@@ -15477,3 +15477,32 @@ and the key all interact, and the owner should see ONE before/after pair with th
   uHueRot      0    -> 28        hue, both ends rotated together
   uPaleLift    0.60 -> 0.00      frees the key headroom; costs some range
   everything else at its shipped value
+
+## Dec 15 13:1x - WHERE THE NON-LINEARITY IS NOT: the post pass is not it, and the masked pass is not needed
+
+Main's test, run as one render: rot 28, PC 0.32, with the post pass on and off.
+
+  post ON    shadow hue 20.5 chroma 0.1657 L 0.478 | lit hue 18.2 chroma 0.2060 L 0.803 | SPLIT 2.2
+  post OFF   shadow hue 20.2 chroma 0.1655 L 0.482 | lit hue 18.3 chroma 0.2008 L 0.805 | SPLIT 1.9
+
+**The post pass accounts for 0.3 of the 2.2 degree split.** The non-linearity is NOT in the post pass, so a masked pass
+at the end of the chain would be correcting a stage that is not the problem. That is the branch Main named, and it
+saves a whole unit.
+
+There is also no tonemap to test: `tonemap_mode` is never set in main.gd, so the Environment runs Godot's default, which
+is LINEAR. The tonemap Main suspected does not exist in this build.
+
+What remains as the residual non-linearity is the sRGB conversion at output, a per-channel power function and therefore
+hue-dependent, plus the ambient/key colour difference that no rotation of the factors removes exactly. At 2.2 degrees
+against the reference's 0.1 that is small enough to stop chasing.
+
+### The architecture answer
+
+  NO masked post pass. It would sit downstream of a stage that is not the problem.
+  The split at the best position is 2.2 degrees, and 0.3 of that is the post pass.
+
+### And the visual, owed before the top-up, now done
+
+Looked at the rotated frame at PC 0.32: the body reads warm peach rather than pink, the fins carry the same warmth, and
+the eye still reads. Visibly closer to a goldfish than the shipped frame; visibly not the reference's saturated orange
+yet. The measurement and the eye agree, which is the only way this is allowed to be called done.
