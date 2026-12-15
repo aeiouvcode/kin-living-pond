@@ -16302,3 +16302,38 @@ thing that makes ours the fake) cannot pass on the pale fish.
 - The before/after pair for this unit is shots/cand-level/before_after_pinned.png, and the reference beside our
   candidate is shots/cand-level/candidate_vs_reference.png.
 # ========================= END STATE AT 70de6f1 ==========================
+
+## Dec 15 15:4x - THE TWO CAVEATS CLEARED, AND NEITHER ANSWER IS COMFORTABLE
+
+THE DARK PATCH IS THE MOOR SEEN THROUGH THE PALE BODY. Inside the 44x80 px patch the mean colour is
+0.319/0.312/0.315 with saturation 0.017 and a max of 0.996: a neutral dark object with a bright edge, not a shaded
+warm surface. shots/cand-level/dark_patch_crop.png (4x, x200-340 y390-540) shows the pale flank in front of the
+black moor with the patch exactly where the moor sits behind it. The index mask is right that those pixels are
+pale-body surface; the luminance there belongs to another animal. THE SKEW COLUMN IS THEREFORE INVALID FOR A MASK
+REASON: it was measuring a black object behind a translucent body, which is why both our builds read about -3.2
+against the reference's -0.25. Fix is geometric, not tonal: dump the moor's silhouette with FT_HIDEFISH2, dilate,
+subtract from the pale mask, recompute. Do not quote the skew column until that is done.
+
+THE CHANGE OUTSIDE THE BODY HAS A NAMED TERM AND IT IS NOT A BOUNCE. keyp is not a fish parameter: main.gd:212
+builds the scene's DirectionalLight3D from it (l.rotation_degrees = Vector3(keyp, keyy, 0)) and adds it at scene
+level. Moving it from -50 to -11 re-aims the key for everything the light reaches. THE CANDIDATE IS THEREFORE NOT
+A SINGLE CHANGE: three pale-fish values on sm plus a scene relight. Headless, shipped versus candidate at the pin:
+56.9 per cent of the frame moves by more than 0.02, the largest changed component spans x2-409 y189-908, and the
+top water moves by +0.061. The band and the lower frame are also largely the pale fish's own fins and translucent
+flank, which the warm-and-bright mask never covered, so the animal and the tank both moved for one reason.
+UNRECONCILED: in the browser the top background is byte-identical between the two frames while headless moves it by
++0.061. Either the key lands differently in the two rasterisers or those two browser frames are not the pair they
+appear to be. Until that is settled the browser percentiles stand as numbers and their attribution to a single
+change does not.
+
+SPLIT FOR NEXT RUN: uPaleLift, uPearlChroma and uHueRot are set on the pale body's own material, so they are
+animal-only; keyp is the scene. Re-take the browser table on an animal-only build before quoting the profile.
+
+GRADIENT LEAD, measured: with the key light off the same body reads p5 0.332, p50 0.439, p90 0.714, p95 0.793,
+range 0.460, against the shipped 0.673 / 0.840 / 0.941 / 0.978 and range 0.306. The body CAN hold the reference's
+range (0.410). What flattens it is that key, ambient and emission sum to a floor above the shadow end. Ambient off
+alone barely moves it (p5 0.618, range 0.311), so ambient is not the flat term either.
+
+RULE, not a note on one row: A TONE-BASED MASK TRUNCATES THE DISTRIBUTION IT IS SUPPOSED TO MEASURE. Warm-and-bright
+cannot contain a blue shadow side, and an index mask cannot tell a translucent body from what is behind it. Choose
+the mask from geometry or identity, and prove the mask can contain both ends before quoting any percentile.
