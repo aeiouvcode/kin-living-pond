@@ -13679,3 +13679,37 @@ TWO CONSTRAINTS ON ADDING IT, both from the file's own history:
   diffuse and translucent, so it is the acceptance test; an L-of-thickness curve would bake in the
   head-versus-tail residual (0.69 against 0.82 at the same 0.076/0.078 thickness) as if it were
   physics, and would be matching one photograph's lighting geometry rather than the animal.
+
+## MEASURE THE THING YOU ARE ABOUT TO REASON FROM
+
+Standing rule, earned twice in one night from both ends of this lane:
+
+  I assumed FT_FS controlled the fish's on-screen size because of its name. It does not - the
+  lever is the mode table's fs feeding f.sc at main.gd:2314. One render showed the fish had not
+  grown.
+
+  Main assumed the reference frames were 1280x960, which is a different reference from a different
+  lane. They are 960x720. Measuring them settled it in one command.
+
+Neither is caught by the byte-identical-frame rule, because that rule only catches a value that
+changes NOTHING. Both of these changed something, or would have, and it was the wrong something.
+The only rule that catches them is to measure the thing you are about to reason from before
+reasoning from it - and then, having measured it, to confirm it moved the thing you expected
+before measuring anything else.
+
+Corollary for the next step in this lane: THE SHADER CANNOT USE THE QUANTITY THAT PRODUCED r.
+The thickness in the correlation is a screen-space vertical run of fish-hue pixels. A shader needs
+a proxy - a baked attribute, a texture, distance from the silhouette, a depth difference. Those
+are different quantities. If the proxy does not track the measured span, then r going negative
+after adding a transmission term tells us the PROXY correlates with luminance, not that thickness
+does, and the arm would have answered a different question from the one the reference poses.
+
+So the proxy is validated before it drives anything: render it as a false-colour debug view,
+sample it at the same eleven columns, and correlate it against the span thickness already
+measured. The proxy must be near-perfectly ANTI-correlated with the span - small where the body is
+thick - or it does not become the input to a transmission term.
+
+And its units are stated before use: a distance-from-silhouette or a screen-space derivative is in
+PIXELS and therefore changes with render resolution. Either make it scale-free or record that the
+term is calibrated for one resolution. A transmission term tuned at one resolution and shipped at
+another is a term tuned for a render the product does not use.
