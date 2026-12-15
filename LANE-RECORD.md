@@ -17220,3 +17220,41 @@ AND THE TWO GOALS CONFLICT: the ghosted edge IS the fish's 0.73 alpha at the lim
 NEXT BUILD: a limb-bright term of about +0.06 in the fish's own colour, weighted toward the limb, prediction composite
 edge-centre from -0.036 to about +0.17, with the failure signature named - if the limb brightens but the centre moves
 too, the weight is reaching the whole body.
+
+### Dec 15 18:3x-18:4x - THE FIRST ARM WITH THE RIGHT SHAPE, AND THE CONSTRAINT THAT STOPS THE OBVIOUS NEXT STEP
+
+THE ARM: `emis += 2.0 * fnL` with fnL = clamp(((1 - N.V) - 0.035)/0.159, 0, 1), added after the emission sum is
+assembled (marker LIMBEMIS2_MARKER, 1 hit in the built pck, zero SHADER ERROR).
+  BASE            0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648   -0.036   share>=0.80  0.0%
+  LIMB EMIS x2.0  0.783 0.786 0.774 0.755 0.726 0.715 0.699 0.655   +0.128   share>=0.80 39.2%
+  REFERENCE       0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   share>=0.80 20.0%
+FIRST ARM WITH THE RIGHT SIGN, A MONOTONE SHAPE AND THE SHARE GATE CLEARED. The limb is 0.058 too bright and the
+centre 0.103 too bright.
+
+EMISSION TRANSMISSION MEASURED: a flat `emis += 1.0` moves the composite +0.325 at the limb and +0.344 at the centre
+(marker EMISONE_MARKER). The path is NOT attenuated - it transmits about a third per unit at this level, which is the
+tone map. That retires the "16x attenuation" reading: the +0.05*fnL arm moved only 0.003 because fnL averages about 0.2
+in the first band, not because the path was dead.
+
+THE CONSTRAINT, measured before spending the build: THE CENTRE CANNOT BE DARKENED IN THIS MATERIAL. The emission's
+LEVEL at the centre is about 0.02 (emission-off moves the centre 0.008) against a slope of 0.34/unit, so a -0.10 change
+would require removing 0.30 of emission that is not there; the albedo's slope is about 0.10/unit, so it would need the
+albedo to fall by 1.0. The centre's 0.648 is albedo times lighting, and the level is a lighting or water question, not
+a material one.
+
+FRAME LEVELS: reference f_024 mean 0.645 p50 0.593 p90 0.803; ours (base) mean 0.551 p50 0.670 p90 0.718. Ours is
+darker in the mean and brighter at the median because our background is a flat 0.675 while the reference's is darker at
+the median with a bright tail. The reference's body crosses its own water level - above it at the limb (0.725 vs 0.593)
+and below it at the centre (0.552) - and ours never does.
+
+NEXT: (1) the limb term at 1.3, which the slope supports exactly: limb 0.612 -> about 0.723 against 0.725, centre
+0.648 -> about 0.652, edge-centre about +0.07. (2) A separate level decision for the centre (ambient 0.8 energy, water
+flat 0.675) with its own before/after, not a second knob in the same build.
+
+TWO RULES ADDED TONIGHT, both from being wrong first:
+- A SMALL DELTA IS NOT PROOF OF A DEAD WRITE UNTIL THE ARM'S PREDICTED VALUE IS COMPUTED AND COMPARED. Alpha-one read
+  as a null because the fish's own limb colour sits 0.024 from the composite; computed, it landed within 0.016 of its
+  prediction in both bands and had worked all along.
+- A PATH'S SLOPE AND ITS LEVEL ARE DIFFERENT NUMBERS. The emission transmits 0.34/unit and carries 0.02 at the centre;
+  "the path is strong" and "the path can darken the centre" are true of different quantities, and only the second
+  decides whether a target is reachable.
