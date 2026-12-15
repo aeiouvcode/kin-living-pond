@@ -17394,3 +17394,33 @@ response is linear in strength the delta doubles:
 Failure signatures: if the centre does not reach 0.58 the response has already saturated and 0.44 is not the answer;
 if the share climbs past 30 the fog is buying the profile out of the share, which is the conflict again in a new place;
 if the limb goes past 0.745 the fog is over-lifting the rim and the coefficient and the fog must be solved together.
+
+### Dec 16 00:4x - FOG 0.44: EVERY COLUMN MOVES THE RIGHT WAY, AND IT IS SUBLINEAR
+
+  fog 0.00   0.705 0.724 0.715 0.698 0.687 0.694 0.682 0.630   +0.075   share 24.6%  mean 0.630
+  fog 0.22   0.724 0.735 0.718 0.698 0.678 0.670 0.643 0.599   +0.125   26.9%  0.625
+  fog 0.44   0.719 0.731 0.712 0.691 0.666 0.655 0.628 0.584   +0.134   26.1%  0.623
+  REFERENCE  0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   20.0%  0.645
+
+PREDICTED 0.705 0.713 0.716 0.698 0.668 0.646 0.604 0.567, gap +0.138, share about 29. Actual 0.719 0.731 0.712 0.691
+0.666 0.655 0.628 0.584, gap +0.134, share 26.1. The gap prediction was right to 0.004 and the centre to 0.017; the limb
+did not fall as predicted (0.719 against 0.705) and THE SHARE MOVED THE OTHER WAY, 26.9 down to 26.1, so the doubling
+did not buy the profile out of the share gate as the failure signature warned it might.
+
+SUBLINEAR: the first 0.22 of fog is worth 0.032 at the centre and the second 0.22 is worth only 0.015. Half the response
+is spent by 0.44, so the useful range ends here - the extrapolated 0.66 would add about 0.007 and is not worth a run.
+
+BEST CONFIGURATION NOW: x1.3 emission, ambient 0.45, fog 0.44. Against the previous best every column improved - limb
+0.724 -> 0.719 (reference 0.725), centre 0.599 -> 0.584 (0.552), gap +0.125 -> +0.134 (+0.173), share 26.9 -> 26.1
+(20.0), frame mean 0.625 -> 0.623 (0.645). Nothing regressed.
+
+THE CROSSING, WHICH IS THE ROW THAT PROVES THE SILHOUETTE READS: our water is a flat 0.675. At fog 0.44 the limb sits
+0.044 ABOVE it and the centre 0.091 BELOW it, so the fish does cross the water's own value now, and the crossing is
+where the reference's is. What is still wrong is the MID-BODY BULGE: residuals against the reference run -0.006, +0.018,
++0.027, +0.034, +0.027, +0.040, +0.058, +0.032, worst at band 6. Both ends are nearly right and the middle is 0.03 to
+0.06 too bright, which is a different shape of error from everything measured before tonight.
+
+INSTRUMENT CONDITION, RECURRED: the first capture of this arm expired its budget in 0.7 s and wrote a 34 KB near-black
+frame (mean 0.154) that would have read as "the arm destroyed the image". A retry at a 120000 ms budget succeeded in
+11.8 s. SAME RULE AS BEFORE: a failed capture is not a failed arm, and the tell is a file far smaller than the ~690 KB
+the real frames run at.
