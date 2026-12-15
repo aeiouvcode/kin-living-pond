@@ -1335,6 +1335,7 @@ func _make_model_fish(kind: String) -> Fish:
 	if sbe != "": sbr = float(sbe)
 	sm.set_shader_parameter("uScaleBreak", sbr)
 	sm.set_shader_parameter("uNoSpec", 1.0 if OS.get_environment("FT_NOSPEC") != "" else 0.0)
+	sm.set_shader_parameter("uThickDbg", 1.0 if OS.get_environment("FT_THICK") != "" else 0.0)
 	sm.set_shader_parameter("uNoNorm", 1.0 if OS.get_environment("FT_NONORM") != "" else 0.0)
 	sm.set_shader_parameter("uSeamShift", float(OS.get_environment("FT_SEAMSHIFT")) if OS.get_environment("FT_SEAMSHIFT") != "" else 0.0)
 	sm.set_shader_parameter("uNoTex", 1.0 if OS.get_environment("FT_NOTEX") != "" else 0.0)

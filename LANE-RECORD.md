@@ -13713,3 +13713,56 @@ And its units are stated before use: a distance-from-silhouette or a screen-spac
 PIXELS and therefore changes with render resolution. Either make it scale-free or record that the
 term is calibrated for one resolution. A transmission term tuned at one resolution and shipped at
 another is a term tuned for a render the product does not use.
+
+## THE THICKNESS PROXY GATE FAILED: neither screen-space candidate tracks the measured span
+
+Main's gate before any transmission term: the shader cannot consume the quantity that produced r,
+because that was a screen-space vertical run of fish-hue pixels. So a candidate proxy was rendered
+as a false-colour view and correlated against the measured span at the same twelve stations.
+
+Added: uniform uThickDbg (FT_THICK), which sets ALBEDO 0 and EMISSION to the proxy so the dump is
+unlit. R carries dot(NORMAL, VIEW) - dimensionless, a facing term, scale-free by construction.
+G carries length(fwidth(vWP))*40 - a PIXEL-unit quantity, included precisely so its scale
+dependence can be seen rather than assumed.
+
+  x    span px   R: dot(N,V)   G: fwidth*40
+  66      31        0.852         0.512
+  92      43        0.904         0.438
+ 118      53        0.955         0.424
+ 144      27        0.967         0.472
+ 170      34        0.854         0.449
+ 196      66        0.808         0.712
+ 222      14        0.796         0.579
+ 248      33        0.614         0.732
+ 274     121        0.863         0.413
+ 300     116        0.776         0.474
+ 326      49        0.853         0.361
+ 352      33        0.616         0.492
+
+  r(span, dot(N,V))  = +0.073
+  r(span, fwidth*40) = -0.226
+  n = 12 stations
+
+BOTH REJECTED. dot(N,V) is essentially uncorrelated with the measured span (+0.073) and the
+pixel-unit candidate is weakly negative at best (-0.226), nowhere near the near-perfect
+anti-correlation the gate requires. Note the two thickest stations, 121 px at x=274 and 116 px at
+x=300, carry dot(N,V) of 0.863 and 0.776 - middling - while the thinnest station, 14 px at x=222,
+carries 0.796. The facing term simply does not encode thickness at these points, because the
+vertical midpoint of a column lands on the flank where N.V is nearly constant across the body, and
+because a column's span can include fin rather than body.
+
+WHAT THIS SAVED: a transmission term driven by dot(N,V) would have produced some r, and that r
+would have been read as evidence about thickness when the input was a facing term. The arm would
+have answered a different question with a clean-looking number, which is the exact failure the gate
+was written to prevent. One render, no change to the shipped path.
+
+THE REAL THICKNESS ALREADY EXISTS AND IT IS NOT IN SCREEN SPACE. procfish.gd carries a DEPTH
+PROFILE as a function of u along the body - PEAK_U, FALL and FALLP parameterise where the depth
+starts to fall and how, and the file's own notes call the profile table the thing that makes every
+later profile edit single-variable. That is a genuine thickness in body-parametric space: scale-free,
+independent of render resolution, and available per-vertex. The proxy should be that quantity
+carried to the fragment as a varying, not a screen-space measure.
+
+So the arm's next step is a READ of the depth profile and the existing varyings (vA, vUV, vD) to
+find which one already carries it, and if none does, add one. No transmission term until a proxy
+passes the correlation gate.

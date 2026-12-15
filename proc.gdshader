@@ -82,6 +82,15 @@ uniform float uShade = 0.0;
 uniform float uRim = 0.0;
 uniform float uSurf = 0.0;
 uniform float uHl = 0.0;
+// THE THICKNESS PROXY DUMP (Dec 15 13:4x). Main's gate before any transmission term: the shader cannot
+// consume the quantity that produced r, because that was a screen-space vertical run of fish-hue pixels. So
+// the candidate proxy is rendered as a false-colour view and correlated against the measured span first.
+// R carries dot(NORMAL, VIEW): dimensionless, a facing term, scale-free by construction. For a convex body
+// the widest column is the one whose surface is most face-on, so R should be POSITIVELY correlated with the
+// measured span - high where the body is thick. G carries length(fwidth(world position)) * 40: a PIXEL-unit
+// quantity that will move with render resolution, included precisely so its scale dependence can be seen
+// rather than assumed. B is zero.
+uniform float uThickDbg = 0.0;
 uniform float uRimT = -1.0;    // RIM_TINT override for the cast test; negative leaves it at 0.6       // the highlight unit: 1 warms the moor's body and narrows its rim     // 1 cuts the membrane scatter, 2 also warms the moor's cast      // 1 and 2 narrow the free-edge fade, 3 also lowers its floor: the rim-sharpening unit   // the shading unit's switch: 1 rays, 2 gradient, 3 edge, set from FT_SHADE in main.gd
 varying float vA;
 varying vec2 vUV;
@@ -640,6 +649,11 @@ void fragment(){
 		// the flank catches it and the face-on body does not, which is also why the interior value barely moves.
 		emis += uDark * vec3(0.17, 0.20, 0.46) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.2);
 		EMISSION = emis;
+		if (uThickDbg > 0.5) {
+			float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+			float pxs = clamp(length(fwidth(vWP)) * 40.0, 0.0, 1.0);
+			ALBEDO = vec3(0.0); EMISSION = vec3(nv, pxs, 0.0); ROUGHNESS = 1.0; SPECULAR = 0.0;
+		}
 		ALPHA = alpha;
 	}
 }
