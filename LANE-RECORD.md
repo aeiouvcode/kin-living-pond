@@ -14309,3 +14309,39 @@ SO THE REFIT IS NOW PRECISELY AIMED: the ambient must become WARM rather than bl
 the shadow above 40 per cent of the lit side's chroma. Success is not "the fish is more chromatic" - it is
 HUE SPREAD ACROSS THE SHADING RANGE FALLING FROM 98.9 TOWARD 0.2 DEGREES, with the shadow ratio above 0.40.
 Both numbers are pre-stated.
+
+## REFIT SPEC, as refined by Main. The fill's hue must EQUAL the key's, and the water is in the acceptance.
+
+THE TARGET IS NOT "A WARM FILL". Two tenths of a degree of hue spread is not a warm fill beside a warm key -
+it is ONE ILLUMINANT. The reference's shadow is the same light at lower intensity, not a differently-coloured
+light at lower intensity. A blue fill and a warm key leave some spread however warm the fill becomes; warming
+it would take 98.9 toward a few degrees, not toward 0.2. SO THE CHANGE IS: THE FILL'S HUE EQUAL TO THE KEY'S
+HUE. That is stricter than "warm-neutral" and it is the actual requirement.
+
+THE CONFLICT THE REFIT MUST NOT WALK INTO. Our water measures hue 229-233 against the reference's 212-219, so
+our water is already about fifteen degrees TOO VIOLET, and at chroma 0.17-0.21 against 0.28-0.42 it is about
+half as chromatic as it should be. The ambient is scene-wide, so warming it to the key's hue warms the WATER
+too and moves it further from 212-219. Fixing the animal that way breaks the field, and the field is the
+larger surface.
+
+THREE POSSIBLE SHAPES, to be chosen deliberately rather than discovered:
+  A. PER-OBJECT LIGHTING - the fish gets a fill at the key's hue, the water keeps a cooler one. Cleanest,
+     most work.
+  B. SCENE-WIDE fill at the key's hue PLUS a compensating change to the water's own colour so it lands back
+     at 212-219. One more lever, measurable.
+  C. SCENE-WIDE fill at the key's hue and accept the water moving. NOT RECOMMENDED - the water is the bigger
+     surface and its hue separation from the fish is what makes the picture read at all.
+
+ACCEPTANCE, all four numbers on the shadow/lit station:
+  1. FISH hue spread from 98.9 toward 0.2 degrees.   <- the headline
+  2. FISH shadow/lit chroma ratio above 0.40.
+  3. WATER hue within 5 degrees of 229-233, or moving TOWARD 212-219 - never away from it.
+  4. WATER chroma not below its current 0.17.
+
+IF 3 AND 4 CONFLICT WITH 1 AND 2, that conflict comes back to Main with both numbers. It is not resolved by
+moving whichever is easier.
+
+STATE AT THE END OF THIS RUN: 561 commits, tree clean, every probe reverted, ring warmth at a3b138d the only
+live change from the entire unit. No refit has been run - it is a change to the light rig that deserves a
+clean run with the two-level fit and a crop check, and starting it at the run limit would have meant
+reporting a number that could not be verified against the picture.
