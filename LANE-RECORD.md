@@ -14400,3 +14400,43 @@ question, because a swing of 0.23 across the body is much narrower than the refe
 FT_AMBW STAYS as a hook and its guard is proven: FT_AMBW=0 is byte-identical to shipped. The neutral
 ambient moved the pale fish's lit hue from 331.4 to 344.8, toward warm, which is the right direction - but
 it is one data point on a station that needs rebuilding before it can judge anything.
+
+## THE WARM FILL LANDS THE HUE, AND THE WATER CONFLICT DOES NOT EXIST
+
+Prediction stated before the render: shipped (FT_AMBW=0) gave the pale fish's shadow hue 336.7 and neutral
+(FT_AMBW=1) gave 353.7, a rate of about +17 degrees per unit, so reaching the reference's 14.6 would need
+about 2.5 units. Tested FT_AMBW=2.5.
+
+  PALE, shipped (0)      shadow hue 336.7 chroma 0.0917 L 0.664 | lit hue 328.8 chroma 0.0856 | spread  7.9
+  PALE, warm fill (2.5)  shadow hue  11.6 chroma 0.1322 L 0.674 | lit hue   0.8 chroma 0.0831 | spread 10.8
+  REFERENCE              shadow hue  14.6 chroma 0.1804 L 0.458 | lit hue  14.4 chroma 0.1915 | spread  0.2
+
+THE PREDICTION HELD: 2.5 units put the shadow hue at 11.6 against a predicted 14.6 and a reference of 14.6.
+Within 3 degrees. The warm fill is the right lever for hue and the rate is now known.
+
+THE WATER CONFLICT MAIN RAISED DOES NOT EXIST, and it was worth measuring rather than designing around:
+
+  water hue     shipped 230.6 | neutral 230.6 | warm 230.6
+  water chroma  shipped 0.186 | neutral 0.186 | warm 0.186
+
+THE WATER IS COMPLETELY UNAFFECTED BY THE AMBIENT. Its colour comes from water.gdshader's own uTop/uBot
+constants, which the ambient does not touch. So of Main's three shapes, C is not the dangerous one it looked
+like - a scene-wide warm fill cannot drag the water with it - and B's compensation is unnecessary. The
+ambient and the water are independent controls.
+
+ACCEPTANCE, all four numbers:
+  1. fish hue spread 7.9 -> 10.8 deg            PARTIAL - shadow hue on target, lit side lags
+  2. fish shadow/lit chroma ratio 1.07 -> 1.59  PASS (threshold 0.40)
+  3. water hue 230.6, unchanged                 PASS (within 5 of 229-233)
+  4. water chroma 0.186, unchanged              PASS (not below 0.17)
+
+WHAT IS STILL SHORT, and it is now a clean statement: the LIT side. Its hue moved only 328.8 -> 0.8 against
+the shadow's 336.7 -> 11.6, because the lit side is dominated by the white key while the fill reaches the
+shadow. Its chroma is 0.0831 against the reference's 0.1915 - the chroma deficit now lives on the lit side,
+not the shadow (0.1322 against 0.1804). The next change should target the KEY rather than the fill, since the
+key lights the surface that is still wrong.
+
+STATION CAVEAT CARRIED FORWARD: this is the per-fish station, but it still selects by FRAME POSITION (pale
+above y=500, moor below), which is appearance rather than identity. Main's requirement stands - select by the
+scene's fish index and nothing else, report the unassigned count, and state in one sentence what makes a pixel
+belong to fish i. That is the next instrument job, before the key change is judged.

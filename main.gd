@@ -182,7 +182,7 @@ func _ready():
 	# shadow is lit by a different colour from the lit side. FT_AMBW blends the ambient from the shipped blue
 	# (0) to neutral at the same luminance (1). FT_AMBW=0 must be byte-identical to the shipped frame.
 	var ambw := float(OS.get_environment("FT_AMBW")) if OS.get_environment("FT_AMBW") != "" else 0.0
-	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 1.0))
+	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 3.0))
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = ambt; e.ambient_light_energy = 0.0 if OS.get_environment("FT_NOAMB") != "" else 0.8
 	env.environment = e; add_child(env)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-50, -30, 0); l.light_energy = 1.1; add_child(l)
