@@ -17139,3 +17139,44 @@ measured magnitude - 0.806 at the limb against 0.965 at the centre, limb-dark by
 NEXT BUILD: dump N·V per band beside the water-hidden profile; prediction to write first - the water-hidden profile's
 shape IS N·V's shape scaled, so the correlation across the eight bands should be near 1 and the scale is the only free
 number.
+
+### Dec 15 18:2x - THE THREE-FRAME IDENTITY: THE CANCELLATION IS THE BODY'S OWN TRANSPARENCY GRADIENT
+
+WITHDRAWN FIRST: the first fish-hidden arm is VOID and its numbers never entered this record. It set f.node.visible =
+false at the caller; the frame differed from the base by less than 0.02 in EVERY pixel and the implied alpha solved to
+exactly 1.00 in all eight bands. A perfect 1.00 across eight bands is not a physical result, it is two identical
+pictures. THE GUARD WAS THE FAILURE: a grep of main.gd certifies the source text, not the running build - the rule this
+record already states for .gd arms, not applied on the first attempt.
+
+THE FIXED ARM (main.gd:1310, mi.visible = false on the mesh that actually renders, marker HIDEPALE_MARKER, plus a
+print from the running build): HIDEPALE_ACTIVE idx=1 and idx=2 in the headless log, zero SHADER ERROR, and 36.37 per
+cent of pixels differ from the base with a mean absolute delta of 0.269 inside the mask. The fish is gone.
+
+THE THREE FRAMES, one mask, eight bands, all pinned through CDP:
+  BASE (everything)     0.612 0.605 0.601 0.603 0.615 0.624 0.633 0.648
+  BODY ONLY (water off) 0.401 0.455 0.469 0.492 0.528 0.559 0.613 0.628
+  WATER ONLY (fish off) 0.659 0.661 0.676 0.675 0.674 0.674 0.676 0.675
+The water behind the fish is NEARLY FLAT at 0.67 (swing 0.016) and BRIGHTER than the body in every band.
+
+SOLVING composite = a*body + (1-a)*water, the fish's coverage:
+  a      0.182 0.272 0.362 0.393 0.404 0.435 0.683 0.574
+  1-a    0.818 0.728 0.638 0.607 0.596 0.565 0.317 0.426
+THE RECONSTRUCTION IS EXACT TO THREE DECIMALS IN ALL EIGHT BANDS, so this is an identity with the measured frames, not
+a fit.
+
+THE MECHANISM: THE BODY IS 18 PER CENT OPAQUE AT THE LIMB AND 57 PER CENT AT THE CENTRE. At the limb 82 per cent of
+what we see is the bright water behind it; at the centre only 43 per cent. The body is limb-dark by 0.227, the water
+behind is flat, and the coverage gradient of 0.392 lifts the limb almost exactly as much as the body's shading lowers
+it. That is the flat 0.036 this lane chased all afternoon, and it is why no colour term could move it: a colour term
+acts on the 18 per cent at the limb and the 57 per cent at the centre, in the wrong proportion.
+
+FRESNEL IS THE RIGHT PHYSICS AND IT IS ON THE FISH, NOT THE WATER. The (1-N·V) correlation (0.977 in the outer five
+bands) tracks the COVERAGE, not a sky reflection: the water behind is flat. It also explains why forcing the shader's
+ALPHA to 1.0 did nothing - the transparency that matters is not the shader's ALPHA output.
+
+THE FIX IS GEOMETRIC, NOT CHROMATIC, with three measured knobs: body opacity at the limb (the 0.182 is the biggest
+lever), the body's own shading sign, or the water behind being darker. The reference's +0.173 needs the limb to gain
+0.209: at coverage 0.182 a body-side fix needs the body's limb value to rise by 1.15 (implausible), at coverage 0.45 it
+needs 0.46, at 0.6 it needs 0.35. THE 0.209 HAS TO COME FROM THE TRANSPARENCY.
+NEXT BUILD, prediction first: raise the body's opacity at the limb so coverage goes 0.18 -> about 0.45; the composite's
+limb should rise about 0.11 with the centre barely moving, taking edge-centre from -0.036 to about +0.075.
