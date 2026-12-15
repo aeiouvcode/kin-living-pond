@@ -13151,3 +13151,34 @@ sets the floor, and the albedo is not the lever that moves it.
 KEPT RATHER THAN REVERTED, and the reason is stated rather than assumed: the change moved the right way on all three bands, the crop is slightly
 better, and the miss is in the MAGNITUDE not the SIGN. It is recorded as a PARTIAL with a 0.14 shortfall against a 0.18 predicted move, not as a
 pass.
+
+## Dec 15 11:4x - RETRACTION: the annulus bands have been measuring SKIN, and the 0.353 "floor" was the skin's luminance
+
+Main asked for the rim tested alone, because the eye sets ROUGHNESS and SPECULAR for itself and sets RIM only for the body. Done, and it excluded the
+rim BY MEASUREMENT rather than by argument: with RIM = 0.0 and RIM_TINT = 0.0 set explicitly the frame is BYTE-IDENTICAL to the shipped one
+(md5 1d8022995d1a4f3df5d0445e1fe1a876 both sides). The rim contributes nothing.
+SPECULAR and ROUGHNESS were excluded the same way earlier: SPECULAR 0.0 and ROUGHNESS 1.0 produce an identical frame.
+AMBIENT is worth only 0.041 on the annulus, 0.411 -> 0.373.
+
+AND THEN THE MASK THAT SHOULD HAVE BEEN USED FROM THE START WAS USED. The magenta eye mask on the LENS geometry, restricted to the eye's window,
+is 298 px with bbox 21 x 27 px. The three annuli at 1.0-1.2, 1.2-1.4 and 1.4-1.6 pupil radii contain 22, 8 and 2 PIXELS OF EYE respectively.
+THE ANNULUS BANDS HAVE BEEN MEASURING SKIN, NOT EYE, since the lens went in - and before that they were mostly skin too, because the sphere's
+visible face was always smaller than 1.66 pupil radii once the body occluded it.
+
+INSIDE THE EYE, the same three builds:
+  collar            0.184 / 0.304
+  ambient 0         0.170 / 0.281
+  lens (no collar)  0.256 / 0.382
+  REFERENCE         0.267 / 0.508
+So the eye is DARKER than the reference inside its own mask - the opposite of what the contaminated bands said - and the "rendered floor of 0.353
+that no albedo reaches below" IS RETRACTED. It was the skin's luminance. The collar change did not miss its target because of a floor; it moved the
+eye from 0.256 to 0.184 inside the mask, a real 0.072 darkening, and the annulus could not see it because 22 of the band's pixels were eye.
+THIS IS THE FIFTH TIME THIS LANE HAS MEASURED THE WRONG PIXELS, and it is the same defect every time: a region defined by geometry around a
+landmark rather than by the object itself. The magenta mask exists for exactly this and I built it an hour ago and then measured without it.
+
+WHAT THE MASK ALSO SAYS, AND IT IS MAIN'S POINT ONE AND TWO AS ONE MEASUREMENT: our visible eye is 298 px of area, while the reference's iris inside
+1.66 pupil radii is about 869 px. OUR VISIBLE FACE IS A THIRD OF THE REFERENCE'S. The pupil alone at 21 px diameter is 346 px of area - MORE THAN
+THE WHOLE VISIBLE EYE - so the pupil is being clipped by the skin and the face beyond it is inside the head. That is why there is no pale ring: the
+ring is buried. The lens at z = 0.095 is too deep, not too shallow.
+NEXT, and it is a geometry number rather than a material one: raise z until the visible eye area approaches the reference's, and re-measure INSIDE
+THE MASK.

@@ -246,6 +246,11 @@ void fragment(){
 	vec3 skin = mix(vec3(0.88,0.68,0.58), vec3(0.05,0.05,0.08), uDark);
 	col = mix(col, skin, lid*step(0.001, blink));
 	ALBEDO = mix(col, vec3(1.0, 0.0, 1.0), uIrisDebug);
+	// RIM IS SET EXPLICITLY TO ZERO (Dec 15 11:4x). Main asked for the rim tested alone, because the eye sets ROUGHNESS and SPECULAR for itself
+	// and sets RIM only for the BODY, which is the shape of an unexplained additive constant. This line makes that a measurement rather than an
+	// assumption: if the frame is byte-identical with it, the rim contributes nothing and is excluded; if it moves, the term is found. Godot
+	// defaults RIM to 0, so the expected result is no change - and an expected result still has to be checked, which is this lane's whole method.
+	RIM = 0.0; RIM_TINT = 0.0;
 	// ROUGHNESS DOES NOT DARKEN THE INTERIOR, IT BRIGHTENS IT (Dec 13 15:1x). Swept 0.05 to 0.45 and the interior's mean
 	// luma went 0.220, 0.239, 0.330, 0.418 - a broad specular lobe spreads the bright tank over the whole disc instead of
 	// concentrating it. So the pale interior is not a mirror problem. The blown pixels are the CATCHLIGHTS, and they are
