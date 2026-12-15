@@ -16765,3 +16765,26 @@ the target (0.71 at the edge to 0.55 at the centre, 20 per cent above 0.80).
 FOURTH MASK DEFECT OF THE SAME FAMILY: an identity mask cannot tell a body from what is BEHIND it (the moor) or from
 what is IN FRONT of it (the blossoms). Any mask built from a body index must be paired with a frame in which the
 occluders are hidden before its pixel values mean anything.
+
+## Dec 15 16:3x - THE DORSO-VENTRAL TERM IS REJECTED: ON THE PROFILE IT PUSHES THE WRONG WAY
+
+Main's point was right and it is the cheapest arm in the session. Both builds have the blossoms hidden, so the mask is
+finally measuring the body's own pixels, and the question is the reference's own depth profile rather than a percentile.
+
+| build | >=0.80 | mean | profile, edge -> centre | edge minus centre |
+|---|---|---|---|---|
+| uDorsK 0.0, term OFF | 0.0% | 0.609 | 0.61 0.60 0.60 0.60 0.60 0.62 0.62 0.63 0.64 0.65 | -0.034 |
+| uDorsK 1.0, term ON (cand-grad) | 0.0% | 0.596 | 0.60 0.59 0.59 0.59 0.59 0.60 0.60 0.60 0.64 0.65 | -0.046 |
+| REFERENCE f_024 | 20.0% | 0.671 | 0.71 0.71 0.69 0.67 0.65 0.64 0.62 0.58 0.56 0.55 | +0.166 |
+
+THE TERM MOVES THE PROFILE FROM -0.034 TO -0.046, AWAY FROM THE REFERENCE'S +0.166. Its justification was a p5 and a
+range measured on the blossom-contaminated mask, and on the instrument that can see the body it does the opposite of
+what the reference does: it darkens the limb and leaves the centre bright. SO IT COMES OUT, and cand-grad is rejected
+as a candidate. The base for the limb work is cand-key 8ea369e (animal-only values plus key 0.42), which needs no edit
+because removing uDorsK is what reverting to it means.
+
+WHAT THE PROFILE ALSO SAYS, and it is the sharper version of the map: our body runs BRIGHTER IN THE CENTRE THAN AT ITS
+EDGE (0.65 centre against 0.60 at the limb), which is the opposite of the reference's 0.55 centre against 0.71 limb.
+The missing term is not a lift, it is a REVERSAL - the body needs to be dense in the middle and thin at the limb, and
+ours is currently the other way round. That is what the limb term has to produce, and the number it has to move is
+edge-minus-centre from -0.046 to +0.166.
