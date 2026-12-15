@@ -15127,3 +15127,66 @@ leave it alone until the key was measured is what makes that statement a measure
   backlight 0.5 with key raised: shadow falls hard, lit falls slightly, so the swing gains on both counts at once.
   That pair is the next sweep, and it is a pair rather than a single arm because the two knobs move the same two numbers
   in opposite directions.
+
+## Dec 15 12:0x - THE FULL DISTRIBUTION: the bottom matches, the middle is 0.16 too dark. The shadow was never lifted.
+
+Main's check, and it overturns the reading the whole shadow programme was built on. Full luminance distribution of both
+bodies: ours 5437 px (FT_DBGV magenta AND fish index 1) at key 1.10, lift 0.00, PC 0.25, G 0.75; reference 31279 px
+(the established seeded component).
+
+  pct    ours    ref    diff
+  p5    0.449  0.453   -0.004
+  p10   0.458  0.472   -0.014
+  p15   0.463  0.497   -0.034
+  p20   0.471  0.527   -0.056
+  p25   0.477  0.567   -0.090
+  p30   0.483  0.602   -0.118
+  p35   0.492  0.634   -0.142
+  p40   0.504  0.660   -0.156
+  p45   0.519  0.683   -0.164
+  p50   0.539  0.698   -0.159
+  p60   0.589  0.731   -0.142
+  p70   0.643  0.770   -0.127
+  p80   0.669  0.803   -0.134
+  p90   0.735  0.833   -0.098
+  p95   0.766  0.875   -0.109
+
+  mean diff -0.110, sd of the diff 0.048  -> mostly LEVEL, with a real shape component
+  IQR  ours 0.179  ref 0.222
+  p95-p5 range  ours 0.317  ref 0.422
+
+### The finding: the darkest end is ALREADY RIGHT
+
+p5 differs by 0.004 and p10 by 0.014. **The shadow was never lifted.** What is short is the MIDDLE and the TOP: the
+deficit grows to 0.164 at p45 and only comes back to 0.098 at p90. Our body has 75 per cent of the reference's tonal
+range and the missing quarter is in the midtones.
+
+Every "the shadow is lifted, the shadow must come down" statement in this lane is wrong in its premise. The shadow is at
+the reference's level; the body above it is too dark. Lowering the shadow would have made the picture worse while
+closing the number the station was reporting.
+
+### Why the station said the opposite
+
+The station's shadow statistic is the MEAN OF PIXELS AT OR BELOW p10, not p10 itself. At lift 0.00 that mean is 0.471
+against the reference's 0.458, a 0.013 miss that reads as "nearly right". The station's lit statistic is the mean at or
+above p90, 0.802 against 0.888, a 0.086 miss that reads as "short". Both readings are true and neither is the shape.
+**A two-number station cannot tell a level difference from a range difference, and this lane spent hours treating a
+range difference as a level one.**
+
+### The level-versus-shape answer, stated as asked
+
+It is MOSTLY a level: a constant offset of -0.110 explains the mean and the sd of the residual is 0.048. But it is not
+purely a level, because the offset is near zero at p5 and peaks at p45, which is a COMPRESSION rather than a shift. So
+the right reading is **a level error of about 0.11 with a contrast error layered on it**: a lift for the level, a light
+ratio for the contrast.
+
+By the lift's own measured slope on the median, 0.517 per unit (p50 0.539 at lift 0, 0.849 at lift 0.60), matching the
+reference's median of 0.698 needs **lift about 0.31**. That is a prediction and the next render tests it.
+
+### The p10 attribution rule, recorded because it generalises
+
+**A PERCENTILE IS A VALID COMPARISON STATISTIC AND AN INVALID ATTRIBUTION STATISTIC.** Comparing our p10 with the
+reference's p10 is sound: both are the same percentile of a similar object. Concluding that p10 IS the shadow, and
+therefore lit only by ambient, is not sound, because the bottom of a gradient on a curved form still receives grazing
+light from every light in the scene. That is why the key moved it. This holds for every percentile statistic in the lane
+and for any statistic that names a physical region after a distributional cut.
