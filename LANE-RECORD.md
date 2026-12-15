@@ -16788,3 +16788,38 @@ EDGE (0.65 centre against 0.60 at the limb), which is the opposite of the refere
 The missing term is not a lift, it is a REVERSAL - the body needs to be dense in the middle and thin at the limb, and
 ours is currently the other way round. That is what the limb term has to produce, and the number it has to move is
 edge-minus-centre from -0.046 to +0.166.
+
+## Dec 15 16:3x - THE LIMB ARM IS NULL, AND THE BODY IS OPAQUE (alpha 1.0), WHICH CHANGES THE MECHANISM OF THE DARK PATCH
+
+THE GUARD, in the three parts Main specified, all passed before the arm was believed: (1) the patch applied - `diff`
+against the base shows the declaration and the term and nothing else; (2) the symbol is in the BUILT pck - "uLimbK"
+appears twice in index.pck; (3) the runtime log has zero SHADER ERROR lines. Absence of an error means nothing until
+presence of the change is proved, and it was proved this time.
+
+THE ARM: a grazing-angle emission on the body, `emis += uLimbK * pow(1 - N.V, uLimbP) * vec3(0.95,0.90,0.82)` with
+uLimbK 0.55 and uLimbP 2.0, blossoms hidden in both builds.
+
+| build | >=0.80 | mean | edge minus centre | profile edge -> centre |
+|---|---|---|---|---|
+| BEFORE, cand-key | 0.0% | 0.609 | -0.034 | 0.61 0.60 0.60 0.60 0.60 0.62 0.62 0.63 0.64 0.65 |
+| AFTER, uLimbK 0.55 | 0.0% | 0.610 | -0.025 | 0.61 0.60 0.60 0.60 0.61 0.62 0.63 0.63 0.65 0.64 |
+| REFERENCE | 20.0% | 0.671 | +0.166 | 0.71 0.71 0.69 0.67 0.65 0.64 0.62 0.58 0.56 0.55 |
+
+A 0.55 emission at the grazing surface moved edge-minus-centre by 0.009 against a target of 0.20. NULL, and the reason
+is not yet established - candidates are that the term is not reaching the limb pixels the mask measures (the mask is
+eroded 4 px, so its "edge" is not the geometric silhouette), that N.V at the mask edge is not as grazing as assumed, or
+that the emission is being carried by a different path for the body than for the fins. This is a diagnosis for the
+next run, not a term to tune.
+
+THE FINDING THAT MATTERS MORE: THE PALE BODY'S ALPHA IS 1.0. It is initialised at proc.gdshader:248 and only modified
+in the FIN branch (lines 440-530); the body branch never changes it. That is inconsistent with the earlier explanation
+of the dark patch inside the pale mask as "the moor seen THROUGH a translucent body", because an opaque body cannot
+show what is behind it. The patch is still the moor - but the mechanism is that the moor is IN FRONT of the pale body
+at that point, occluding it, not behind it showing through. THE SKEW FIX SURVIVES unchanged (subtract the moor's
+silhouette from the pale mask, either way), and the mask rule already covers both directions - but the sentence in the
+record that says "through a translucent body" is wrong and this supersedes it.
+
+Consequence for the limb unit: if the body is opaque, a translucent-limb brightening has to come from the SURFACE
+(how the limb is lit and how much of the bright background it covers), not from transmission through tissue. The
+reference's limb may still be transmission - its body may be genuinely translucent - in which case the term we need is
+ALPHA at the limb rather than emission, which is a different arm and the one to try next.
