@@ -17003,3 +17003,36 @@ limb-dark term worth a fifth of the pixel must be multiplied by something that i
 OPERATIONAL: capture timeouts were the box, not the build - 106 stray headless chrome processes and /tmp at 18 GB
 across 4218 entries; after `pkill -9 -f chrome` and a sweep of superseded build dirs the same capture that failed three
 times at 108 s completed in 55 s. Both belong in the instrument beside the three-part guard.
+
+### Dec 15 17:20 - PREDICTIONS WRITTEN BEFORE THE NEXT TWO BUILDS, AND WHICH NUMBERS WERE BOX-AFFECTED
+
+PREDICTION FOR THE ALPHA-ONE ARM (built and guarded, marker ALPHA_ONE_MARKER, capture not yet landed). If the blend is
+the mechanism, forcing ALPHA to 1.0 removes the water's share of every body pixel and the profile should take the
+emission's limb-bright sign: limb UP toward 0.60+0.155 and centre DOWN toward 0.60-0.107, i.e. edge-centre from -0.036
+toward +0.10 to +0.15. If it comes back flat, the blend is not the mechanism and the residual is drawn over the body by
+something other than a straight alpha composite.
+
+PREDICTION FOR THE WATER-HIDDEN ARM, and it must be stated as a SHAPE, not a direction. If the water is a simple
+constant blend, the body's visible share is constant across the frame: every band rises by the same factor and the
+gradient only reweights what is already there. If it is a volume with a path, the share VARIES with the water thickness
+between the camera and the fish - the share should be LARGEST where the fish sits closest to the camera and FALL as the
+fish sits deeper in the tank, so a depth-ordered read of the same body should show the residual share falling with
+distance. The water-hidden render either shows that variation or it does not, and both are information.
+AND THE ARM CHANGES TWO THINGS AT ONCE - it removes the blend and it removes the water's own shading, which may itself
+be most of the gradient being measured - so its profile MUST be normalised to the background in the same frame, with the
+background value printed beside every band. An unnormalised comparison across a background change is not evidence.
+
+GUARD LIMIT FOUND: the marker-in-the-built-pck check works for .gdshader patches because the shader source text is stored
+in the pck. It DOES NOT work for main.gd patches - GDScript is stored compiled, so a NOWATER_MARKER in main.gd returned
+0 hits in the pck while the patch was correctly applied (grep of the source, line 806). A main.gd arm needs a different
+second guard: prove the effect from the frame (a visible change the patch must cause), not from a string in the pck.
+
+BOX-AFFECTED MEASUREMENTS, as a caveat rather than housekeeping. The same capture took 108 s while 106 stray chrome
+processes and 18 GB of /tmp were present and 55 s after the sweep. The browser is pixel-deterministic, so a completed
+capture is not in doubt; what is in doubt is any capture that TIMED OUT and was retried, because the retry is a second
+shot at a loaded box. The arms whose first capture failed and were re-shot are: EMISSION OFF (first attempt timed out),
+ALPHA ONE (three timeouts, still unmeasured), BACKLIGHT 0 (three timeouts, measured on the fourth), SPECULAR 0 (one
+timeout, measured on the retry), WATER HIDDEN (timed out, unmeasured). Every one of them was re-shot with the same
+fresh-port and throwaway-profile discipline, and each completed frame changed in the way its patch requires, so the
+numbers stand as build effects - but the record should not claim they were taken under clean conditions. From here the
+sweep (`pkill -9 -f chrome`, /tmp sweep) runs before every shoot and is part of the instrument.
