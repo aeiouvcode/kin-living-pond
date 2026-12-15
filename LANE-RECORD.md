@@ -14040,3 +14040,40 @@ indicative only.
 CONSEQUENCE: the target is saturation, with hue as a secondary check once saturation is above about 0.20
 and the angle is meaningful. That also explains why the albedo edits moved R-minus-B by only 0.014 - a
 channel-magnitude change cannot create chroma that a later term is removing uniformly.
+
+## The mask is NOT inverted - settled by the eye - and the saturation sweep finds no single desaturator
+
+Main questioned whether the debug split was backwards, since a body filling 16 per cent of its bounding
+box looks wrong. Checked properly rather than argued:
+
+  magenta  11259 px  bbox 194x361 = 70034 px  fill 0.16  aspect 0.54
+  green    41164 px  bbox 287x603 = 173061 px  fill 0.24  aspect 0.48
+
+THE DECISIVE TEST IS THE EYE, because the eye sits on the head and the head is body:
+
+  pixels within 40 px of the eye:  MAGENTA 1750,  GREEN 144
+
+So magenta IS the body and green IS the fins, and Main's alternative reading - that a pearl-scale with a
+large fan tail can have fins 3.7 times the body's area - is the right one. The low fill ratios are
+explained by both regions being sparse within their boxes on a complex silhouette, not by inversion. The
+eye centre itself is in neither region because the eye is a separate mesh that the body/fin discriminator
+does not paint, which is expected.
+
+THE SATURATION NUMBERS THEREFORE STAND: they are measuring the body. Sweep across every probe frame on
+disk, against the reference body's 0.354:
+
+  shipped          0.069     FT_SCALESOFT=1  0.069 (+0.0%)    FT_NOAMB=1  0.066 (-4.7%)
+  FT_NOSPEC=1      0.054     FT_HL=2         0.103 (+49.5%)   FT_WGRADE=0 0.069 (+0.0%)
+  (FT_THICK excluded: it renders the proxy in EMISSION, not the fish.)
+
+- FT_SCALESOFT=1 and FT_WGRADE=0 are BYTE-IDENTICAL to shipped, so proc.gdshader:246's 55 per cent grey
+  mix is not running (uScaleSoft is 0, confirmed by frame rather than assumed) and the post grade is not
+  in the path. Both exclusions are measured.
+- Removing specular or ambient LOWERS saturation, so neither is the desaturator.
+- The largest single gain, FT_HL=2 at +49.5 per cent, still leaves us at a third of the reference.
+
+NO SINGLE DESATURATOR EXISTS. The washout is distributed - a near-neutral albedo plus several
+blue-leaning light contributions each costing a few per cent - which is why every probe moves it by
+single digits and why the albedo edit moved R-minus-B by 0.014. THE CHROMA MUST BE CREATED IN THE ALBEDO,
+NOT UNCOVERED BY REMOVING SOMETHING, and the albedo's own saturation is the one variable never tested as
+a target.
