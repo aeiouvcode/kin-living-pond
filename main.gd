@@ -314,7 +314,7 @@ func _ready():
 		b.pressed.connect(_set_mode.bind(i)); hb.add_child(b); dots.append(b)
 	_set_mode(0)
 	if OS.get_environment("FT_MODE") != "": _set_mode(int(OS.get_environment("FT_MODE")))
-	ft_warp = int(OS.get_environment("FT_WARP"))
+	ft_warp = 900   # ARM: WARP900_MARKER deterministic 900-step sequence at 1/60 before the freeze
 	ft_fs = float(OS.get_environment("FT_FS"))
 	ft_sep = float(OS.get_environment("FT_SEP"))
 	ft_dir = OS.get_environment("FT_SHOT")
