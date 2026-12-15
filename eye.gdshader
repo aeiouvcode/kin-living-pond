@@ -7,6 +7,10 @@ uniform vec3 uCenter = vec3(0.0);
 uniform float uDark = 0.0;
 uniform float uRimW = 0.35;   // the rim-glow weight, so each term in EMISSION can be removed on the shipped path and measured
 uniform float uEyeEmit = 0.02;   // the catchlight's emission scale ON THE SHIPPED PATH - see the census in LANE-RECORD
+uniform float uIrisDebug = 0.0;   // 1 paints the whole eye sphere MAGENTA so its silhouette can be LOCATED rather than computed. The rim
+                                 // check needs the sphere's true projected radius, and computing it from the pupil radius assumes a perspective the
+                                 // protruding sphere does not have - at 0.99..1.0 of the COMPUTED radius the rim band was still reading 0.139 above
+                                 // baseline, which is not a halo but a band that had slipped inside the iris.
 uniform float uEyeFlat = 1.0;   // THE EYE'S DEPTH SCALE, 1 = the sphere. The sphere's radius is 0.0707 against a body half-width of 0.041 at the
                                // eye's station, so it is 1.7 times wider than the head is deep and NO ey_z can embed it - at any centre it protrudes by
                                // most of a radius. Flattening z turns it into a lens clipped by the skin, which is the reference's reading, and it
@@ -227,7 +231,7 @@ void fragment(){
 	float lid = smoothstep(0.5 - blink*1.6 - 0.05, 0.5 - blink*1.6 + 0.05, vL.y*0.5 + 0.5 - 0.0);
 	vec3 skin = mix(vec3(0.88,0.68,0.58), vec3(0.05,0.05,0.08), uDark);
 	col = mix(col, skin, lid*step(0.001, blink));
-	ALBEDO = col;
+	ALBEDO = mix(col, vec3(1.0, 0.0, 1.0), uIrisDebug);
 	// ROUGHNESS DOES NOT DARKEN THE INTERIOR, IT BRIGHTENS IT (Dec 13 15:1x). Swept 0.05 to 0.45 and the interior's mean
 	// luma went 0.220, 0.239, 0.330, 0.418 - a broad specular lobe spreads the bright tank over the whole disc instead of
 	// concentrating it. So the pale interior is not a mirror problem. The blown pixels are the CATCHLIGHTS, and they are

@@ -13057,3 +13057,41 @@ is 0.041, so THE EYE IS 1.7 TIMES WIDER THAN THE HEAD IS DEEP. No value of ey_z 
 centre it either protrudes by most of a radius or sits wholly outside. The fresnel term is being tuned to light a rim that should not exist.
 GEOMETRY FIRST: the eye has to become a LENS - clipped by the skin, no sphere silhouette anywhere - and the fresnel term is only meaningful after
 that. The aim is the reference's reading: a dark pupil, a thin pale rim, and no silhouette.
+
+## Dec 15 11:0x - the fresnel number, the rim check done properly, and the reference's iris colour sampled
+
+### The fresnel term alone, and the rim check that took three attempts to get right
+  S     iris 1.0-1.2  1.2-1.4  1.4-1.6   rim at 0.92..1.0 of the MEASURED silhouette
+  0.0      0.296      0.340     0.395    0.465  (+0.000)
+  1.6      0.340      0.405     0.498    0.518  (+0.054)
+  2.2      0.356      0.432     0.540    0.539  (+0.074)
+  3.0      0.378      0.469     0.589    0.563  (+0.098)
+  REF      0.267      0.508     0.572
+The term has the right SHAPE and lifts the outer band to the reference's value at S = 3.0 (0.589 against 0.572). It also lifts the rim by half as
+much, so Main's condition - the rim must NOT rise - FAILS as built. The iris gains about 0.194 and the rim about 0.098.
+
+THE RIM CHECK TOOK THREE ATTEMPTS AND THE FIRST TWO WERE WRONG IN A WAY WORTH RECORDING:
+  1 at 0.94..1.0 of a COMPUTED radius the band rose +0.101 to +0.175, but the computed radius assumed a perspective the protruding sphere does not
+    have, so the band had slipped inside the iris and was measuring the iris, not the rim.
+  2 at 0.99..1.0 of the same computed radius it rose MORE, +0.139 to +0.219, which is the same error at a smaller band - a tighter band on a wrong
+    centre is still the wrong band.
+  3 the radius was then MEASURED rather than computed, by painting the sphere magenta (uIrisDebug, default 0, no-op) and finding it: bbox 37 x 28 px
+    and area-equivalent radius 15.4 px, against the 18.3 px the pupil arithmetic gave. THE SPHERE'S SILHOUETTE IS NOT WHERE THE PUPIL'S GEOMETRY
+    SAYS IT IS, and every rim check before this one was aimed at the wrong annulus.
+A measurement band computed from a model rather than located in the frame is the same defect as every "nearest and brightest" field this lane has
+retired.
+
+### THE REFERENCE'S IRIS COLOUR, SAMPLED RATHER THAN CHOSEN
+  pupil core 0-0.6        rgb 0.008 0.004 0.012   L 0.007   sat 0.016
+  just outside 0.9-1.05   rgb 0.086 0.086 0.106   L 0.088   sat 0.027
+  ring 1.05-1.2           rgb 0.314 0.300 0.318   L 0.309   sat 0.039
+  ring 1.2-1.4            rgb 0.575 0.510 0.512   L 0.537   sat 0.059
+  ring 1.4-1.6            rgb 0.659 0.567 0.543   L 0.593   sat 0.127
+  skin 1.8-2.2            rgb 0.757 0.616 0.533   L 0.653   sat 0.204
+NOTHING IN THE REFERENCE'S IRIS IS ORANGE. The pupil is essentially black, the ring beside it is a dark NEUTRAL grey, and the pale ring is a neutral
+grey-pink. The warmest thing in the whole sequence is the SKIN at 0.757/0.616/0.533. Our two constants - (0.832,0.492,0.236) and (0.62,0.34,0.16) -
+are wrong in HUE, not merely in value, and no amount of tuning their brightness would have found that.
+THIS ALSO REHABILITATES THE FIRST MATERIAL ATTEMPT'S COLOUR: it was neutral, which is what the reference is, and it failed on LUMINANCE, not on hue.
+The grey disc was the right hue too dark. Recorded because the earlier entry called it "a dead grey disc" without separating the two.
+SO THE IRIS SIDE IS TWO CHANGES AND NOT ONE: the albedo becomes the measured neutrals above, and the luminance lift comes from the fresnel term -
+which cannot be added without the rim rising, which is why the GEOMETRY has to be settled first after all.
