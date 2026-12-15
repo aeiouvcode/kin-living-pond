@@ -15997,3 +15997,39 @@ the honest answer is to move the instrument to the browser for look decisions an
 can prove - geometry, shader compilation, the silhouette, the material index. Nothing about the six axes goes to
 him until the gate passes, because if headless is measuring a software rasteriser then the last-stage grading is a
 measurement of the wrong artifact.
+
+## THE GATE, RUN: headless and the browser agree on DISTRIBUTIONS and disagree on PIXELS
+
+Dec 15. Three attempts, each falsifying the previous pin.
+
+1. FREEZING THE CLOCK: t pinned at 15.1, headless and Chrome 52.0 per cent of pixels apart. The clock is not the
+   state.
+2. PINNING THE INPUT (debug.flag, which sets pos and dir at the start of every step): the pale fish landed 5.5 px
+   and 4.8 px apart between renderers, and 128 px tall in one against 102 in the other. A partial pin: the step
+   still integrates from the pinned start, and what it accumulates per frame differs between a fixed-fps run and a
+   real-time one.
+3. PINNING THE OUTPUT: after the integration, override the position, the orientation, and every fin uniform
+   (uT, uPhase, uAmp, uBend, uLimp, uShim, uPulse) with constants. Nothing the integration accumulated can reach
+   the frame. THAT IS THE PIN THAT WORKS.
+
+With the output pinned, the same mask applied to both, on the pale fish:
+
+  headless  p90 0.973  p99 0.990  max 0.996  >=0.95: 1776 px (18.60%)  largest bright blob 767 px
+  browser   p90 0.976  p99 0.995  max 0.999  >=0.95: 2141 px (22.42%)  largest bright blob 786 px
+
+p90 agrees to 0.003, p99 to 0.005, and the largest bright blob to 2.5 per cent. The count above 0.95 differs by
+20 per cent relative, and the browser's mask is 10996 px against 9549 with its bbox reaching x75 where the
+headless one starts at x131 - an extra pale region, a blossom, inside the browser's mask and not the headless
+one. So the residual is the MASK, not the renderer.
+
+**WHAT THE GATE THEREFORE SAYS.** The six axes are distribution statistics on a mask, and the two renderers
+produce the same distributions to within a few thousandths. HEADLESS IS VALID FOR THE SIX AXES. It is NOT valid
+for pixel-exact claims: 49.4 per cent of pixels inside the fish differ by more than 0.02, so "the artifact is at
+(222,263)" is a statement about one rasteriser and cannot be carried to the browser without its own check.
+
+**AND MAIN'S BLOB ARGUMENT IS FALSIFIED.** "A pose difference moves a feature, it does not grow it five times" was
+the inference that made 1482 px against 285 px look like proof. The unpinned poses produced exactly that fivefold
+difference, and once the pose is pinned the two renderers agree to 2.5 per cent. The blob size was POSE. It is a
+good instinct and it was wrong here, and the corrected statement is: a pose difference can change a feature's
+bright-pixel count by five times on a fish with sharp fin edges, so any such comparison needs the pose pinned
+before it means anything.
