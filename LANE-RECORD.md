@@ -14973,3 +14973,50 @@ chroma slope reversed sign with the new albedo: +0.015 per unit lift, where the 
 
   1. PC ~0.32 at G ~0.878. One render, expected to land hue near 14.6 and restore chroma near 0.1749.
   2. Then the key at ambient 0.8 with the lift at 0.00, reading lit L as headroom against swing.
+
+## Dec 15 11:4x - THE FILL IS NOT THE SECOND ILLUMINANT. Tested and falsified in one render pair.
+
+Main's hypothesis: AMBW takes the ambient from (0.5, 0.52, 0.6) to a neutral (0.54, 0.54, 0.54), so it is a NEUTRAL
+blend, not a "warm" one; a neutral fill and a warm key differ in luminance but not in hue, so the shadow/lit hue split
+should collapse toward the reference's 0.1. Prediction stated before the render: the split collapses, the shadow's hue
+moves toward the lit side's, and the shadow's CHROMA rises because a neutral fill adds no B to dilute max-minus-min.
+PC 0.25 and lift 0.60 held fixed; only FT_AMBW changes.
+
+  configuration              shadow hue  chroma   L      lit hue  chroma   L      SPLIT   swing
+  blue fill    G 0.75           347.3    0.1749  0.622    344.4   0.1969  0.894    2.8    0.272
+  NEUTRAL      G 0.75           355.1    0.1803  0.630    349.5   0.1955  0.897    5.6    0.268
+  blue fill    G 0.90            19.8    0.1359  0.640     27.1   0.1511  0.919    7.3    0.279
+  NEUTRAL      G 0.878           20.4    0.1644  0.637     24.8   0.1662  0.913    4.4    0.276
+  REFERENCE                      14.6    0.1804  0.458     14.5   0.1908  0.888    0.1    0.430
+
+### The chroma half of the prediction was RIGHT
+
+Neutralising the fill raises the shadow's chroma at G 0.75 from 0.1749 to **0.1803, which is 0.0001 from the
+reference's 0.1804**, and at G 0.878 from 0.1359 to 0.1644, a 21 per cent recovery. The blue fill WAS doing part of the
+saturation work by adding B that diluted max-minus-min, exactly as predicted.
+
+### The split half was WRONG, and in both directions
+
+  at G 0.75   neutralising makes the split WORSE:  2.8 -> 5.6
+  at G 0.878  neutralising makes the split BETTER: 7.3 -> 4.4
+
+Neither collapses toward 0.1. **So the fill is not the second illuminant**, and the falsification condition is met: one
+render pair, hypothesis dead. The direction reversing across G also means the split is not a simple function of the
+fill's colour.
+
+### The next candidate, named rather than searched for
+
+The body material has two warm terms that are not the ambient and that reach the LIT side preferentially:
+
+  RIM        RIM = mix(0.3, 0.06, uDark); RIM_TINT = 0.6      already parameterised as uRimT (FT_RIMT)
+  BACKLIGHT  BACKLIGHT = mix(vec3(0.25, 0.14, 0.10), ...)     strongly orange, NO override
+
+A backlight of (0.25, 0.14, 0.10) is a hue of about 16 degrees - **almost exactly the reference's 14.5** - and it lands
+on the lit side and the rim, which is where the lit hue runs 4 to 7 degrees AHEAD of the shadow. That is a better fit
+for a lit-side hue offset than the fill ever was, and it is testable once an override exists.
+
+### Moor control
+
+Moved very slightly with the fill, 0.0108 -> 0.0106 in shadow L. Expected and worth stating: the ambient is a GLOBAL
+light, so the moor is invariant to the pale-only terms (lift, tint) but not to the fill. **The moor is a valid control
+for the albedo and the emission and NOT for the ambient.** Using it as one would have been a false negative.
