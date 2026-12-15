@@ -15810,3 +15810,41 @@ and only the reference can settle it.
 Instruments: every frame in this entry came from a build whose runtime log was checked for SHADER ERROR first,
 and the control frame from the same build is byte-identical to the shipped c22b0bb0, so the hook and debug
 patches are inert when their switches are off.
+
+## THE LOD-0 FIX GRADED AS AN ARM: it removes the square and costs a little on every graded statistic
+
+Dec 15. Main's rule: a change that must be graded as an arm is not an exception to the process. Forced LOD 0 in the
+post pass, everything else shipped, measured against the shipped frame on the validated PALE body mask.
+
+  body (5437 px)      p5      p50     p95     range    sd      SKEW     clip
+  shipped c22b0bb0   0.665   0.764   0.941   0.276   0.092   +0.247   7.2%
+  LOD-0 fix          0.675   0.770   0.944   0.270   0.093   +0.265  10.8%
+  REFERENCE          0.453   0.698   0.875   0.422   0.134   -0.292     -
+
+  fin (13824 px)      p5      p50     p95     range    sd      hf (laplacian sd)
+  shipped            0.810   0.899   0.998   0.189   0.059   0.0479
+  LOD-0 fix          0.826   0.912   1.000   0.174   0.057   0.0456
+
+**IT MOVES AWAY, ON EVERY AXIS THAT IS GRADED.** The body's skew goes +0.247 to +0.265 against the reference's
+-0.292; the range goes 0.276 to 0.270 against 0.422; clipped body pixels go from 7.2 per cent to 10.8 per cent,
+which is half again as many and matters because the contrast programme was already clip-limited. The fin does not
+sharpen either: its range NARROWS 0.189 to 0.174 and its high-frequency energy falls 0.0479 to 0.0456. It gets
+brighter and flatter, not sharper.
+
+RETRACTION - I called this fix a sharpening in the addendum and that was a reading of the MAGNITUDE of the change
+without its SIGN. 6310 fin pixels change, and I reported that they change, and I then described the direction from
+the shape of the numbers rather than from a statistic. The statistic says the opposite. Same error as the NaN
+flag used as a black-pixel test: an instrument that reports "something changed" is not an instrument that reports
+which way.
+
+So by Main's own criterion the SURGICAL variant comes back on the table with evidence behind it: the auto LOD is
+doing something the frame was tuned with, and forcing LOD 0 buys the square at a measurable cost on skew, range
+and clip. Bounding the derivative keeps the sampling everywhere it is sane and removes it only where it bites.
+
+INSTRUMENT CAVEAT, stated rather than buried: this instrument reproduces the REFERENCE row of the record exactly
+(0.422 range, 0.134 sd, -0.292 skew), so its reference side is the one that produced the recorded numbers and the
+DIRECTION above is trustworthy. It does NOT reproduce the recorded shipped row (the record has 0.3170 / 0.1058 /
++0.511 where this measures 0.276 / 0.092 / +0.247), so the recorded shipped row was produced on a different frame
+or a different mask and the two rows are not interchangeable. The shipped-versus-fix comparison is like for like
+under one instrument, which is what the decision needs; the absolute shipped numbers should be re-derived before
+any of them is quoted again.
