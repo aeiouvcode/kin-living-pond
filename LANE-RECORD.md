@@ -17775,3 +17775,28 @@ WHAT THE TWO ROWS DECIDE, stated before either exists:
 THE PIXEL COUNTS PER BAND GO BESIDE BOTH ROWS, because the reference's counts run 6934 down to 1006 - a 7:1 ratio from limb
 to centre - and a much flatter count profile on our side would explain part of any luminance difference before luminance is
 even involved.
+
+### Dec 17 02:2x - THE PRE-REGISTERED MASK RULE FAILED, AND IT FAILED INFORMATIVELY
+
+The rule was: fins are thin and the body is thick, so a morphological opening separates them. Measured, on the isolated
+pearl/proc class mask at 824x1830:
+  class mask            463,752 px
+  generous, 5x5 opening 461,808 px   (0.4 per cent removed)
+  strict, 11x11 opening 461,664 px   (0.5 per cent removed)
+AN 11x11 OPENING REMOVED HALF A PER CENT. There is nothing thin in this mask to remove, so the rule's premise is false for
+this object and the arm is VOID by the pre-registered criterion rather than by a judgement made afterwards.
+
+WHY, AND IT IS THE SAME SHADER FACT THAT BROKE THE COMPOSITE FRAME: isolation.gdshader and matidx.gdshader force ALPHA = 1.0
+with depth_draw_always, so every mesh paints the area of its GEOMETRY. The caudal sheets are single-surface quads; painted
+at alpha 1 they are SOLID RECTANGLES, not thin sheets. So the class mask is the union of the fish's geometry quads, which is
+why it covers 31 per cent of the frame and why an opening cannot find a fin.
+WHAT THE MASK IS, STATED PLAINLY: it is an upper bound on where the fish's meshes are, not a picture of the fish. It is
+sound for answering "which mesh owns this pixel", which is what the isolation was for, and it is NOT sound for a body-shape
+measurement, which is what a depth transform needs.
+
+THE BODY-ONLY MASK NEEDS A NODE-ROLE CLASS, NOT A MORPHOLOGICAL FILTER: procfish.gd builds the body and the caudal sheets as
+separate meshes, so the class key can carry the role as well as the owner and the material - `pearl/body/proc` against
+`pearl/fan/proc`. That is a small build change to _matidx_key, and it gives a body mask that is a body rather than a union
+of quads.
+UNTIL THEN NO ROW IS QUOTED FOR OUR FISH. The +0.009 measured over the full class mask is not a falloff measurement at all -
+it is the luminance profile of a mask that includes solid fin quads, which is not the object the reference's mask is.
