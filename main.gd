@@ -1024,7 +1024,7 @@ func _set_mode(i: int):
 				# far blossoms dropped below the brightness mask and left the near ones carrying the measurement.
 				# A change that cannot be shown to work and costs a settled property is not kept.
 				mt.albedo_color = Color(lerpf(0.86, 1.0, near), lerpf(0.88, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.72, 0.97, near))
-				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
+				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50   # must stay BELOW the fish body 60 (see _make_model_fish): the canopy is behind the fish in z but draws last, which is what painted blossoms over the moor
 				mi.material_override = mt; add_child(mi)
 				mi.visible = OS.get_environment("FT_NOBLOSSOM") == ""   # SHIPPING-CONFIG: the MAP BUILD hide is now opt-in
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
@@ -1310,6 +1310,12 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	var pivot := Node3D.new(); pivot.rotation.y = PI; pivot.scale = Vector3.ONE * 3.8; f.node.add_child(pivot)
 	var mi := MeshInstance3D.new(); mi.mesh = (model_mesh_pale if kind == "pearl" else model_mesh); mi.position = Vector3.ZERO; mi.extra_cull_margin = 2.0
 	var sm := ShaderMaterial.new(); sm.shader = model_shader
+	# FISH DRAWS AFTER THE CANOPY (Dec 17 02:3x). The blossom field is already BEHIND both fish in z (-10.5..-8.2 for the
+	# clusters, -6.5 for the front stratum, against NEAR_Z -2.9 and FAR_Z -5.8), but every transparent material draws in
+	# render_priority order and the blossoms carry 50, so they painted over the fish regardless of depth. This value must stay
+	# ABOVE the blossom field's render_priority (main.gd:1027) or the canopy covers the moor again. Raising the blossoms' own
+	# priority is not an option: 50 is what keeps them above the post overlay (395503c).
+	sm.render_priority = 60
 	sm.set_shader_parameter("uDark", 1.0 if kind == "moor" else 0.0)
 	# THE FISH INDEX AND THE DUMP GATE, SET WHERE THE FISH IS ACTUALLY PAINTED (Dec 15 16:4x). _make_fish
 	# returns _make_model_fish for the procedural path, and THIS sm is the material that reaches the render -

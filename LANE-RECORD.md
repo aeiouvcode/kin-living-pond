@@ -18247,3 +18247,32 @@ fire, only a constant that a later commit changed back.
 THE FIX IS THEREFORE ONE PAIR OF NUMBERS, not a new mechanism: put the field behind FAR_Z and the ordering is restored for both
 fish. It also means the pink ellipses Main saw on the moor's flank are the same defect and one fix covers both, as Main
 suspected - they are blossoms drawn from a field that is entirely in front.
+
+### Dec 17 02:5x - CORRECTION TO MY OWN REPORT: THE FIELD WAS NEVER IN FRONT. THE DRAW ORDER WAS.
+
+I told Main the blossom field sat entirely in front of both fish and that the fix was a z remap of the 0463cbc kind. THAT WAS
+WRONG, and I checked it before applying it, which is the only reason a wrong fix did not land.
+
+WHAT THE CODE ACTUALLY SAYS:
+  main.gd:961  "z": -7.153 + 1.4516 * rng.randf_range(zlo, zhi)   with zlo/zhi -2.3..-0.7  ->  -10.49 .. -8.17
+  main.gd:983  var z = (-6.5 + zold) if front else c["z"] + zold
+  main.gd:16-17  NEAR_Z -2.9, FAR_Z -5.8, camera +3.2
+The cluster z is already MAPPED through the 0463cbc transform, and the front stratum at -6.5 is also behind FAR_Z -5.8. So the
+whole canopy was already behind both fish. The 0463cbc fix was never lost.
+
+THE REAL CAUSE IS RENDER ORDER, and it is one number: every transparent material draws in render_priority order, the blossoms
+carry 50 (main.gd:1027, set deliberately in 395503c so they stay above the post overlay), and the fish body material carried
+the default 0. So the canopy drew LAST and alpha-blended over both fish no matter what its z was. That is why a crisp five-petal
+blossom sat on the moor's head with its edges intact - it was painted on top, not seen through.
+
+FIX APPLIED AND VERIFIED BY FRAME: sm.render_priority = 60 on the fish body material, so the fish composites after the canopy.
+The frame shows the moor's head clean, no blossom over it, no pink petals on its flank, and the canopy reading as a layer BEHIND
+the fish. The reason is written AT BOTH VALUES, as Main required: at main.gd:1312-1319 the 60 and why it must stay above the
+blossoms' 50, and at main.gd:1027 the 50 and why it must stay below the fish and above the post overlay.
+
+WHAT THIS SAYS ABOUT THE EARLIER ENTRY: my reading of main.gd:919-920 was of the UNMAPPED bounds. The mapping on line 961 is what
+reaches the render, and I read the constant without following it to its use. A constant is not a value until you see where it
+goes - the same error shape as the ARM-marker defaults, one level down.
+
+ACCEPTANCE MET, both halves: no blossom over the moor, and the blossoms are the same apparent size as before the change, because
+nothing about z or radius moved.
