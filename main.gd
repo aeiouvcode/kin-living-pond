@@ -1820,6 +1820,22 @@ func _mask_dump_all(dir: String) -> void:
 		img.save_png(fn)
 		var px := img.get_data()
 		print("MASKMASK wrote %s" % fn)
+	# BODY-ONLY AND FIN-ONLY, using the per-vertex fin id that procfish.gd already writes into the vertex colour's blue
+	# channel. No geometry change: the signal was already there.
+	for role in [1, 2]:
+		for m in meshes:
+			var kk := _matidx_key(m)
+			var mine2: bool = (kk == "pearl/body/proc.gdshader")
+			var sm2 := ShaderMaterial.new(); sm2.shader = iso
+			sm2.set_shader_parameter("uCol", Vector3(1, 1, 1) if mine2 else Vector3(1, 0, 1))
+			sm2.set_shader_parameter("uRole", float(role))
+			var prev2 = m.material_override
+			m.material_override = sm2
+			m.visible = mine2
+			matidx_prev.append([m, prev2])
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(dir.path_join("pearl_role%d.png" % role))
+		print("MASKMASK wrote %s" % dir.path_join("pearl_role%d.png" % role))
 	for rec in matidx_prev: rec[0].material_override = rec[1]
 	matidx_prev.clear()
 	for m in meshes: m.visible = true

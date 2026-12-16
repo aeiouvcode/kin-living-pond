@@ -10,7 +10,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_always, blend_mix;
 uniform vec3 uCol = vec3(1.0, 1.0, 1.0);
+// uRole: 0 all, 1 BODY ONLY, 2 FIN ONLY. THE PER-VERTEX SIGNAL ALREADY EXISTS: procfish.gd writes the fin id into the
+// vertex colour's BLUE channel (Color(b, a, fid/8.0, 1.0)) and procfish.gd itself separates body from fin with
+// `if cols[k].b > 0.001: continue`. So no geometry change is needed to measure a body.
+uniform float uRole = 0.0;
 void fragment() {
+	if (uRole > 0.5 && uRole < 1.5 && COLOR.b > 0.001) discard;   // body only
+	if (uRole > 1.5 && COLOR.b <= 0.001) discard;                 // fin only
 	ALBEDO = uCol;
 	EMISSION = vec3(0.0);
 	ALPHA = 1.0;
