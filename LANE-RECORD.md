@@ -18152,3 +18152,25 @@ STILL WRONG IN THIS FRAME, and now separately visible without the clip hiding it
 navy patch with straight edges at the tail junction - a facet boundary, not shading.
 
 FRAME METADATA, as Main requires from now on: FOV 49, canopy ON, scene 0, build = 7d18de1 + shipping-config probe 1 + uLimbK 0.
+
+### Dec 17 02:2x - THE CAMERA PROBE: FOV AND THE DEPTH STATIONS ARE ONE UNIT, NOT TWO KNOBS
+
+PROBE: FOV 49 -> 40 with the depth stations untouched, everything else identical to the limb-off build. FOV 40, canopy ON,
+scene 0. Result: THE FISH GETS BIGGER AND MORE CROPPED, not smaller. Narrower field of view magnifies at a fixed station.
+
+WHY THE PROBE CANNOT ANSWER "WHICH CAMERA IS BETTER": the stations are derived AT FOV 49. The block says so in its own comment -
+"At FOV 49 in a 412 px frame the apparent width of a fish is proportional to 1/(CAMZ - z), and the reference's two fish measure
+0.329 and 0.223 of frame width, which is z -2.9 and z -5.8". So NEAR_Z and FAR_Z are the solution to an equation that has 49 in
+it. Running them at 40 breaks the derivation and the fish land larger than the reference target. The two knobs are one unit and
+must be judged as one frame against the reference video's composition, not ablated against each other.
+
+AND A COMPOSITION FACT THAT OUTRANKS THE ARGUMENT: the reference video is 960x720 LANDSCAPE and the build is 412x915 PORTRAIT.
+Fish-width-as-a-fraction-of-frame is not the same measurement in those two aspect ratios, so the 0.329/0.223 target was derived
+across an aspect change and is weaker than it looks. That is worth knowing before anyone reverts or re-derives the stations.
+
+DECISION RECORDED: leave the camera unit alone for now. It is deliberate reference work, it is coherent at 49, and half-reverting
+it (FOV only) is strictly worse than either end. The camera gets a frame against the reference composition as its own unit, after
+the canopy and the tone clip, not before - and Main's reason for putting it first (that everything else is judged through it) is
+answered differently: every frame in this record now carries FOV and canopy, so a judgement made at 49 is labelled as one at 49.
+
+Frame metadata: FOV 40, canopy ON, scene 0, build = 08daa32 + FOV 40 (probe).
