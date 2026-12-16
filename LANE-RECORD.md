@@ -17888,3 +17888,25 @@ ORDER FOR THE NEXT SESSION, in this order and no other:
 NOT DONE TONIGHT, deliberately: the split is a geometry change to the thing the whole lane is trying to make look right, and
 starting it at the end of a long session with no window to check the result would be the exact mistake this lane has been
 removing all night.
+
+### Dec 17 03:2x - MAIN'S THIRD OPTION, RECORDED: A MEASUREMENT-ONLY ISOLATION PASS
+
+Before the split is attempted, the safer alternative is now on the record, and it is the one to reach for if the split proves
+visible: KEEP THE SINGLE MESH AND RENDER A SEPARATE ISOLATION PASS FOR MEASUREMENT ONLY - a second material or debug draw
+that emits the body without the fins. It never reaches the scored path, so it cannot change how the fish looks, and it gives a
+body mask without touching the geometry this lane has spent days tuning. More code than the split, and safer.
+
+WHAT IT NEEDS TO WORK, checked before it is built rather than assumed: the shader has to be able to tell a body fragment from
+a fin fragment, and with one surface that means a per-vertex signal - a custom attribute, a UV channel, or a position-based
+region test. If procfish.gd already writes a distinguishing attribute the pass is small; if it does not, the pass needs the
+split anyway to know which vertices are which, and then the split is the cheaper route and the third option collapses into it.
+So the FIRST thing to check next session is whether the mesh carries a per-vertex signal that separates body from fin, and the
+answer decides between the two routes.
+
+THE DECISION RULE, written before either route is tried:
+  if the mesh carries a body/fin per-vertex signal -> build the measurement-only pass, touch no geometry, ship nothing visible.
+  if it does not -> split the meshes, and accept that it is a VISUAL change until a same-crop before/after says otherwise.
+  if the split proves visible -> fall back to the measurement-only pass anyway and derive the signal from the split's vertex
+  ranges without changing what is drawn.
+AND IN ALL THREE CASES THE PLANT IS THE SAME: the body mask must be a compact mass whose bbox does not span the frame, the
+isolation must show zero magenta, and the row must be quoted with proc-v1 and its mask method beside it.
