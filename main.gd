@@ -251,6 +251,7 @@ func _ready():
 	for k in ["moor", "pearl", "pearl2"]:
 		if OS.get_environment("FT_ONLYMOOR") != "" and k != "moor": continue
 		var f := _make_fish("pearl" if k == "pearl2" else k, fish_counter)
+		f.node.set_meta("owner", k)   # ARM: NODEID - the matidx pass names an owner from this
 		fish_counter += 1
 		f.dir = Vector3(1 if rng.randf() < 0.5 else -1, 0, 0.2).normalized(); f.phase = rng.randf() * 6.0; f.seed = rng.randf() * 100.0
 		f.quat = _basis_for(f.dir).get_rotation_quaternion()
@@ -1705,15 +1706,26 @@ func _poke(f: Fish, w: Vector3):
 			o.pending = o.pos.distance_to(f.pos) * 0.5 + rng.randf_range(0.05, 0.45); o.pend_from = f.pos
 	if mode == 1 or mode == 0: say(["Too touchy...", "Hey!", "Rude."][rng.randi() % 3], 1.5)
 
+func _matidx_owner(m: Node) -> String:
+	var n := m
+	while n != null:
+		if n.has_meta("owner"): return str(n.get_meta("owner"))
+		n = n.get_parent()
+	return "world"
+
+
 func _matidx_key(m: MeshInstance3D) -> String:
 	var mat = m.material_override
 	if mat == null and m.mesh != null and m.mesh.get_surface_count() > 0:
 		mat = m.mesh.surface_get_material(0)
-	if mat == null: return "none"
+	if mat == null: return _matidx_owner(m) + "/none"
+	var kind := "none"
 	if mat is ShaderMaterial and mat.shader != null:
 		var rp: String = mat.shader.resource_path
-		return rp.get_file() if rp != "" else "shader(embedded)"
-	return mat.get_class()
+		kind = rp.get_file() if rp != "" else "shader(embedded)"
+	else:
+		kind = mat.get_class()
+	return _matidx_owner(m) + "/" + kind
 
 
 func _matidx_apply(mode: int) -> void:
@@ -1744,6 +1756,10 @@ func _matidx_apply(mode: int) -> void:
 	keys.sort()
 	var idx_of := {}
 	for i in keys.size(): idx_of[keys[i]] = i + 1
+	var counts := {}   # ARM: NODEID - counted BEFORE the override; after it every key re-resolves to the matidx shader
+	for m in meshes:
+		var kc := _matidx_key(m)
+		counts[kc] = int(counts.get(kc, 0)) + 1
 	for m in meshes:
 		var k := _matidx_key(m)
 		var prev = m.material_override
@@ -1752,10 +1768,7 @@ func _matidx_apply(mode: int) -> void:
 		matidx_prev.append([m, prev])
 		m.material_override = sm
 	for k in keys:
-		var n_nodes := 0
-		for m in meshes:
-			if _matidx_key(m) == k: n_nodes += 1
-		print("MATIDX %2d %-22s %d nodes" % [idx_of[k], k, n_nodes])
+		print("MATIDX %2d %-34s %d nodes" % [idx_of[k], k, int(counts.get(k, 0))])
 	print("MATIDX mode 1: %d materials over %d meshes, %d canvas items hidden" % [keys.size(), meshes.size(), canv.size()])
 
 
@@ -1836,7 +1849,7 @@ func _process(dt: float):
 		if n.position.y > 1.4: n.position.y = -1.4
 	water_mat.set_shader_parameter("uTilt", tilt)
 	ft_fr += 1
-	if ft_matidx.size() > 0 and ft_shots.size() > 0 and ft_fr == int(ft_shots[0]) - 1:
+	if ft_matidx.size() > 0 and t >= 15.0:   # ARM: NODEID - fires after the warp; a web build renders too few frames for a counter
 		_matidx_apply(ft_matidx.pop_front())
 	if ft_shots.size() > 0 and ft_fr >= int(ft_shots[0]):
 		ft_shots.pop_front()
