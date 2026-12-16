@@ -18130,3 +18130,25 @@ are SMALLER, they BUNCH into dense clusters instead of sitting as single flowers
 are a pink-magenta dot. So it is scale, distribution and centre colour - and each of those can be changed without the others,
 which means each needs its own frame.
 
+
+### Dec 17 02:2x - LIMB13 OWNS BOTH THE WHITE RING AND THE TONE CLIP
+
+PROBE: made the limb emission a uniform (uLimbK, default 0.0 for the probe, arm value 1.3) and exported on the shipping-config
+base from probe 1. FOV 49, canopy ON, scene 0, three shots.
+
+  limb ON  (1.3)  near-white 0.081 0.095 0.097   pale body flat white, hard white ring round the moor's mouth
+  limb OFF (0.0)  near-white 0.030 0.015 0.016   moor reads as a smooth dark fish with a proper eye, no ring, pale body soft cream with visible fins
+
+THE RING IS GONE AND THE BODY IS NOT WHITE. One term owned both defects, and it is the term the record says was added to chase
+the reference's falloff - `emis += 1.3 * fnL` where fnL is a grazing-angle ramp, so it fires hardest exactly at the silhouette
+edge, which is why a dark fish got a bright white outline.
+
+WHAT THIS MEANS FOR THE FALLOFF WORK: the term that produced the "first right-signed profile" is the term that wrecked the
+picture. That is not a tuning question any more - the falloff number it moved and the ring it drew are the same pixels. Any
+future claim about the falloff has to say which limb coefficient it was measured at, and the record's +0.125/+0.173 rows were
+all measured at 1.3.
+
+STILL WRONG IN THIS FRAME, and now separately visible without the clip hiding it: the canopy confetti, and the pale fish's dark
+navy patch with straight edges at the tail junction - a facet boundary, not shading.
+
+FRAME METADATA, as Main requires from now on: FOV 49, canopy ON, scene 0, build = 7d18de1 + shipping-config probe 1 + uLimbK 0.

@@ -159,6 +159,7 @@ uniform float uHueRot = 0.0;   // degrees, positive rotates toward orange
 // ALBEDO*light and a monotone remap of ALBEDO is a monotone remap of the body. k = 1.0 is the shipped value.
 uniform float uCont = 1.0;
 uniform float uContP = 0.62;   // pivot, in the body's own luminance band
+uniform float uLimbK = 1.3;   // LIMB13 coefficient: 1.3 is the arm value, 0.0 removes the term
 uniform float uRimT = -1.0;
 uniform float uSpecB = 0.40;   // pale body SPECULAR, shipped 0.40
 uniform float uRoughB = 0.45;  // pale body ROUGHNESS, shipped 0.45
@@ -727,7 +728,7 @@ void fragment(){
 		emis += uDark * vec3(0.17, 0.20, 0.46) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.2);
 		float nvv = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float fnL = clamp((nvv - 0.035) / 0.159, 0.0, 1.0);
-	emis += 1.3 * fnL;   // ARM: LIMB13_MARKER  limb-weighted emission coefficient 1.3
+	emis += uLimbK * fnL;   // ARM: LIMB13_MARKER, now a uniform so the term can be ablated; shipped value was 1.3
 	EMISSION = emis;
 		if (uThickDbg > 0.5) {
 			float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
