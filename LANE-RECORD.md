@@ -18385,3 +18385,21 @@ entry's arm established. The code default is 0.0. Either the default was reverte
 describes an arm that never became the default. Either way: every blossom in every frame tonight is the same size, and a canopy
 of identical flowers is exactly what reads as texture rather than as flowers. That is a second lever on the same defect and it
 is free - the arm that measured 1.5 is already in the record.
+
+### Dec 17 03:3x - PRE-REGISTERED: THE TWO CANOPY LEVERS IN ONE EXPORT, WITH WHAT EACH MUST SHOW
+
+BEFORE THE EXPORT, as Main requires. One probe, two levers, two separate statistics read off the same frame:
+  lever A  size multiplier 1.0 -> 1.8 at main.gd:1068 (world ratio 0.117 against a 0.21-0.40 target, lower end)
+  lever B  bspread 0.0 -> 1.5 at main.gd:1064 (the Dec 14 arm's measured value; the default is a stale 0.0)
+
+PREDICTION, numbers first:
+  median core diameter   14.2-17.1 px  ->  25.6-30.8 px   (a factor of about 1.8; anything below 1.5x means the multiplier
+                         did not reach the render and the next job is to find where the radius is consumed)
+  p10-to-p90 spread      currently ~1.9x (and mostly an artefact of merged clusters). With bspread 1.5 the size_f draw is
+                         log-uniform over +-1.5, so the span should widen well past 2.5x and move toward live's 4.4x
+                         (45 to 196 px). If the median moves 1.8 and the span stays under 2.5x, bspread did not take.
+VOID CRITERION: if both statistics fail, the probe says nothing about the canopy and the export is a harness failure, not a
+result. If exactly one moves, the other lever is a separate finding and gets its own line.
+
+ALSO TO BE MADE TRUE IN THE SAME COMMIT: the bspread comment four lines above the value says "DEFAULT NOW 1.5" while the code
+says 0.0. Whichever way this lands, the comment must state the value that is actually there and what it was measured against.
