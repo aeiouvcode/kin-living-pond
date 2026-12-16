@@ -814,7 +814,8 @@ func _world_dims():
 func _set_mode(i: int):
 	mode = i; var m: Dictionary = MODES[i]
 	_world_dims()
-	water_mat.set_shader_parameter("uTop", Vector3(m["top"].r, m["top"].g, m["top"].b)); water_mat.set_shader_parameter("uBot", Vector3(m["bot"].r, m["bot"].g, m["bot"].b))
+	var WLK := 1.10   # ARM: WLIFT10_MARKER water-only lift trimmed
+	water_mat.set_shader_parameter("uTop", Vector3(m["top"].r, m["top"].g, m["top"].b)*WLK); water_mat.set_shader_parameter("uBot", Vector3(m["bot"].r, m["bot"].g, m["bot"].b)*WLK)
 	water_mat.set_shader_parameter("uRays", m["rays"]); water_mat.set_shader_parameter("uSurf", m["surf"]); water_mat.set_shader_parameter("uDark", m["dark"])
 	post_mat.set_shader_parameter("uBg", Vector3(m["top"].r, m["top"].g, m["top"].b))
 	post_mat.set_shader_parameter("uWaterGrade", float(OS.get_environment("FT_WGRADE")) if OS.get_environment("FT_WGRADE") != "" else 1.0)
