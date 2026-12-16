@@ -17485,3 +17485,27 @@ whose instrument was broken - not as evidence that anything is 440,086 pixels.
 WHAT IS NOT DONE: the GDScript side still assigns positions, so no real mask has been written in the new format yet. The
 pass must emit its output name-keyed - one named mask per class plus the provenance record - before any real frame is saved.
 Until then the only artifacts are the format, the plants and the void marker.
+
+### Dec 17 00:2x - THE EMISSION ABLATION'S ANSWER, READ BACK FROM THE RECORD, AND THE SUPERSEDED REPO
+
+THE QUESTION MAIN ASKED AT 20:55 AND THE ANSWER, taken from the lane's own table rather than from recollection:
+  REFERENCE          0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552   +0.173   share 20.0%
+  x1.3               0.732 0.752 0.742 0.727 0.717 0.713 0.696 0.649   +0.083   28.5%
+  x1.3 EMISSION OFF  0.603 0.594 0.594 0.594 0.604 0.610 0.611 0.620   -0.018    0.0%
+  emission part     -0.129 -0.159 -0.148 -0.133 -0.114 -0.102 -0.085 -0.029
+THE SHARE DID FALL AS THE CENTRE CAME DOWN - 28.5 to 0.0, past the 20 per cent target - so the share and the profile are NOT
+in conflict. They move together, because the emission is the only thing producing either. With it off the body is FLAT, 0.603
+to 0.620 across the whole width.
+WHAT THAT MEANS FOR THE GAP: the reference's falloff is not going to come from that term's AMPLITUDE. At 28.5 per cent share
+we have +0.083 and need +0.173; at 0 per cent we have none. Amplitude alone cannot buy falloff without also buying share, and
+the reference has both. The missing piece is SHAPE IN THE BODY under the additive term, which the emission-off row shows the
+body does not have.
+
+SUPERSEDED REPO, RECORDED SO NO INVENTORY CHASES IT: kin-goldfish is the Dec 2 first playable and is superseded by
+kin-living-pond. Its Pages is off with an index.html committed. Nothing to fix; it is the old repo.
+
+STATE OF THE LIVE PAGE, WHICH IS THE POINT: kin-living-pond's last commit is 97b9496 on 2026-12-11. Nothing in this lane is
+live. The one thing here that would make the page better today is arm-cont08 - centre matched to 0.001, edge-centre +0.159
+against the reference's +0.173 - and it cannot be certified, because its band row was measured over an identity mask whose
+array is gone and whose instrument cannot separate the pale body from the moor. The instrument work was not optional; it is
+also not an outcome, and this line says so rather than dressing it up.
