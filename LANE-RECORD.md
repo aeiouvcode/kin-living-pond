@@ -18221,3 +18221,29 @@ aspect-stable anchor described above. Reverting got the picture back to a sane s
 having the right size.
 
 Frame metadata: FOV 49, canopy ON, scene 0, limb 0, build = a9efbc1 + canopy probe.
+
+### Dec 17 02:4x - THE OCCLUSION "GATE": IT WAS NEVER A GATE, IT WAS A DEPTH ORDER THAT LANDED AND WAS UNDONE THE SAME DAY
+
+Main asked which of three it was - never wired, wired and lost, or firing on a stale condition. It is the second, with the
+timestamps:
+
+  5611b3e  12 Dec 06:43  the reference measurement: no pale blossom over the dark moor in 34 frames (median 4 px); "the fix is
+                         depth order - the blossom field behind the fish body - not a carrier"
+  0463cbc  12 Dec 06:46  THREE MINUTES LATER: "blossom field moved behind both fish by deepening the tank to -12 (field -11..-6.5,
+                         apparent size held, spread scaled)" - the fix lands
+  ac7057b  12 Dec 14:07  "composition at 1:1: the canopy was one connected sheet ... separated slots with smaller clusters ..."
+                         - and this commit reintroduces the field z bounds at -2.3 to -0.7
+
+CURRENT STATE, which is why a blossom sits on the moor's head: the blossom field is at z -2.3..-0.7 (main.gd:919-920) and the
+two fish are at NEAR_Z -2.9 and FAR_Z -5.8 (main.gd:16-17). The camera is at +3.2, so LESS negative is NEARER: the ENTIRE field
+is in front of BOTH fish. Every blossom draws over both of them, by construction, and the front stratum is not a special case -
+it is the whole canopy.
+
+SO THE DEFECT IS A LOST ORDERING, NOT A MISSING CHECK. ac7057b is a composition commit - canopy coverage, cluster separation,
+touch targets - and it restored the pre-0463cbc z bounds as part of that work, with no reference to the occlusion finding from
+eight hours earlier. Nothing in the code records that the two were related, which is why it survived: there was never a gate to
+fire, only a constant that a later commit changed back.
+
+THE FIX IS THEREFORE ONE PAIR OF NUMBERS, not a new mechanism: put the field behind FAR_Z and the ordering is restored for both
+fish. It also means the pink ellipses Main saw on the moor's flank are the same defect and one fix covers both, as Main
+suspected - they are blossoms drawn from a field that is entirely in front.
