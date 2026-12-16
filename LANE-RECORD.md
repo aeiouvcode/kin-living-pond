@@ -18276,3 +18276,35 @@ goes - the same error shape as the ARM-marker defaults, one level down.
 
 ACCEPTANCE MET, both halves: no blossom over the moor, and the blossoms are the same apparent size as before the change, because
 nothing about z or radius moved.
+
+### Dec 17 03:0x - IS THE FISH STILL INSIDE THE POST GRADE? YES, AND THE NUMBER SAYS WHY THE QUESTION WAS RIGHT TO ASK
+
+Main asked whether the fish at render_priority 60 had left the post grade. ANSWER: NO. The post overlay is not a 3D quad and
+never was in this code - it is a CanvasLayer:
+
+  main.gd:277  var pl := CanvasLayer.new(); pl.layer = 5; add_child(pl)
+  main.gd:278  var cr := ColorRect.new(); ... full rect
+  main.gd:279  post_mat = ShaderMaterial.new(); post_mat.shader = load("res://post.gdshader"); cr.material = post_mat
+
+A CanvasLayer draws after the whole 3D scene, so no 3D material's render_priority can place anything above it. render_priority
+orders objects WITHIN the 3D transparent pass only. So the fish at 60 is still inside the grade, and the canopy at 50 is also
+inside it, and neither number ever had anything to do with the overlay.
+
+WHICH MEANS THE COMMENT ON 395503c IS WRONG ABOUT ITS OWN EFFECT. That commit changed the blossoms from -1/3 to 50 with the
+message "draw after the post overlay - they were painted over by it". Against a CanvasLayer at layer 5 that cannot be what 50
+did: it reordered the blossoms against the water, the glass and the fish, all inside the 3D pass. Whatever fixed the symptom,
+it was not escaping the overlay. That comment is now the second entry tonight whose stated reason does not survive contact
+with the code, and it is the reason I believed the ordering constraint was three-way when it was only two.
+
+MEASURED, to answer the visual question as well: with the post overlay forced off and everything else identical, the frame mean
+goes 0.698-0.705 -> 0.690-0.698, about 1 per cent. The grade is gentle and full-screen, so it touches the fish, but it is not
+what makes the moor read harder. That difference is the pose and the darker backdrop now that the canopy sits behind the fish
+instead of over it - the same fish against a different surround reads differently, which is a perceptual fact and not a
+material one.
+
+THE THREE-WAY CONSTRAINT MAIN POSED DOES NOT EXIST: canopy, then fish, then overlay is already what the engine does, because the
+overlay is a layer above the whole 3D pass. Two numbers inside the 3D pass, one CanvasLayer above it, no collision. No fourth
+number needed, and no re-grade needed.
+
+CLAUSE ADDED AT THE 60, as Main asked: that it also places the fish relative to the post overlay - which here means it does not,
+because the overlay is a CanvasLayer at layer 5 and 3D priorities cannot reach it.
