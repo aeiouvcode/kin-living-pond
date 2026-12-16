@@ -17509,3 +17509,45 @@ live. The one thing here that would make the page better today is arm-cont08 - c
 against the reference's +0.173 - and it cannot be certified, because its band row was measured over an identity mask whose
 array is gone and whose instrument cannot separate the pale body from the moor. The instrument work was not optional; it is
 also not an outcome, and this line says so rather than dressing it up.
+
+### Dec 17 00:4x - THE RE-MEASURE ATTEMPT, AND WHY THE MASK STILL CANNOT BE BUILT: THE EYE QUAD PAINTS THE WHOLE BODY
+
+I tried to re-measure arm-cont08's band row with the per-node instrument. It failed at the last step, and the failure is
+informative rather than mysterious.
+
+WHAT RAN. Two builds from arm-nodeid (arm-cont08 + per-node identity), both with blossoms off by the scene flag and the pose
+pinned at ft_warp 900: one normal, one with the matidx pass on. Captured through tools/cdp_shot_log.py, which collects the
+browser console beside the frame, so the legend and the frame come from the SAME run - that part worked, and the web run's
+MATIDX table matches the desktop run exactly: 8 classes, same names, same node counts.
+
+THE NAME-KEYED COUNTS FROM THE MASK FRAME:
+  moor/eye.gdshader          204 px
+  moor/proc.gdshader         772 px
+  pearl/eye.gdshader     440,086 px
+  pearl/proc.gdshader        774 px
+  pearl2/eye.gdshader        955 px
+  pearl2/proc.gdshader       760 px
+  world/water.gdshader   772,490 px
+  (index 0, no mesh painted this pixel: 291,879 px)
+
+THE BODY IS 774 PIXELS. That is not a mask of a fish; it is a sliver. And the class that covers the fish is
+pearl/eye.gdshader at 440,086 px.
+
+WHY, AND IT IS THE SHADER'S OWN DOCUMENTED LIMIT REACHING ITS CONSEQUENCE: matidx.gdshader forces ALPHA = 1.0 with
+blend_mix and depth_draw_always, so a transparent quad paints the area of its GEOMETRY. The pale fish's eye material is a
+quad far larger than the iris, and at alpha 1 it covers the body it sits in front of. The comment in that file says every
+number for a transparent mesh is an UPPER BOUND; what it does not say is that the bound is so large that it HIDES THE BODY
+ENTIRELY. The alpha caveat was written into the design as a limitation to remember when reading a row. It is not a caveat.
+It is the blocker.
+
+A CORRECTION TO MY OWN EARLIER CLAIM, and it matters because I reported it as evidence: the 440,086 figure is NOT proof that
+a foreign legend mislabelled the frame. I inferred that when the number was impossible, and it is impossible for an iris but
+perfectly consistent with an eye QUAD painting its geometry. The legend was right both times. The defect was in the shader's
+alpha, not in the index. The 440,086 stays VOID as a body measurement, but for the right reason: it measures a quad, not an
+eye, and not because a legend was foreign.
+
+WHAT THIS MEANS FOR THE UNIT MAIN ORDERED. Re-measuring cont08's band row needs a pale-body mask, and a composite index frame
+cannot give one while transparent quads paint opaque. The fix is not a better legend or a better grouping - it is PER-CLASS
+ISOLATION: render one frame per class with every other mesh hidden, so each class's mask is produced without any compositing
+between classes. Eight renders per pose, each unambiguous, and the pale body's mask is then the pale body.
+That is the next unit, and it is a build change rather than an instrument measurement.
