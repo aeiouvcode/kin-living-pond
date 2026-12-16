@@ -17714,3 +17714,34 @@ not make the old row wrong - it makes it unfalsifiable. But it does mean the cla
 can be re-run the falloff is +0.009.
 THE REFERENCE MUST BE MEASURED UNDER proc-v1 TOO before any comparison is made. Until the reference frame is banded by the
 same procedure, there is no gap to quote - only two numbers produced by different methods.
+
+### Dec 17 02:0x - THE REFERENCE BANDED UNDER proc-v1: +0.155, AND OUR MASK IS NOT THE SAME OBJECT
+
+THE REFERENCE, /tmp/ref/f_024.png, banded under proc-v1 with the mask method stated beside it:
+  mask method: warm (R - B > 12) AND bright (luminance > 0.45), 3x3 opening, largest connected component, 5x5 closing,
+  holes filled. 31,480 px, bbox 334 x 176 at (304,270). VIEWED BY EYE before use: it covers the fish's RED BODY and none
+  of its white fins.
+  row: 0.718 0.703 0.664 0.646 0.654 0.651 0.612 0.563   gap +0.155   share >= 0.80 16.8%
+  pixels per band 6934 6220 5257 4071 3436 2549 1709 1006
+
+PROC-V1 IS VALIDATED ON THE REFERENCE. The old recorded reference row was 0.725 0.713 0.685 0.657 0.639 0.615 0.570 0.552,
+gap +0.173. Under proc-v1 it reads +0.155, within 0.018 and monotone in the same way. So the procedure reproduces the
+reference's falloff, which is the strongest evidence yet that proc-v1 measures the thing the lane has been calling the
+limb-to-centre falloff.
+
+AND OUR cont08 READS +0.009 UNDER THE SAME PROCEDURE. Taken at face value that is a gap of 0.146, not the 0.014 the old rows
+implied - an order of magnitude worse, and in the opposite direction from five days of tuning.
+
+BUT THE COMPARISON IS NOT YET LIKE-FOR-LIKE, and this is the thing to fix before quoting either number: THE TWO MASKS ARE
+NOT THE SAME OBJECT. The reference's mask is the RED BODY ONLY - 31,480 px, no fins, because the fins are white and fail the
+warm test. Ours is the pearl/proc CLASS, which is the pale fish's whole shader surface - 115,938 px, spanning the frame,
+fins included. A depth transform over a fin-dominated mask and a depth transform over a body-only mask are measuring
+different shapes, and the difference between +0.155 and +0.009 may be entirely that.
+
+WHAT IS ESTABLISHED AND WHAT IS NOT:
+  established: proc-v1 reproduces the reference's falloff to within 0.018; the reference has a real +0.155.
+  not established: our falloff under proc-v1, because our mask is not a body.
+NEXT, AND IT IS THE WHOLE NEXT UNIT: build a body-only mask for our fish that matches the reference's - the same kind of
+object, excluding fins - and band cont08 over THAT. Only then is there a gap. If our body's falloff is also near +0.15 then
+five days of tuning was chasing a measurement artefact, and if it is near +0.009 then the fish genuinely has no falloff and
+the gap is ten times what the lane believed. Both are live.
