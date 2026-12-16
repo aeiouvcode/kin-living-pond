@@ -18359,3 +18359,29 @@ blossom radius is built as r = size_f * head_r * mult * band_lerp, and the fish 
 units. Both are known in the code, both are camera-independent, and their ratio is what the reference's 0.21-0.40 is trying to
 express. Measuring it in world units answers the size question once, and then the camera question is only about composition, not
 about the canopy.
+
+### Dec 17 03:2x - THE CANOPY SIZE RATIO IN WORLD UNITS, AND A STALE DEFAULT THAT EXPLAINS "TEXTURE"
+
+ARITHMETIC FROM THE CODE, no camera in it:
+  blossom radius  r = size_f * head_r * mult * lerpf(0.40, 2.10, pow(sby, 1.6))          main.gd:1068
+                  head_r = 0.10 wu (main.gd:894), mult = 1.0 (pre-12-Dec restore), sby is the frame band
+                  so r = 0.040 .. 0.210 wu, mid-band about 0.096 wu, diameter 0.080 .. 0.420 wu, mid about 0.192 wu
+  fish envelope   1.638 world units, stated in main.gd:866 as the pale fish's drawn envelope
+  RATIO           mid-band blossom diameter / fish envelope = 0.192 / 1.638 = 0.117
+                  band extremes  0.049 and 0.256
+  TARGET          blossom / larger fish width = 0.21 .. 0.40
+  IMPLIED FACTOR  to land the mid-band blossom inside the band: 1.8x (to 0.21) to 3.4x (to 0.40)
+
+THE DIFFERENCE FROM THE ON-SCREEN NUMBER IS THE DENOMINATOR: the on-screen fish bbox included fins at a station where the fish
+fills the frame, while the world envelope 1.638 is the drawn envelope, which also includes fins. If the reference's 0.329 was a
+BODY width rather than an envelope, our denominator is too large and the true factor is smaller than 1.8. The band's lower end is
+therefore the honest starting point: apply 1.8x and re-measure rather than aiming at the middle of a band whose denominator is
+uncertain.
+
+AND A STALE DEFAULT THAT EXPLAINS THE "TEXTURE" READING: main.gd:1064 sets bspread from FT_BSPREAD with a default of 0.0, so
+size_f = exp(0) = 1.0 for EVERY blossom - the canopy has NO size variation at all. The comment four lines above it says "DEFAULT
+NOW 1.5 (Dec 14 23:5x) ... the SMALLEST setting that reaches the reference on the merge-free measure", and 1.5 is what that
+entry's arm established. The code default is 0.0. Either the default was reverted and the comment was not, or the comment
+describes an arm that never became the default. Either way: every blossom in every frame tonight is the same size, and a canopy
+of identical flowers is exactly what reads as texture rather than as flowers. That is a second lever on the same defect and it
+is free - the arm that measured 1.5 is already in the record.
