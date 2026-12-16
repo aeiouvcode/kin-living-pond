@@ -1808,6 +1808,9 @@ func _mask_dump_all(dir: String) -> void:
 	for rec in matidx_prev: rec[0].material_override = rec[1]
 	matidx_prev.clear()
 	for m in meshes: m.visible = true
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("normal.png"))
+	print("MASKMASK wrote %s" % dir.path_join("normal.png"))
 	print("MASKMASK done")
 
 
