@@ -13,8 +13,8 @@ const FOV := 49.0
 # apparent width of a fish is proportional to 1/(CAMZ - z), and the reference's two fish
 # measure 0.329 and 0.223 of frame width, which is z -2.9 and z -5.8. (Which species is which
 # is a separate question: this build has the pearl near and the moor far.)
-const NEAR_Z := -2.9
-const FAR_Z := -5.8
+const NEAR_Z := -7.8   # CAMERA: pushed back so the fish measures 0.50 of frame width as live does (was 0.90 at -2.9); (CAMZ - z) scaled by 1.8
+const FAR_Z := -11.0
 # STEERING WEIGHTS. The horizontal intention and the depth intention are normalised
 # SEPARATELY and then weighted, so a commanded depth is a number that can be measured.
 # Before this the whole vector was normalised once at the end, so the depth term was scaled
@@ -869,14 +869,14 @@ func _set_mode(i: int):
 				# frame wide enough to place the fish rather than pin it. The region is set from the FISH POINT, not the box: at
 				# z = -2.6 the visible half-height is 2.643 world units, so y = 1.06 projects the body point to about 274 px of 915,
 				# inside the upper third, and the half-extents hold it in a band where its box top stays under the surface.
-				f.pos = Vector3(0.30, 1.06, -2.6)
+				f.pos = Vector3(0.30, 1.06, -7.2)   # CAMERA: the pale fish moves with the moor; -2.6 gave 0.90 of frame width
 				# THE REGION IS SET FROM THE READ-BACK (Dec 14 04:2x). The clamp now holds the fish exactly at its boundary, and the
 				# path pushes it to the region's lower-right corner, so the corner is what places the animal: with the old centre the
 				# body point landed at y 312 against the 305 line and the box ran to x 261 with the fish pinned at 0.45. Centre 1.12
 				# puts the lower edge at 0.94, about 298 px, and half-extent 0.15 in x puts the corner at 0.35, which keeps the box
 				# off the right edge.
 				f.region = Vector4(0.20, 1.12, 0.15, 0.18)
-				f.zhold = -2.6
+				f.zhold = -7.2
 				f.ztilt = 0.25
 				f.tilt = 0.62
 				# SCALE IS THE THIRD LEVER, AND IT IS NAMED (Dec 14 03:3x). Depth gave 1.44x and topped out at z = -0.3, so the
@@ -1861,6 +1861,7 @@ func _mask_dump_all(dir: String) -> void:
 	print("MASKMASK done")
 
 
+var _posdbg := false
 func _process(dt: float):
 	if OS.get_environment("FT_FREEZE") != "": dt = 0.0   # ARM: FREEZE_MARKER, now gated so it cannot ship (see LANE-RECORD Dec 17 02:0x)
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
@@ -1887,6 +1888,9 @@ func _process(dt: float):
 			_bdump()
 	t += dt
 	if OS.get_environment("FT_FREEZE") != "" and FREEZE_T > 0.0: t = FREEZE_T
+	if not _posdbg and t > 1.0:
+		_posdbg = true
+		print("POSDBG z0=%.2f z1=%.2f sc0=%.3f sc1=%.3f camz=%.2f fov=%.1f" % [fishes[0].pos.z, fishes[1].pos.z, fishes[0].sc, fishes[1].sc, CAMZ, FOV])
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
 	# size the backdrop from the CURRENT field of view, not a constant tuned for 40 degrees:
