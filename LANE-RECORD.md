@@ -18035,3 +18035,45 @@ graded on are legitimate stills and not the rest pose. That is also why nothing 
 WHAT IS NOT DONE: the visual judgement. The image-rendering service failed at 02:03 and stayed down through four retries, so the
 frames from the fixed build have not been looked at with eyes. Numbers say it animates and the pck is small; nothing yet says
 whether it is better or worse than the live build, and that question waits for the service.
+
+### Dec 17 02:1x - THE VISUAL REGRESSION IS A BISECTED COMMIT, AND IT IS THE SAME DEFECT AS THE FREEZE IN A SECOND FORM
+
+Bisected on the named symptom - the near-white share, pixels with every channel above 0.98 - with three probes, same harness,
+same export command, three shots each:
+
+  98f93c6  11 Dec, the live build's source                  0.019   (live page, same order)
+  4b58c3b  16 Dec 00:09  limb emission 1.3                  0.011 0.013 0.011   clean
+  ee5a6c3  16 Dec 00:16  level unit exhausted                0.015 0.010 0.011   clean
+  0de98ee  16 Dec 00:21  PRESERVE the measurement state      0.047 0.051 0.047   DIRTY
+  HEAD     17 Dec 01:05                                      0.046 0.051 0.048
+
+THE CULPRIT IS 0de98ee, and its own message says what it did: "the exact build state the fog-0.44 arm was measured on (limb
+emission 1.3, ambient 0.45, key 0.42, fog 0.44, blossoms hidden, seed pinned)". Its diff changes SHIPPING DEFAULTS:
+  ambient     0.8  -> 0.45   (ARM: AMB45_MARKER)
+  key         1.1  -> 0.42
+  pale lift   0.60 -> 0.00
+  blossoms    visible -> mi.visible = false   # "MAP BUILD: blossoms hidden so the pale body is measured on its own pixels"
+  rng.seed    -> 7
+That single commit accounts for both things the eye saw and the eye could not separate: the blown-out pale body and the
+missing blossom canopy.
+
+AND IT IS NOT ONE COMMIT, IT IS A CLASS. Every ARM marker that currently sets a shipping default, listed by line:
+  main.gd:197        ambient 0.12        ARM: AMB12_MARKER (0.8 shipped -> 0.45 -> 0.12)
+  main.gd:318        ft_warp 900         ARM: WARP900_MARKER
+  main.gd:818        WLK 1.10            ARM: WLIFT10_MARKER
+  main.gd:1323       uCont 0.80          ARM: CONT08_MARKER
+  main.gd:1849       dt = 0.0            ARM: FREEZE_MARKER (gated tonight)
+  proc.gdshader:625  fog 0.44            ARM: FOG44_MARKER
+  proc.gdshader:730  emission 1.3        ARM: LIMB13_MARKER
+plus the two untagged ones above (pale lift 0.00, blossoms hidden).
+
+THE RULE THIS ESTABLISHES, and it generalises the freeze lesson: a measurement arm that writes its state into a DEFAULT is
+indistinguishable from a shipping configuration, and it will be shipped by whoever exports next. The arm's own message is the
+proof it was deliberate and correct for measuring; nothing in the process said "put it back". FT_ overrides are the right
+shape and every one of these knobs already has one - the default is the only part that should never move.
+
+NOT FIXED TONIGHT, DELIBERATELY: restoring the shipped defaults is not a value swap, because 98f93c6 does not contain these
+knobs at all - the arms added whole terms (limb emission, fog, cont, water lift, pale lift). Choosing which arms ship is a
+visual decision that needs a frame beside it, and guessing values at 02:15 would produce exactly the kind of plausible-but-wrong
+build this lane has spent the night learning to distrust. The next unit is a shipping-config arm: restore each default to a
+named pre-arm value, gate the rest behind FT_ flags, and capture it against live.
