@@ -18174,3 +18174,28 @@ the canopy and the tone clip, not before - and Main's reason for putting it firs
 answered differently: every frame in this record now carries FOV and canopy, so a judgement made at 49 is labelled as one at 49.
 
 Frame metadata: FOV 40, canopy ON, scene 0, build = 08daa32 + FOV 40 (probe).
+
+### Dec 17 02:3x - MAIN'S CHEAP CHECK PAYS: THE CANOPY DID CHANGE, AND ITS JUSTIFICATION IS THE ASPECT ERROR
+
+Main asked, before any canopy work, whether the canopy geometry differs between live and HEAD at all, because FOV 49 shrinks
+everything at a fixed depth and "smaller" could be the camera. Checked, and the answer is yes, with the numbers:
+
+  e47f837  2026-12-12 02:23  "blossom geometry from measurement: quad halved to the reference's 0.07-0.13 of frame width, count x4"
+    per-group instance count   6 + 2rnd  ->  19 + 7rnd   (and 3+2rnd -> 8+4rnd on the sparse stratum): about x3.5
+    quad radius                0.85-1.25 * head_r  ->  0.70-1.30 * head_r * 0.55: about x0.55, a halving
+  and the commit's own justification is "the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half".
+
+THAT IS THE SAME DENOMINATOR ERROR MAIN JUST NAMED FOR THE CAMERA. A fraction of frame WIDTH taken on the 960x720 landscape
+reference is not the same quantity on the 412x915 portrait build, and the canopy was halved and tripled on the strength of it.
+So "smaller" and "bunched" are ONE cause with one commit and one wrong denominator, not two independent defects. The orange-tan
+centre stands on its own and is a separate colour/placement question.
+
+CANOPY GOES FROM THREE DEFECTS TO TWO: (1) scale x0.55 and count x3.5 from e47f837 on a landscape denominator; (2) the centre
+colour and its placement.
+
+THE CAMERA DERIVATION, RECORDED AS THE WAY IT GETS SETTLED LATER, from Main and it is the useful piece: the RATIO between the
+two fish, 0.329/0.223 = 1.475, is aspect-INVARIANT because both are divided by the same wrong denominator and it cancels. So
+the ratio is a real constraint the reference gives. What is needed is ONE absolute anchor measured in an aspect-stable way -
+apparent width against the frame's shorter dimension, or against the fish's own body length - which with the invariant ratio
+gives a solvable system instead of two numbers that do not transfer. Not to be run now; recorded so the next person does not
+revert the stations to reach a composition that was never correctly derived either.
