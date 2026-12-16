@@ -1319,7 +1319,7 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	sm.set_shader_parameter("uPearlG", float(OS.get_environment("FT_PG")) if OS.get_environment("FT_PG") != "" else -1.0)
 	sm.set_shader_parameter("uBackK", float(OS.get_environment("FT_BACK")) if OS.get_environment("FT_BACK") != "" else 1.0)
 	sm.set_shader_parameter("uHueRot", float(OS.get_environment("FT_HROT")) if OS.get_environment("FT_HROT") != "" else 28.0)
-	sm.set_shader_parameter("uCont", float(OS.get_environment("FT_CONT")) if OS.get_environment("FT_CONT") != "" else 1.0)
+	sm.set_shader_parameter("uCont", float(OS.get_environment("FT_CONT")) if OS.get_environment("FT_CONT") != "" else 0.80)   # ARM: CONT08_MARKER
 	sm.set_shader_parameter("uContP", float(OS.get_environment("FT_CONTP")) if OS.get_environment("FT_CONTP") != "" else 0.62)
 	sm.set_shader_parameter("uThickDbg", float(OS.get_environment("FT_THICK")) if OS.get_environment("FT_THICK") != "" else 0.0)
 	# THE SHADING BASELINE IS RAYS (Dec 13 11:5x). The bright gaps between the caudal's rays were the single biggest
