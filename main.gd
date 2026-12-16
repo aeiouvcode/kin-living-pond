@@ -910,6 +910,11 @@ func _set_mode(i: int):
 		# the fish line and the floor each get their own, with the right-hand fish-line group kept
 		# sparse and loose on purpose - that stretch carries the depth and a cluster there would read
 		# as another canopy.
+		# ONE COUNT CONTROL FOR EVERY STRATUM (Dec 17 04:1x). The count was set in SIX places (nm = ... at 937, 940, 944, 947,
+		# 953, 957) and a probe that changed one of them moved coverage 0.277 -> 0.287 - it was not an ablation. Every stratum now
+		# multiplies its own shape by this one scalar, so FT_CCOUNT=0.5 halves the canopy and the strata keep their proportions.
+		# This is a correctness fix: the knob must be one number before any density result is quotable.
+		var cscale := float(OS.get_environment("FT_CCOUNT")) if OS.get_environment("FT_CCOUNT") != "" else 1.0
 		var ncl := 20
 		for ci in ncl:
 			var fx: float
@@ -934,27 +939,27 @@ func _set_mode(i: int):
 				# the same knob: the seven-slot version below is the one that satisfies the mass target.
 				fy = rng.randf_range(0.20, 0.82)
 				fx = -0.80 + 1.60 * (float(ci) / 6.0) + rng.randf_range(-0.10, 0.10)
-				nm = 8 + int(rng.randf() * 6.0); sw = rng.randf_range(0.05, 0.10)
+				nm = int(round(float(8 + int(rng.randf() * 6.0)) * cscale)); sw = rng.randf_range(0.05, 0.10)
 			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
-				nm = (19 + int(rng.randf() * 7.0)) if OS.get_environment("FT_BCOUNT_NEW") != "" else (3 + int(rng.randf() * 1.0))   # CANOPY COUNT: 3+1rnd - at the 1.8x size the pre-12-Dec count tiles the frame; live is sparse; sw = rng.randf_range(0.06, 0.13)   # PROBE: pre-12-Dec count is 6+2rnd
+				nm = int(round(float(6 + int(rng.randf() * 2.0)) * cscale)); sw = rng.randf_range(0.06, 0.13)
 			elif ci < 14:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
-					fx = -rng.randf_range(0.30, 0.78); nm = 20 + int(rng.randf() * 6.0); sw = rng.randf_range(0.06, 0.12)
+					fx = -rng.randf_range(0.30, 0.78); nm = int(round(float(20 + int(rng.randf() * 6.0)) * cscale)); sw = rng.randf_range(0.06, 0.12)
 				else:
 					# sparse and loose: two or three blossoms strung out, not a group
-					fx = rng.randf_range(0.34, 0.78); nm = 8 + int(rng.randf() * 4.0); sw = rng.randf_range(0.20, 0.32)
+					fx = rng.randf_range(0.34, 0.78); nm = int(round(float(8 + int(rng.randf() * 4.0)) * cscale)); sw = rng.randf_range(0.20, 0.32)
 			elif ci < 16:
 				# EXTENDED DOWNWARD (Dec 12 14:00): the bottom third carried 5.5 per cent bright coverage
 				# against 27.8 in the top, so the fall had no source. These two groups reach further down and
 				# sit closer to the camera, which is what makes them read at 1:1 rather than dissolving.
 				fy = rng.randf_range(-0.34, -0.66); fx = rng.randf_range(-0.72, 0.72)
-				nm = 26 + int(rng.randf() * 9.0); sw = rng.randf_range(0.06, 0.14)
+				nm = int(round(float(26 + int(rng.randf() * 9.0)) * cscale)); sw = rng.randf_range(0.06, 0.14)
 				zlo = -1.95; zhi = -0.45
 			else:
 				fy = rng.randf_range(-0.62, -0.88); fx = rng.randf_range(-0.72, 0.72)
-				nm = 27 + int(rng.randf() * 10.0); sw = rng.randf_range(0.06, 0.13)
+				nm = int(round(float(27 + int(rng.randf() * 10.0)) * cscale)); sw = rng.randf_range(0.06, 0.13)
 				zlo = -1.95; zhi = -0.45
 			cl.append({"fx": fx,
 				"fy": fy,
