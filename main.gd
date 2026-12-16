@@ -194,7 +194,7 @@ func _ready():
 	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 3.0))
 	# FT_AMB (Dec 15 10:5x). The ambient LEVEL had no override; only its colour did, which is why the lifted shadow
 	# could be diagnosed but not tested. 0.8 is the shipped value and FT_AMB=0.8 must be byte-identical to it.
-	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.12   # ARM: AMB12_MARKER ambient 0.45 -> 0.12 on the water x1.10 config
+	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.80   # SHIPPING-CONFIG: restored to the 11 Dec shipped value; the AMB12/AMB45 arms are reachable with FT_AMB
 	# THE AMBIENT IS ROTATED WITH THE TINT (Dec 15 13:0x). Rotating only the surface left the fill and the key at their
 	# original hues, so the rotation composed differently at each end and the split opened 0.4 -> 11.2. Every colour factor
 	# takes the same rotation here and in proc.gdshader, so the composed output is the rotation of the original.
@@ -205,7 +205,7 @@ func _ready():
 	# FT_KEY (Dec 15 11:5x). The key had no override. The shadow is made of ambient + backlight + emission and the key adds
 	# only on the lit side, so the key is the one knob that should move lit L and the swing while leaving the shadow and the
 	# shadow/lit hue split where they are. 1.1 is the shipped value and must be byte-identical.
-	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 0.42
+	var keyen := float(OS.get_environment("FT_KEY")) if OS.get_environment("FT_KEY") != "" else 1.10   # SHIPPING-CONFIG: restored; the 0.42 arm is reachable with FT_KEY
 	# FT_KEYP / FT_KEYY (Dec 15 12:2x). The key's DIRECTION, as distinct from its intensity. The visible flank faces the
 	# camera; at pitch -50 the light comes steeply from above, so most of that flank can sit near the terminator, which is
 	# what a bottom-heavy luminance distribution looks like (median at 0.284 of its own range against the reference's
@@ -1026,7 +1026,7 @@ func _set_mode(i: int):
 				mt.albedo_color = Color(lerpf(0.86, 1.0, near), lerpf(0.88, 1.0, near), lerpf(1.0, 1.0, near), lerpf(0.72, 0.97, near))
 				mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; mt.cull_mode = BaseMaterial3D.CULL_DISABLED; mt.render_priority = 50
 				mi.material_override = mt; add_child(mi)
-				mi.visible = false   # MAP BUILD: blossoms hidden so the pale body is measured on its own pixels
+				mi.visible = OS.get_environment("FT_NOBLOSSOM") == ""   # SHIPPING-CONFIG: the MAP BUILD hide is now opt-in
 				# size from the reference, not from a cap: a blossom is roughly a fifth of the frame
 				# width, far larger than the old half-head cap allowed
 				# the reference's blossoms measure 0.07 to 0.13 of frame width, so the quad is half the
@@ -1315,7 +1315,7 @@ func _make_model_fish(kind: String, fish_idx: int = 0) -> Fish:
 	# returns _make_model_fish for the procedural path, and THIS sm is the material that reaches the render -
 	# setting the uniforms on the body material in _make_fish changed nothing, which is how this was found.
 	sm.set_shader_parameter("uFishIdx", float(fish_idx))
-	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.00)
+	sm.set_shader_parameter("uPaleLift", float(OS.get_environment("FT_PALE")) if OS.get_environment("FT_PALE") != "" else 0.60)   # SHIPPING-CONFIG: restored from 0.00
 	sm.set_shader_parameter("uPearlChroma", float(OS.get_environment("FT_PC")) if OS.get_environment("FT_PC") != "" else 0.32)
 	sm.set_shader_parameter("uPearlG", float(OS.get_environment("FT_PG")) if OS.get_environment("FT_PG") != "" else -1.0)
 	sm.set_shader_parameter("uBackK", float(OS.get_environment("FT_BACK")) if OS.get_environment("FT_BACK") != "" else 1.0)

@@ -18077,3 +18077,31 @@ knobs at all - the arms added whole terms (limb emission, fog, cont, water lift,
 visual decision that needs a frame beside it, and guessing values at 02:15 would produce exactly the kind of plausible-but-wrong
 build this lane has spent the night learning to distrust. The next unit is a shipping-config arm: restore each default to a
 named pre-arm value, gate the rest behind FT_ flags, and capture it against live.
+
+### Dec 17 02:1x - SHIPPING-CONFIG PROBE 1: RESTORING 0de98ee'S FOUR DEFAULTS DOES NOT FIX THE CLIPPING, AND IT REVEALS A SECOND REGRESSION
+
+PROBE: restore ambient 0.80, key 1.10, pale lift 0.60 and make the blossom hide opt-in (FT_NOBLOSSOM), leaving every arm-added
+shader term at its arm value. Exported, served, three shots. Result, by eye and by number:
+
+  live 1a78340             near-white 0.019        large soft five-petal blossoms, dark moor, coherent fins
+  HEAD (measurement)       near-white 0.046-0.051  no blossoms, pale body flat white, white ring at the mouth
+  probe 1 (this build)     near-white 0.081-0.097  blossoms BACK but as tiny dense confetti clusters, pale body still flat white, white ring still there
+
+TWO THINGS FOLLOW, AND THE SECOND IS NEW:
+1. The four defaults are NOT the cause of the clipping. Restoring them left the pale body flat white and left the hard white ring
+   around the moor's mouth exactly as it was. Those come from the arm-added shader terms - limb emission 1.3 and/or fog 0.44 and/or
+   uCont 0.80 - not from ambient, key or pale lift.
+2. THE BLOSSOMS ARE A SECOND, INDEPENDENT REGRESSION. Un-hidden, they render as small dense clusters with orange centres where the
+   live build has large soft five-petal flowers. The canopy changed scale and density somewhere between 11 Dec and now, and nothing
+   in the record describes that as an intended change.
+
+AND A DEFECT IN MY OWN INSTRUMENT, found by the probe: the near-white share ROSE when the blossoms came back, because a blossom
+canopy is itself near-white. The metric counts petals and clipped body in the same number, so it cannot be compared across
+configurations that differ in blossom visibility. It was valid for the bisect - the builds on both sides of 0de98ee differed in
+the body and the jump was large - and it is not valid for comparing a blossom-on build against a blossom-off one. The share must
+be measured on the body's own pixels, which is the mask problem this lane has not solved, so until it is, the verdict on this
+class of change is the eye plus a body crop.
+
+STATE: the four restored defaults are committed as a probe, not as a shipping candidate - the frames say the build is still
+clipped and the canopy is wrong. Next: separate the clipping from the blossoms, one knob at a time, with the limb emission first
+since it is the term the record says was added to chase the falloff.
