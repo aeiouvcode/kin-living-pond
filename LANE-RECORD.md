@@ -17424,3 +17424,37 @@ INSTRUMENT CONDITION, RECURRED: the first capture of this arm expired its budget
 frame (mean 0.154) that would have read as "the arm destroyed the image". A retry at a 120000 ms budget succeeded in
 11.8 s. SAME RULE AS BEFORE: a failed capture is not a failed arm, and the tell is a file far smaller than the ~690 KB
 the real frames run at.
+
+### Dec 16 15:1x - PER-NODE IDENTITY BUILT: EIGHT CLASSES, THE TWO FISH SEPARATE, AND A NEW DEFECT IN THE LEGEND
+
+THE MAP, printed by the desktop pack run under xvfb (the only place the pass is observable):
+  MATIDX  1 moor/eye.gdshader                  2 nodes
+  MATIDX  2 moor/proc.gdshader                 1 nodes
+  MATIDX  3 pearl/eye.gdshader                 2 nodes
+  MATIDX  4 pearl/proc.gdshader                1 nodes
+  MATIDX  5 pearl2/eye.gdshader                2 nodes
+  MATIDX  6 pearl2/proc.gdshader               1 nodes
+  MATIDX  7 world/StandardMaterial3D          70 nodes
+  MATIDX  8 world/water.gdshader               1 nodes
+  MATIDX mode 1: 8 materials over 80 meshes
+EIGHT CLASSES over 80 meshes. THE PLANT IS MET on both arms at once: the pale body and the moor come back SEPARATE
+(pearl/proc and moor/proc) even though they share proc.gdshader, and the count is neither 2 nor 80. Every name is one a
+person would say out loud. The 70-node StandardMaterial3D catch-all is now explicitly WORLD-owned, so it is named rather
+than anonymous, though it is still seventy nodes behind one name.
+
+THE NEW DEFECT, FOUND WHEN THE LEGEND WAS APPLIED TO THE WEB FRAME: THE INDEX IS A POSITION IN A SORTED LIST, so it is
+only meaningful beside the legend printed by the SAME run. Applying the desktop run's legend to the web capture gave
+"pearl/eye.gdshader 440,086 px", which is impossible for a pair of eyes and is the tell. The web build's key set or its sort
+order differs from the desktop run's, so index 3 in one frame is not index 3 in the other.
+  Measured web frame: 0 = 291,879 px unpainted, 3 = 440,086, 8 = 772,490, and the rest in the hundreds.
+  Measured desktop legend: the same eight names, assigned by sorted position.
+SO A MASK SAVED WITH A LEGEND FROM A DIFFERENT RUN IS A PICTURE WITH NUMBERS ON IT, which is exactly what Main said a mask
+without its legend is - and it turns out a mask with the WRONG legend is the same thing, only harder to notice.
+THE FIX, AND IT IS A DESIGN CHANGE RATHER THAN A BUG FIX: assign the index from the class NAME, not from its position in a
+sorted list - a stable hash of the name modulo the index space, or a canonical ordered name table - so that a given name
+carries the same index in every run and in every build. Until then the legend travels with the frame from the same run or it
+does not travel at all.
+WHAT IS SAVED NOW: /tmp/BRS/ni_idx.npy, the array, and /tmp/BRS/ni_idx_legend.json, the legend from the desktop run with the
+pixel count per class and the stated limitation that a class reports the area a mesh's GEOMETRY covers, not the area its
+material paints. The web frame /tmp/BRS/ni_idx.png is kept but NOT paired with that legend, because they are from different
+runs and the pairing is the defect above.
