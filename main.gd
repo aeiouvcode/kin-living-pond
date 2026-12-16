@@ -1772,6 +1772,45 @@ func _matidx_apply(mode: int) -> void:
 	print("MATIDX mode 1: %d materials over %d meshes, %d canvas items hidden" % [keys.size(), meshes.size(), canv.size()])
 
 
+# PER-CLASS ISOLATION DUMP (Dec 17 00:5x). One frame per class, others hidden and painted magenta first, so a mesh that
+# fails to hide announces itself. Written by the desktop pack under xvfb; a web build has no filesystem.
+func _mask_dump_all(dir: String) -> void:
+	var meshes: Array = []
+	var stack: Array = [self]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D: meshes.append(n)
+		for c in n.get_children(): stack.append(c)
+	var iso: Shader = load("res://isolation.gdshader")
+	var classes := {}
+	for m in meshes:
+		var k := _matidx_key(m)
+		if not classes.has(k): classes[k] = []
+		classes[k].append(m)
+	var names: Array = classes.keys(); names.sort()
+	print("MASKMASK %d classes over %d meshes -> %s" % [names.size(), meshes.size(), dir])
+	for k in names:
+		var members: Array = classes[k]
+		for m in meshes:
+			var sm := ShaderMaterial.new(); sm.shader = iso
+			var mine: bool = members.has(m)
+			sm.set_shader_parameter("uCol", Vector3(1, 1, 1) if mine else Vector3(1, 0, 1))   # magenta canary
+			var prev = m.material_override
+			m.material_override = sm
+			m.visible = mine
+			matidx_prev.append([m, prev])
+		await RenderingServer.frame_post_draw
+		var img: Image = get_viewport().get_texture().get_image()
+		var fn: String = dir.path_join(String(k).replace("/", "__") + ".png")
+		img.save_png(fn)
+		var px := img.get_data()
+		print("MASKMASK wrote %s" % fn)
+	for rec in matidx_prev: rec[0].material_override = rec[1]
+	matidx_prev.clear()
+	for m in meshes: m.visible = true
+	print("MASKMASK done")
+
+
 func _process(dt: float):
 	dt = 0.0   # ARM: FREEZE_MARKER deterministic measurement pose; see LANE-RECORD Dec 16 01:3x
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
@@ -1849,6 +1888,9 @@ func _process(dt: float):
 		if n.position.y > 1.4: n.position.y = -1.4
 	water_mat.set_shader_parameter("uTilt", tilt)
 	ft_fr += 1
+	if OS.get_environment("FT_MASKMASK") != "" and t >= 15.0 and not _dumped:
+		_dumped = true
+		await _mask_dump_all(OS.get_environment("FT_MASKMASK"))
 	if ft_matidx.size() > 0 and t >= 15.0:   # ARM: NODEID - fires after the warp; a web build renders too few frames for a counter
 		_matidx_apply(ft_matidx.pop_front())
 	if ft_shots.size() > 0 and ft_fr >= int(ft_shots[0]):
