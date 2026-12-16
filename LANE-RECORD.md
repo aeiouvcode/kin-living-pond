@@ -17458,3 +17458,30 @@ WHAT IS SAVED NOW: /tmp/BRS/ni_idx.npy, the array, and /tmp/BRS/ni_idx_legend.js
 pixel count per class and the stated limitation that a class reports the area a mesh's GEOMETRY covers, not the area its
 material paints. The web frame /tmp/BRS/ni_idx.png is kept but NOT paired with that legend, because they are from different
 runs and the pairing is the defect above.
+
+### Dec 16 15:3x - THE MASK FORMAT CHANGED: NO INDEX ANYWHERE, NAME-KEYED WITH PROVENANCE, AND BOTH PLANTS PASS
+
+Main's decision, and it is better than the hash I proposed: do not hash, key the legend by the class NAME and stop using an
+index at all. A position is a derived value and breaks when the set it derives from changes. A hash survives reordering and
+insertion but is opaque - nobody reading 0x8f3a can tell whether it is pearl or moor - and under a rename both fail anyway,
+which is correct, because a renamed class IS a different class.
+
+WHAT IS STORED NOW, in tools/maskio.py: ONE BOOLEAN ARRAY PER CLASS NAME plus a provenance record. There is no integer in the
+path, so there is no position to shift. The provenance carries build, width, height, frame and timestamp, and load() RAISES
+a ProvenanceMismatch naming both sides when any of them disagree. A silent success is the only way this goes wrong, so it is
+made impossible rather than discouraged.
+
+BOTH PLANT ARMS, RUN AND PASSING:
+  KEY ARM. A class whose name sorts in the MIDDLE of the set is added, so every position after it shifts. Result: PASS -
+  every existing class keeps its own array and its own count. And the plant has something to fail against: a
+  position-keyed legend would have moved 2 of the 3 classes, pearl/proc and world/water, onto their neighbours.
+  PROVENANCE ARM. A legend from run aaa1111 applied to a frame from run bbb2222 is REFUSED, and the refusal names both.
+  Result: PASS.
+
+THE 440,086 FIGURE IS VOID AND IS MARKED SO. It was not a measurement of pearl's eye; it was a measurement of whatever class
+occupies that position in that run. It goes in the record as void, under the same rule the lane has used all day for arms
+whose instrument was broken - not as evidence that anything is 440,086 pixels.
+
+WHAT IS NOT DONE: the GDScript side still assigns positions, so no real mask has been written in the new format yet. The
+pass must emit its output name-keyed - one named mask per class plus the provenance record - before any real frame is saved.
+Until then the only artifacts are the format, the plants and the void marker.
