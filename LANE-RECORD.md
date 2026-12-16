@@ -17681,3 +17681,36 @@ that procedure and record it WITH the procedure beside it. Until then no row is 
 
 NOTHING IS LOST: the mask, the isolation proof, the frame and the capture are all sound and saved. The only missing piece is
 a definition.
+
+### Dec 17 01:4x - proc-v1 EXISTS, IS REPRODUCIBLE, AND IT DOES NOT REPRODUCE THE OLD ROW
+
+Main's ruling: the banding procedure must be a named, versioned artefact in the repo, so a row cites `proc-v1` and that is a
+complete description. It exists now: tools/bandproc.py.
+
+WHAT PROC-V1 IS, DEFINED THERE AND NOWHERE ELSE:
+  limb -> centre is a DEPTH, not an axis. The phrase means from the body's silhouette inward to its medial ridge, which is
+  what a shading falloff is a function of. So the banding variable is the EUCLIDEAN DISTANCE FROM THE MASK BOUNDARY, not a
+  projection along any axis - which is exactly why splitting a bounding box linearly gave a non-monotonic row: it measured
+  position along the fish, not depth into it.
+  mask = the largest connected component, resampled NEAREST to the frame. depth = distance_transform_edt inside the mask,
+  normalised by its 99th percentile so one thick region cannot compress every other band. 8 equal intervals, 0 limb ->
+  1 centre. Value = mean frame luminance per band. Reported with the gap, the share >= 0.80 and the pixel count per band.
+  An empty band exits non-zero, because an empty band is a procedure failure rather than a measurement.
+
+THE ROW IT GIVES FOR cont08, on the isolated pearl/proc mask over /tmp/BRS/cont08_clean.png:
+  0.696 0.673 0.604 0.636 0.656 0.609 0.621 0.687    gap +0.009    share >= 0.80 28.4%
+  pixels per band 105247 96696 94862 68333 35948 25237 19007 11886
+IT IS NOT MONOTONIC AND THE GAP IS 0.009, against the recorded +0.159.
+
+AND NO AXIS-BASED VARIANT RECOVERS THE OLD ROW EITHER, which I checked rather than assumed:
+  across the bbox in x:  0.725 0.642 0.607 0.740 0.662 0.552 0.554 0.677   gap +0.047
+  along the bbox in y:   0.495 0.590 0.602 0.724 0.630 0.759 0.847 0.795   gap -0.300
+Neither is the smooth monotonic 0.709 -> 0.551 that is in the record.
+
+WHAT THIS MEANS AND IT IS UNCOMFORTABLE: the recorded row was produced by a procedure that no longer exists in any form I can
+reconstruct, and the one procedure this lane can now define and defend gives a DIFFERENT AND MUCH SMALLER falloff. That does
+not make the old row wrong - it makes it unfalsifiable. But it does mean the claim "cont08 closes 83 per cent of the gap,
++0.159 against the reference's +0.173" rests on a measurement whose method cannot be re-run, and under the only method that
+can be re-run the falloff is +0.009.
+THE REFERENCE MUST BE MEASURED UNDER proc-v1 TOO before any comparison is made. Until the reference frame is banded by the
+same procedure, there is no gap to quote - only two numbers produced by different methods.
