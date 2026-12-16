@@ -17910,3 +17910,31 @@ THE DECISION RULE, written before either route is tried:
   ranges without changing what is drawn.
 AND IN ALL THREE CASES THE PLANT IS THE SAME: the body mask must be a compact mass whose bbox does not span the frame, the
 isolation must show zero magenta, and the row must be quoted with proc-v1 and its mask method beside it.
+
+### Dec 17 03:4x - THE PER-VERTEX FIN ID DOES NOT SEPARATE THE BODY WHEN RENDERED
+
+Main's third option looked free: procfish.gd writes the fin id into the vertex colour's blue channel -
+`cols.append(Color(b, a, fid / 8.0, 1.0))` - and procfish.gd ITSELF separates body vertices with
+`if cols[k3].b > 0.001: continue`. So an isolation shader that discards on that channel should give a body mask with no
+geometry change and no visual risk.
+
+IT DOES NOT. Measured, with the role filter in isolation.gdshader and the same pose and build:
+  pearl_role1 (body only, discard blue > 0.001)   307 px, bbox 136x17, magenta 0
+  pearl_role2 (fin only, discard blue <= 0.001)   307 px, bbox 136x17, magenta 0
+  pearl/body/proc.gdshader, no role filter    115,938 px, bbox 412x693, magenta 0
+BOTH ROLE PASSES RETURN THE SAME 307 PX. So the filter is not partitioning the body mesh at all - it is discarding
+everything except a small sliver in both directions, which means the channel does not carry what the code's own use of it
+suggests, at least not for the mesh as it is drawn.
+
+WHAT THIS DOES AND DOES NOT ESTABLISH:
+  does not establish that the vertex colour is useless - the code uses it successfully for a MESHDUMP of the body grid;
+  DOES establish that a fragment-level discard on COLOR.b cannot produce a body mask on this mesh, which is the only thing
+  that matters for the measurement.
+  AND it means the measurement-only pass, which was the safe route, is not free after all: the signal is not in the fragment
+  stage in a form that separates the two parts.
+NEXT CHECK, AND IT IS CHEAP: dump the vertex colour's blue channel as a histogram over the body mesh's vertices and over
+its triangles, rather than over vertices alone. A per-VERTEX id and a per-FRAGMENT partition are different things: if the
+body and the fins share vertices along the seam, every fragment near that seam interpolates between 0 and a fin id, and a
+hard discard produces exactly the sliver that was measured. That would explain both results without either being wrong.
+UNTIL THAT IS ANSWERED, the split-into-two-meshes route is the one with a defined outcome, and its visual risk stands as
+recorded.
