@@ -17972,3 +17972,34 @@ unmoved. VOID, because a build that does not animate has no frame to compare; th
 NEXT: bisect 98f93c6..HEAD for the commit that stops the frame loop. The signature (one frame, then only on input) points at
 the main loop or a per-frame early return, not at the shaders, and it is cheap to bisect because every step is a 4-second
 export and a 50-second capture. Nothing is deployed; the owner's artifact stays 1a78340.
+
+### Dec 17 02:0x - ROOT CAUSE IN ONE GREP: THE FREEZE IS A MEASUREMENT ARM LEFT ON THE SHIPPING PATH
+
+The bisect Main ordered was answered by inspection before it started.
+
+  main.gd:1849   func _process(dt: float):
+                 dt = 0.0   # ARM: FREEZE_MARKER deterministic measurement pose
+  main.gd:110    const FREEZE_T := 15.1
+  main.gd:1873   t += dt
+                 if FREEZE_T > 0.0: t = FREEZE_T
+
+Every frame advances zero seconds and the clock is then pinned at 15.1 s. The scene cannot move; the input path still runs,
+so a tap spawns a pellet and changes the caption and the renderer draws one new frame. That is exactly the signature the
+harness measured: one frame, then nothing until an event.
+
+INTRODUCED BY 2806236, 2026-12-16 00:28:30, "CONFIG arm-freeze: dt forced to 0 so the measurement pose is a constant -
+committed before measurement". The arm was committed before the measurement, as the rule requires. The rule has no second
+half, and that is the defect: an arm that changes what the program DOES at runtime must be reverted or put behind an
+environment flag before the next export, because every arm after it measures a program that no longer runs.
+
+WHAT THIS MEANS FOR EVERY NUMBER SINCE 16 DECEMBER: the frames were captured at FREEZE_T = 15.1 s, a constant, not at a pose
+reached by simulating to a time. The numbers are not wrong - they are numbers about a still frame, which is what a measurement
+needs and is not what ships. Nothing in the lane could see it, because the lane was measuring the same still frame it had
+frozen.
+
+THE FIX, a flag rather than a deletion so the measurement survives without being shippable:
+    if OS.get_environment("FT_FREEZE") != "": dt = 0.0
+    if OS.get_environment("FT_FREEZE") != "" and FREEZE_T > 0.0: t = FREEZE_T
+A browser has no environment, so the shipped build advances normally; a measurement run sets FT_FREEZE. Same pattern as every
+other FT_ switch in the file. NOT YET APPLIED OR VERIFIED - the next run applies it, re-exports, confirms three distinct
+frames, and fixes the export filter that carries 9.7 MB of test data.
