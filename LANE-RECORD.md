@@ -17828,3 +17828,35 @@ IF THE BODY CLASS COMES BACK SPANNING THE FRAME, the role is not reaching the me
 THEN, ON THE BODY CLASS ONLY, the generous/strict pair: the question is where the BODY BOUNDARY sits, so the pair is an
 erosion of the body mask at two stated sizes (2 px and 6 px) rather than a morphological filter hunting for fins. Both rows
 reported. If the falloff is stable across the pair the answer is real; if it moves, the falloff is a property of the mask.
+
+### Dec 17 03:0x - THE ROLE SPLIT FOUND NO FAN MESH: THE FINS ARE INSIDE THE BODY MESH
+
+The rule was object identity - a mesh is the body if it IS `Fish.body`, everything else under that fish is fan. Run:
+  MASKMASK 8 classes over 80 meshes
+  moor/body/proc.gdshader        79,355 px   bbox 376x412
+  moor/fan/eye.gdshader           2,150 px   bbox 136x128
+  pearl/body/proc.gdshader      115,938 px   bbox 412x693
+  pearl/fan/eye.gdshader          4,371 px   bbox 136x390
+  pearl2/body/proc.gdshader         307 px
+  pearl2/fan/eye.gdshader           307 px
+  world/StandardMaterial3D          804 px
+  world/water.gdshader          373,290 px
+  every frame: magenta 0.
+THERE IS NO `fan/proc` CLASS. pearl/body/proc is 115,938 px - the SAME number the old two-part pearl/proc gave - so the fins
+are not a separate mesh at all: they are part of the body mesh, and the only thing the role key separated was the eyes
+(fan/eye), which is a true statement about ownership and useless for the body question.
+
+THE ARM IS VOID BY ITS OWN PRE-REGISTERED CRITERION. The prediction committed before the run was that the fan class must be
+larger than the body class; a fan class does not exist, so the split cannot be tested as specified. That is the second time
+today a rule written in advance voided its own arm, and both times it did so before a number could be quoted from it.
+
+WHAT THIS ESTABLISHES, and it is worth having: THE FINS ARE NOT SEPARABLE BY OWNERSHIP. procfish.gd builds the caudal sheets
+into the same mesh instance as the body, so any mask keyed on nodes will always return body-plus-fins. A body-only mask has
+to come from inside the mesh - a surface index if the sheets are separate surfaces, or a vertex-region test - and that is a
+different and larger change than a class key.
+
+WHERE THE LANE STANDS, stated plainly: the reference's falloff is measured and reproducible (+0.155 under proc-v1, mask
+viewed by eye, method written down). Our side has NO reproducible falloff measurement, because every mask available for our
+fish is a union of geometry quads that includes the fins, and the fins are the larger part of it. Two pre-registered arms
+have been voided trying to fix that. The gap between +0.155 and anything of ours remains unquoted, and the five-day claim
+that cont08 closes 83 per cent of it remains unfalsifiable.
