@@ -18330,3 +18330,32 @@ TWO CAVEATS THAT BELONG WITH THE NUMBER RATHER THAN AFTER IT:
   inflates the tail of the distribution and means the median understates nothing but the merges hide the true count.
 Neither caveat changes the direction: the canopy is far too small relative to the fish, by roughly a factor of four, and that is
 now a number rather than an impression.
+
+### Dec 17 03:1x - THE CANOPY RATIO CANNOT BE NORMALISED ON SCREEN, AND THE CAMERA PROBE SHOWS WHY
+
+TWO THINGS WERE TRIED, AND BOTH ARE INFORMATIVE.
+
+1. A STRICTER DETECTOR, as Main asked: erosion 9x9, then the equivalent diameter of each core, so merged blobs are separated
+   rather than counted as one. Same four frames, same threshold:
+     current build    cores n=19-23, median core diameter 14.2-17.1 px, fish bbox 733-743, ratio 0.019-0.023
+     live 1a78340     cores n=24,    median core diameter 76.6 px,      fish bbox 413,     ratio 0.185
+   The separation works - n is stable and the diameter no longer mixes single flowers with clusters - and the verdict is
+   unchanged and larger: the canopy is eight to ten times too small relative to the fish, not four. The earlier 40 px median
+   was a cluster, exactly as the p90 of 133 suggested.
+
+2. A CAMERA NORMALISATION, pushing both stations back so the fish would occupy live's 0.50 of frame width: NEAR_Z -2.9 ->
+   -7.69 and FAR_Z -5.8 -> -12.87. THE FISH DID NOT MOVE. fish/frame stayed at 0.90 across three shots. The reason is
+   main.gd:879: the pale fish's station is HARDCODED at z = -2.6 with a recorded justification (at -0.3 its fan crossed the
+   waterline and its envelope exceeded the frame's half-width), so NEAR_Z governs only the other fish. The constant I edited was
+   not the value that places the animal - the same trap as the blossom z bounds an hour ago, and the second time tonight that a
+   named constant turned out to be a comment rather than the control.
+
+WHICH MEANS THE ON-SCREEN RATIO CANNOT BE NORMALISED WITHOUT SETTLING THE CAMERA UNIT, and the canopy factor therefore cannot be
+derived from it without baking in the camera error Main warned about. That is a circular dependency, so the resolution is not
+another capture.
+
+THE WAY OUT, and it removes the dependency instead of ordering around it: DERIVE THE RATIO IN WORLD UNITS, not on screen. The
+blossom radius is built as r = size_f * head_r * mult * band_lerp, and the fish has a model scale and a body length in world
+units. Both are known in the code, both are camera-independent, and their ratio is what the reference's 0.21-0.40 is trying to
+express. Measuring it in world units answers the size question once, and then the camera question is only about composition, not
+about the canopy.
