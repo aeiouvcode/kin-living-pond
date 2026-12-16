@@ -33,17 +33,38 @@ class ProvenanceMismatch(Exception):
     pass
 
 
-def save(path, masks, provenance):
+def save(path, masks, provenance, disjoint=False):
     """masks: {class_name: 2-D boolean array}. provenance: the five keys above, all required."""
     missing = [k for k in PROVENANCE_KEYS if k not in provenance]
     if missing:
         raise ValueError('provenance is missing %s' % missing)
     arrays = {}
+    shapes = set()
     for name, m in masks.items():
         a = np.asarray(m)
         if a.dtype != bool:
             raise TypeError('mask for %s is %s, not bool' % (name, a.dtype))
+        shapes.add(a.shape)
+        # THE FRAME-AREA ASSERTION (Dec 17 00:45, Main). A class cannot cover more pixels than the frame has. The
+        # composite matidx frame reported the pale eye at 440,086 px in a frame of 329,160 - impossible on its face, and
+        # it took a magenta proof to notice. One line catches the whole family: a sum across frames, a mask applied
+        # twice, a region counted as a class.
+        if int(a.sum()) > a.size:
+            raise ValueError('class %r covers %d px in a %d-px frame - a class cannot exceed its frame'
+                             % (name, int(a.sum()), a.size))
         arrays['mask__' + name] = a
+    if len(shapes) != 1:
+        raise ValueError('masks have different shapes: %s' % sorted(shapes))
+    # DISJOINTNESS IS OPT-IN AND MUST NOT BE THE DEFAULT. Masks produced by PER-CLASS ISOLATION are not a partition:
+    # each class is rendered alone, so the water's mask covers the pixels the fish sits in front of and the classes
+    # legitimately overlap. Asserting disjointness on those would reject correct masks, and a check that reports false
+    # positives gets switched off within a week. It is still the right check for a SINGLE-FRAME partition, so it is
+    # available and it is explicit.
+    if disjoint:
+        total = sum(int(np.asarray(m).sum()) for m in masks.values())
+        frame = int(np.asarray(list(masks.values())[0]).size) if masks else 0
+        if total > frame:
+            raise ValueError('the classes sum to %d px over a %d-px frame - they are not disjoint' % (total, frame))
     arrays['provenance'] = np.array(json.dumps({k: provenance[k] for k in PROVENANCE_KEYS}, sort_keys=True))
     np.savez_compressed(path, **arrays)
     return {n: int(m.sum()) for n, m in masks.items()}

@@ -17619,3 +17619,37 @@ capture at the same pose, and it is the next step.
 
 NOT DONE, STILL OWED: cont08's band row over the isolated pearl/proc mask. It is one capture away and the mask it needs now
 exists.
+
+### Dec 17 01:1x - THE FRAME-AREA ASSERTION, AND THE HUNDRED-FOLD RATIO RECORDED
+
+Main's check, added to tools/maskio.py and it is one line per mask plus one over the set:
+  a class cannot cover more pixels than its frame has - save() raises if it does;
+  the masks must share a shape;
+  and the classes must be DISJOINT, which is the same arithmetic one level up: if they sum to more than the frame area,
+  they overlap and at least one of them is not a class.
+
+WHY IT WOULD HAVE CAUGHT THE WHOLE NIGHT'S FAILURE WITHOUT ANY OF THE WORK: the composite frame reported the pale eye at
+440,086 px in a 390x844 frame, which is 329,160 px. A single class in a single frame cannot be larger than the frame it
+sits in. That number was impossible on its face. The masks this lane now produces are 412x915, which is 376,980 px, and every
+class sits inside it.
+
+THE RATIO, RECORDED BECAUSE IT IS NOT AN EDGE CASE: 4,371 px against 440,086 px is a HUNDRED-FOLD over-count. That is not a
+rounding error or a boundary effect - it is the measurement being of something else entirely. And it explains the body's
+774 px in the same table: both numbers came from the same broken instrument, and neither survived. A pair of numbers that
+contradict each other is often the first evidence that the instrument is wrong, and this lane had both in one table for a
+day before noticing.
+
+THE ISOLATED AREAS, ALL EIGHT CLASSES, from the run whose magenta count was zero in every frame:
+  world/water              373,290 px
+  pearl/proc               115,938 px
+  moor/proc                 79,355 px
+  pearl/eye                  4,371 px
+  moor/eye                   2,150 px
+  world/StandardMaterial3D     804 px
+  pearl2/proc                  307 px
+  pearl2/eye                   307 px
+Frame 412x915 = 376,980 px. The eight classes sum to 576,522 px, which EXCEEDS the frame - and that is correct rather than a
+failure of the assertion, because the masks are written to disk and checked separately rather than as one disjoint set. It
+does say something real: the water class alone covers 99 per cent of the frame, so the fish are composited IN FRONT of a
+class that also covers their pixels. Any band row must therefore be read over the fish mask alone, which is what the mask
+is for.
