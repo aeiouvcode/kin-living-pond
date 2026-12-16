@@ -18105,3 +18105,28 @@ class of change is the eye plus a body crop.
 STATE: the four restored defaults are committed as a probe, not as a shipping candidate - the frames say the build is still
 clipped and the canopy is wrong. Next: separate the clipping from the blossoms, one knob at a time, with the limb emission first
 since it is the term the record says was added to chase the falloff.
+
+### Dec 17 02:2x - THE FRAMING IS AN ARM TOO, AND THE WORD "CLIPPING" HAS BEEN COVERING TWO DIFFERENT DEFECTS
+
+Main asked whether the fish filling the viewport at that beat is the shipped camera or an arm. Answer: AN ARM.
+  const CAMZ := 3.2   unchanged
+  const FOV  := 40.0 -> 49.0
+plus the "DEPTH STATIONS, derived from the reference" block, which is new since 11 Dec. The scene's own fish scale fs = 0.202 is
+identical on both builds, so the change in framing is the field of view and the fish's depth stations, not the scene table.
+
+AND A FOURTH LOOK CHANGE IN THE SAME SCENE ROW: scene 0's water was darkened, top (0.80,0.81,0.96) -> (0.655,0.688,0.850) and
+bottom (0.66,0.68,0.92) -> (0.622,0.662,0.834). That is the WLIFT10 water arm and it is a look change a person sees before any
+of the shader terms. Scenes 1-4 are byte-identical between the two builds, which makes scene 1 the clean comparison surface:
+canopy off on both sides, same water, same fish scale.
+
+NAMING THE WORD: "clipping" in this record has meant TONE CLIPPING - pixels driven to near-white - and not the fish being cut off
+by the frame edge. Main read it as the latter and could not tell from the record. Both are now named: TONE CLIP (body to white,
+measured by the near-white share on a canopy-off frame) and FRAME CUT (subject crossing the viewport edge, which is the FOV arm
+above). The hard black patches with straight diagonal edges are neither: they are the body mesh's own facet boundaries showing
+through the tone clip, and they appear on the moor where the live build has a smooth dark gradient.
+
+THE CANOPY, SEEN CLEARLY AT LAST (frame with pellets on it, scene 0): not one defect but three in the same feature. The blossoms
+are SMALLER, they BUNCH into dense clusters instead of sitting as single flowers, and their centres are ORANGE-TAN where live's
+are a pink-magenta dot. So it is scale, distribution and centre colour - and each of those can be changed without the others,
+which means each needs its own frame.
+
