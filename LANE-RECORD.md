@@ -17938,3 +17938,37 @@ body and the fins share vertices along the seam, every fragment near that seam i
 hard discard produces exactly the sliver that was measured. That would explain both results without either being wrong.
 UNTIL THAT IS ANSWERED, the split-into-two-meshes route is the one with a defined outcome, and its visual risk stands as
 recorded.
+
+### Dec 17 01:5x - THE COMPARISON MAIN ASKED FOR: HEAD DOES NOT RUN
+
+Main's premise was that RYUKIN has no live page. It does: https://aeiouvcode.github.io/kin-living-pond/goldfish-godot-proc/
+answers 200, serves build 1a78340, and renders (captured at 01:43 tonight, black moor with veil fins under a blossom canopy).
+The sweep missed it because the goldfish is a subpath of kin-living-pond, not a repo of its own. The page is six days stale
+because nothing has been deployed since 11 Dec, and this entry is the first attempt to find out whether HEAD is deployable.
+
+WHAT RAN, all through one harness (chrome headless, swiftshader, 412x915 at dpr 2, screenshots every 8 s from navigation):
+  live page, build 1a78340          8 shots, 8 DISTINCT md5s - it animates
+  HEAD (arm-isomask 545bb6c)        3 shots over 48 s, ALL THE SAME md5 299cf1ae - it does not
+  HEAD, clicked at 30 s             before 299cf1ae, after 4ac2e6df twice 13 s apart: the caption changed
+                                    "Here they come" -> "Dinner!" and a pellet spawned, then it froze again
+  CONTROL 98f93c6 (the source snapshot that produced 1a78340), exported here and served locally
+                                    4 shots, 4 DISTINCT md5s - the harness animates this build fine
+
+SO THE INSTRUMENT IS EXONERATED AND THE SUBJECT IS NOT. Same browser, same server, same export command: the 11 Dec source
+animates, HEAD renders one frame and only produces a new one when an input event arrives. The game logic is alive (a tap
+spawns a pellet and changes the caption); the frame loop is not.
+
+SECOND SHIPPABILITY PROBLEM, measured the same way: out/index.pck is 9,884,912 bytes at HEAD against 1,158,768 at 98f93c6
+and 1,169,232 served live. The 13 Dec export measurement recorded 191,840 after excluding fish.json, so HEAD carries roughly
+9.7 MB that the live build does not. export_filter is "all_resources", so measurement-era dumps committed into the project
+are being swept into the shipped pck.
+
+WHAT THIS DOES NOT ESTABLISH: that HEAD looks worse. The live and HEAD captures sit at different captions and camera states,
+so no quality comparison exists between them, and none can exist until HEAD moves. The freeze is the whole finding.
+
+PREDICTION, written before the runs and now VOID by its own criterion: HEAD would look close to 1a78340 with the falloff
+unmoved. VOID, because a build that does not animate has no frame to compare; the arm never reached the question.
+
+NEXT: bisect 98f93c6..HEAD for the commit that stops the frame loop. The signature (one frame, then only on input) points at
+the main loop or a per-frame early return, not at the shaders, and it is cheap to bisect because every step is a 4-second
+export and a 50-second capture. Nothing is deployed; the owner's artifact stays 1a78340.
