@@ -8,7 +8,7 @@ const FIELD_SCALE := 1.13
 const CAMZ := 3.2
 const BACK_Z := -12.0   # the backdrop plane. Every depth in the scene is a fraction of this,
                        # so deepening the tank is one number, not a search for absolute offsets
-const FOV := 40.0   # PROBE: camera arm ablated back to the 11 Dec shipped field of view
+const FOV := 49.0
 # DEPTH STATIONS, derived from the reference, not chosen. At FOV 49 in a 412 px frame the
 # apparent width of a fish is proportional to 1/(CAMZ - z), and the reference's two fish
 # measure 0.329 and 0.223 of frame width, which is z -2.9 and z -5.8. (Which species is which
