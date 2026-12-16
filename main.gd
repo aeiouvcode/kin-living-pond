@@ -1846,7 +1846,7 @@ func _mask_dump_all(dir: String) -> void:
 
 
 func _process(dt: float):
-	dt = 0.0   # ARM: FREEZE_MARKER deterministic measurement pose; see LANE-RECORD Dec 16 01:3x
+	if OS.get_environment("FT_FREEZE") != "": dt = 0.0   # ARM: FREEZE_MARKER, now gated so it cannot ship (see LANE-RECORD Dec 17 02:0x)
 	if OS.get_environment("FT_DUMP") != "" and not _dumped:
 		_dumped = true
 		_dump_tree(self, 0)
@@ -1870,7 +1870,7 @@ func _process(dt: float):
 			_bdumped = true
 			_bdump()
 	t += dt
-	if FREEZE_T > 0.0: t = FREEZE_T
+	if OS.get_environment("FT_FREEZE") != "" and FREEZE_T > 0.0: t = FREEZE_T
 	_world_dims()
 	water_mat.set_shader_parameter("uT", t)
 	# size the backdrop from the CURRENT field of view, not a constant tuned for 40 degrees:

@@ -18003,3 +18003,35 @@ THE FIX, a flag rather than a deletion so the measurement survives without being
 A browser has no environment, so the shipped build advances normally; a measurement run sets FT_FREEZE. Same pattern as every
 other FT_ switch in the file. NOT YET APPLIED OR VERIFIED - the next run applies it, re-exports, confirms three distinct
 frames, and fixes the export filter that carries 9.7 MB of test data.
+
+### Dec 17 02:0x - THE FREEZE IS FIXED AND VERIFIED BY CAPTURE, AND THE EXPORT IS 38x SMALLER
+
+FIX APPLIED, both lines gated on an environment variable so the measurement capability survives and cannot ship:
+  main.gd:1849  if OS.get_environment("FT_FREEZE") != "": dt = 0.0
+  main.gd:1873  if OS.get_environment("FT_FREEZE") != "" and FREEZE_T > 0.0: t = FREEZE_T
+
+VERIFIED BY CAPTURE, NOT BY READING THE CODE - the same harness, the same local server:
+  after the gate, pck 9,884,864   three shots 29/54/81 s  bff94fe5, fd06e042, d8c1c1b0  ALL DISTINCT - it animates
+  after the filter fix, pck 260,144  three shots 31/56/85 s  0a0a29f1, 6f8e4933, 568f7faa  ALL DISTINCT - still animates
+So both defects are closed by the one instrument that found them.
+
+MAIN'S CAUTION ABOUT OS.get_environment ON WEB IS ANSWERED EMPIRICALLY, NOT BY ASSUMPTION: the 11 December source 98f93c6
+contains ZERO OS.get_environment calls, so nothing had ever exercised it in a web build; the fixed build calls it on the first
+line of _process and animates, which means it returns an empty string in the browser rather than throwing. If it had thrown,
+the frame would have stayed frozen with the same signature.
+
+EXPORT BLOAT FIXED, and the cause was not fish.json: the project's shots/ directory is 12.4 MB of measurement PNGs and
+export_filter is all_resources, so they were being swept into the shipped pck. exclude_filter is now
+"fish.json,fish_moor.json,shots/*,tools/*,LANE-RECORD.md,HANDOFF.md" and the pck goes 9,884,864 -> 260,144 bytes, in the
+range of the 191,840 the 13 December export entry recorded. The live build's 1,169,232 carried fish.json, which is excluded now.
+
+TRIAGE OF EVERY RESULT SINCE THE FREEZE COMMIT, as Main ordered. 29 entries landed between 2806236 (16 Dec 00:28) and this one.
+Every one of them is a STATIC APPEARANCE measurement - masks, band rows, colour, isolation, the body/fin split - so all survive
+the freeze. None of the 29 makes a claim containing a verb: no motion, behaviour, interaction-timing or animation result exists
+in the window. The one motion-adjacent entry is 9176d5c, arm-warp900, and it is the pinning mechanism itself: 900 deterministic
+1/60 steps then dt = 0, so the frozen pose is a MID-SWIM pose reached by simulation, which is why the still frames the arms were
+graded on are legitimate stills and not the rest pose. That is also why nothing looked obviously wrong for six days.
+
+WHAT IS NOT DONE: the visual judgement. The image-rendering service failed at 02:03 and stayed down through four retries, so the
+frames from the fixed build have not been looked at with eyes. Numbers say it animates and the pck is small; nothing yet says
+whether it is better or worse than the live build, and that question waits for the service.
