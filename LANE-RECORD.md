@@ -17653,3 +17653,31 @@ failure of the assertion, because the masks are written to disk and checked sepa
 does say something real: the water class alone covers 99 per cent of the frame, so the fish are composited IN FRONT of a
 class that also covers their pixels. Any band row must therefore be read over the fish mask alone, which is what the mask
 is for.
+
+### Dec 17 01:2x - THE MASK IS GOOD AND THE BAND ROW STILL CANNOT BE RE-MEASURED: THE BANDING AXIS IS NOT IN THE RECORD
+
+The clean capture ran and is valid: same build as the mask (arm-isomask = arm-cont08 + the instrument), blossoms off by the
+scene flag, pose pinned, 824x1830, frame mean 0.658 - in the range this configuration measures.
+
+THE MASK IS GOOD. The isolated pearl/proc class, upsampled to the capture, is 463,752 px in a 1,507,920-px frame, and its
+largest connected component is 461,832 px - 99.6 per cent of the class in ONE blob. The 40 tiny components total 1,920 px
+and are edge fragments. So the mask is a body, not a scatter.
+
+AND THE BAND ROW STILL CANNOT BE QUOTED, for a reason that has nothing to do with the mask:
+  split along the bbox's long axis:   0.929  nan  0.503 0.617 0.668 0.632 0.838 0.792   gap +0.136, one band EMPTY
+  split along the component's principal axis: 0.433 0.716 0.772 0.589 0.562 0.669 0.820 0.828   gap -0.395
+Neither is monotonic and neither resembles the recorded row. That is not a mask problem - it is that the recorded row's
+BANDING GEOMETRY is not written down. The record says "8 normalised-depth bands limb -> centre" on the uneroded pale-body
+mask, and that phrase does not determine an axis, an origin, or a direction: limb to centre along what, from where, in which
+frame's coordinates. Two reasonable readings give two different rows, and I have just produced both.
+
+WHAT THAT MEANS, STATED PLAINLY: a row whose axis definition is not recorded is NOT REPRODUCIBLE even with a perfect mask.
+The lane spent the night rebuilding the mask and has arrived at a second, independent reason the old numbers cannot be
+re-derived - the first being that the mask array was lost, and this one being that the geometry that turned the mask into a
+row was never written down.
+THE FIX IS SMALL AND IT IS THE NEXT UNIT: pin the banding down and write it into the record as a named procedure - the axis,
+its origin, its direction, the number of bands and the exact resampling - then compute the row from the isolated mask under
+that procedure and record it WITH the procedure beside it. Until then no row is quoted.
+
+NOTHING IS LOST: the mask, the isolation proof, the frame and the capture are all sound and saved. The only missing piece is
+a definition.
