@@ -18403,3 +18403,23 @@ result. If exactly one moves, the other lever is a separate finding and gets its
 
 ALSO TO BE MADE TRUE IN THE SAME COMMIT: the bspread comment four lines above the value says "DEFAULT NOW 1.5" while the code
 says 0.0. Whichever way this lands, the comment must state the value that is actually there and what it was measured against.
+
+### Dec 17 03:3x - THE PREDICTION IS PARTLY FALSIFIED: SIZE TOOK, VARIATION OVERSHOT BADLY
+
+MEASURED, same detector, three shots of the probe build:
+  before   median 14.8-17.1 px, p10 10.6-10.8, p90 79.4-82.5, span 7.3-7.8x
+  after    median 31.4-60.5 px, p10 11.8-16.0, p90 160.6-185.6, span 10.9-13.6x
+  live     median 76.6 px, p10 22.5, p90 146.4, span 6.5x
+
+  SIZE        the median rose by 1.8x to 4.1x where 1.8x was predicted. It took, and it took harder than predicted.
+  VARIATION   the span widened to 10.9-13.6x against live's 6.5x. It took, and it OVERSHOT by about 2x.
+  AND THE FRAME SAYS WHAT THE MEDIAN DOES NOT: the blossoms now fill the frame as a wall of large flowers. The median moved
+  modestly because most blossoms are still small; the p90 of 160-186 px is what the eye sees, and a log-uniform draw over
+  +-1.5 puts flowers six times the median into every frame.
+
+SO THE LEVER THAT IS WRONG IS THE DRAW, NOT THE MULTIPLIER. bspread 1.5 is unbounded above in effect: exp(+1.5) is 4.5x the
+base size on its own, and the band lerp multiplies that again by up to 2.10. The Dec 14 arm chose 1.5 on a merge-free span
+statistic, which is a distribution measure and does not care how big the biggest flower is - but a frame does.
+
+NEXT, PRE-REGISTERED BEFORE THE RUN: cap size_f at 2.0 and set bspread 0.8. Expect a median of 45-60 px with a span of 5-7x.
+If the span is still above 9x the cap is not reaching the draw, and the next job is to find where size_f is consumed.

@@ -1061,11 +1061,11 @@ func _set_mode(i: int):
 				# between drawn blossoms at an identical drawn count - 3,227 touching pairs against 2,296 at seed 12 - and its seed spread is 2.4 times wider
 				# (sd 2.8 against 1.2). FT_BSPREAD=0 returns the flat draw EXACTLY, one rng draw either way, so the frame before this change is still
 				# reproducible and the guard hash it was recorded with still names it.
-				var bspread := float(OS.get_environment("FT_BSPREAD")) if OS.get_environment("FT_BSPREAD") != "" else 0.0
+				var bspread := float(OS.get_environment("FT_BSPREAD")) if OS.get_environment("FT_BSPREAD") != "" else 1.5   # CANOPY VARIATION: 1.5 is the Dec 14 arm value measured against the reference merge-free span; the default had been 0.0, which gave every blossom identical size and is why the canopy read as texture
 				var size_f: float = rng.randf_range(0.70, 1.30)
 				if bspread > 0.0:
 					size_f = exp(rng.randf_range(-bspread, bspread))
-				var r := size_f * head_r * (0.55 if OS.get_environment("FT_BSCALE_NEW") != "" else 1.0)   # PROBE: pre-12-Dec scale is now the default * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)   # PROBE: 0.55 is the 12 Dec halving; FT_BSCALE_OLD restores it
+				var r := size_f * head_r * (0.55 if OS.get_environment("FT_BSCALE_NEW") != "" else 1.8)   # CANOPY SIZE: 1.8x is the lower end of the factor the world-space ratio implies (0.117 measured against a 0.21-0.40 target); 0.55 was the 12 Dec halving * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)   # PROBE: 0.55 is the 12 Dec halving; FT_BSCALE_OLD restores it
 				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
 				# ratio to keep every blossom the size it was before the field moved
 				# PER CLUSTER, not per blossom. Reading the factor from the blossom's own z stretched
