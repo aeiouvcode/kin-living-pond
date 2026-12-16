@@ -17745,3 +17745,33 @@ NEXT, AND IT IS THE WHOLE NEXT UNIT: build a body-only mask for our fish that ma
 object, excluding fins - and band cont08 over THAT. Only then is there a gap. If our body's falloff is also near +0.15 then
 five days of tuning was chasing a measurement artefact, and if it is near +0.009 then the fish genuinely has no falloff and
 the gap is ten times what the lane believed. Both are live.
+
+### Dec 17 02:1x - THE BODY-MASK RULE, PRE-REGISTERED BEFORE ANY ROW EXISTS (Main's instruction)
+
+The reference's rule works because the reference fish is RED: warm (R - B > 12) and bright (luminance > 0.45) selects a red
+body against blue water and excludes white fins. OUR fish is pearl, so the same thresholds select nothing useful and a
+straight port would be choosing a number to suit an answer. So the rule is written down first, and it is chosen to select a
+BODY rather than a fish.
+
+WHAT DISTINGUISHES A BODY FROM A FISH HERE, AND IT IS NOT COLOUR: THE FINS ARE THIN AND THE BODY IS THICK. The caudal sheets
+are single-surface quads a few pixels across in frame; the body is a solid mass. A morphological opening removes anything
+thinner than its structuring element and leaves the body, and its size is a stated length rather than a colour threshold.
+THE TWO MASKS, both pre-registered:
+  GENEROUS  opening with a 5x5 element on the isolated pearl/proc class mask - removes structures thinner than about 5 px.
+            Predicts a body with its fins trimmed at the root and some fin base retained.
+  STRICT    opening with an 11x11 element - removes anything thinner than about 11 px.
+            Predicts a body only, with the fan roots gone too.
+Both are applied to the SAME isolated class mask (/tmp/masks2/pearl__proc.gdshader.png, 115,938 px at 412x915, resampled
+NEAREST to the frame), and both are VIEWED BY EYE before any row is quoted, because a morphological opening is exactly the
+kind of step that can delete the object and leave a plausible remainder.
+
+WHAT THE TWO ROWS DECIDE, stated before either exists:
+  if the falloff is roughly the same under generous and strict, the answer is real and does not depend on where the
+  boundary sat.
+  if it moves a lot, the falloff is a property of the MASK rather than of the render, and no amount of tuning would close a
+  gap defined by a threshold. That is a finding about the measurement, not the build.
+  if the strict mask deletes the body - the count collapsing or the mask becoming a scatter - the opening is too large and
+  the arm is VOID rather than a result.
+THE PIXEL COUNTS PER BAND GO BESIDE BOTH ROWS, because the reference's counts run 6934 down to 1006 - a 7:1 ratio from limb
+to centre - and a much flatter count profile on our side would explain part of any luminance difference before luminance is
+even involved.
