@@ -17551,3 +17551,37 @@ cannot give one while transparent quads paint opaque. The fix is not a better le
 ISOLATION: render one frame per class with every other mesh hidden, so each class's mask is produced without any compositing
 between classes. Eight renders per pose, each unambiguous, and the pale body's mask is then the pale body.
 That is the next unit, and it is a build change rather than an instrument measurement.
+
+### Dec 17 00:5x - PER-CLASS ISOLATION: THE DESIGN, THE ISOLATION PROOF, AND THE COST STATED BEFORE THE RUN
+
+Main asked for two things before this runs: prove the hiding itself, and say the cost in minutes.
+
+HOW IT IS BUILT, AND WHY IT IS ONE PROCESS RATHER THAN EIGHT CAPTURES. Eight browser captures would mean eight builds and
+eight CDP sessions at 20-50 s each, which is where the cost would bite. Instead the pass runs ONCE, on the desktop pack
+under xvfb, and writes the eight masks itself: for each class, hide every mesh that is not in it, paint the class white,
+await RenderingServer.frame_post_draw, save the viewport image, and move on. One process, one pose, eight files, no
+environment juggling and no per-class build.
+
+THE ISOLATION PROOF, which is the part that matters and the part tonight earned. Hiding is only as good as the hiding: a
+mesh that fails to hide contaminates the mask exactly the way the eye quad did. So before the target class is painted
+white, EVERY OTHER MESH IS PAINTED MAGENTA and then hidden. If the hiding works, no magenta pixel can reach the frame and
+the magenta count is zero. If a single mesh fails to hide, it paints magenta and the count is not zero, and that is a
+failure that announces itself instead of a mask that quietly includes a fish.
+  THE CHECK IS: magenta count == 0 in every one of the eight frames. A non-zero count names the class that leaked.
+  This is the same move as printing a row where the answer is known, applied to the mask.
+
+THE PLANT, written before the run:
+  pearl/proc must come back as a COMPACT BLOB of plausible body size - not 774 px, and not 440,086.
+  The eye classes must not exceed a plausible iris area, which tonight's 440,086 shows they can by a factor of hundreds
+  when alpha is forced.
+  The class count stays at eight and the names stay the same.
+  Any frame whose magenta count is non-zero is VOID and its mask is not used.
+  And the sum of the eight masks must not exceed the frame, because the classes are disjoint by construction.
+
+THE COST, MEASURED RATHER THAN GUESSED. One build, about 15 s. One xvfb run with the 900-step warp, about 15-20 s of
+startup, then eight frames at roughly 1-2 s each including the post-draw wait and the PNG write. That is UNDER TWO MINUTES
+for a full set at one pose, which is why this is affordable and eight browser captures were not. If it does not fit, the
+answer is one pose with a full set rather than several poses with none.
+
+WHAT IT PRODUCES: eight named masks at one pose, each with the isolation check passed, saved through tools/maskio.py with
+provenance, so the pale-body mask is the pale body and the band row measured over it means what it says.
