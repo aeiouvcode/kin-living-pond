@@ -18308,3 +18308,25 @@ number needed, and no re-grade needed.
 
 CLAUSE ADDED AT THE 60, as Main asked: that it also places the fish relative to the post overlay - which here means it does not,
 because the overlay is a CanvasLayer at layer 5 and 3D priorities cannot reach it.
+
+### Dec 17 03:0x - CANOPY SIZE AGAINST THE ANCHOR, FIRST NUMBER: 0.055 AGAINST LIVE'S 0.252 AND A TARGET OF 0.21-0.40
+
+MEASURED on two frames the same way: blossom candidates are pixels brighter than 0.80 luma with R>G and R-B in 0-0.25, opened 5x5,
+connected components above 300 px, and the blossom size is the larger side of each component's bbox; the fish is the dark mass
+(max channel < 0.25) opened 5x5 and its bbox width is the denominator.
+
+  current build (canopy behind the fish, pre-12-Dec scale)   blossoms n=24, median width  40 px (p10 23, p90 133), fish bbox 733 -> ratio 0.055
+  live 1a78340                                               blossoms n=29, median width 104 px (p10 45, p90 196), fish bbox 413 -> ratio 0.252
+  reference target, from Main                                          blossom/fish = 0.21 to 0.40
+
+SO LIVE IS INSIDE THE BAND AND THE CURRENT BUILD IS A FIFTH OF IT. The revert to the pre-12-Dec scale was necessary and it is
+nowhere near sufficient: the blossoms are still about four times too small relative to the fish.
+
+TWO CAVEATS THAT BELONG WITH THE NUMBER RATHER THAN AFTER IT:
+  the denominator is the dark-mass bbox width, which includes the moor's fins and tail spread. It is applied identically to both
+  frames, but the pose changes how much of that spread is in shot, and the current build's moor is much closer to the camera
+  (733 px against live's 413), so part of the ratio gap is the camera arm rather than the canopy.
+  the p90 of 133 on the current build against a median of 40 says the component detector is merging bunched blossoms, which
+  inflates the tail of the distribution and means the median understates nothing but the merges hide the true count.
+Neither caveat changes the direction: the canopy is far too small relative to the fish, by roughly a factor of four, and that is
+now a number rather than an impression.
