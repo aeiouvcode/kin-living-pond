@@ -18423,3 +18423,26 @@ statistic, which is a distribution measure and does not care how big the biggest
 
 NEXT, PRE-REGISTERED BEFORE THE RUN: cap size_f at 2.0 and set bspread 0.8. Expect a median of 45-60 px with a span of 5-7x.
 If the span is still above 9x the cap is not reaching the draw, and the next job is to find where size_f is consumed.
+
+### Dec 17 03:4x - THE CAPPED RUN IS FALSIFIED ON BOTH NUMBERS, AND THE FRAME SAYS THE VARIABLE IS NOW COUNT
+
+PRE-REGISTERED: cap size_f at 2.0, bspread 0.8, expect median 45-60 px and span 5-7x, above 9x means the cap is not reaching
+the draw. MEASURED:
+  multiplier 1.0, bspread 0.0    median 17.1, p10 10.8, p90 79.4,  span 7.3x,  max 514 px
+  multiplier 1.8, bspread 1.5    median 31.4, p10 13.9, p90 185.6, span 13.3x, max 453 px
+  multiplier 1.8, bspread 0.8, cap 2.0   median 29.6-33.0, p10 12.6-15.4, p90 127-152, span 8.3-12.0x, max 442-590 px
+  live                           median 76.6, p10 22.5, p90 146.4, span 6.5x,  max 159 px
+
+  MEDIAN  29.6-33.0 against a predicted 45-60. FALSIFIED.
+  SPAN    8.3-12.0x against a predicted 5-7x, and one frame is above the 9x threshold that was set to mean the cap is not
+          reaching the draw. FALSIFIED, and the diagnostic says the cap is not the binding constraint.
+  MAX     442-590 px in every build including the baseline, against live's 159. That is clusters, not single flowers, and it
+          says the detector's cores are still merging - so the span is not measuring size variation cleanly and cannot be
+          trusted until clusters are separated.
+
+AND THE FRAME ANSWERS WHAT THE NUMBERS CANNOT: the canopy is now a WALL of large flowers with the fish nearly lost in it. The
+blossoms read as flowers individually - the cap did its job on shape - but there are far too many of them at this size.
+Size went up by 1.8x in linear terms and 3.2x in area, so the same count covers three times the frame. The variable that now
+dominates is COUNT, and it is the one thing tonight's probes have not touched.
+  live   sparse: large distinct flowers with open water between them
+  ours   dense: the same large flowers packed until they tile the frame
