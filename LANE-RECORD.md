@@ -17585,3 +17585,37 @@ answer is one pose with a full set rather than several poses with none.
 
 WHAT IT PRODUCES: eight named masks at one pose, each with the isolation check passed, saved through tools/maskio.py with
 provenance, so the pale-body mask is the pale body and the band row measured over it means what it says.
+
+### Dec 17 01:0x - THE ISOLATION WORKS. THE MEASUREMENT FRAME FROM THE SAME RUN DOES NOT.
+
+THE MASK PROBLEM IS SOLVED. One desktop xvfb process wrote all eight class masks, and the isolation check Main asked for
+passes outright:
+  class                              white   magenta
+  moor/eye                            2150         0
+  moor/proc                          79355         0
+  pearl2/eye                           307         0
+  pearl2/proc                          307         0
+  pearl/eye                           4371         0
+  pearl/proc                        115938         0
+  world/StandardMaterial3D             804         0
+  world/water                       373290         0
+  ISOLATION: PASS - zero magenta in all eight frames.
+THE PLANT IS MET ON EVERY ARM: pearl/proc comes back as a compact body of 115,938 px against the 774 px the composite frame
+gave it, the eye class is 4,371 px against 440,086, the count stays at eight and the names are unchanged. A mesh that failed
+to hide would have painted magenta and there is none. Whole run: one build, about 15 s, plus 90 s of xvfb for the eight
+masks and the normal frame - inside the two minutes stated before the run.
+
+THE MEASUREMENT FRAME IS NOT USABLE, and this is the honest edge of the unit. The dump also writes normal.png after
+restoring the materials, so that the band row and the mask come from the same build, pose and resolution. Its luminance
+over the pearl/proc mask is 0.292 0.292 0.293 0.292 0.293 0.289 across the inner bands with the first band EMPTY, against
+the 0.6-0.7 the same configuration measures in a browser capture. So normal.png is not a measurement frame: it is either
+the frame immediately after the material restore, before the fish has re-rendered with its own shader, or a frame in which
+the overlays are still hidden. Either way the numbers are not the build's appearance and NO BAND ROW IS QUOTED FROM THEM.
+
+WHAT THAT MEANS: the mask is now trustworthy and the frame is not, which is the opposite of the position this lane was in
+last night. The fix is not another mask unit - it is to capture the normal frame from a separate clean run of the same
+build, the way every other arm in this lane has been captured, rather than as a by-product of the dump. That is one browser
+capture at the same pose, and it is the next step.
+
+NOT DONE, STILL OWED: cont08's band row over the isolated pearl/proc mask. It is one capture away and the mask it needs now
+exists.
