@@ -17860,3 +17860,31 @@ viewed by eye, method written down). Our side has NO reproducible falloff measur
 fish is a union of geometry quads that includes the fins, and the fins are the larger part of it. Two pre-registered arms
 have been voided trying to fix that. The gap between +0.155 and anything of ours remains unquoted, and the five-day claim
 that cont08 closes 83 per cent of it remains unfalsifiable.
+
+### Dec 17 03:1x - SURFACE CHECK: THE BODY AND FINS ARE ONE SURFACE IN ONE MESH
+
+Main's cheapest option first: are the caudal sheets separate SURFACES inside the body mesh? The dump answers it.
+  DUMP @MeshInstance3D@8  surfaces=1 override=ShaderMaterial shader=res://proc.gdshader
+  DUMP @MeshInstance3D@13 surfaces=1 override=ShaderMaterial shader=res://proc.gdshader
+  DUMP @MeshInstance3D@18 surfaces=1 override=ShaderMaterial shader=res://proc.gdshader
+ONE SURFACE. Every fish is a single-surface mesh carrying body and caudal sheets together, so a surface index gives nothing.
+The measurement route is closed at every level: not by node, not by material, not by surface, and not by morphology.
+
+SO THE FIX IS STRUCTURAL, WHICH IS WHAT MAIN SAID IT WOULD BE: build the fish as TWO MESHES - a body mesh and a fin mesh -
+so the body is separable by construction. That is the right trade: it costs a bounded change in procfish.gd and it makes
+every future body measurement possible, against an unbounded amount of cleverness in the measurement.
+WHAT IT COSTS AND WHAT IT RISKS, stated before it starts: procfish.gd currently appends the body and the sheets into one
+ArrayMesh surface; splitting means two surfaces (or two meshes) sharing the same shader and the same vertex space, so the fin
+shader's bending space is unchanged. The risk is VISUAL, not structural - a vertex split can change normals, welding, and the
+seam treatment, and this lane has spent days on those. So the change needs a before/after frame at the pinned pose with the
+SAME crop, and if the fish changes visually the change is not free and must be reported as a visual change rather than an
+instrument change.
+ORDER FOR THE NEXT SESSION, in this order and no other:
+  1. split the mesh, commit the configuration before the arm;
+  2. capture before and after at the pinned pose, same crop, and LOOK AT THE PIXELS - the plant is that the fish looks
+     identical, because a vertex split should not alter shading;
+  3. only then re-run the isolation dump and check the body class is a compact mass;
+  4. then the proc-v1 row for cont08 and the generous/strict pair, against the reference's +0.155.
+NOT DONE TONIGHT, deliberately: the split is a geometry change to the thing the whole lane is trying to make look right, and
+starting it at the end of a long session with no window to check the result would be the exact mistake this lane has been
+removing all night.
