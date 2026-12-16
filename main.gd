@@ -194,7 +194,7 @@ func _ready():
 	var ambt := Color(0.5, 0.52, 0.6).lerp(Color(0.54, 0.54, 0.54), clampf(ambw, 0.0, 3.0))
 	# FT_AMB (Dec 15 10:5x). The ambient LEVEL had no override; only its colour did, which is why the lifted shadow
 	# could be diagnosed but not tested. 0.8 is the shipped value and FT_AMB=0.8 must be byte-identical to it.
-	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.45   # ARM: AMB45_MARKER  ambient 0.8 -> 0.45
+	var amben := float(OS.get_environment("FT_AMB")) if OS.get_environment("FT_AMB") != "" else 0.12   # ARM: AMB12_MARKER ambient 0.45 -> 0.12 on the water x1.10 config
 	# THE AMBIENT IS ROTATED WITH THE TINT (Dec 15 13:0x). Rotating only the surface left the fill and the key at their
 	# original hues, so the rotation composed differently at each end and the split opened 0.4 -> 11.2. Every colour factor
 	# takes the same rotation here and in proc.gdshader, so the composed output is the rotation of the original.
