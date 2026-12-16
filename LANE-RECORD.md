@@ -18446,3 +18446,25 @@ Size went up by 1.8x in linear terms and 3.2x in area, so the same count covers 
 dominates is COUNT, and it is the one thing tonight's probes have not touched.
   live   sparse: large distinct flowers with open water between them
   ours   dense: the same large flowers packed until they tile the frame
+
+### Dec 17 04:0x - COVERAGE AND FISH SIZE, AND A DEFECT IN MY OWN COUNT PROBE
+
+MEASURED, same detector, coverage = share of frame that is blossom pixels:
+  build, count 6+2rnd, size 1.8   coverage 0.277  cores n=24  median 29.6  fish 0.89 W x 0.44 H
+  build, count 3+1rnd, size 1.8   coverage 0.287-0.293  cores n=20  median 29.6-49.1  fish 0.90 W x 0.46 H
+  live 1a78340                    coverage 0.133  cores n=24  median 76.6  fish 0.50 W x 0.35 H
+
+TWO FINDINGS, ONE OF THEM ABOUT MY OWN PROBE.
+
+1. THE COUNT PROBE DID NOT TEST WHAT IT SAID IT TESTED. Halving the per-group count moved coverage from 0.277 to 0.287 - it went
+   UP, within noise - because there are THREE count lines (main.gd:937, 940, 947) for the three strata, and I changed only 940.
+   Two thirds of the canopy kept the old count, so the run is not a count ablation and must not be quoted as one. That is the
+   fourth time tonight that a value I edited was not the value that controls the thing.
+
+2. THE FISH IS ALSO TOO BIG, and Main called it before I measured it: 0.90 of frame width and 0.45 of frame height against live's
+   0.50 and 0.35. So there are two independent reasons the frame has no open water - the canopy covers 2.2x live's share and
+   the fish occupies 1.8x live's width. Halving the flowers alone would open gaps behind a fish that still fills the frame.
+
+COVERAGE IS THE RIGHT PRIMARY NUMBER, as Main said: it is the one that answers "wall versus spray" directly, and it separates the
+two causes - 0.29 against 0.13 says the canopy is more than twice too dense; 0.90 against 0.50 says the fish is nearly twice too
+large. Neither number is a tuning target yet, because both are measured at the wrong framing.

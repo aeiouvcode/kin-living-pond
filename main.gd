@@ -937,7 +937,7 @@ func _set_mode(i: int):
 				nm = 8 + int(rng.randf() * 6.0); sw = rng.randf_range(0.05, 0.10)
 			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
-				nm = (19 + int(rng.randf() * 7.0)) if OS.get_environment("FT_BCOUNT_NEW") != "" else (6 + int(rng.randf() * 2.0))   # PROBE: pre-12-Dec count is now the default; sw = rng.randf_range(0.06, 0.13)   # PROBE: pre-12-Dec count is 6+2rnd
+				nm = (19 + int(rng.randf() * 7.0)) if OS.get_environment("FT_BCOUNT_NEW") != "" else (3 + int(rng.randf() * 1.0))   # CANOPY COUNT: 3+1rnd - at the 1.8x size the pre-12-Dec count tiles the frame; live is sparse; sw = rng.randf_range(0.06, 0.13)   # PROBE: pre-12-Dec count is 6+2rnd
 			elif ci < 14:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
