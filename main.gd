@@ -1714,6 +1714,14 @@ func _matidx_owner(m: Node) -> String:
 	return "world"
 
 
+func _matidx_role(m: MeshInstance3D) -> String:
+	# BODY IS OBJECT IDENTITY, NOT GEOMETRY (Dec 17 02:3x). The code names one mesh per fish as its body; everything else
+	# under that fish is fan. No threshold, so no way to choose an answer with one.
+	for f: Fish in fishes:
+		if f.body == m: return "body"
+	return "fan"
+
+
 func _matidx_key(m: MeshInstance3D) -> String:
 	var mat = m.material_override
 	if mat == null and m.mesh != null and m.mesh.get_surface_count() > 0:
@@ -1725,7 +1733,9 @@ func _matidx_key(m: MeshInstance3D) -> String:
 		kind = rp.get_file() if rp != "" else "shader(embedded)"
 	else:
 		kind = mat.get_class()
-	return _matidx_owner(m) + "/" + kind
+	var own := _matidx_owner(m)
+	if own == "world": return own + "/" + kind
+	return own + "/" + _matidx_role(m) + "/" + kind
 
 
 func _matidx_apply(mode: int) -> void:
@@ -1769,6 +1779,11 @@ func _matidx_apply(mode: int) -> void:
 		m.material_override = sm
 	for k in keys:
 		print("MATIDX %2d %-34s %d nodes" % [idx_of[k], k, int(counts.get(k, 0))])
+	for f: Fish in fishes:
+		var nb := 0
+		for m in meshes:
+			if _matidx_owner(m) == "pearl" and f.body == m: nb += 1
+		print("MATIDX body node %s present=%s" % [str(f.body), str(nb > 0)])
 	print("MATIDX mode 1: %d materials over %d meshes, %d canvas items hidden" % [keys.size(), meshes.size(), canv.size()])
 
 

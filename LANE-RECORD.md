@@ -17800,3 +17800,31 @@ separate meshes, so the class key can carry the role as well as the owner and th
 of quads.
 UNTIL THEN NO ROW IS QUOTED FOR OUR FISH. The +0.009 measured over the full class mask is not a falloff measurement at all -
 it is the luminance profile of a mask that includes solid fin quads, which is not the object the reference's mask is.
+
+### Dec 17 02:3x - THE BODY-VERSUS-FAN SPLIT RULE, STATED BEFORE THE ROW EXISTS
+
+Main asked for the split rule in writing before any measurement, and for the generous/strict pair to stay on the body class
+itself rather than on a filter.
+
+THE RULE, AND IT IS OBJECT IDENTITY RATHER THAN GEOMETRY: a mesh is the BODY if it IS the fish's own body node - the
+`Fish.body` reference, which the code already holds and uses as "the body mesh, whose local space is the space the fin shader
+bends in". Every other mesh parented under that fish is FAN. Nothing is decided by thickness, colour, vertex count or
+position, so there is no threshold to tune and no way to choose an answer with one.
+  class = owner / role / kind, e.g. pearl/body/proc.gdshader against pearl/fan/proc.gdshader.
+  meshes owned by nothing (the tank, the water, the pellets) keep the previous two-part key, because they have no role.
+WHY THIS IS UNAMBIGUOUS HERE AND WOULD NOT BE EVERYWHERE: the code names one mesh per fish as its body. If a fish ever had
+two body meshes the rule would silently pick one, so the dump must PRINT the per-fish body node and the count of fan meshes
+beside the class table, and a fish with no body node or with a body node that is also in its fan set is a failure rather
+than a class.
+
+WHAT IS PREDICTED BEFORE THE RUN, so the arm can be voided on its own criterion again:
+  the body class must be a COMPACT MASS - a bbox that does not span the frame, and a pixel count far below the 115,938 of
+  the whole fish;
+  the fan class must be LARGER than the body class, because the caudal sheets are the big quads;
+  zero magenta in every isolation frame, as always;
+  and the body mask, viewed by eye, must be a fish's body rather than a scatter or a rectangle.
+IF THE BODY CLASS COMES BACK SPANNING THE FRAME, the role is not reaching the meshes and that is the finding, not a mask.
+
+THEN, ON THE BODY CLASS ONLY, the generous/strict pair: the question is where the BODY BOUNDARY sits, so the pair is an
+erosion of the body mask at two stated sizes (2 px and 6 px) rather than a morphological filter hunting for fins. Both rows
+reported. If the falloff is stable across the pair the answer is real; if it moves, the falloff is a property of the mask.
