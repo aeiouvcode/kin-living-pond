@@ -18199,3 +18199,25 @@ the ratio is a real constraint the reference gives. What is needed is ONE absolu
 apparent width against the frame's shorter dimension, or against the fish's own body length - which with the invariant ratio
 gives a solvable system instead of two numbers that do not transfer. Not to be run now; recorded so the next person does not
 revert the stations to reach a composition that was never correctly derived either.
+
+### Dec 17 02:3x - CANOPY PROBE: UNDOING THE 12 DEC HALVING AND TRIPLING IS A CLEAR IMPROVEMENT, AND NOT YET ENOUGH
+
+PROBE: revert the two numbers from e47f837 - quad radius multiplier 0.55 -> 1.0, per-group count 19+7rnd -> 6+2rnd - with both
+kept reachable through FT_BSCALE_NEW / FT_BCOUNT_NEW so the arm values are still one flag away. FOV 49, canopy ON, scene 0,
+limb at 0, shipping defaults otherwise.
+
+  BEFORE (12 Dec canopy)  small dense confetti clusters, orange centres, canopy reads as texture rather than flowers
+  AFTER  (pre-12 Dec)     blossoms visibly larger and far fewer, they read as individual flowers again, clusters gone
+  LIVE 1a78340            large soft five-petal blossoms with pink centres, sparse, reading as single flowers
+
+VERDICT: the revert is a clear improvement and it is not yet the live look. Two things still differ, and they are now separate
+and named: the blossoms remain MORE NUMEROUS than live even at the pre-12-Dec count, and the centres are still ORANGE-TAN where
+live's are pink. So the canopy still has the count question and the centre-colour question, and the scale question is answered -
+0.55 was the defect and 1.0 is closer to right.
+
+WHAT THIS DOES NOT SETTLE: the absolute size. The pre-12-Dec value is "what shipped before the bad derivation", not "what the
+reference says", and the reference's own number was taken across the aspect change. The correct absolute still needs the
+aspect-stable anchor described above. Reverting got the picture back to a sane starting point, which is a different claim from
+having the right size.
+
+Frame metadata: FOV 49, canopy ON, scene 0, limb 0, build = a9efbc1 + canopy probe.

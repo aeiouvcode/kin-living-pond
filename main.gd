@@ -937,7 +937,7 @@ func _set_mode(i: int):
 				nm = 8 + int(rng.randf() * 6.0); sw = rng.randf_range(0.05, 0.10)
 			elif ci < 10:
 				fy = rng.randf_range(0.02, 0.38); fx = rng.randf_range(-0.80, 0.80)
-				nm = 19 + int(rng.randf() * 7.0); sw = rng.randf_range(0.06, 0.13)
+				nm = (19 + int(rng.randf() * 7.0)) if OS.get_environment("FT_BCOUNT_NEW") != "" else (6 + int(rng.randf() * 2.0))   # PROBE: pre-12-Dec count is now the default; sw = rng.randf_range(0.06, 0.13)   # PROBE: pre-12-Dec count is 6+2rnd
 			elif ci < 14:
 				fy = rng.randf_range(-0.08, -0.34)
 				if (ci % 2) == 0:
@@ -1065,7 +1065,7 @@ func _set_mode(i: int):
 				var size_f: float = rng.randf_range(0.70, 1.30)
 				if bspread > 0.0:
 					size_f = exp(rng.randf_range(-bspread, bspread))
-				var r := size_f * head_r * 0.55 * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)
+				var r := size_f * head_r * (0.55 if OS.get_environment("FT_BSCALE_NEW") != "" else 1.0)   # PROBE: pre-12-Dec scale is now the default * lerpf(0.40, 2.10, pow(sby, 1.6)) * (1.0 if is_flower else 0.62)   # PROBE: 0.55 is the 12 Dec halving; FT_BSCALE_OLD restores it
 				# apparent size is proportional to 1/(CAMZ - z), so the radius is scaled by the depth
 				# ratio to keep every blossom the size it was before the field moved
 				# PER CLUSTER, not per blossom. Reading the factor from the blossom's own z stretched
