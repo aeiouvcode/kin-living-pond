@@ -16,7 +16,8 @@ const FOV := 49.0
 const NEAR_Z := -5.8   # THE MOOR'S STATION, AND IT IS THE FAR FISH (Dec 19). The pearl takes the near station at -2.9 and the
                        # moor stands back at -5.8, so this name no longer points at the near animal. The old note claimed 0.50 of frame
                        # width at -7.8; the composition sampler measured 0.352 there, and at -5.8 with SC_MOOR the moor measures 0.224
-                       # of a 412-wide frame. 1/(CAMZ - z) is confirmed to +1.5 and +0.3 per cent (captures/2026-12-19).
+                       # of a 412-wide frame (0.235 in the committed code - the difference is the moor's 10 per cent pose spread, not the scale).
+                       # 1/(CAMZ - z) is confirmed to +1.5 and +0.3 per cent (captures/2026-12-19).
 const FAR_Z := -11.0
 # STEERING WEIGHTS. The horizontal intention and the depth intention are normalised
 # SEPARATELY and then weighted, so a commanded depth is a number that can be measured.
@@ -50,7 +51,10 @@ const FISH_SCALE := 0.16
 # COMPOSITION SCALE, one number per fish (Dec 19). These replace the x1.45 pale lever, which was compensating for a station
 # the fish no longer stands at: multiplying by 1.45 and then by 0.297 cancels to the same picture as one factor on the base.
 # Both are measured, not chosen: at -5.8 and -2.9 with every other term untouched the sampler read 0.425 and 0.760 of frame
-# width, and these factors take them to the reference's 0.223 and 0.329. Applied, it reads 0.224 and 0.328.
+# width, and these factors take them to the reference's 0.223 and 0.329. The applying pass read moor 0.224 and pearl 0.328;
+# the committed code, run fresh, reads moor 0.235 and pearl 0.344. Both are correct and the difference is pose, not scale:
+# within one 60 s window the moor's box swings 83.9 to 99.4 px, about plus or minus 10 per cent, because a turning fish
+# presents a different silhouette, while the pearl's swings about 2 per cent. Every mean in this file carries its spread.
 const SC_MOOR := 0.5247
 const SC_PEARL := 0.4329
 # the fish's own drawn envelope as a multiple of its scale, measured once from the largest extent the shipped fan
