@@ -347,7 +347,14 @@ func _ready():
 	if lg != "": ft_lf = FileAccess.open(lg, FileAccess.WRITE)
 	ft_nospr = OS.get_environment("FT_NOSPRING") != ""
 	if OS.get_environment("FT_PERT") != "":
-		_pert = float(OS.get_environment("FT_PERT"))
+		# FIVE PER CENT IS THE CEILING, NOT A PREFERENCE. The offset is a fraction of the visible half-width at the
+		# station's depth, so 10 per cent is 0.21 world units against the pale fish's region half-extent of 0.15: its
+		# own guard skips that fish and the arm measures the moor alone while reporting a two-fish test. A clamp here
+		# rather than a note in a runbook, because the runbook is not what runs.
+		var pert_in := float(OS.get_environment("FT_PERT"))
+		_pert = minf(pert_in, FT_PERT_CEIL)
+		if pert_in > FT_PERT_CEIL:
+			print("PERT CLAMPED %.0f%% -> %.0f%%: above %.0f%% the offset exceeds the pale region's half-extent and its guard skips that fish, so the arm would measure one fish and report two" % [pert_in * 100.0, _pert * 100.0, FT_PERT_CEIL * 100.0])
 		_pert_t = float(OS.get_environment("FT_PERT_T")) if OS.get_environment("FT_PERT_T") != "" else 30.0
 		_pert_hold = OS.get_environment("FT_PERT_HOLD") != ""
 
@@ -1895,6 +1902,7 @@ func _mask_dump_all(dir: String) -> void:
 # screen quantity, not a world one), applied once at FT_PERT_T seconds, inward, so a legal station stays legal.
 # FT_PERT_HOLD=1 freezes the path target after the move, which makes the return attributable to the spring instead
 # of to the path, and FT_NOSPRING=1 is the ablation: same perturbation, no spring.
+const FT_PERT_CEIL := 0.05
 var ft_nospr := false
 var _pert := 0.0
 var _pert_t := 0.0
