@@ -24,6 +24,15 @@ const STEER_H := 1.0
 const STEER_Z := 1.0
 const STEER_Z_GAIN := 2.0   # depth error in world units that gives a full-scale depth intention
 const STEER_Z_SETTLE := 0.40  # beyond this depth error the fish swims there rather than drifts
+# THE STATION SPRING (Dec 18). The two hand-set region fish were pinned, not swimming: their steering target was
+# computed from bb/hh and their clamp from the region, and the two disagreed, so each was pushed at full strength
+# toward a point its own clamp forbids. The station is now the REGION'S CENTRE, the pull is a spring with a dead
+# zone whose magnitude survives into the direction blend and the speed, and a damping term acts against the fish's
+# own closing speed. See the block in _step for the measurement that named the defect.
+const ST_BAND_K := 0.60   # comfort band = this fraction of the region's SMALLER half-extent, so it always fits inside
+const ST_ACC := 8.0       # spring stiffness, 1/s^2: acceleration toward the station per world unit of overshoot
+const ST_DAMP := 4.0      # damping, 1/s, against the fish's OWN velocity. 8 and 4 give zeta 0.71: a return with no overshoot
+const ST_VMAX := 0.80     # cap on the spring's own recovery speed, world units per second
 const FIN_PARAMS := [
 	[2.4, 0, 1.0, 26, 1.0], [2.4, 0, 1.0, 22, 0.7], [1.2, 0, 1.0, 22, 1.0],
 	[1.4, 0, 1.4, 12, 0.9], [1.4, 0, 1.4, 12, 0.9], [0.9, 0, 2.0, 10, 0.9], [0.9, 0, 2.0, 10, 0.9],
@@ -59,6 +68,14 @@ class Fish:
 	# a box. zhold pins the station's depth and zslack leaves room for a little swim.
 	var zhold := 0.0
 	var zslack := 0.25
+	# THE STATION AND THE BAND (Dec 18). station is the point the spring pulls toward, and it is set FROM the
+	# region (centre x,y; z from zhold) so the pull and the clamp cannot describe different places. band is the
+	# dead-zone radius: inside it the spring commands nothing at all and the fish's own path has the whole say.
+	var station := Vector3.ZERO
+	var band := 0.0
+	var vel := Vector3.ZERO   # the fish's own velocity, smoothed, for the spring's damping term
+	var sprv := Vector2.ZERO  # the spring's own velocity, the state of the second-order response
+	var spr := 0.0            # the spring's speed this frame as a fraction of ST_VMAX, recorded for the sampler
 	var tilt := 0.30   # how far the body axis may leave horizontal; a second attitude, not a random one
 	# THE AXIS IS HELD IN Z TOO (Dec 14 04:0x). The y clamp kept the body near horizontal but said nothing about z, and the path
 	# drove the pale fish to (0.003, -0.620, -0.784) - 52 degrees away from the camera plane, so the frame showed its back with
@@ -328,6 +345,11 @@ func _ready():
 		for f: Fish in fishes: f.sc = ft_fs
 	var lg := OS.get_environment("FT_LOG")
 	if lg != "": ft_lf = FileAccess.open(lg, FileAccess.WRITE)
+	ft_nospr = OS.get_environment("FT_NOSPRING") != ""
+	if OS.get_environment("FT_PERT") != "":
+		_pert = float(OS.get_environment("FT_PERT"))
+		_pert_t = float(OS.get_environment("FT_PERT_T")) if OS.get_environment("FT_PERT_T") != "" else 30.0
+		_pert_hold = OS.get_environment("FT_PERT_HOLD") != ""
 
 func _make_flower(flower: bool, soft := false, variant := 0) -> ImageTexture:
 	# RESOLUTION TEST (Dec 12 10:13): bake at 256 to see whether the soft petals are an
@@ -886,6 +908,13 @@ func _set_mode(i: int):
 				var pe := OS.get_environment("FT_PALESC")
 				if pe != "": psc = float(pe)
 				f.sc *= 1.45 * psc
+			# THE STATION COMES FROM THE REGION, NOT FROM bb/hh (Dec 18). The pale's region is small because it was
+			# tuned as a POSITION (a corner that put the animal in the upper third), so the band it derives is small
+			# too: 0.09 world units, about 11 px at its depth. That is a property of the region, and widening it is a
+			# composition change, so it is measured and reported rather than quietly widened here.
+			if f.region.z > 0.0 and not m.get("bowl", false):
+				f.station = Vector3(f.region.x, f.region.y, f.zhold)
+				f.band = ST_BAND_K * minf(f.region.z, f.region.w)
 	for p in pellets: p["n"].queue_free()
 	pellets.clear()
 	for b in blossoms: b["n"].queue_free()
@@ -1861,6 +1890,65 @@ func _mask_dump_all(dir: String) -> void:
 	print("MASKMASK done")
 
 
+# PERTURBATION ARM (Dec 18). The acceptance test is not a pass count: a station is moved and the fish has to come
+# back. FT_PERT is the fraction of the visible HALF-WIDTH at the station's own depth (so the displacement is a
+# screen quantity, not a world one), applied once at FT_PERT_T seconds, inward, so a legal station stays legal.
+# FT_PERT_HOLD=1 freezes the path target after the move, which makes the return attributable to the spring instead
+# of to the path, and FT_NOSPRING=1 is the ablation: same perturbation, no spring.
+var ft_nospr := false
+var _pert := 0.0
+var _pert_t := 0.0
+var _pert_done := false
+var _pert_hold := false
+
+func _pert_apply():
+	for f: Fish in fishes:
+		if not f.on or f.region.z <= 0.0: continue
+		var pzc: float = (CAMZ - f.station.z) / CAMZ
+		# AWAY from the fish, so the fish is genuinely left outside its band; toward the frame centre would hand it a
+		# station it is already near and measure nothing.
+		var dx: float = _pert * hw * pzc * (-1.0 if f.pos.x >= f.station.x else 1.0)
+		var nx: float = f.station.x + dx
+		if nx < f.region.x - f.region.z or nx > f.region.x + f.region.z:
+			print("PERT SKIP %s: a %.0f%% offset puts the station at x %.3f, outside its own region %.3f..%.3f, so the clamp would answer the test instead of the spring. The region is too small to carry it." % [f.kind, _pert * 100.0, nx, f.region.x - f.region.z, f.region.x + f.region.z])
+			continue
+		f.station.x = nx
+		print("PERT %s t=%.3f dx=%.4f station=(%.4f,%.4f) band=%.4f region_x=%.3f..%.3f" % [f.kind, t, dx, f.station.x, f.station.y, f.band, f.region.x - f.region.z, f.region.x + f.region.z])
+
+# COMPOSITION SAMPLER (Dec 18). One CSV row per fish per 0.5 s of SIMULATION time: the swim point, the station, the
+# distance to it, the band, the spring command, and two independent screen boxes - the union of the mesh AABBs and
+# the parametric spine/fan sample _ft_row uses, because the fin shader bends geometry the rest AABB does not contain.
+# The acceptance test is counted from this file, not from a chosen frame, and it is per fish, so a pale fish crossing
+# an edge is visible here even though a luminance-based analyzer under-reports it.
+var _samp_f: FileAccess = null
+var _samp_next := 0.0
+
+func _ft_sample():
+	if _samp_f == null:
+		_samp_f = FileAccess.open(OS.get_environment("FT_SAMPLE"), FileAccess.WRITE)
+		if _samp_f == null: return
+		_samp_f.store_string("t,fi,kind,px,py,pz,sx,sy,sz,dist,band,spr,bx0,by0,bx1,by1,cx0,cy0,cx1,cy1,W,H" + String.chr(10))
+	if t < _samp_next: return
+	_samp_next = t + 0.5
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	for fi in fishes.size():
+		var f: Fish = fishes[fi]
+		if not f.on: continue
+		var b: Rect2 = _fish_screen_bbox(f)
+		var X: Transform3D = f.body.global_transform if f.body != null else f.node.global_transform
+		var cx0 := 1e9; var cy0 := 1e9; var cx1 := -1e9; var cy1 := -1e9
+		for k in 11:
+			var si: float = 0.02 + 0.096 * float(k)
+			var idx: int = mini(int(round(si * 13.0)), 12)
+			var fan: float = clampf((si - 0.58) / 0.40, 0.0, 1.0)
+			var zr: float = 0.10 + 0.34 * fan
+			for zi in [-1.0, 0.0, 1.0]:
+				var pt: Vector3 = X * Vector3(-0.48 + 0.96 * si, 0.0, f.chain[idx] + zr * float(zi))
+				var sp: Vector2 = cam.unproject_position(pt)
+				cx0 = minf(cx0, sp.x); cx1 = maxf(cx1, sp.x); cy0 = minf(cy0, sp.y); cy1 = maxf(cy1, sp.y)
+		var dd: float = Vector2(f.station.x - f.pos.x, f.station.y - f.pos.y).length()
+		_samp_f.store_string(("%.3f,%d,%s,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.0f,%.0f" + String.chr(10)) % [t, fi, f.kind, f.pos.x, f.pos.y, f.pos.z, f.station.x, f.station.y, f.station.z, dd, f.band, f.spr, b.position.x, b.position.y, b.position.x + b.size.x, b.position.y + b.size.y, cx0, cy0, cx1, cy1, vs.x, vs.y])
+
 var _posdbg := false
 func _process(dt: float):
 	if OS.get_environment("FT_FREEZE") != "": dt = 0.0   # ARM: FREEZE_MARKER, now gated so it cannot ship (see LANE-RECORD Dec 17 02:0x)
@@ -1924,23 +2012,28 @@ func _process(dt: float):
 		step_acc -= 1.0 / 60.0
 		for f: Fish in fishes:
 			if f.on: _step(f, 1.0 / 60.0)
-	for fi3 in fishes.size():
-		var fp: Fish = fishes[fi3]
-		if not fp.on: continue
-		fp.pos = Vector3(0.0, 0.42, 0.0) if fi3 == 0 else Vector3(0.0, -0.38, 0.0)
-		fp.dir = Vector3(-1, 0, 0) if fi3 == 0 else Vector3(1, 0, 0)
-		var q3 := _basis_for(fp.dir).get_rotation_quaternion()
-		fp.node.global_transform = Transform3D(Basis(q3).scaled(Vector3.ONE * fp.sc), fp.pos)
-		for mt3 in fp.mats:
-			mt3.set_shader_parameter("uT", t); mt3.set_shader_parameter("uPhase", 0.0)
-			mt3.set_shader_parameter("uAmp", 0.5); mt3.set_shader_parameter("uBend", 0.0)
-			mt3.set_shader_parameter("uLimp", 0.0); mt3.set_shader_parameter("uShim", fp.seed + t)
-		if fp.body_mat: fp.body_mat.set_shader_parameter("uPulse", 0.0)
+	# THE FIXED MEASUREMENT POSE IS NOW GATED (Dec 18). It was unconditional at the 17 Dec tip and pins both fish at
+	# (0,0.42) and (0,-0.38) every frame, so the swim never runs: a composition measured on the tip describes a pose,
+	# not the build, and the pin is why the tip looks stable while the served build drifts. FT_PIN=1 reproduces it.
+	if OS.get_environment("FT_PIN") != "":
+		for fi3 in fishes.size():
+			var fp: Fish = fishes[fi3]
+			if not fp.on: continue
+			fp.pos = Vector3(0.0, 0.42, 0.0) if fi3 == 0 else Vector3(0.0, -0.38, 0.0)
+			fp.dir = Vector3(-1, 0, 0) if fi3 == 0 else Vector3(1, 0, 0)
+			var q3 := _basis_for(fp.dir).get_rotation_quaternion()
+			fp.node.global_transform = Transform3D(Basis(q3).scaled(Vector3.ONE * fp.sc), fp.pos)
+			for mt3 in fp.mats:
+				mt3.set_shader_parameter("uT", t); mt3.set_shader_parameter("uPhase", 0.0)
+				mt3.set_shader_parameter("uAmp", 0.5); mt3.set_shader_parameter("uBend", 0.0)
+				mt3.set_shader_parameter("uLimp", 0.0); mt3.set_shader_parameter("uShim", fp.seed + t)
+			if fp.body_mat: fp.body_mat.set_shader_parameter("uPulse", 0.0)
 	_update_pellets(dt); _update_blossoms(dt); _update_balls(dt); _update_post(dt)
 	for s in specks:
 		var n: MeshInstance3D = s["n"]; n.position.y += s["v"] * dt; n.position.x += sin(t * 0.5 + s["s"]) * 0.01 * dt
 		if n.position.y > 1.4: n.position.y = -1.4
 	water_mat.set_shader_parameter("uTilt", tilt)
+	if OS.get_environment("FT_SAMPLE") != "": _ft_sample()
 	ft_fr += 1
 	if OS.get_environment("FT_MASKMASK") != "" and t >= 15.0 and not _dumped:
 		_dumped = true
@@ -2388,6 +2481,10 @@ func _step(f: Fish, dt: float):
 	# read-back sit outside the region and cost the body point seven pixels of the upper third. _hold_pos is called after the
 	# position is integrated, so the last thing that touches the position is the boundary itself.
 
+	var prev_pos: Vector3 = f.pos
+	if _pert > 0.0 and not _pert_done and t >= _pert_t:
+		_pert_done = true
+		_pert_apply()
 	var desired := Vector3.ZERO
 	var want := 0.2
 	var m: Dictionary = MODES[mode]; var bowl: bool = m.get("bowl", false)
@@ -2446,9 +2543,17 @@ func _step(f: Fish, dt: float):
 			if rng.randf() < 0.3:
 				var o: Fish = fishes[rng.randi() % fishes.size()]
 				if o != f and o.on: f.follow = o
-		if f.tt <= 0.0 or f.pos.distance_to(f.target) < 0.15:
+		if (f.tt <= 0.0 or f.pos.distance_to(f.target) < 0.15) and not (_pert_done and _pert_hold):
 			var rx: float = bowl_r * 0.6 if bowl else bb.x
 			f.target = Vector3(rng.randf_range(-rx, rx), rng.randf_range(bb.y if not bowl else -bowl_r * 0.6, bb.z if not bowl else bowl_r * 0.6), rng.randf_range(-0.4, 0.4)); f.tt = rng.randf_range(3.0, 7.0)
+			# THE INTENTION IS BAND-LIMITED (Dec 18). A dead zone is only a comfort band if the fish's own path target
+			# is inside it: with the target drawn across the whole tank the fish would live outside the band being
+			# pulled back, which is the pinning again with extra steps. The draw is unchanged; the point is clamped
+			# into the band around the station.
+			if f.region.z > 0.0 and f.band > 0.0 and not bowl:
+				var to_t := Vector2(f.target.x - f.station.x, f.target.y - f.station.y)
+				if to_t.length() > f.band: to_t = to_t.normalized() * f.band
+				f.target = Vector3(f.station.x + to_t.x, f.station.y + to_t.y, f.target.z)
 		desired = f.target - f.pos
 		if f.follow != null and f.follow.on:
 			desired = f.follow.pos - f.pos; want = 0.28
@@ -2488,19 +2593,42 @@ func _step(f: Fish, dt: float):
 	# the depth station is where the size ratio comes from, and the split owns the lateral axis.
 	# the bowl is its own scene with its own depth range, so it keeps the stations it had.
 	var zt2: float = NEAR_Z if not bowl else BACK_Z + 1.0
-	if ix2 == 0:
-		desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
-		desired.y += (-0.02 * hh - f.pos.y) * 0.5
-	else:
-		zt2 = FAR_Z if not bowl else -1.05
-		desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
-		desired.y += (-0.35 * hh - f.pos.y) * 0.5
+	# ix2 != 0, not ix2 == 1: the dark mode runs a THIRD fish (index 2) on the far station, and narrowing this to
+	# index 1 left that fish steering at BACK_Z+1 instead of its own -1.05. Caught before landing.
+	if ix2 != 0: zt2 = FAR_Z if not bowl else -1.05
+	# THE STATION SPRING (Dec 18). Two measured defects, one replacement:
+	#  (1) THE PULL AND THE CLAMP DESCRIBED DIFFERENT PLACES. The pull was computed from bb/hh -
+	#      (bb.x*0.75, -0.02*hh) for the moor and (-bb.x*0.75, -0.35*hh) for the pale - while the clamp that
+	#      actually holds the fish came from the region. The moor's target (+0.45, -0.03) is outside its own
+	#      region (x -1.00..-0.10, y -1.77..-0.93); the pale's target (-0.45, -0.41) is outside its region
+	#      (x 0.05..0.35, y 0.94..1.30) and on the opposite side in x. So each fish was driven at full strength
+	#      toward a point its own clamp forbids, arrived at the boundary and stayed there. Measured on the 17 Dec
+	#      tip over 60 s at the 390x844 frame: the moor's x was -0.100, its region's right edge, on 117 of 117
+	#      samples, and the pale stood at (0.350, 0.940), one corner of its region, on 117 of 117 - a fixed pose,
+	#      which also means the old acceptance test passed on a fish that was not swimming.
+	#  (2) THE MAGNITUDE WAS THROWN AWAY. hz.normalized() discarded the only quantity that scaled with the error,
+	#      so a fish a millimetre from its station and a fish two world units away produced identical steering.
+	# The station now comes FROM the region, so the two mechanisms cannot disagree again. The pull is a spring with
+	# a dead zone: nothing inside the band, a command that grows with the overshoot outside it, damped against the
+	# fish's own closing speed so the approach cannot overshoot into the far side. The region clamp is untouched and
+	# still runs last - it is now what its comment always claimed, the catch for a startle burst.
+	# the bowl keeps its own depth stations: its fish inherit the tank's region from the one build block, so keying this
+	# on region.z alone moved them from -1.05 to the tank's -7.8. Caught by comparing the bowl against the base.
+	var zst: float = f.station.z if (f.region.z > 0.0 and not bowl) else zt2
+	# the bowl and unregioned fish keep the legacy pull; a region fish in the tank has the spring instead
+	if f.region.z <= 0.0 or bowl:
+		if ix2 == 0:
+			desired.x += (bb.x * 0.75 - f.pos.x) * 0.5
+			desired.y += (-0.02 * hh - f.pos.y) * 0.5
+		else:
+			desired.x += (-bb.x * 0.75 - f.pos.x) * 0.5
+			desired.y += (-0.35 * hh - f.pos.y) * 0.5
 	# separate normalisation: a horizontal unit intention and a depth unit intention, each
 	# weighted, so the depth term cannot be annihilated by the size of the lateral one
 	var hz := Vector3(desired.x, desired.y, 0.0)
 	if hz.length() < 1e-5: hz = Vector3(1.0, 0.0, 0.0)
 	hz = hz.normalized()
-	var ze: float = zt2 - f.pos.z
+	var ze: float = zst - f.pos.z
 	var zu: float = clampf(ze * STEER_Z_GAIN, -1.0, 1.0)
 	desired = Vector3(hz.x * STEER_H, hz.y * STEER_H, zu * STEER_Z)
 	if absf(ze) > STEER_Z_SETTLE: want = maxf(want, 0.42)
@@ -2527,8 +2655,40 @@ func _step(f: Fish, dt: float):
 	f.pos += f.dir * f.speed * dt + Vector3(flow.x, flow.y, 0.0) * 0.55 * dt
 	if flow.length() > 0.05:
 		f.dir = (f.dir + Vector3(flow.x, flow.y, 0.0) * 1.6 * dt).normalized()
+	# THE STATION SPRING, IN POSITION SPACE, AND WHY IT CANNOT BE A STEERING DIRECTION (Dec 18). _hold_axis forces
+	# f.dir.x >= 0.25 on every frame, so a region fish can only ever swim RIGHT: any x region is a one-way door to its
+	# right boundary, and that is where both fish were measured sitting (the moor at x -0.100, its region's right edge,
+	# on 117 of 117 samples over 60 s). A spring expressed as a direction is powerless against that: it asks the fish
+	# to face left and the facing clamp refuses, which is why the first version of this fix still measured x pinned at
+	# -0.100 with the spring commanding 0.99. So the spring acts on the position it is meant to hold, as a damped
+	# second-order response: acceleration toward the station proportional to the overshoot beyond the band, minus a
+	# term proportional to the fish's OWN velocity, which is what stops the return overshooting into the far side.
+	# The pose is untouched - the fish keeps facing right while it slides back, which is what a hovering fish does.
+	# _hold_pos still runs last, as the catch for a startle burst, exactly as the file's own comment at 2355 asks.
+	# NOT THE BOWL: the bowl is its own scene with its own depth range and its fish inherit the tank's region from the
+	# one build block, so a spring keyed on region.z would drag them to the tank's stations. The bowl keeps the old
+	# steering path and the region clamp it already had.
+	if f.region.z > 0.0 and not bowl and not ft_nospr:
+		var ex: float = f.station.x - f.pos.x
+		var ey: float = f.station.y - f.pos.y
+		var ed: float = sqrt(ex * ex + ey * ey)
+		if ed > f.band:
+			var over: float = ed - f.band
+			var ux: float = ex / maxf(ed, 1e-6)
+			var uy: float = ey / maxf(ed, 1e-6)
+			f.sprv += Vector2(ux * ST_ACC * over, uy * ST_ACC * over) * dt
+			f.sprv -= Vector2(f.vel.x, f.vel.y) * (ST_DAMP * dt)
+			f.sprv = f.sprv.limit_length(ST_VMAX)
+			f.pos.x += f.sprv.x * dt
+			f.pos.y += f.sprv.y * dt
+		else:
+			f.sprv = f.sprv.lerp(Vector2.ZERO, clampf(dt * 6.0, 0.0, 1.0))
+		f.spr = clampf(f.sprv.length() / ST_VMAX, 0.0, 1.0)
 	_hold_pos(f)
 	_hold_axis(f)
+	# THE FISH'S OWN VELOCITY, from the position the last step left, smoothed because one step's difference is noisy
+	# at a turn. The spring's damping term is a function of this and nothing else.
+	f.vel = f.vel.lerp((f.pos - prev_pos) / maxf(dt, 1e-4), clampf(dt * 8.0, 0.0, 1.0))
 	f.phase += dt * (1.6 + f.speed * 8.0) * (0.15 if f.coast else 1.0)
 	f.idle = lerpf(f.idle, 1.0 if f.speed < 0.12 else 0.0, clampf(dt * 2.0, 0.0, 1.0))
 	f.curious = maxf(0.0, f.curious - dt * 0.5)
