@@ -13,7 +13,10 @@ const FOV := 49.0
 # apparent width of a fish is proportional to 1/(CAMZ - z), and the reference's two fish
 # measure 0.329 and 0.223 of frame width, which is z -2.9 and z -5.8. (Which species is which
 # is a separate question: this build has the pearl near and the moor far.)
-const NEAR_Z := -7.8   # CAMERA: pushed back so the fish measures 0.50 of frame width as live does (was 0.90 at -2.9); (CAMZ - z) scaled by 1.8
+const NEAR_Z := -5.8   # THE MOOR'S STATION, AND IT IS THE FAR FISH (Dec 19). The pearl takes the near station at -2.9 and the
+                       # moor stands back at -5.8, so this name no longer points at the near animal. The old note claimed 0.50 of frame
+                       # width at -7.8; the composition sampler measured 0.352 there, and at -5.8 with SC_MOOR the moor measures 0.224
+                       # of a 412-wide frame. 1/(CAMZ - z) is confirmed to +1.5 and +0.3 per cent (captures/2026-12-19).
 const FAR_Z := -11.0
 # STEERING WEIGHTS. The horizontal intention and the depth intention are normalised
 # SEPARATELY and then weighted, so a commanded depth is a number that can be measured.
@@ -44,6 +47,12 @@ const KINDS := {
 		"fin": Vector3(0.94, 0.88, 0.82), "vein": Vector3(0.78, 0.62, 0.52), "edge": Vector3(1.0, 0.94, 0.88), "alpha": 0.8, "ring": Color(0.70, 0.60, 0.42)},
 }
 const FISH_SCALE := 0.16
+# COMPOSITION SCALE, one number per fish (Dec 19). These replace the x1.45 pale lever, which was compensating for a station
+# the fish no longer stands at: multiplying by 1.45 and then by 0.297 cancels to the same picture as one factor on the base.
+# Both are measured, not chosen: at -5.8 and -2.9 with every other term untouched the sampler read 0.425 and 0.760 of frame
+# width, and these factors take them to the reference's 0.223 and 0.329. Applied, it reads 0.224 and 0.328.
+const SC_MOOR := 0.5247
+const SC_PEARL := 0.4329
 # the fish's own drawn envelope as a multiple of its scale, measured once from the largest extent the shipped fan
 # reaches (half_w 0.818 at f.sc printed below) and held fixed so geometry cannot feed back into the swim bound
 const EXT_K := 3.80
@@ -889,6 +898,7 @@ func _set_mode(i: int):
 				f.region = Vector4(-0.55, -1.35, 0.45, 0.42)
 				f.zhold = NEAR_Z
 				f.tilt = 0.18
+				f.sc *= SC_MOOR
 			if k == 1:
 				# THE STATION, AND WHY IT MOVED TWICE (Dec 14 04:0x). It was z = -0.3 for the depth lever, and at that station the
 				# animal was bigger than the water column: its box top sat at y = 31 to 47 of 915 against a waterline at about 70,
@@ -898,23 +908,24 @@ func _set_mode(i: int):
 				# frame wide enough to place the fish rather than pin it. The region is set from the FISH POINT, not the box: at
 				# z = -2.6 the visible half-height is 2.643 world units, so y = 1.06 projects the body point to about 274 px of 915,
 				# inside the upper third, and the half-extents hold it in a band where its box top stays under the surface.
-				f.pos = Vector3(0.30, 1.06, -7.2)   # CAMERA: the pale fish moves with the moor; -2.6 gave 0.90 of frame width
+				f.pos = Vector3(0.30, 1.06, -2.9)   # THE PEARL TAKES THE NEAR STATION (Dec 19); the moor stands back at -5.8
 				# THE REGION IS SET FROM THE READ-BACK (Dec 14 04:2x). The clamp now holds the fish exactly at its boundary, and the
 				# path pushes it to the region's lower-right corner, so the corner is what places the animal: with the old centre the
 				# body point landed at y 312 against the 305 line and the box ran to x 261 with the fish pinned at 0.45. Centre 1.12
 				# puts the lower edge at 0.94, about 298 px, and half-extent 0.15 in x puts the corner at 0.35, which keeps the box
 				# off the right edge.
 				f.region = Vector4(0.20, 1.12, 0.15, 0.18)
-				f.zhold = -7.2
+				f.zhold = -2.9
 				f.ztilt = 0.25
 				f.tilt = 0.62
-				# SCALE IS THE THIRD LEVER, AND IT IS NAMED (Dec 14 03:3x). Depth gave 1.44x and topped out at z = -0.3, so the
-				# share has to come from scale. It is env-gated so one export can measure the build with and without it, which is
-				# the only way "which lever did the work" is a measurement rather than an attribution.
+				# THE x1.45 PALE LEVER IS GONE (Dec 19). It was added when this fish stood at -7.2 and had to read at that depth;
+				# with the station forward at -2.9 it had nothing left to compensate for, and a 1.45 boost cancelled by a 0.297 factor
+				# is two wrongs that multiply to a right answer. SC_PEARL states the scale once. FT_PALESC stays as the env lever that
+				# measures the build with and without it.
 				var psc := 1.0
 				var pe := OS.get_environment("FT_PALESC")
 				if pe != "": psc = float(pe)
-				f.sc *= 1.45 * psc
+				f.sc *= SC_PEARL * psc
 			# THE STATION COMES FROM THE REGION, NOT FROM bb/hh (Dec 18). The pale's region is small because it was
 			# tuned as a POSITION (a corner that put the animal in the upper third), so the band it derives is small
 			# too: 0.09 world units, about 11 px at its depth. That is a property of the region, and widening it is a
