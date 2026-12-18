@@ -25,6 +25,13 @@ body {
 #canvas:focus {
 	outline: none;
 }
+/* The escape puts the canvas in the tab order, so the stop has to paint something. Scoped to
+   html.kb, which a11y-escape.js sets on the first real key press: the engine focuses the canvas
+   at boot and Chrome counts that as keyboard-visible, so an ungated rule paints for everyone. */
+html.kb #canvas:focus-visible {
+	outline: 3px solid #1a1512;
+	outline-offset: -6px;
+}
 
 #status, #status-splash, #status-progress {
 	position: absolute;
@@ -94,6 +101,7 @@ body {
 		</div>
 
 		<script src="index.js"></script>
+		<script src="../a11y-escape.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14430528,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
