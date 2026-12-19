@@ -1,5 +1,30 @@
 # Source recovered from the served goldfish-godot build (3 December 2026)
 
+## Which of the two Godot pages can be rebuilt, and which cannot
+
+These are two different statements and only one of them is true.
+
+- **`/goldfish-godot-proc/` IS rebuildable.** Its source is on the branches
+  `arm-isomask`, `comp-restore` and `comp-restore-fixed` - `project.godot`,
+  `main.gd`, `main.tscn`, `procfish.gd`, `export_presets.cfg`, eleven shaders,
+  `fish.json`, `fish_moor.json`, `scale.png`. The pack committed in this repo,
+  `goldfish-godot-proc/gdd82b1d.pck` (253,056 bytes), is that source's output.
+  What is wrong is placement, not existence: the source is on branches and the
+  published site is on `main`, which carries only the packs.
+- **`/goldfish-godot/` is NOT reproducible from anything we hold.** Its
+  `main.gd` was never committed on any branch, and the pck carries it only as
+  `main.gdc` - compiled, then zstd. Without a GDScript decompiler that text
+  cannot be recovered, and no reconstruction from the token buffer was
+  attempted. What has been recovered is its `water.gdshader` and
+  `post.gdshader` (this directory), plus the fact that its assets and project
+  settings match `98f93c6` byte for byte. A rebuild would be a near match, not
+  the page that is served.
+
+A future reader should take both statements together: the branch line is
+rebuildable, the served glb page is not.
+
+---
+
 These two files are the water and post shaders that the live page at
 `/goldfish-godot/` actually loads. They exist in no branch of this repository:
 the build was pushed on 3 December with its artifacts only, and the project's
